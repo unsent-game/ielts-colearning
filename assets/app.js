@@ -1508,6 +1508,9 @@ function bedtimeLoop(items) {
 
 /* ---------- records / resources / backup ---------- */
 function renderRecords() {
+  /* Own notes are a closed-book leak too: hardWords are by definition
+     the words most likely due today, and the pattern/cause lines quote
+     them — they were rendered raw while ledger/weak/wrong rows locked. */
   const due = new Set(dueMaskTerms());
   const today = L.todayStr();
   const ledgerRows = CONTENT.ledger.map(x => {
@@ -1545,10 +1548,10 @@ function renderRecords() {
     <p class="muted">带 🔒 的今天要先测，测完就能看。</p>
     <table><tr><th>内容</th><th>意思</th><th>下次测</th></tr>${ledgerRows}</table></details>
     <details class="fold"><summary>📝 每日笔记</summary>
-    ${CONTENT.logs.map(l => `<details><summary>第 ${l.dayNumber} 天 · ${esc(l.title)}</summary>
+    ${CONTENT.logs.map(l => `<details><summary>第 ${l.dayNumber} 天 · ${esc(L.maskInline(l.title, [...due]))}</summary>
       <pre class="content">${esc(L.maskContent([l.phonemes, l.reviewSummary, l.newContent, l.learnerWriting, l.tomorrow].filter(Boolean).join("\n"), [...due]))}</pre></details>`).join("")}
     ${Object.keys(S.notes).map(d => `<details><summary>我的笔记 · 第 ${esc(d)} 天</summary>
-      <pre class="content">最难的3个词：${esc(S.notes[d].hardWords.join("、"))}\n句型：${esc(S.notes[d].pattern)}\n为什么错：${esc(S.notes[d].cause)}</pre></details>`).join("")}</details>
+      <pre class="content">最难的3个词：${esc(L.maskInline(S.notes[d].hardWords.join("、"), [...due]))}\n句型：${esc(L.maskInline(S.notes[d].pattern, [...due]))}\n为什么错：${esc(L.maskInline(S.notes[d].cause, [...due]))}</pre></details>`).join("")}</details>
     <details class="fold"><summary>💾 备份进度</summary>
     <p class="muted">${account.currentUser()
       ? "已登录 " + esc(account.currentUser().email) + "，进度会自动存到你的账号里，只有你自己能看。"
