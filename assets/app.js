@@ -1363,27 +1363,49 @@ async function checkUpdate() {
     const res = await fetch(contentUrl("version.json"), { cache: "no-store" });
     if (!res.ok) return;
     const remote = await res.json();
-    const local = JSON.parse(localStorage.getItem(LS_VER) || "null");
+    /* Compare against the version actually loaded (VERSION), not only the
+       stored marker: the marker used to stay at the first-seen version, so
+       the banner kept showing "有新版本" even after updating. */
+    const local = VERSION || JSON.parse(localStorage.getItem(LS_VER) || "null");
     const dismissed = localStorage.getItem("ielts7-update-dismissed");
-    if (L.isNewer(remote, local) && dismissed !== remote.contentVersion) {
+    if (!L.isNewer(remote, local)) {
+      localStorage.setItem(LS_VER, JSON.stringify(remote));
+      document.getElementById("update-banner").hidden = true;
+    } else if (dismissed !== remote.contentVersion) {
       document.getElementById("update-text").textContent =
         `有新版本（内容 ${remote.contentVersion}）：${remote.notes || ""}`;
       document.getElementById("update-banner").hidden = false;
-      document.getElementById("update-btn").onclick = async () => {
+      const btn = document.getElementById("update-btn");
+      btn.disabled = false; btn.textContent = "点此更新";
+      btn.onclick = async () => {
+        if (btn.disabled) return;
+        btn.disabled = true; btn.textContent = "更新中…";
+        try {
+          if ("serviceWorker" in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg) {
+              await reg.update().catch(() => {});
+              if (reg.waiting) {
+                const changed = new Promise(r =>
+                  navigator.serviceWorker.addEventListener("controllerchange", r, { once: true }));
+                reg.waiting.postMessage({ type: "SKIP_WAITING" });
+                await Promise.race([changed,
+                  new Promise(r => setTimeout(r, 1500))]);
+              }
+            }
+            if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+          }
+        } catch (e) { /* still reload below */ }
         localStorage.setItem(LS_VER, JSON.stringify(remote));
-        if ("serviceWorker" in navigator) {
-          const reg = await navigator.serviceWorker.getRegistration();
-          if (reg) { await reg.update();
-            if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" }); }
-          if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
-        }
-        location.reload();
+        /* Cache-busting reload so iOS cannot serve the old shell again. */
+        location.replace(location.pathname + "?v=" +
+          encodeURIComponent(remote.contentVersion));
       };
       document.getElementById("update-dismiss").onclick = () => {
         localStorage.setItem("ielts7-update-dismissed", remote.contentVersion);
         document.getElementById("update-banner").hidden = true;
       };
-    } else if (!local) localStorage.setItem(LS_VER, JSON.stringify(remote));
+    }
   } catch (e) { /* offline: keep cached content */ }
 }
 
@@ -1413,7 +1435,8 @@ async function boot() {
       `应用 ${version.appVersion} · 内容 ${version.contentVersion}（${version.updatedAt}）· ` +
       (account.currentUser() ? "已登录，进度同步到个人账号"
         : account.configured ? "未登录，数据只存本机" : "云端账号未开通，本机模式");
-    if (!localStorage.getItem(LS_VER)) localStorage.setItem(LS_VER, JSON.stringify(version));
+    /* Marker always tracks the version that actually loaded. */
+    localStorage.setItem(LS_VER, JSON.stringify(version));
     render(); checkUpdate();
     if (account.currentUser()) syncNow("auto").then(() => render()).catch(() => {});
     window.addEventListener("online", () => { syncNow("auto").then(() => render()).catch(() => {}); });
