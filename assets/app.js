@@ -2101,6 +2101,9 @@ function bindUpdateFallback() {
   };
   if (dismiss) dismiss.onclick = () => { banner.hidden = true; };
 }
+/* Set while the update button drives its own reload, so the generic
+   controllerchange handler does not race it with a second reload. */
+let updateReloading = false;
 async function checkUpdate() {
   bindUpdateFallback();
   try {
@@ -2128,6 +2131,7 @@ async function checkUpdate() {
       btn.onclick = async () => {
         if (btn.disabled) return;
         btn.disabled = true; btn.textContent = "更新中…";
+        updateReloading = true;
         try {
           if ("serviceWorker" in navigator) {
             const reg = await navigator.serviceWorker.getRegistration();
@@ -2141,7 +2145,18 @@ async function checkUpdate() {
                   new Promise(r => setTimeout(r, 1500))]);
               }
             }
-            if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+            /* Drop only our own stale caches, keeping the new version's
+               precache: deleting every cache (the old code) also wiped
+               the offline lessons, so a network drop during the update
+               reload left nothing to open, and it deleted other apps'
+               caches on the same origin too. Versioned asset URLs make
+               the kept cache safe. */
+            if (window.caches) {
+              const keep = "shuo-yingyu-v" + remote.appVersion;
+              for (const k of await caches.keys())
+                if (k.startsWith("shuo-yingyu-") && k !== keep)
+                  await caches.delete(k);
+            }
           }
         } catch (e) { /* still reload below */ }
         localStorage.setItem(LS_VER, JSON.stringify(remote));
@@ -2235,6 +2250,8 @@ async function boot() {
     const hadController = !!navigator.serviceWorker.controller;
     let refreshing = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
+      /* The update button reloads itself (cache-busting URL); don't race it. */
+      if (updateReloading) return;
       if (hadController && !refreshing) { refreshing = true; location.reload(); }
     });
   }
