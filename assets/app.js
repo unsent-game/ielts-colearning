@@ -1599,6 +1599,17 @@ function renderRecords() {
     </div>`;
   bind(); bindImportInput();
 }
+/* A valid-but-old backup used to replace current progress instantly with
+   no confirmation: picking last week's file (or an empty one) as a guest
+   irreversibly wiped newer learning. Only ask when there is real local
+   progress that would actually change; a fresh phone restores friction-free. */
+function importNeedsConfirm(current, restored) {
+  return Sync.hasProgress(current) && !Sync.sameState(current, restored);
+}
+function backupDateLabel(data) {
+  const at = data && data.exportedAt;
+  return at && !isNaN(new Date(at)) ? formatSyncTime(at) : "";
+}
 function bindImportInput() {
   const fi = document.getElementById("import-input");
   if (!fi || fi.dataset.bound) return;
@@ -1607,12 +1618,34 @@ function bindImportInput() {
     const file = fi.files && fi.files[0];
     fi.value = ""; /* allow picking the same file again after a failure */
     if (!file) return;
+    /* A real backup is well under this (avatar is capped at 200k chars);
+       reading a huge wrong file whole could freeze/OOM the tab. */
+    if (file.size > 20 * 1024 * 1024) {
+      alert("这个文件太大了，不像「说英语」的备份，你现在的进度没有动。请选择之前从这个软件里导出的备份文件（文件名以 shuo-yingyu-backup 开头）。");
+      return;
+    }
     try {
-      const data = JSON.parse(await file.text());
+      const text = typeof file.text === "function" ? await file.text()
+        : await new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(r.result);
+            r.onerror = () => reject(r.error);
+            r.readAsText(file);
+          });
+      const data = JSON.parse(text);
       /* Wrong file must never wipe progress: parseBackup returns null for
          anything that is not recognizably our backup, S stays untouched. */
       const restored = Sync.parseBackup(data, freshState());
       if (!restored) throw new Error("not a shuo-yingyu backup");
+      if (importNeedsConfirm(S, restored)) {
+        const when = backupDateLabel(data);
+        if (!confirm("这份备份" + (when ? "是 " + when + " 存的" : "里是另一份进度") +
+            "。恢复后，这台手机上现在的进度会被它替换掉，找不回来。\n\n" +
+            "不确定的话先点取消，再把现在的进度存成一份备份文件。确定要恢复吗？")) {
+          alert("已取消恢复，你现在的进度没有动。");
+          return;
+        }
+      }
       S = restored;
       S.started = true;
       migratePhonemeQueue();
