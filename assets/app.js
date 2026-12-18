@@ -1167,8 +1167,15 @@ function renderReading() {
   if (s.seg < rd.segments.length) {
     const seg = rd.segments[s.seg];
     const needSec = Math.max(8, Math.round(seg.en.split(/\s+/).length / 2.5));
-    if (!s.readAt || Date.now() - s.readAt > (needSec + 30) * 1000) { s.readAt = Date.now(); save(); }
-    const left = Math.max(0, needSec - Math.floor((Date.now() - s.readAt) / 1000));
+    /* A readAt in the future (clock corrected after a fast-clock device
+       synced/imported the breakpoint) made "left" hours-to-days long:
+       the next-segment button effectively never appeared, and a far
+       future stamp overflowed setTimeout into an immediate re-render
+       loop. A future start is not a start: restart the reading wait. */
+    const nowMs = Date.now();
+    if (!s.readAt || s.readAt > nowMs ||
+        nowMs - s.readAt > (needSec + 30) * 1000) { s.readAt = nowMs; save(); }
+    const left = Math.max(0, needSec - Math.floor((nowMs - s.readAt) / 1000));
     inner += rd.segments.slice(0, s.seg + 1).map((g, i) =>
       `<div class="seg ${i === s.seg ? "on" : ""}"><b>${esc(g.en)}</b>
        ${i < s.seg ? `<br><span class="muted">${esc(g.zh)}</span>` : ""}</div>`).join("");
@@ -1402,11 +1409,17 @@ function renderGame() {
     /* A deadline long past means the phone suspended the timer (call,
        lock screen, app switch): restart the round instead of grading a
        timeout the player never saw. A just-expired deadline is a real
-       timeout and the timer below fires immediately. */
-    if (L.recallDeadlineState(s.deadline, Date.now()) === "restart") {
-      s.deadline = Date.now() + 15000; save();
+       timeout and the timer below fires immediately. A missing deadline
+       (cached options survived an import/sync that dropped it) used to
+       arm a 0ms timer and grade an instant timeout, and a deadline far
+       in the future (fast-clock device) overflowed setTimeout the same
+       way; both restart the round with a fresh 15 seconds. */
+    const nowMs = Date.now();
+    if (!s.deadline || s.deadline > nowMs + 15000 ||
+        L.recallDeadlineState(s.deadline, nowMs) === "restart") {
+      s.deadline = nowMs + 15000; save();
     }
-    const left = Math.max(0, Math.ceil((s.deadline - Date.now()) / 1000));
+    const left = Math.max(0, Math.ceil((s.deadline - nowMs) / 1000));
     inner += `<div class="term" style="font-size:26px">「${esc(w.meaning)}」</div>
       <p class="muted">还剩约 ${left} 秒，超时没关系，这个词会再出现。</p>` +
       s.opts.map(o => `<button class="opt" data-act="game-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
