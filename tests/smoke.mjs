@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.43");
-assert.ok(sw.includes("shuo-yingyu-v1.2.43"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.44");
+assert.ok(sw.includes("shuo-yingyu-v1.2.44"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-53");
-  assert.ok(index.includes("?v=1.2.43") && sw.includes("?v=1.2.43"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-54");
+  assert.ok(index.includes("?v=1.2.44") && sw.includes("?v=1.2.44"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1957,3 +1957,22 @@ console.log("due-ledger-learned-only 1.2.42 regressions ok");
     "records total excludes future days");
 }
 console.log("future-activity-dates 1.2.43 regressions ok");
+
+/* stale-quiz-ids 1.2.44: a content update removing quiz questions
+   mid-breakpoint only filtered ids and clamped the positional idx, so
+   unanswered questions were skipped (or answered ones re-asked),
+   feedback for a removed question rendered with the next question's
+   answer, and score could finish above the total (5/4). idx is now
+   recomputed from surviving answered ids, removed-current feedback is
+   dropped, and score/skipped are clamped to the surviving total.
+   Functional coverage in dom-boot. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("const survivingAnswered = [...new Set(answered)]"),
+    "quiz idx recomputed from surviving answered ids");
+  assert.ok(app.includes("if (currentGone) s.feedback = null;"),
+    "feedback for removed question dropped, not shown with next answer");
+  assert.ok(app.includes("s.score = Math.min(s.score || 0, attempted);"),
+    "quiz score never exceeds attempted total");
+}
+console.log("stale-quiz-ids 1.2.44 regressions ok");

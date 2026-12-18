@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.43"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.44"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -576,5 +576,28 @@ run("S.quizDone = { 1: { score: 5, total: 10, date: '' } };" +
     "view = { name: 'flow', day: 1, stepIdx: 6 }; render()");
 assert.ok(html().includes("已经答完了") && !html().includes("（）"),
   "blank quiz date shows no empty parentheses");
+
+
+// Stale quiz ids (1.2.44): questions removed mid-quiz must not skip
+// unanswered ones, show feedback with the next answer, or score > total.
+run("S.quizDone = {}; view = { name: 'flow', day: 1, stepIdx: 6 };" +
+    "S.resume = { day: 1, stepIdx: 6, sub: { ids: [999, 1, 2, 3], idx: 2," +
+    " score: 1, skipped: 0, feedback: null } }; render();");
+assert.deepEqual(run("S.resume.sub.ids"), [1, 2, 3], "removed quiz id pruned");
+assert.equal(run("S.resume.sub.currentQ"), 2,
+  "next unanswered question not skipped after removal");
+assert.ok(html().includes("第 2/3 题"), "quiz position recounts survivors");
+run("S.resume = { day: 1, stepIdx: 6, sub: { ids: [1, 999, 2], idx: 1," +
+    " score: 2, skipped: 0, feedback: { ok: true, given: 'x' } } }; render();");
+assert.equal(run("S.resume.sub.feedback"), null,
+  "feedback for removed question dropped");
+assert.equal(run("S.resume.sub.currentQ"), 2,
+  "moves to next question after removed-current feedback");
+run("S.resume = { day: 1, stepIdx: 6, sub: { ids: [999, 1], idx: 2," +
+    " score: 5, skipped: 0, feedback: null } }; render();");
+assert.ok(html().includes("1/1") && !html().includes("5/1"),
+  "quiz score clamped to surviving total");
+assert.deepEqual(run("[S.quizDone[1].score, S.quizDone[1].total]"), [1, 1],
+  "stored quiz result never above total");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
