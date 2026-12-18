@@ -1,7 +1,7 @@
 /* Service worker: versioned shell cache + network-first content (cloud updates).
    Bump CACHE_VERSION whenever the app shell changes; content updates only need
    content/version.json + the changed content JSON on the host. */
-const CACHE_VERSION = "shuo-yingyu-v1.1.3";
+const CACHE_VERSION = "shuo-yingyu-v1.1.4";
 const SHELL = [
   ".", "index.html", "manifest.json",
   "assets/app.css", "assets/logic.js", "assets/sync.js", "assets/config.js",
