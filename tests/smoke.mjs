@@ -72,7 +72,7 @@ assert.equal(L.validateNote({ hardWords: ["hello", "goodbye", "student"], patter
 assert.ok(L.validateNote({ hardWords: ["a", "a", "b"], pattern: "x", cause: "短" }));
 
 // Cloud-update detection: bumped version in a test copy is detected
-const bumped = { ...version, contentVersion: "2026.12.19-1" };
+const bumped = { ...version, contentVersion: "2026.12.20-1" };
 assert.ok(L.isNewer(bumped, version));
 assert.ok(!L.isNewer(version, version));
 assert.ok(!L.isNewer(version, bumped));
@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.27");
-assert.ok(sw.includes("shuo-yingyu-v1.2.27"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.28");
+assert.ok(sw.includes("shuo-yingyu-v1.2.28"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.18-37");
-  assert.ok(index.includes("?v=1.2.27") && sw.includes("?v=1.2.27"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-38");
+  assert.ok(index.includes("?v=1.2.28") && sw.includes("?v=1.2.28"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1600,3 +1600,27 @@ console.log("recall-background-timeout 1.2.26 regressions ok");
   assert.ok(app.includes("e.detail === 0"), "keyboard activation locks on time alone");
 }
 console.log("double-tap-guard 1.2.27 regressions ok");
+
+/* spell-tiles-sync-time 1.2.28: letter tiles strip non-letters, so a term
+   like don't / well-known could never be spelled right in the tile game
+   (built "dont" !== "don't") and was marked weak every time; grading now
+   compares letters only. And 上次同步 sliced the raw UTC ISO string,
+   showing a time 8 hours behind Beijing. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("lettersOnly(given) === lettersOnly(w.term)"),
+    "game grading compares letters only (tiles have no apostrophe/hyphen)");
+  assert.ok(!app.includes('L.normalize(given).replace(/ /g, "")'),
+    "old space-only comparison is gone");
+  assert.ok(app.includes("function formatSyncTime") &&
+            app.includes("esc(formatSyncTime(meta.lastSyncAt))"),
+    "last-sync time formatted for Asia/Shanghai, not raw UTC slice");
+  assert.ok(!app.includes('meta.lastSyncAt.replace("T"'),
+    "raw UTC slice display is gone");
+  const fmt = new Intl.DateTimeFormat("sv-SE",
+    { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit",
+      day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+  assert.equal(fmt.format(new Date("2026-12-18T16:05:00Z")), "2026-12-19 00:05",
+    "UTC 16:05 is Beijing 00:05 next day");
+}
+console.log("spell-tiles-sync-time 1.2.28 regressions ok");
