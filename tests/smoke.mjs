@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.34");
-assert.ok(sw.includes("shuo-yingyu-v1.2.34"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.35");
+assert.ok(sw.includes("shuo-yingyu-v1.2.35"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-44");
-  assert.ok(index.includes("?v=1.2.34") && sw.includes("?v=1.2.34"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-45");
+  assert.ok(index.includes("?v=1.2.35") && sw.includes("?v=1.2.35"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1757,3 +1757,46 @@ console.log("records-notes-masking 1.2.33 regressions ok");
     "content has prompts quoting their answer: " + quoting.length);
 }
 console.log("wrong-prompt-masking 1.2.34 regressions ok");
+
+/* account-switch-sync-hold 1.2.35: logging into a fresh account used to
+   silently upload the previous account's local progress into it (meta
+   reset + cloud-empty -> upload), and a backup imported while logged
+   in was uploaded over the cloud by the next auto-sync before the user
+   picked which copy to keep. foreignLocal/syncHold must turn any auto
+   upload/download into a conflict until the explicit buttons clear it. */
+{
+  const T = h => "2026-12-19T" + h + ":00:00Z";
+  // Foreign local progress + empty cloud: was "upload", must conflict.
+  assert.deepEqual(Sync.decideSync({ cloudHasState: false,
+    localHasProgress: true, localPending: true, foreignLocal: true }),
+    { action: "conflict", reason: "account-switch" });
+  // Foreign local + cloud progress that would download over it: conflict.
+  assert.equal(Sync.decideSync({ cloudHasState: true,
+    cloudUpdatedAt: T("12"), lastSyncedCloudUpdatedAt: T("10"),
+    localUpdatedAt: T("10"), localHasProgress: true,
+    foreignLocal: true }).action, "conflict");
+  // Import hold: cloud unchanged + pending was "upload", must conflict.
+  assert.deepEqual(Sync.decideSync({ cloudHasState: true,
+    cloudUpdatedAt: T("10"), lastSyncedCloudUpdatedAt: T("10"),
+    localUpdatedAt: T("12"), localHasProgress: true,
+    localPending: true, syncHold: true }),
+    { action: "conflict", reason: "sync-hold" });
+  // Identical copies stay in-sync even under a hold (nothing to protect).
+  assert.equal(Sync.decideSync({ cloudHasState: true,
+    cloudUpdatedAt: T("10"), localHasProgress: true, sameState: true,
+    foreignLocal: true }).action, "none");
+  // Guest progress (no foreign/hold) still claims an empty cloud.
+  assert.equal(Sync.decideSync({ cloudHasState: false,
+    localHasProgress: true }).action, "upload");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("meta.syncHold = true"),
+    "import while logged in sets the sync hold");
+  assert.ok(app.includes("meta.foreignLocal = true"),
+    "account switch with local progress sets foreignLocal");
+  assert.ok(app.includes("foreignLocal: !!meta.foreignLocal") &&
+    app.includes("syncHold: !!meta.syncHold"),
+    "auto-sync passes the holds to decideSync");
+  assert.ok(app.includes("云端还没有进度，本机进度先原样保留"),
+    "用云端 with empty cloud under a hold refuses instead of fake success");
+}
+console.log("account-switch-sync-hold 1.2.35 regressions ok");
