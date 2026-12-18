@@ -1240,7 +1240,7 @@ function renderQuiz() {
   if (!set) return flowShell(`<p>这一课的题目还没更新到，先完成这一步，题目好了会自动出现。</p>`, true);
   const done = S.quizDone[lesson.day];
   if (done && !s.retaking) {
-    return flowShell(`<p>这套题你已经答完了：<b>${done.score}/${done.total}</b>（${esc(done.date)}）${done.note ? " · " + esc(done.note) : ""}。
+    return flowShell(`<p>这套题你已经答完了：<b>${done.score}/${done.total}</b>${done.date ? "（" + esc(done.date) + "）" : ""}${done.note ? " · " + esc(done.note) : ""}。
       不用重答，错题已经记下来，之后会再练几次，不用担心。</p>
       <div class="row"><button data-act="quiz-review">看题目与讲解</button></div>
       ${s.reviewing ? set.questions.map(q => quizReviewLocked(q)
@@ -1624,7 +1624,7 @@ function renderRecords() {
     <h3>🔁 还没记住的词</h3>
     <table><tr><th>词</th><th>意思</th><th>再测</th></tr>${weakRows}</table>
     <details class="fold"><summary>📊 我的成绩</summary>
-    <p>${streak ? `连续学了 ${streak} 天 · ` : ""}一共学了 ${S.activityDates.length} 天 · 做题 ${S.stats.quizAttempts} 道对 ${S.stats.quizCorrect} 道 ·
+    <p>${streak ? `连续学了 ${streak} 天 · ` : ""}一共学了 ${S.activityDates.filter(d => d <= today).length} 天 · 做题 ${S.stats.quizAttempts} 道对 ${S.stats.quizCorrect} 道 ·
     游戏答对 ${S.stats.gameCorrect}/${S.stats.gameAttempts} 次</p>
     ${cats ? `<table><tr><th>类别</th><th>对/总</th><th>答对</th></tr>${cats}</table>` : "<p class='muted'>还没做过题，学完一课这里就有成绩了。</p>"}</details>
     <details class="fold"><summary>📖 学过的内容（${learnedLedger.length} 条）</summary>
