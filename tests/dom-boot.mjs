@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.42"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.43"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -565,5 +565,16 @@ assert.ok(run("dueItems().some(i => i.data.term === 'zebra')"),
 assert.ok(run("gamePool().map(w => w.term)").includes("zebra"),
   "learned ledger word joins game pool");
 run("CONTENT.ledger.pop(); delete S.lessonsProgress[99];");
+
+// Future activity dates (1.2.43): records total counts only days lived.
+run("S.activityDates = [IeltsLogic.todayStr(), '2999-01-01']; S.stats = " +
+    "{ quizAttempts: 0, quizCorrect: 0, gameAttempts: 0, gameCorrect: 0, byCategory: [] };" +
+    "navigate({ name: 'records' }, { tab: true })");
+assert.ok(html().includes("一共学了 1 天"), "records excludes future activity day");
+run("S.quizDone = { 1: { score: 5, total: 10, date: '' } };" +
+    "S.resume = { day: 1, stepIdx: 6, sub: {} };" +
+    "view = { name: 'flow', day: 1, stepIdx: 6 }; render()");
+assert.ok(html().includes("已经答完了") && !html().includes("（）"),
+  "blank quiz date shows no empty parentheses");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
