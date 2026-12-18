@@ -383,6 +383,7 @@ function migratePhonemeQueue() {
     r.sub.batchOffset = S.phonemeOffset;
     r.sub.idx = r.sub.idx % L.PHONEME_PER_DAY;
     r.sub.opts = null; r.sub.optsFor = null;
+    r.sub.percept = {}; r.sub.perceptWrong = false;
   }
   save(false);
 }
@@ -568,9 +569,9 @@ function completeStep() {
   if (key === "phoneme") {
     /* Advance the symbol queue past today's batch exactly once. */
     migratePhonemeQueue();
-    const subState = (S.resume && S.resume.sub) || {};
-    const batch = L.phonemeBatch(CONTENT.lessons,
-      subState.batchOffset != null ? subState.batchOffset : S.phonemeOffset);
+    /* Advance from the learned offset itself, never from a breakpoint
+       value that could sit ahead of it and skip unlearned symbols. */
+    const batch = L.phonemeBatch(CONTENT.lessons, S.phonemeOffset);
     S.phonemeOffset = Math.max(S.phonemeOffset || 0,
       batch.offset + batch.items.length);
   }
@@ -911,9 +912,16 @@ function reviewAnswer(given) {
 function renderPhoneme() {
   migratePhonemeQueue();
   const s = sub();
-  if (s.batchOffset == null || s.batchOffset < (S.phonemeOffset || 0)) {
+  /* The batch must start exactly at the learned offset. A breakpoint
+     ahead of it (imported/cloud state that disagrees with phonemeOffset)
+     used to skip the symbols in between forever; one behind it repeats
+     finished symbols. Either way restart the batch at the offset, and
+     clear the per-symbol answers so a previous batch's correct picks
+     cannot pre-pass this batch's little test. */
+  if (s.batchOffset !== (S.phonemeOffset || 0)) {
     s.batchOffset = S.phonemeOffset || 0; s.idx = 0; s.shadow = 0;
-    s.opts = null; s.percept = {}; save();
+    s.opts = null; s.optsFor = null; s.percept = {}; s.perceptWrong = false;
+    save();
   }
   s.idx = s.idx || 0; s.shadow = s.shadow || 0; s.percept = s.percept || {};
   const batch = L.phonemeBatch(CONTENT.lessons, s.batchOffset);
@@ -2122,7 +2130,7 @@ function act(name, b) {
     case "phoneme-shadow": {
       const batch = L.phonemeBatch(CONTENT.lessons, s.batchOffset);
       const p = batch.items[s.idx];
-      s.shadow = (s.shadow || 0) + 1;
+      s.shadow = Math.min(2, (s.shadow || 0) + 1);
       if (p) speak(p.example, true);
       save(); render(); } break;
     case "phoneme-next": s.idx++; s.shadow = 0; s.opts = null; s.optsFor = null;
