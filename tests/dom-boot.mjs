@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.44"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.45"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -599,5 +599,40 @@ assert.ok(html().includes("1/1") && !html().includes("5/1"),
   "quiz score clamped to surviving total");
 assert.deepEqual(run("[S.quizDone[1].score, S.quizDone[1].total]"), [1, 1],
   "stored quiz result never above total");
+
+// Stale step content (1.2.45): pattern/listening/reading breakpoints are
+// positional; a content update removing/reordering items mid-step used
+// to skip unanswered questions, credit unheard lines, and reveal the new
+// item's answer via carried tries/qWrong. A content fingerprint now
+// restarts just that step's micro-progress; matching content keeps it.
+run("view = { name: 'flow', day: 1, stepIdx: 3 };" +
+    "S.resume = { day: 1, stepIdx: 3, sub: { idx: 1, stage: 0, tries: 2," +
+    " contentKey: 'stale' } }; render();");
+assert.equal(run("S.resume.sub.idx"), 0, "stale pattern restarts at first pattern");
+assert.equal(run("S.resume.sub.tries"), 0, "stale pattern tries cleared");
+assert.ok(!html().includes("答案是："), "stale pattern does not reveal new answer");
+assert.ok(html().includes("句型 1/"), "stale pattern shows first pattern");
+run("S.resume.sub.idx = 1; S.resume.sub.tries = 1; render();");
+assert.equal(run("S.resume.sub.idx"), 1,
+  "matching content key keeps pattern progress");
+run("view = { name: 'flow', day: 1, stepIdx: 4 };" +
+    "S.resume = { day: 1, stepIdx: 4, sub: { phase: 1, qIdx: 2," +
+    " played: { 0: true, 1: true }, contentKey: 'stale' } }; render();");
+assert.equal(run("S.resume.sub.phase"), 0, "stale listening restarts at listen-only");
+assert.equal(run("S.resume.sub.qIdx"), 0, "stale listening questions restart");
+assert.deepEqual(run("S.resume.sub.played"), {},
+  "stale listening played ticks cleared");
+assert.ok(html().includes("只听不看字"), "stale listening back to first phase");
+run("S.resume.sub.phase = 5; render();");
+assert.equal(run("S.resume.sub.phase"), 3, "listening phase clamped to real phase");
+assert.ok(html().includes("听写一句") && !html().includes("undefined"),
+  "clamped listening phase renders dictation, not undefined");
+run("view = { name: 'flow', day: 1, stepIdx: 5 };" +
+    "S.resume = { day: 1, stepIdx: 5, sub: { seg: 99, qIdx: 1, qWrong: 2," +
+    " contentKey: 'stale' } }; render();");
+assert.equal(run("S.resume.sub.seg"), 0, "stale reading restarts at first segment");
+assert.equal(run("S.resume.sub.qWrong"), 0, "stale reading qWrong cleared");
+assert.ok(!html().includes("答案是 <b>"),
+  "stale reading does not reveal new question answer");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

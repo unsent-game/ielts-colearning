@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.44");
-assert.ok(sw.includes("shuo-yingyu-v1.2.44"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.45");
+assert.ok(sw.includes("shuo-yingyu-v1.2.45"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-54");
-  assert.ok(index.includes("?v=1.2.44") && sw.includes("?v=1.2.44"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-55");
+  assert.ok(index.includes("?v=1.2.45") && sw.includes("?v=1.2.45"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1976,3 +1976,40 @@ console.log("future-activity-dates 1.2.43 regressions ok");
     "quiz score never exceeds attempted total");
 }
 console.log("stale-quiz-ids 1.2.44 regressions ok");
+
+/* stale-step-content 1.2.45: pattern/listening/reading breakpoints are
+   positional (idx/qIdx/seg/phase, played/shadowed, tries/qWrong), so a
+   content update removing/reordering items mid-step skipped unanswered
+   questions, credited lines never heard, and revealed the new item's
+   answer via carried tries/qWrong; a corrupt listening phase 4-6 also
+   rendered "第 6/4 小步：undefined". Each step now fingerprints its own
+   lesson content in the breakpoint (sanitizeSub must keep the key, or
+   every load/sync would silently re-adopt changed content) and restarts
+   only that step's micro-progress on a mismatch. Functional coverage in
+   dom-boot. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("function guardStepContent(s, parts, reset)"),
+    "step content fingerprint guard exists");
+  assert.ok(app.includes("guardStepContent(s, lesson.patterns"),
+    "pattern step guarded");
+  assert.ok(app.includes("guardStepContent(s, li,"),
+    "listening step guarded");
+  assert.ok(app.includes("guardStepContent(s, rd,"),
+    "reading step guarded");
+  assert.ok(app.includes("s.phase = Math.min(3, s.phase || 0);"),
+    "listening phase clamped to four real phases");
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {},
+    stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0,
+      gameCorrect: 0, byCategory: [] }, quizDone: {}, notes: {},
+    activityDates: [], carryVocab: [], resume: null, seeded: false,
+    started: false, profile: Sync.defaultProfile(),
+    _meta: { updatedAt: null } };
+  const cleaned = Sync.sanitizeState({
+    resume: { day: 1, stepIdx: 4,
+      sub: { phase: 1, qIdx: 1, contentKey: "123:abc" } } }, defaults);
+  assert.equal(cleaned.resume.sub.contentKey, "123:abc",
+    "sanitize keeps breakpoint contentKey across load/sync/import");
+}
+console.log("stale-step-content 1.2.45 regressions ok");
