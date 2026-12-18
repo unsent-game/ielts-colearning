@@ -1327,13 +1327,25 @@ function renderGame() {
       s.opts = L.shuffle([w.term, ...L.shuffle(pool.filter(x => x.term !== w.term)).slice(0, 3).map(x => x.term)]);
       s.optsFor = s.pos; s.deadline = Date.now() + 15000; save();
     }
-    if (s.deadline && s.deadline < Date.now()) { s.deadline = Date.now() + 15000; save(); }
+    /* A deadline long past means the phone suspended the timer (call,
+       lock screen, app switch): restart the round instead of grading a
+       timeout the player never saw. A just-expired deadline is a real
+       timeout and the timer below fires immediately. */
+    if (L.recallDeadlineState(s.deadline, Date.now()) === "restart") {
+      s.deadline = Date.now() + 15000; save();
+    }
     const left = Math.max(0, Math.ceil((s.deadline - Date.now()) / 1000));
     inner += `<div class="term" style="font-size:26px">「${esc(w.meaning)}」</div>
       <p class="muted">还剩约 ${left} 秒，超时没关系，这个词会再出现。</p>` +
       s.opts.map(o => `<button class="opt" data-act="game-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
     clearTimeout(gameTimer);
-    gameTimer = setTimeout(() => { if (view.name === "flow" && STEPS[view.stepIdx][0] === "game" && !sub().feedback) gameAnswer(null); }, Math.max(0, s.deadline - Date.now()));
+    const deadlineAtArm = s.deadline;
+    gameTimer = setTimeout(() => {
+      if (view.name !== "flow" || STEPS[view.stepIdx][0] !== "game" || sub().feedback) return;
+      if (L.recallDeadlineState(deadlineAtArm, Date.now()) === "restart") {
+        sub().deadline = Date.now() + 15000; save(); render();
+      } else gameAnswer(null);
+    }, Math.max(0, s.deadline - Date.now()));
   } else {
     const letters = w.term.replace(/[^a-z]/gi, "").split("");
     if (!s.letters || s.lettersFor !== s.pos) {
@@ -2530,7 +2542,18 @@ async function boot() {
         navStack = []; historyDepth = 0; render(); restoreScroll(view);
       }
     });
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { clearTimeout(gameTimer); return; }
+      checkUpdate();
+      /* Coming back from a call / app switch mid-recall-round: the 15s
+         clock was not really running for the player, so restart it
+         instead of letting the suspended timer grade a timeout. */
+      if (view.name === "flow" && STEPS[view.stepIdx][0] === "game" &&
+          S.resume && S.resume.sub && S.resume.sub.mode === "recall" &&
+          !S.resume.sub.feedback && S.resume.sub.deadline) {
+        S.resume.sub.deadline = Date.now() + 15000; save(); render();
+      }
+    });
   } catch (e) {
     $app.innerHTML = `<div class="card"><h2>课本没打开 😕</h2>
       <p>第一次打开需要联网把课程下载下来，之后没网也能学。检查一下网络，再点下面重试。你的进度不会丢。</p>
