@@ -333,6 +333,17 @@ function shanghaiHour() {
     .format(new Date())) % 24; }
   catch (e) { return new Date().getHours(); }
 }
+/* lastSyncAt is stored as a UTC ISO string; slicing it raw showed a time
+   8 hours behind Beijing, so "上次同步" looked like it happened long ago. */
+function formatSyncTime(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return String(iso || "").replace("T", " ").slice(0, 16);
+  try { return new Intl.DateTimeFormat("sv-SE",
+    { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit",
+      day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+    .format(d); }
+  catch (e) { return String(iso).replace("T", " ").slice(0, 16); }
+}
 function greetingWord() {
   const h = shanghaiHour();
   return h >= 5 && h < 12 ? "早上好" : h >= 12 && h < 18 ? "下午好"
@@ -1368,8 +1379,11 @@ function gameAnswer(given) {
   clearTimeout(gameTimer);
   const pool = gamePool();
   const w = pool.find(x => x.term === s.currentTerm);
-  const ok = given !== null &&
-    L.normalize(given).replace(/ /g, "") === L.normalize(w.term).replace(/ /g, "");
+  /* Letter tiles strip non-letters (don't -> dont, well-known -> wellknown),
+     so grading must compare letters only or such words could never be
+     spelled right in the tile game and would be marked weak every time. */
+  const lettersOnly = v => L.normalize(v).replace(/[^a-z]/g, "");
+  const ok = given !== null && lettersOnly(given) === lettersOnly(w.term);
   S.stats.gameAttempts++; if (ok) { S.stats.gameCorrect++; s.done = (s.done || 0) + 1; }
   /* A correct game answer must not invent a "not learned yet" weak entry
      due tomorrow; only wrong answers create/revive one, stage reset. */
@@ -1657,7 +1671,7 @@ function renderAccount() {
     html += `<div class="profile-head">${avatarHtml(64)}<div>
       <b>${esc(profile().nickname || "未设置昵称")}</b>
       <div class="muted">账号邮箱（仅自己可见）：${esc(user.email)}</div>
-      <div class="muted">${meta.lastSyncAt ? "上次同步 " + esc(meta.lastSyncAt.replace("T", " ").slice(0, 16)) : "还没同步过"}${meta.pending ? " · 有改动待同步（联网后自动同步）" : ""}</div>
+      <div class="muted">${meta.lastSyncAt ? "上次同步 " + esc(formatSyncTime(meta.lastSyncAt)) : "还没同步过"}${meta.pending ? " · 有改动待同步（联网后自动同步）" : ""}</div>
       </div></div>
       ${syncConflict ? `<div class="feedback bad">⚠️ 本机和云端都有新进度，请选一份保留，另一份会被覆盖：
         <div class="row"><button data-act="sync-use-cloud">用云端进度</button>
