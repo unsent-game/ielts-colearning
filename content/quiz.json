@@ -128,7 +128,7 @@
     {
      "id": 9,
      "type": "listening",
-     "category": "发音",
+     "category": "听音选词",
      "prompt": "听音选词：点播放，听到的是哪个词？",
      "options": [
       "ship（船）",
@@ -137,22 +137,22 @@
      "audioText": "sheep",
      "answer": "sheep（羊）",
      "accept": [],
-     "explanation": "sheep /ʃiːp/ 元音拉长；ship /ʃɪp/ 短促。"
+     "explanation": "sheep 里的 ee 拉长读；ship 里的 i 短促。听的时候注意拉多长。"
     },
     {
      "id": 10,
      "type": "listening",
-     "category": "发音",
-     "prompt": "听音选音标：点播放，hello 的正确音标是？",
+     "category": "听音选词",
+     "prompt": "听音选意思：点播放，听到的话是什么意思？",
      "options": [
-      "/həˈləʊ/",
-      "/ˈheloʊ/",
-      "/həˈluː/"
+      "你好",
+      "再见",
+      "谢谢"
      ],
      "audioText": "hello",
-     "answer": "/həˈləʊ/",
+     "answer": "你好",
      "accept": [],
-     "explanation": "重音在第二音节，第一音节弱读 /ə/。"
+     "explanation": "hello = 你好。跟读时后面的 LO 读重一点，前面的 hel 轻轻带过。"
     }
    ]
   },
@@ -163,17 +163,17 @@
     {
      "id": 11,
      "type": "listening",
-     "category": "发音",
-     "prompt": "【到期重测】听音选音标：hello 的正确音标是？",
+     "category": "听音选词",
+     "prompt": "再练一次，听音选意思：点播放，听到的话是什么意思？",
      "options": [
-      "/həˈləʊ/",
-      "/ˈheloʊ/",
-      "/həˈluː/"
+      "早上好",
+      "你好",
+      "晚安"
      ],
      "audioText": "hello",
-     "answer": "/həˈləʊ/",
+     "answer": "你好",
      "accept": [],
-     "explanation": "重音在第二音节，第一音节弱读 /ə/；美音 /həˈloʊ/ 也对，课上教英音。"
+     "explanation": "hello = 你好。跟着读一遍：后面的 LO 读重一点，前面的 hel 轻轻带过。"
     },
     {
      "id": 12,
@@ -252,7 +252,7 @@
     {
      "id": 17,
      "type": "listening",
-     "category": "发音",
+     "category": "听音选词",
      "prompt": "听音选词：听到的是哪个？",
      "options": [
       "ship（船）",
@@ -261,37 +261,37 @@
      "audioText": "sheep",
      "answer": "sheep（羊）",
      "accept": [],
-     "explanation": "sheep 拉长，ship 短促。"
+     "explanation": "sheep 里的 ee 拉长，ship 里的 i 短促。"
     },
     {
      "id": 18,
      "type": "listening",
-     "category": "发音",
-     "prompt": "听音选音标：day 的双元音是？",
+     "category": "听音选词",
+     "prompt": "听音选词：点播放，听到的是哪个词？",
      "options": [
-      "/eɪ/",
-      "/aɪ/",
-      "/ɔɪ/"
+      "day（天）",
+      "my（我的）",
+      "boy（男孩）"
      ],
      "audioText": "day",
-     "answer": "/eɪ/",
+     "answer": "day（天）",
      "accept": [],
-     "explanation": "day /deɪ/，从 /e/ 滑向 /ɪ/。"
+     "explanation": "day = 天。ay 的声音嘴巴由半张滑到微合，跟着读一遍。"
     },
     {
      "id": 19,
      "type": "choice",
-     "category": "发音",
-     "prompt": "my /maɪ/ 读的时候口型怎么变？",
+     "category": "听音选词",
+     "prompt": "听音选意思：点播放，听到的是什么意思？",
      "options": [
-      "嘴由大张到微合",
-      "嘴唇一直收圆",
-      "舌尖抵牙齿"
+      "我的",
+      "你的",
+      "他的"
      ],
-     "audioText": "",
-     "answer": "嘴由大张到微合",
+     "audioText": "my",
+     "answer": "我的",
      "accept": [],
-     "explanation": "my /maɪ/ 从 /a/ 滑向 /ɪ/。"
+     "explanation": "my = 我的。读的时候嘴由大张到微合，跟着读一遍。"
     },
     {
      "id": 20,
@@ -463,17 +463,17 @@
     {
      "id": 31,
      "type": "listening",
-     "category": "发音",
-     "prompt": "【到期重测】听音选音标：hello 的正确音标是？（重音在第几音节）",
+     "category": "听音选词",
+     "prompt": "再练一次，听音选意思：点播放，听到的话是什么意思？",
      "options": [
-      "/həˈləʊ/",
-      "/ˈheloʊ/",
-      "/həˈluː/"
+      "你好",
+      "再见",
+      "对不起"
      ],
      "audioText": "hello",
-     "answer": "/həˈləʊ/",
+     "answer": "你好",
      "accept": [],
-     "explanation": "重音在第二音节，第一音节弱读 /ə/；美音 /həˈloʊ/ 也对，课上教英音。"
+     "explanation": "hello = 你好。跟着读一遍：后面的 LO 读重一点，前面的 hel 轻轻带过。"
     },
     {
      "id": 32,
@@ -518,7 +518,7 @@
      "audioText": "",
      "answer": "父亲",
      "accept": [],
-     "explanation": "father = 父亲，th 读 /ð/。"
+     "explanation": "father = 父亲，th 把舌尖放牙齿边读。"
     },
     {
      "id": 35,
@@ -549,13 +549,13 @@
      "audioText": "five",
      "answer": "five（五）",
      "accept": [],
-     "explanation": "听到 five，五。注意 v 咬下唇。"
+     "explanation": "听到 five，五。注意 v 是上齿轻咬下唇。"
     },
     {
      "id": 37,
      "type": "choice",
-     "category": "发音",
-     "prompt": "three 的第一个音 /θ/ 怎么发？",
+     "category": "怎么读",
+     "prompt": "three 开头的 th 怎么读？",
      "options": [
       "舌尖轻触上齿边缘送气",
       "嘴唇收圆",
@@ -564,22 +564,22 @@
      "audioText": "",
      "answer": "舌尖轻触上齿边缘送气",
      "accept": [],
-     "explanation": "/θ/ 舌尖放牙齿边送气，别读成 s。"
+     "explanation": "th 舌尖放牙齿边送气，别读成 s。跟着 three 读一遍。"
     },
     {
      "id": 38,
      "type": "choice",
-     "category": "发音",
-     "prompt": "this 的 th 读哪个音？",
+     "category": "听音选词",
+     "prompt": "听音选意思：点播放，听到的是什么意思？",
      "options": [
-      "/θ/",
-      "/ð/",
-      "/z/"
+      "这个",
+      "那个",
+      "这些"
      ],
-     "audioText": "",
-     "answer": "/ð/",
+     "audioText": "this",
+     "answer": "这个",
      "accept": [],
-     "explanation": "this 的 th 是浊音 /ð/，舌尖轻触上齿、声带振动。"
+     "explanation": "this = 这个。th 舌尖放牙齿边、喉咙轻轻震，跟着读一遍。"
     },
     {
      "id": 39,
@@ -729,17 +729,17 @@
     {
      "id": 49,
      "type": "listening",
-     "category": "发音",
-     "prompt": "听音选音标：day 的双元音是？（Day2错题重测）",
+     "category": "听音选词",
+     "prompt": "再练一次，听音选词：点播放，听到的是哪个词？",
      "options": [
-      "/eɪ/",
-      "/aɪ/",
-      "/ɔɪ/"
+      "my（我的）",
+      "day（天）",
+      "boy（男孩）"
      ],
      "audioText": "day",
-     "answer": "/eɪ/",
+     "answer": "day（天）",
      "accept": [],
-     "explanation": "day /deɪ/，双元音 /eɪ/，从 e 滑向 ɪ。"
+     "explanation": "day = 天。ay 的声音嘴巴由半张滑到微合，跟着读一遍。"
     },
     {
      "id": 50,

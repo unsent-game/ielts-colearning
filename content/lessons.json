@@ -6,13 +6,14 @@
   {
    "day": 1,
    "date": "2026-12-17",
-   "title": "第 1 天：12 个基础发音 + 打招呼与自我介绍",
+   "title": "第 1 天：打招呼的话 + 自我介绍",
    "goal": "今天学会：打招呼，说「我是……」",
    "phonemes": [
     {
      "symbol": "/iː/",
      "example": "sheep",
      "meaning": "羊",
+     "letters": "ee",
      "guide": "嘴角向两边拉像微笑，舌尖抵下齿，舌面抬高，拉长读。",
      "confusable": "ship /ʃɪp/ 短促"
     },
@@ -20,6 +21,7 @@
      "symbol": "/ɪ/",
      "example": "ship",
      "meaning": "船",
+     "letters": "i",
      "guide": "嘴微张放松，舌面稍低，短促轻读，不拉长。",
      "confusable": "sheep /ʃiːp/ 拉长"
     },
@@ -27,6 +29,7 @@
      "symbol": "/e/",
      "example": "bed",
      "meaning": "床",
+     "letters": "e",
      "guide": "嘴半张，舌尖抵下齿，短促，近似中文「哎」但更短。",
      "confusable": "bad /bæd/ 嘴张更大"
     },
@@ -34,6 +37,7 @@
      "symbol": "/æ/",
      "example": "cat",
      "meaning": "猫",
+     "letters": "a",
      "guide": "嘴张大，嘴角向两边拉，舌位低而前，介于「啊」和「哎」之间。",
      "confusable": "bed /bed/ 嘴半张"
     },
@@ -41,6 +45,7 @@
      "symbol": "/ɑː/",
      "example": "car",
      "meaning": "汽车",
+     "letters": "ar",
      "guide": "嘴张大，舌身后缩下沉，喉咙深处拉长。",
      "confusable": ""
     },
@@ -48,6 +53,7 @@
      "symbol": "/ɒ/",
      "example": "hot",
      "meaning": "热的",
+     "letters": "o",
      "guide": "嘴张圆，舌身后缩，短促，喉咙发。",
      "confusable": ""
     },
@@ -55,6 +61,7 @@
      "symbol": "/ɔː/",
      "example": "door",
      "meaning": "门",
+     "letters": "oor",
      "guide": "嘴唇收圆向前突出，舌身后缩，拉长。",
      "confusable": ""
     },
@@ -62,6 +69,7 @@
      "symbol": "/ʊ/",
      "example": "book",
      "meaning": "书",
+     "letters": "oo",
      "guide": "嘴唇微圆，放松短促，舌身后部抬起。",
      "confusable": "food /fuːd/ 拉长收圆"
     },
@@ -69,6 +77,7 @@
      "symbol": "/uː/",
      "example": "food",
      "meaning": "食物",
+     "letters": "oo",
      "guide": "嘴唇收小收圆向前突出，拉长。",
      "confusable": "book /bʊk/ 短促放松"
     },
@@ -76,6 +85,7 @@
      "symbol": "/ʌ/",
      "example": "cup",
      "meaning": "杯子",
+     "letters": "u",
      "guide": "嘴半张，舌身中部抬起，短促有力，近似轻读的「啊」。",
      "confusable": ""
     },
@@ -83,6 +93,7 @@
      "symbol": "/ɜː/",
      "example": "bird",
      "meaning": "鸟",
+     "letters": "ir",
      "guide": "嘴微张，舌身中部抬起，拉长，不卷舌（和中文「耳」不同）。",
      "confusable": ""
     },
@@ -90,6 +101,7 @@
      "symbol": "/ə/",
      "example": "about",
      "meaning": "关于",
+     "letters": "a",
      "guide": "最放松的弱读元音，嘴微张轻轻带过；hello 第一音节就是它。",
      "confusable": ""
     }
@@ -391,13 +403,14 @@
   {
    "day": 2,
    "date": "2026-12-18",
-   "title": "第 2 天：复习 + 8 个双元音 + 数字 0–10",
+   "title": "第 2 天：复习 + 数字 0–10",
    "goal": "今天学会：数 0 到 10，说「这是……、那是……」",
    "phonemes": [
     {
      "symbol": "/eɪ/",
      "example": "day",
      "meaning": "天",
+     "letters": "ay",
      "guide": "从 /e/ 滑向 /ɪ/，口型由半张到微合，前重后轻。例词 name、cake。",
      "confusable": ""
     },
@@ -405,6 +418,7 @@
      "symbol": "/aɪ/",
      "example": "my",
      "meaning": "我的",
+     "letters": "y",
      "guide": "从 /a/ 滑向 /ɪ/，嘴由大张到微合。例词 time、five。",
      "confusable": ""
     },
@@ -412,6 +426,7 @@
      "symbol": "/ɔɪ/",
      "example": "boy",
      "meaning": "男孩",
+     "letters": "oy",
      "guide": "从 /ɔ/ 滑向 /ɪ/，嘴唇由圆到扁。例词 coin、join。",
      "confusable": ""
     },
@@ -419,6 +434,7 @@
      "symbol": "/əʊ/",
      "example": "go",
      "meaning": "去",
+     "letters": "o",
      "guide": "从 /ə/ 滑向 /ʊ/，嘴唇逐渐收圆。例词 home、phone。",
      "confusable": ""
     },
@@ -426,6 +442,7 @@
      "symbol": "/aʊ/",
      "example": "now",
      "meaning": "现在",
+     "letters": "ow",
      "guide": "从 /a/ 滑向 /ʊ/，嘴由大张到收圆。例词 house、how。",
      "confusable": ""
     },
@@ -433,6 +450,7 @@
      "symbol": "/ɪə/",
      "example": "here",
      "meaning": "这里",
+     "letters": "ere",
      "guide": "从 /ɪ/ 滑向 /ə/，放松滑过。例词 ear、near。",
      "confusable": "hair /heə/ 起点是 /e/"
     },
@@ -440,6 +458,7 @@
      "symbol": "/eə/",
      "example": "hair",
      "meaning": "头发",
+     "letters": "air",
      "guide": "从 /e/ 滑向 /ə/，嘴半张放松。例词 chair、care。",
      "confusable": "here /hɪə/ 起点是 /ɪ/"
     },
@@ -447,6 +466,7 @@
      "symbol": "/ʊə/",
      "example": "tour",
      "meaning": "旅行",
+     "letters": "our",
      "guide": "从 /ʊ/ 滑向 /ə/，嘴唇由圆到放松。例词 sure、poor。",
      "confusable": ""
     }
@@ -788,13 +808,14 @@
   {
    "day": 3,
    "date": "2026-12-19",
-   "title": "第 3 天：12 个辅音（上）+ 介绍家人",
+   "title": "第 3 天：介绍家人",
    "goal": "今天学会：介绍家人，说「这是我妈妈」",
    "phonemes": [
     {
      "symbol": "/p/",
      "example": "pen",
      "meaning": "笔",
+     "letters": "p",
      "guide": "清音：双唇紧闭，憋气后爆破送气，手放嘴前能感到气流。例词 cup、happy。",
      "confusable": "b 浊音震声带"
     },
@@ -802,6 +823,7 @@
      "symbol": "/b/",
      "example": "book",
      "meaning": "书",
+     "letters": "b",
      "guide": "浊音：双唇紧闭爆破，声带振动，不送气。例词 baby、job。",
      "confusable": "p 清音送气"
     },
@@ -809,6 +831,7 @@
      "symbol": "/t/",
      "example": "tea",
      "meaning": "茶",
+     "letters": "t",
      "guide": "清音：舌尖抵上齿龈，爆破送气。例词 cat、water。",
      "confusable": "d 浊音震声带"
     },
@@ -816,6 +839,7 @@
      "symbol": "/d/",
      "example": "dog",
      "meaning": "狗",
+     "letters": "d",
      "guide": "浊音：舌尖抵上齿龈爆破，声带振动。例词 day、red。",
      "confusable": "t 清音送气"
     },
@@ -823,6 +847,7 @@
      "symbol": "/k/",
      "example": "cat",
      "meaning": "猫",
+     "letters": "c",
      "guide": "清音：舌根抵软腭，爆破送气。例词 book、school。",
      "confusable": "g 浊音震声带"
     },
@@ -830,6 +855,7 @@
      "symbol": "/g/",
      "example": "go",
      "meaning": "去",
+     "letters": "g",
      "guide": "浊音：舌根抵软腭爆破，声带振动。例词 big、egg。",
      "confusable": "k 清音送气"
     },
@@ -837,6 +863,7 @@
      "symbol": "/f/",
      "example": "fish",
      "meaning": "鱼",
+     "letters": "f",
      "guide": "清音：上齿轻咬下唇，气流摩擦而出。例词 life、coffee。",
      "confusable": "v 浊音震声带"
     },
@@ -844,6 +871,7 @@
      "symbol": "/v/",
      "example": "very",
      "meaning": "很",
+     "letters": "v",
      "guide": "浊音：上齿轻咬下唇摩擦，声带振动。别读成 w。例词 love、five。",
      "confusable": "w 双唇收圆"
     },
@@ -851,6 +879,7 @@
      "symbol": "/θ/",
      "example": "think",
      "meaning": "想",
+     "letters": "th",
      "guide": "清音：舌尖轻触上齿边缘，气流从缝隙出，别读成 s。例词 three、mouth。",
      "confusable": "s 舌尖近齿龈"
     },
@@ -858,6 +887,7 @@
      "symbol": "/ð/",
      "example": "this",
      "meaning": "这个",
+     "letters": "th",
      "guide": "浊音：舌尖轻触上齿，声带振动，别读成 z 或 d。例词 mother、the。",
      "confusable": "z 嗡嗡声"
     },
@@ -865,6 +895,7 @@
      "symbol": "/s/",
      "example": "see",
      "meaning": "看见",
+     "letters": "s",
      "guide": "清音：舌尖近上齿龈，气流摩擦，嘶嘶声。例词 bus、class。",
      "confusable": "θ 舌尖放牙齿边"
     },
@@ -872,6 +903,7 @@
      "symbol": "/z/",
      "example": "zoo",
      "meaning": "动物园",
+     "letters": "z",
      "guide": "浊音：同 s 位置，声带振动，嗡嗡声。例词 please、nose。",
      "confusable": "s 清音不震"
     }
@@ -1164,32 +1196,32 @@
   },
   {
    "id": 4,
-   "title": "44 音素发音课 · 第一批：12 个单元音",
-   "stage": "发音 · A1 第一周",
-   "note": "音标地基第一批。每个音有例词、口型要领，点播放跟读；发音页还有可点的音标图。",
+   "title": "声音符号小课 · 第一批：sheep、cat 这类词里的声音",
+   "stage": "声音符号 · A1 第一周",
+   "note": "一个符号对应一个声音、对应一个词里的字母。每天只学 3 个，点播放跟读，不用一次学完。",
    "freeNote": "空间内原创讲解 · 参考 BBC/British Council 发音教学顺序",
    "content": "## 怎么学这一批\n元音是声音的「芯」，英语词听不清、说不准，多半是元音没分开。每个音先听例词，再看口型要领，慢速跟读 5 遍，最后闭眼自己读一遍。长元音带 ː，要拉长；短元音短促轻读。\n## 12 个单元音\nsee /siː/ | 看见 | 长元音：嘴角向两边拉像微笑，舌尖抵下齿，拉长读。例词 sheep 羊、tea 茶\nsit /sɪt/ | 坐 | 短元音：嘴微张、放松，短促轻读，别拉长。例词 ship 船、big 大\nbed /bed/ | 床 | 嘴半张，舌尖抵下齿，短促，近似中文「哎」但更短。例词 ten 十、pen 笔\ncat /kæt/ | 猫 | 嘴张大，舌尖抵下齿，嘴角向两边，介于「啊」和「哎」之间。例词 bad 坏、map 地图\ncar /kɑː/ | 汽车 | 长元音：嘴张大，舌身后缩下沉，从喉咙深处拉长。例词 father 父亲、park 公园\nhot /hɒt/ | 热 | 嘴张圆，短促，从喉咙发，近似短短的「奥」。例词 dog 狗、box 盒子\ndoor /dɔː/ | 门 | 长元音：嘴唇收圆向前突出，拉长读。例词 four 四、law 法律\nbook /bʊk/ | 书 | 短元音：嘴唇微圆，放松短促，近似轻读的「乌」。例词 good 好、put 放\nfood /fuːd/ | 食物 | 长元音：嘴唇收小收圆向前突出，拉长读。例词 blue 蓝、too 也\ncup /kʌp/ | 杯子 | 嘴半张，舌身中部抬起，短促有力，近似「啊」的短版。例词 love 爱、bus 公交\nbird /bɜːd/ | 鸟 | 长元音：嘴微张，舌身中部抬起，拉长，近似「饿」拉长不卷舌。例词 word 词、learn 学\nabout /əˈbaʊt/ | 关于 | 弱读元音 ə：最放松的音，轻轻带过，中文「呃」的轻声版。例词 teacher 老师、sofa 沙发\n## 最容易混的三对\nEN: sheep, ship. Sheep is long, ship is short.\n中文：sheep /ʃiːp/ 羊，元音拉长；ship /ʃɪp/ 船，元音短促。听的时候先抓长短。\nEN: bad, bed. A bad bed.\n中文：bad /bæd/ 坏，嘴张大；bed /bed/ 床，嘴半张。\nEN: full, fool.\n中文：full /fʊl/ 满的，短；fool /fuːl/ 傻瓜，长。\n## 小练习（先做再看答案）\n- 1. 听读这三个词，哪个元音最长：sit / see / set？\n- 2. cat 和 cut，哪个嘴张得更大？\n- 3. about 的第一个音是什么？为什么读得很轻？\n## 答案\n- 1. see，/iː/ 是长元音。\n- 2. cat，/æ/ 嘴张大；cut 是 /ʌ/，嘴半张。\n- 3. /ə/ 弱读元音，因为重音在第二个音节，非重读音节弱读。"
   },
   {
    "id": 5,
-   "title": "44 音素发音课 · 第二批：8 个双元音",
-   "stage": "发音 · A1 第一周",
-   "note": "双元音是两个元音滑着读。每个音有例词和滑动方向，点播放跟读。",
+   "title": "声音符号小课 · 第二批：day、my 这类词里的声音",
+   "stage": "声音符号 · A1 第一周",
+   "note": "这类声音是嘴巴一边变一边滑过去读。每天只学 3 个，点播放跟读。",
    "freeNote": "空间内原创讲解 · 参考 BBC/British Council 发音教学顺序",
    "content": "## 怎么学这一批\n双元音不是两个音分开读，而是从第一个音滑到第二个音，口型跟着变，前重后轻、滑过去。读的时候慢速先把滑动做出来，再加速连起来。\n## 8 个双元音\nday /deɪ/ | 天 | 从 e 滑向 ɪ，口型由半张到微合。例词 name 名字、cake 蛋糕\nmy /maɪ/ | 我的 | 从 a 滑向 ɪ，嘴由大张到微合。例词 time 时间、five 五\nboy /bɔɪ/ | 男孩 | 从 ɔ 滑向 ɪ，嘴唇由圆到扁。例词 coin 硬币、join 加入\ngo /ɡəʊ/ | 去 | 从 ə 滑向 ʊ，嘴唇逐渐收圆。例词 home 家、phone 电话\nnow /naʊ/ | 现在 | 从 a 滑向 ʊ，嘴由大张到收圆。例词 house 房子、how 怎样\nhere /hɪə/ | 这里 | 从 ɪ 滑向 ə，放松滑过。例词 ear 耳朵、near 近\nhair /heə/ | 头发 | 从 e 滑向 ə，嘴半张放松。例词 chair 椅子、care 关心\ntour /tʊə/ | 旅行 | 从 ʊ 滑向 ə，嘴唇由圆到放松。例词 sure 当然、poor 穷\n## 连起来读\nEN: My name is Tom. I go home now.\n中文：我叫 Tom。我现在回家。注意 my、name、go、home、now 里的滑动。\nEN: Five boys play here every day.\n中文：五个男孩每天在这里玩。\n## 小练习（先做再看答案）\n- 1. name、time、boy 三个词，哪个的双元音不一样？\n- 2. go 和 now，读的时候嘴唇最后都变成什么样？\n- 3. here 和 hair，差别在滑动的起点还是终点？\n## 答案\n- 1. boy 是 /ɔɪ/；name 是 /eɪ/，time 是 /aɪ/，三个其实都不同——双元音要逐个认。\n- 2. 都收圆，因为都滑向 /ʊ/。\n- 3. 起点：here 从 /ɪ/ 出发，hair 从 /e/ 出发，终点都是 /ə/。"
   },
   {
    "id": 6,
-   "title": "44 音素发音课 · 第三批：24 个辅音",
-   "stage": "发音 · A1 第一周",
-   "note": "辅音成对学：清音不震声带、浊音震。含中国人最容易错的 θ/ð、v/w、ŋ。",
+   "title": "声音符号小课 · 第三批：pen、think 这类词开头的声音",
+   "stage": "声音符号 · A1 第一周",
+   "note": "成对学：口型一样，一个送气、一个喉咙轻轻震。含中国人最容易错的 th、v。",
    "freeNote": "空间内原创讲解 · 参考 BBC/British Council 发音教学顺序",
    "content": "## 怎么学这一批\n辅音大多成对：口型一样，一个清音（声带不震，送气）、一个浊音（声带震）。手摸喉咙读，震的就是浊音。先学爆破音和摩擦音，再学鼻音和半元音。\n## 爆破音（先堵住，再爆开）\npen /pen/ | 笔 | p 清音：双唇紧闭，憋气后爆破送气，手放嘴前能感到气流。例词 cup 杯子、happy 快乐\nbook /bʊk/ | 书 | b 浊音：双唇紧闭爆破，声带振动，不送气。例词 baby 宝宝、job 工作\ntea /tiː/ | 茶 | t 清音：舌尖抵上齿龈，爆破送气。例词 cat 猫、water 水\ndog /dɒɡ/ | 狗 | d 浊音：舌尖抵上齿龈爆破，声带振动。例词 day 天、red 红\ncat /kæt/ | 猫 | k 清音：舌根抵软腭，爆破送气。例词 book 书、school 学校\ngo /ɡəʊ/ | 去 | g 浊音：舌根抵软腭爆破，声带振动。例词 big 大、egg 鸡蛋\n## 摩擦音（气流挤过去）\nfish /fɪʃ/ | 鱼 | f 清音：上齿轻咬下唇，气流摩擦而出。例词 life 生活、coffee 咖啡\nvery /ˈveri/ | 很 | v 浊音：上齿轻咬下唇摩擦，声带振动，喉咙发麻。别读成 w。例词 love 爱、five 五\nthink /θɪŋk/ | 想 | θ 清音：舌尖轻触上齿边缘，气流从缝隙出，别读成 s。例词 three 三、mouth 嘴\nthis /ðɪs/ | 这个 | ð 浊音：舌尖轻触上齿，声带振动，别读成 z 或 d。例词 mother 母亲、the 这\nsee /siː/ | 看见 | s 清音：舌尖近上齿龈，气流摩擦，嘶嘶声。例词 bus 公交、class 班级\nzoo /zuː/ | 动物园 | z 浊音：同 s 位置，声带振动，嗡嗡声。例词 please 请、nose 鼻子\nshe /ʃiː/ | 她 | ʃ 清音：嘴唇微圆突出，舌身抬起摩擦，近似「嘘」但更靠后。例词 fish 鱼、ship 船\nmeasure /ˈmeʒə/ | 测量 | ʒ 浊音：同 ʃ 位置，声带振动。例词 vision 视力、usual 通常\nhello /həˈləʊ/ | 你好 | h 清音：喉咙送气，像轻轻哈气。例词 house 房子、he 他\n## 破擦音（先堵后摩擦）\nchair /tʃeə/ | 椅子 | tʃ 清音：舌尖抵上齿龈后部，先堵后摩擦放出。例词 teacher 老师、watch 手表\njob /dʒɒb/ | 工作 | dʒ 浊音：同 tʃ 位置，声带振动。例词 juice 果汁、age 年龄\n## 鼻音与半元音\nmy /maɪ/ | 我的 | m：双唇紧闭，气流从鼻子出。例词 name 名字、home 家\nno /nəʊ/ | 不 | n：舌尖抵上齿龈，气流从鼻子出。例词 ten 十、name 名字\nsing /sɪŋ/ | 唱 | ŋ：舌根抵软腭，气流从鼻子出，嘴巴张开别加 g。例词 king 国王、morning 早晨\nlove /lʌv/ | 爱 | l：舌尖抵上齿龈，气流从舌两侧出；词尾 l 舌尖不放下。例词 hello 你好、milk 牛奶\nred /red/ | 红 | r：舌尖上卷不碰上颚，嘴唇微圆，英音词尾 r 常不发音。例词 sorry 对不起、very 很\nwe /wiː/ | 我们 | w：双唇收小收圆，快速滑向元音。例词 water 水、window 窗户\nyes /jes/ | 是 | j：舌身前部抬起，快速滑向元音，近似「衣」的开头。例词 you 你、year 年\n## 中国人最容易错的四组\nEN: think, this. Three, the.\n中文：θ 和 ð 都要把舌尖放到牙齿边，think 不是 sink，this 不是 zis。\nEN: very, west. Five, wife.\n中文：v 是上齿咬下唇，w 是双唇收圆，very 不是 wery。\nEN: sing a song in the morning.\n中文：ŋ 词尾不要加 g，sing 不是 sing-g。\nEN: right, light. Read, lead.\n中文：r 舌尖上卷不碰上颚，l 舌尖抵齿龈，别混。\n## 小练习（先做再看答案）\n- 1. pen 和 book，哪一个的开头音震声带？\n- 2. think 的第一个音读成 s 会变成什么词？\n- 3. morning 结尾的音是什么？读的时候能不能加 g？\n## 答案\n- 1. book 的 b 是浊音，震；pen 的 p 是清音，不震。\n- 2. sink（下沉），意思完全变了。\n- 3. /ŋ/ 鼻音，不能加 g。"
   },
   {
    "id": 7,
    "title": "字母与拼读：26 个字母怎么读、怎么拼",
-   "stage": "发音 · A1 第一课",
+   "stage": "声音符号 · A1 第一课",
    "note": "字母名、字母音、拼读规则入门。学完能拼读 cat、bed 这类简单词。",
    "freeNote": "空间内原创讲解",
    "content": "## 字母名和字母音是两回事\n字母 A 的名字读 /eɪ/，但在 cat 里它发 /æ/。拼读靠的是字母音，不是字母名。先把 26 个字母名读顺，再学常见字母音。\n## 26 个字母（名字读音）\nA /eɪ/ | B /biː/ | C /siː/ | D /diː/ | E /iː/ | F /ef/ | G /dʒiː/\nH /eɪtʃ/ | I /aɪ/ | J /dʒeɪ/ | K /keɪ/ | L /el/ | M /em/ | N /en/\nO /əʊ/ | P /piː/ | Q /kjuː/ | R /ɑː/ | S /es/ | T /tiː/ | U /juː/\nV /viː/ | W /ˈdʌbljuː/ | X /eks/ | Y /waɪ/ | Z /zed/（英音）或 /ziː/（美音）\nEN: A, B, C, D, E, F, G. H, I, J, K, L, M, N. O, P, Q, R, S, T. U, V, W, X, Y, Z.\n中文：跟着慢速读一遍，再正常速读一遍，读到不用想。\n## 五个元音字母的短音（拼读地基）\na 在 cat 里发 /æ/ | e 在 bed 里发 /e/ | i 在 sit 里发 /ɪ/ | o 在 hot 里发 /ɒ/ | u 在 cup 里发 /ʌ/\n## 拼读三步：辅音 + 元音 + 辅音\ncat /kæt/ | 猫 | c 发 /k/，a 发 /æ/，t 发 /t/，连起来 k-æ-t\nbed /bed/ | 床 | b-e-d，元音 /e/ 短促\nsit /sɪt/ | 坐 | s-i-t，元音 /ɪ/ 放松\nhot /hɒt/ | 热 | h-o-t，元音 /ɒ/ 嘴张圆\ncup /kʌp/ | 杯子 | c-u-p，元音 /ʌ/ 短促有力\nEN: cat, bed, sit, hot, cup. A cat on a bed.\n中文：五个词轮流读，重点是中间的元音别混。\n## 常见字母组合\nsh 发 /ʃ/ | ship 船、fish 鱼\nch 发 /tʃ/ | chair 椅子、teacher 老师\nth 发 /θ/ 或 /ð/ | think 想、this 这个\nee 发 /iː/ | see 看见、three 三\nea 常发 /iː/ | tea 茶、read 读\noo 发 /uː/ 或 /ʊ/ | food 食物、book 书\n## 小练习（先做再看答案）\n- 1. 拼读：m-a-p、p-e-n、b-i-g、d-o-g、s-u-n，分别是什么词？\n- 2. fish 里的 sh 发什么音？\n- 3. 字母 H 的名字怎么读？\n## 答案\n- 1. map 地图、pen 笔、big 大、dog 狗、sun 太阳。\n- 2. /ʃ/。\n- 3. /eɪtʃ/。"
@@ -1206,7 +1238,7 @@
    "id": 9,
    "title": "数字与时间：数数、报时、星期月份",
    "stage": "词汇 · A1",
-   "note": "0–100 数字、几点钟、星期和月份，全部带音标，点播放跟读。",
+   "note": "0–100 数字、几点钟、星期和月份，每个词都能点播放跟读。",
    "freeNote": "空间内原创词表",
    "content": "## 数字 0–20\nzero /ˈzɪərəʊ/ | 零 | one /wʌn/ 一 · two /tuː/ 二 · three /θriː/ 三\nfour /fɔː/ | 四 | five /faɪv/ 五 · six /sɪks/ 六 · seven /ˈsevn/ 七\neight /eɪt/ | 八 | nine /naɪn/ 九 · ten /ten/ 十\neleven /ɪˈlevn/ | 十一 | twelve /twelv/ 十二 · thirteen /ˌθɜːˈtiːn/ 十三\nfourteen /ˌfɔːˈtiːn/ | 十四 | fifteen /ˌfɪfˈtiːn/ 十五 · sixteen /ˌsɪksˈtiːn/ 十六\nseventeen /ˌsevnˈtiːn/ | 十七 | eighteen /ˌeɪˈtiːn/ 十八 · nineteen /ˌnaɪnˈtiːn/ 十九 · twenty /ˈtwenti/ 二十\n## 整十与大数\nthirty /ˈθɜːti/ | 三十 | forty /ˈfɔːti/ 四十（注意没有 u）· fifty /ˈfɪfti/ 五十\nsixty /ˈsɪksti/ | 六十 | seventy /ˈsevnti/ 七十 · eighty /ˈeɪti/ 八十 · ninety /ˈnaɪnti/ 九十\none hundred /wʌn ˈhʌndrəd/ | 一百 | 二十五读 twenty-five，九十九读 ninety-nine\nEN: One, two, three, four, five. Six, seven, eight, nine, ten.\n中文：先顺着数，再倒着数，数到不用想。\n## 注意 thirteen 和 thirty\nEN: thirteen, thirty. Fifteen, fifty.\n中文：-teen 结尾重音在后面、元音拉长；-ty 结尾重音在前面。听数字先抓重音位置。\n## 报时\nEN: What time is it? It is seven o'clock.\n中文：几点了？七点整。o'clock 只用于整点。\nEN: It is half past seven. It is a quarter past seven.\n中文：七点半。七点一刻（7:15）。\nEN: It is a quarter to eight.\n中文：差一刻八点（7:45）。to 表示「还差」。\nEN: I get up at six thirty. I go to bed at eleven.\n中文：我六点半起床。我十一点睡觉。时刻前面用 at。\n## 星期\nMonday /ˈmʌndeɪ/ | 星期一 | Tuesday /ˈtjuːzdeɪ/ 星期二 · Wednesday /ˈwenzdeɪ/ 星期三\nThursday /ˈθɜːzdeɪ/ | 星期四 | Friday /ˈfraɪdeɪ/ 星期五 · Saturday /ˈsætədeɪ/ 星期六 · Sunday /ˈsʌndeɪ/ 星期日\nEN: Today is Monday. Tomorrow is Tuesday.\n中文：今天星期一。明天星期二。星期前面用 on：on Monday。\n## 月份与日期\nJanuary /ˈdʒænjuəri/ | 一月 | February /ˈfebruəri/ 二月 · March /mɑːtʃ/ 三月 · April /ˈeɪprəl/ 四月\nMay /meɪ/ | 五月 | June /dʒuːn/ 六月 · July /dʒuˈlaɪ/ 七月 · August /ˈɔːɡəst/ 八月\nSeptember /sepˈtembə/ | 九月 | October /ɒkˈtəʊbə/ 十月 · November /nəʊˈvembə/ 十一月 · December /dɪˈsembə/ 十二月\nEN: My birthday is in May. It is on the third of May.\n中文：我的生日在五月。五月三号。月份用 in，具体日期用 on。\n## 小练习（先做再看答案）\n- 1. 45、68、100 用英语怎么说？\n- 2. 7:30 和 7:45 分别怎么报时？\n- 3. 填空：I get up ___ six. My birthday is ___ June.\n## 答案\n- 1. forty-five；sixty-eight；one hundred。\n- 2. half past seven；a quarter to eight。\n- 3. at；in。"
   },
@@ -1222,7 +1254,7 @@
    "id": 11,
    "title": "A1 日常词汇包：家庭、食物、颜色、身体",
    "stage": "词汇 · A1",
-   "note": "四个主题词表带音标例句。每天攻一个主题（窄输入），不要一天全背。",
+   "note": "四个主题词表带例句。每天攻一个主题（窄输入），不要一天全背。",
    "freeNote": "空间内原创词表",
    "content": "## 家庭\nfather /ˈfɑːðə/ | 父亲 | mother /ˈmʌðə/ 母亲 · parents /ˈpeərənts/ 父母\nbrother /ˈbrʌðə/ | 兄弟 | sister /ˈsɪstə/ 姐妹 · son /sʌn/ 儿子 · daughter /ˈdɔːtə/ 女儿\nhusband /ˈhʌzbənd/ | 丈夫 | wife /waɪf/ 妻子 · friend /frend/ 朋友 · family /ˈfæməli/ 家庭\nEN: This is my mother. She is a teacher.\n中文：这是我妈妈。她是一名老师。\n## 食物\nrice /raɪs/ | 米饭 | bread /bred/ 面包 · noodles /ˈnuːdlz/ 面条 · egg /eɡ/ 鸡蛋\nmeat /miːt/ | 肉 | fish /fɪʃ/ 鱼 · chicken /ˈtʃɪkɪn/ 鸡肉 · vegetables /ˈvedʒtəblz/ 蔬菜\napple /ˈæpl/ | 苹果 | banana /bəˈnɑːnə/ 香蕉 · water /ˈwɔːtə/ 水 · tea /tiː/ 茶 · coffee /ˈkɒfi/ 咖啡 · milk /mɪlk/ 牛奶\nEN: I like rice and chicken. I drink tea every day.\n中文：我喜欢米饭和鸡肉。我每天喝茶。\n## 颜色\nred /red/ | 红色 | blue /bluː/ 蓝色 · green /ɡriːn/ 绿色 · yellow /ˈjeləʊ/ 黄色\nblack /blæk/ | 黑色 | white /waɪt/ 白色 · orange /ˈɒrɪndʒ/ 橙色 · pink /pɪŋk/ 粉色 · brown /braʊn/ 棕色 · grey /ɡreɪ/ 灰色\nEN: The apple is red. The sky is blue.\n中文：苹果是红色的。天空是蓝色的。\n## 身体\nhead /hed/ | 头 | eye /aɪ/ 眼睛 · ear /ɪə/ 耳朵 · nose /nəʊz/ 鼻子 · mouth /maʊθ/ 嘴\nhand /hænd/ | 手 | arm /ɑːm/ 胳膊 · leg /leɡ/ 腿 · foot /fʊt/ 脚（复数 feet）· hair /heə/ 头发\nEN: My head hurts. I have a toothache.\n中文：我头疼。我牙疼。看病时用得上。\n## 小练习（先做再看答案）\n- 1. 「我妈妈是老师」用英语说。\n- 2. apple、banana、orange 哪个既是水果又是颜色？\n- 3. foot 的复数是什么？\n## 答案\n- 1. My mother is a teacher.\n- 2. orange，橙子也是橙色。\n- 3. feet。"
   },
@@ -1587,7 +1619,7 @@
    "kind": "pronunciation",
    "learnedDay": 1,
    "locked": true,
-   "meaning": "长元音：嘴角拉开像微笑，舌尖抵下齿，拉长",
+   "meaning": "拉长读：嘴角拉开像微笑，舌尖抵下齿，拉长",
    "nextReviewDate": "2026-12-18",
    "overlap": false,
    "overlapTerm": "",
@@ -1605,7 +1637,7 @@
    "kind": "pronunciation",
    "learnedDay": 1,
    "locked": true,
-   "meaning": "短元音：嘴微张放松，短促轻读，不拉长",
+   "meaning": "短促读：嘴微张放松，短促轻读，不拉长",
    "nextReviewDate": "2026-12-18",
    "overlap": false,
    "overlapTerm": "",
@@ -1659,7 +1691,7 @@
    "kind": "pronunciation",
    "learnedDay": 1,
    "locked": true,
-   "meaning": "长元音：嘴张大，舌身后缩下沉，喉咙深处拉长",
+   "meaning": "拉长读：嘴张大，舌身后缩下沉，喉咙深处拉长",
    "nextReviewDate": "2026-12-18",
    "overlap": false,
    "overlapTerm": "",
@@ -1695,7 +1727,7 @@
    "kind": "pronunciation",
    "learnedDay": 1,
    "locked": true,
-   "meaning": "长元音：嘴唇收圆向前突出，拉长",
+   "meaning": "拉长读：嘴唇收圆向前突出，拉长",
    "nextReviewDate": "2026-12-18",
    "overlap": false,
    "overlapTerm": "",
@@ -1713,7 +1745,7 @@
    "kind": "pronunciation",
    "learnedDay": 1,
    "locked": true,
-   "meaning": "短元音：嘴唇微圆，放松短促",
+   "meaning": "短促读：嘴唇微圆，放松短促",
    "nextReviewDate": "2026-12-18",
    "overlap": false,
    "overlapTerm": "",
@@ -1731,7 +1763,7 @@
    "kind": "pronunciation",
    "learnedDay": 1,
    "locked": true,
-   "meaning": "长元音：嘴唇收小收圆向前突出，拉长",
+   "meaning": "拉长读：嘴唇收小收圆向前突出，拉长",
    "nextReviewDate": "2026-12-18",
    "overlap": false,
    "overlapTerm": "",
@@ -1767,7 +1799,7 @@
    "kind": "pronunciation",
    "learnedDay": 1,
    "locked": true,
-   "meaning": "长元音：嘴微张，舌身中部抬起，拉长不卷舌",
+   "meaning": "拉长读：嘴微张，舌身中部抬起，拉长不卷舌",
    "nextReviewDate": "2026-12-18",
    "overlap": false,
    "overlapTerm": "",
@@ -1785,7 +1817,7 @@
    "kind": "pronunciation",
    "learnedDay": 1,
    "locked": true,
-   "meaning": "弱读元音：最放松，轻轻带过；非重读音节常见",
+   "meaning": "轻轻带过：最放松，轻轻带过；非重读音节常见",
    "nextReviewDate": "2026-12-18",
    "overlap": false,
    "overlapTerm": "",
@@ -1829,8 +1861,8 @@
    "phonemes": "已学 12/44：iː ɪ e æ ɑː ɒ ɔː ʊ uː ʌ ɜː ə（12 个单元音）。长元音带 ː 拉长，短元音短促；ə 是弱读元音，hello 第一音节就是它。去空间点语音慢速+正常速跟读（手机是否真发声尚未确认，如实说明）。",
    "reviewSummary": "Day 1 台账此前为空，无到期复习、无遗忘。老板白天已在空间完成复习步和音标步，正在新词步（断点已保存），不重复布置。老板今日答题库 10 题对 9 题，唯一错题 hello 重音（选了 /ˈheloʊ/，正确 /həˈləʊ/），2026-12-18 重测；薄弱词 goodbye 仍待攻克，2026-12-18 到期；sorry/thank you/good morning/please 已攻克，2026-12-20 维护重测。Muse 学习者同套题 9/10，错 sheep/ship 听辨。",
    "stage": "A1 入门",
-   "title": "Day 1：12 个元音发音 + 打招呼与自我介绍",
-   "tomorrow": "Day 2（2026-12-18）：先复习 Day 1 到期项 + 老板错题 hello 重音重测 + 薄弱词 goodbye，再学 8 个双元音、数字 0–20 与报时入门、this/that 句型。"
+   "title": "Day 1：打招呼的话 + 自我介绍",
+   "tomorrow": "Day 2（2026-12-18）：先复习 Day 1 到期项 + hello 再练一次（听音跟读、选意思）+ 薄弱词 goodbye，再学 3 个声音符号、数字 0–20 与报时入门、this/that 句型。声音符号每天只学 3 个，一个符号对应一个声音、对应一个词里的字母，后面的排队顺延，不删。"
   },
   {
    "date": "2026-12-16",
