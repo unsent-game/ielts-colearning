@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.45"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.46"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -634,5 +634,37 @@ assert.equal(run("S.resume.sub.seg"), 0, "stale reading restarts at first segmen
 assert.equal(run("S.resume.sub.qWrong"), 0, "stale reading qWrong cleared");
 assert.ok(!html().includes("答案是 <b>"),
   "stale reading does not reveal new question answer");
+
+
+// Stale game queue (1.2.46): terms removed mid-game must not skip the
+// current word or show its feedback with the next word's answer.
+run("S.lessonsProgress = { 1: { doneSteps: ['vocab'] } }; S.carryVocab = [];" +
+    "view = { name: 'flow', day: 1, stepIdx: 7 };" +
+    "S.resume = { day: 1, stepIdx: 7, sub: { mode: 'listen', done: 1," +
+    " queue: ['gone-word', 'hello', 'hi'], pos: 1," +
+    " opts: ['hello', 'hi', 'goodbye'], optsFor: 1 } }; render();");
+assert.deepEqual(run("S.resume.sub.queue"), ["hello", "hi"],
+  "removed game term pruned");
+assert.equal(run("S.resume.sub.pos"), 0, "game pos follows surviving current word");
+assert.equal(run("S.resume.sub.currentTerm"), "hello",
+  "current game word not skipped after earlier removal");
+run("S.resume = { day: 1, stepIdx: 7, sub: { mode: 'listen', done: 1," +
+    " queue: ['hello', 'gone-word', 'hi'], pos: 1," +
+    " feedback: { ok: true, given: 'gone-word' }," +
+    " opts: ['hi', 'hello', 'goodbye'], optsFor: 1 } }; render();");
+assert.equal(run("S.resume.sub.feedback"), null,
+  "feedback for removed game word dropped");
+assert.equal(run("S.resume.sub.currentTerm"), "hi",
+  "lands on next surviving game word without skipping it");
+assert.ok(!html().includes("feedback-sheet"),
+  "no feedback sheet with next word's answer");
+run("S.resume = { day: 1, stepIdx: 7, sub: { mode: 'listen', done: 1," +
+    " queue: ['gone-word'], pos: 0," +
+    " feedback: { ok: false, given: 'x' } } }; render();");
+assert.equal(run("S.resume.sub.feedback"), null,
+  "all-removed game queue reshuffles without stale feedback");
+assert.ok(run("S.resume.sub.queue.length") > 0 &&
+  run("gamePool().map(w => w.term)").includes(run("S.resume.sub.currentTerm")),
+  "reshuffled game word is in the pool");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

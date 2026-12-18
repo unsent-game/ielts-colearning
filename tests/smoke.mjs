@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.45");
-assert.ok(sw.includes("shuo-yingyu-v1.2.45"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.46");
+assert.ok(sw.includes("shuo-yingyu-v1.2.46"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-55");
-  assert.ok(index.includes("?v=1.2.45") && sw.includes("?v=1.2.45"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-56");
+  assert.ok(index.includes("?v=1.2.46") && sw.includes("?v=1.2.46"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -584,7 +584,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(css.includes("body.flow-focus .topbar"), "flow focus hides chrome");
   assert.ok(app.includes("if (s.feedback) return; /* double-tap"), "review double-tap guard");
   assert.ok(app.includes("s.emptyWarn = true"), "empty answer not graded wrong");
-  assert.ok(app.includes("s.opts = null; s.optsFor = null; s.letters = null"),
+  assert.ok(app.includes("s.feedback = null; s.opts = null; s.optsFor = null;"),
     "game reshuffle clears stale options");
   assert.ok(app.includes("recallDeadlineState(s.deadline"), "recall deadline resets on re-enter");
   assert.ok(app.includes("returnResume"), "inserted review preserves breakpoint");
@@ -2013,3 +2013,21 @@ console.log("stale-quiz-ids 1.2.44 regressions ok");
     "sanitize keeps breakpoint contentKey across load/sync/import");
 }
 console.log("stale-step-content 1.2.45 regressions ok");
+
+/* stale-game-queue 1.2.46: pruning game terms a content update removed
+   only filtered the queue while pos stayed positional, so a removed
+   earlier term skipped the current word unanswered and a removed
+   current term left its feedback sheet showing the next word's
+   answer/meaning. pos is now recomputed from surviving terms and a
+   removed current term drops its feedback/cached options.
+   Functional coverage in dom-boot. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("const survivingBefore = s.queue.slice(0, s.pos)"),
+    "game pos recomputed from surviving terms");
+  assert.ok(app.includes("if (s.queue[s.pos] !== currentTerm)"),
+    "removed current game term detected");
+  assert.ok(app.includes("if (!s.queue.length || s.pos >= s.queue.length)"),
+    "empty/exhausted game queue reshuffles without stale feedback");
+}
+console.log("stale-game-queue 1.2.46 regressions ok");
