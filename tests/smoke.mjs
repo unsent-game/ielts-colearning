@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.37");
-assert.ok(sw.includes("shuo-yingyu-v1.2.37"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.38");
+assert.ok(sw.includes("shuo-yingyu-v1.2.38"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-47");
-  assert.ok(index.includes("?v=1.2.37") && sw.includes("?v=1.2.37"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-48");
+  assert.ok(index.includes("?v=1.2.38") && sw.includes("?v=1.2.38"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1835,3 +1835,22 @@ console.log("bedtime-listening-unlearned 1.2.36 regressions ok");
     "stale onstop cannot clobber a newer recording");
 }
 console.log("recording-mic-orphan 1.2.37 regressions ok");
+
+/* records-learned-ledger 1.2.38: the records page listed the whole
+   ledger under 学过的内容（27 条） for a brand-new user — the fake count
+   1.2.31 removed from the profile, plus unlearned terms/meanings
+   readable before they were taught. Rows must be only items actually
+   reached (finished vocab/pattern steps, learned symbols, or already
+   review-tested), and the header counts those rows. Functional
+   coverage in dom-boot; here pin the filter. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("function learnedLedgerItems()"), "learned ledger filter exists");
+  assert.ok(app.includes("学过的内容（${learnedLedger.length} 条）"),
+    "records header counts learned rows, not the whole ledger");
+  assert.ok(!app.includes("CONTENT.ledger.length} 条"),
+    "ledger total no longer shown as learned");
+  assert.ok(app.includes("const ledgerRows = learnedLedger.map"),
+    "records rows come from the learned filter");
+}
+console.log("records-learned-ledger 1.2.38 regressions ok");
