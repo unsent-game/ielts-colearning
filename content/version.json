@@ -1,6 +1,6 @@
 {
- "appVersion": "1.1.1",
- "contentVersion": "2026.12.18-3",
+ "appVersion": "1.1.2",
+ "contentVersion": "2026.12.18-4",
  "updatedAt": "2026-12-18",
- "notes": "应用改名为「说英语」。"
+ "notes": "修复登录确认/重置邮件跳转、语音与导入导出等问题，界面美化，换新图标。"
 }
