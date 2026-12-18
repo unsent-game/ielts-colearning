@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.41");
-assert.ok(sw.includes("shuo-yingyu-v1.2.41"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.42");
+assert.ok(sw.includes("shuo-yingyu-v1.2.42"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-51");
-  assert.ok(index.includes("?v=1.2.41") && sw.includes("?v=1.2.41"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-52");
+  assert.ok(index.includes("?v=1.2.42") && sw.includes("?v=1.2.42"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1908,3 +1908,19 @@ console.log("stale-vocab-words 1.2.40 regressions ok");
     "missing/far-future recall deadline restarts the round");
 }
 console.log("future-timestamps 1.2.41 regressions ok");
+
+/* due-ledger-learned-only 1.2.42: the shared ledger grows daily, but
+   due review and the game pool took the WHOLE ledger by dueDate, so a
+   fresh or behind learner (missed a day, still on Day1) was graded on
+   words/grammar/symbols never taught to them. Both must go through
+   learnedLedgerItems(). Functional coverage in dom-boot. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("for (const item of learnedLedgerItems())"),
+    "due review only from learned ledger items");
+  assert.ok(!app.includes("for (const item of CONTENT.ledger)"),
+    "due review never scans whole ledger");
+  assert.ok(app.includes("for (const x of learnedLedgerItems()) if (x.kind === \"vocab\""),
+    "game pool only learned ledger vocab");
+}
+console.log("due-ledger-learned-only 1.2.42 regressions ok");

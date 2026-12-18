@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.41"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.42"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -225,6 +225,9 @@ for (let i = 0; i < 9; i++) {
 }
 
 // Empty answers are not graded wrong; double answers grade once.
+// (Learned Day1 first: a fresh user now has no due ledger review.)
+run("S.lessonsProgress = { 1: { doneSteps: ['vocab', 'pattern'] } };" +
+    "S.phonemeOffset = 3; S.carryVocab = []; S.reviewSchedule = {};");
 run("view = { name: 'flow', day: 1, stepIdx: 0 }; S.resume = { day: 1, stepIdx: 0, sub: {} }; render();");
 run("reviewAnswer('')");
 assert.equal(run("S.resume.sub.feedback"), null, "empty review not graded");
@@ -396,7 +399,7 @@ assert.deepEqual(run("S.resume.sub.picked"), [],
 // Resource-title masking (1.2.32): due example words in resource
 // titles/notes must not show before today's test, list or detail.
 run("S.reviewSchedule = {}; S.wrong = []; S.weak = {}; S.resume = null;" +
-    " navigate({ name: 'courses' }, { tab: true })");
+    " S.phonemeOffset = 3; navigate({ name: 'courses' }, { tab: true })");
 assert.ok(!html().includes("sheep"), "courses list masks due sheep in title");
 assert.ok(html().includes("\uD83D\uDD12"), "courses list shows lock for due title word");
 run("navigate({ name: 'resource', id: 4 })");
@@ -541,5 +544,26 @@ run("S.resume.sub.deadline = Date.now() + 86400000 * 365; render();");
 assert.ok(run("S.resume.sub.deadline <= Date.now() + 15000"),
   "far-future recall deadline reset instead of timer overflow");
 run("clearTimeout(gameTimer);");
+
+// Due ledger learned-only (1.2.42): fresh/behind learner not tested on
+// ledger entries never taught; after that day's vocab step it comes due.
+run("S.lessonsProgress = {}; S.carryVocab = []; S.phonemeOffset = 0;" +
+    "S.reviewSchedule = {}; S.wrong = []; S.weak = {}; S.resume = null;");
+assert.equal(run("dueItems().filter(i => i.kind === 'ledger').length"), 0,
+  "fresh user has no due ledger items");
+run("CONTENT.ledger.push({ id: 9999, kind: 'vocab', term: 'zebra'," +
+    " meaning: '斑马', phonetic: '', learnedDay: 99, dueDate: '2020-01-01' });" +
+    "S.lessonsProgress = { 1: { doneSteps: ['vocab'] } };" +
+    "view = { name: 'flow', day: 1, stepIdx: 7 };");
+assert.ok(!run("dueItems().some(i => i.data.term === 'zebra')"),
+  "future ledger word not due before taught");
+assert.ok(!run("gamePool().map(w => w.term)").includes("zebra"),
+  "future ledger word not in game pool");
+run("S.lessonsProgress[99] = { doneSteps: ['vocab'] };");
+assert.ok(run("dueItems().some(i => i.data.term === 'zebra')"),
+  "ledger word due after its vocab step");
+assert.ok(run("gamePool().map(w => w.term)").includes("zebra"),
+  "learned ledger word joins game pool");
+run("CONTENT.ledger.pop(); delete S.lessonsProgress[99];");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
