@@ -1,0 +1,1374 @@
+import assert from "node:assert";
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const L = require("../assets/logic.js");
+const Sync = require("../assets/sync.js");
+globalThis.IeltsSync = Sync;
+const Account = require("../assets/account.js");
+const root = path.join(path.dirname(new URL(import.meta.url).pathname), "..");
+const read = p => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"));
+
+// JSON validity + content shape
+const lessons = read("content/lessons.json"), quiz = read("content/quiz.json"),
+      version = read("content/version.json"), initial = read("private/initial-data.json"),
+      manifest = read("manifest.json");
+assert.equal(lessons.lessons.length, 3);
+assert.equal(lessons.resources.length, 19, "19 in-Space lessons exported");
+assert.equal(lessons.ledger.length, 27);
+assert.deepEqual(quiz.sets.map(s => s.questions.length), [10, 20, 20]);
+for (const s of quiz.sets) for (const q of s.questions) {
+  assert.ok(q.answer, `q${q.id} has answer key`);
+  assert.ok(q.explanation, `q${q.id} has explanation`);
+}
+// Day 3 synced from co-learning space (2026-12-19 quest + 20-question set)
+const day3 = lessons.lessons.find(l => l.day === 3);
+assert.ok(day3 && day3.date === "2026-12-19", "Day3 lesson present");
+assert.equal(day3.phonemes.length, 12, "Day3 12 consonants");
+assert.deepEqual(day3.phonemes.map(p => p.symbol), ["/p/","/b/","/t/","/d/","/k/","/g/","/f/","/v/","/θ/","/ð/","/s/","/z/"]);
+assert.deepEqual(day3.vocab.slice(0, 6).map(w => w.term), ["father","mother","parents","brother","sister","son"]);
+assert.equal(L.vocabCountFor(day3, "30", 29), 3, "backlog 29 cuts Day3 30-tier to 3 words");
+assert.ok(day3.patterns.some(p => p.pattern.includes("This is my mother")));
+assert.equal(manifest.name, "说英语");
+assert.ok(manifest.icons.length >= 3);
+for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(root, icon.src)), icon.src);
+assert.equal(initial.state.stats.quizAttempts, 10);
+assert.equal(initial.state.stats.quizCorrect, 9);
+assert.equal(initial.state.stats.gameAttempts, 74);
+assert.equal(Object.keys(initial.state.weak).length, 5);
+assert.equal(initial.state.wrong.length, 1);
+
+// Scheduling: 1/3/7/14/30, wrong -> tomorrow, retire after 30
+assert.deepEqual(L.reschedule(0, true, "2026-12-18"), { stage: 1, nextDate: "2026-12-21", retired: false });
+assert.deepEqual(L.reschedule(2, false, "2026-12-18"), { stage: 0, nextDate: "2026-12-19", retired: false });
+assert.equal(L.reschedule(4, true, "2026-12-18").retired, true);
+
+// Review cap per tier + deferral (missed-day rule)
+const items = Array.from({ length: 40 }, (_, i) => ({ kind: "ledger", id: i, nextDate: "2026-12-18" }));
+items.push({ kind: "wrong", id: "w", nextDate: "2026-12-18" });
+const { queue, deferred } = L.buildReviewQueue(items, "60");
+assert.equal(queue.length, 15); assert.equal(deferred.length, 26);
+assert.equal(queue[0].kind, "wrong", "wrong questions first");
+assert.equal(L.buildReviewQueue(items, "30").queue.length, 8);
+assert.equal(L.buildReviewQueue(items, "120").queue.length, 25);
+
+// New words shrink under backlog; estimate buffer 30-50%
+const lesson = lessons.lessons[1];
+assert.equal(L.vocabCountFor(lesson, "60", 0), 11);
+assert.ok(L.vocabCountFor(lesson, "60", 25) < 11);
+assert.deepEqual(L.estimateRange(100), { focused: 100, low: 130, high: 150 });
+
+// Grading tolerance
+assert.ok(L.gradeAnswer({ answer: "My name is Xiaoming.", accept: ["my name is xiao ming"] }, "my name is xiao ming"));
+assert.ok(!L.gradeAnswer({ answer: "is" }, "are"));
+assert.ok(L.skeletonOk("This is my bag.", ["this", "is"]));
+
+// Closed-book masking
+const masked = L.maskContent("hello /həˈləʊ/ 你好\n其他行", ["hello"]);
+assert.ok(!masked.includes("həˈləʊ") && masked.includes("其他行"));
+
+// Note validation
+assert.equal(L.validateNote({ hardWords: ["hello", "goodbye", "student"], pattern: "My name is Tom", cause: "重音放错了位置" }), null);
+assert.ok(L.validateNote({ hardWords: ["a", "a", "b"], pattern: "x", cause: "短" }));
+
+// Cloud-update detection: bumped version in a test copy is detected
+const bumped = { ...version, contentVersion: "2026.12.19-1" };
+assert.ok(L.isNewer(bumped, version));
+assert.ok(!L.isNewer(version, version));
+assert.ok(!L.isNewer(version, bumped));
+
+// SW + shell references
+const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+for (const f of ["content/lessons.json", "content/quiz.json", "content/version.json", "SKIP_WAITING", "CACHE_VERSION"])
+  assert.ok(sw.includes(f), "sw mentions " + f);
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+assert.ok(html.includes("manifest.json") && html.includes("apple-touch-icon"));
+const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+assert.ok(!/https?:\/\//.test(app.replace(/\/\*[\s\S]*?\*\//g, "")), "no external URLs in app.js");
+
+// Privacy: personal snapshot/exports are NOT in the deployable bundle
+assert.ok(!fs.existsSync(path.join(root, "content/initial-data.json")),
+  "initial-data must not be in content/ (public)");
+assert.ok(fs.existsSync(path.join(root, "private/initial-data.json")));
+const pagesYml = fs.readFileSync(path.join(root, ".github/workflows/pages.yml"), "utf8");
+assert.ok(pagesYml.includes("_site") && pagesYml.includes("cp -r assets content icons"),
+  "Pages deploys allowlist _site only");
+assert.ok(!pagesYml.includes("path: .\n"), "Pages must not upload repo root");
+const gitignore = fs.readFileSync(path.join(root, ".gitignore"), "utf8");
+assert.ok(gitignore.includes("private/"), "private/ gitignored");
+assert.ok(!sw.includes("initial-data"), "SW must not cache personal snapshot");
+
+// Account config placeholders -> local-only mode, never half-configured
+assert.equal(Sync.isConfigured({ SUPABASE_URL: "", SUPABASE_ANON_KEY: "" }), false);
+assert.equal(Sync.isConfigured({ SUPABASE_URL: "https://x.supabase.co", SUPABASE_ANON_KEY: "" }), false);
+assert.equal(Sync.isConfigured({ SUPABASE_URL: "https://abcd1234.supabase.co", SUPABASE_ANON_KEY: "anon-key" }), true);
+assert.equal(Sync.isConfigured({ SUPABASE_URL: "https://example.com", SUPABASE_ANON_KEY: "k" }), false);
+const configJs = fs.readFileSync(path.join(root, "assets/config.js"), "utf8");
+assert.ok(configJs.includes("SUPABASE_URL") && configJs.includes("service_role"),
+  "config documents placeholders + service_role warning");
+const accountJs = fs.readFileSync(path.join(root, "assets/account.js"), "utf8");
+for (const ep of ["/auth/v1/signup", "/auth/v1/token?grant_type=password",
+                  "/auth/v1/recover", "/rest/v1/user_state", "/rest/v1/profiles"])
+  assert.ok(accountJs.includes(ep), "account client uses " + ep);
+assert.ok(!/cdn|unpkg|jsdelivr/.test(accountJs + app), "no CDN at runtime");
+
+// RLS schema: own-row policies + profile private-by-default
+const schema = fs.readFileSync(path.join(root, "supabase/schema.sql"), "utf8");
+for (const frag of ["enable row level security", "auth.uid() = user_id",
+                    "create table if not exists public.user_state",
+                    "create table if not exists public.profiles",
+                    "default 'private'", "visibility = 'public'"])
+  assert.ok(schema.includes(frag), "schema has " + frag);
+assert.ok(!schema.toLowerCase().includes("service_role key here"),
+  "schema never embeds a service key");
+
+// Sync merge decisions: never silently overwrite either side
+const T = h => `2026-12-18T${h}:00:00.000Z`;
+assert.equal(Sync.decideSync({ cloudHasState: false, localHasProgress: true }).action, "upload");
+assert.equal(Sync.decideSync({ cloudHasState: true, cloudUpdatedAt: T("10"),
+  localHasProgress: false }).action, "download");
+assert.equal(Sync.decideSync({ cloudHasState: true, cloudUpdatedAt: T("10"),
+  lastSyncedCloudUpdatedAt: T("10"), localUpdatedAt: T("11"),
+  localHasProgress: true }).action, "upload", "only local changed");
+assert.equal(Sync.decideSync({ cloudHasState: true, cloudUpdatedAt: T("12"),
+  lastSyncedCloudUpdatedAt: T("10"), localUpdatedAt: T("10"),
+  localHasProgress: true }).action, "download", "only cloud changed");
+assert.equal(Sync.decideSync({ cloudHasState: true, cloudUpdatedAt: T("12"),
+  lastSyncedCloudUpdatedAt: T("10"), localUpdatedAt: T("11"),
+  localHasProgress: true }).action, "conflict", "both changed -> ask user");
+assert.equal(Sync.decideSync({ cloudHasState: true, cloudUpdatedAt: T("10"),
+  lastSyncedCloudUpdatedAt: T("10"), localUpdatedAt: T("10"),
+  localHasProgress: true }).action, "none");
+assert.ok(Sync.hasProgress(initial.state));
+assert.ok(!Sync.hasProgress({ stats: {}, lessonsProgress: {}, activityDates: [] }));
+
+// Profile defaults private + public-safe stats
+assert.equal(Sync.defaultProfile().visibility, "private");
+assert.equal(Sync.normalizeProfile({ visibility: "friends" }).visibility, "private");
+assert.equal(Sync.normalizeProfile({ visibility: "public" }).visibility, "public");
+assert.equal(Sync.normalizeProfile({ avatar: "https://evil.example/x.png" }).avatar, "",
+  "avatar only data URLs");
+const stats = Sync.computeStats(initial.state, 27);
+assert.equal(stats.ledger, 27);
+assert.ok(stats.days >= 0 && stats.conquered >= 0);
+assert.deepEqual(Object.keys(stats).sort(), ["conquered", "days", "ledger"],
+  "stats summary is counts only");
+
+// --- 1.1.2 bug-fix regressions ---
+// Study dates pinned to Asia/Shanghai; addDays is timezone-proof
+assert.equal(L.todayStr(new Date("2026-12-18T16:30:00Z")), "2026-12-19",
+  "Shanghai date rolls at 16:00Z");
+assert.equal(L.addDays("2026-12-31", 1), "2027-01-01");
+assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
+// CONTENT_BASE_URL filled for native cloud updates
+assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
+  "native shell cloud content host set");
+assert.equal(version.appVersion, "1.2.22");
+assert.ok(sw.includes("shuo-yingyu-v1.2.22"), "SW cache bumped");
+// Auth: redirect_to on signup/recover, callback hash, Chinese errors
+{
+  const calls = [];
+  const store = new Map();
+  const acct = Account.createAccount(
+    { SUPABASE_URL: "https://abcd1234.supabase.co", SUPABASE_ANON_KEY: "anon",
+      CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/" },
+    { storage: { getItem: k => store.get(k) ?? null,
+                 setItem: (k, v) => store.set(k, v),
+                 removeItem: k => store.delete(k) },
+      fetch: async (url, opts) => {
+        calls.push(url);
+        const body = url.includes("/auth/v1/user")
+          ? { id: "u1", email: "a@b.c" }
+          : url.includes("/auth/v1/signup")
+            ? { user: { id: "u1", identities: [{ id: "i1" }] } }
+            : {};
+        return { ok: true, status: 200, text: async () => JSON.stringify(body) };
+      } });
+  assert.equal(acct.redirectTo(), "https://unsent-game.github.io/ielts-colearning/");
+  const r = await acct.register("a@b.c", "secret1");
+  assert.equal(r.needsConfirm, true);
+  assert.ok(calls[0].includes("/auth/v1/signup?redirect_to=" +
+    encodeURIComponent("https://unsent-game.github.io/ielts-colearning/")),
+    "signup carries redirect_to");
+  await acct.forgotPassword("a@b.c");
+  assert.ok(calls[1].includes("/auth/v1/recover?redirect_to="),
+    "recover carries redirect_to");
+  const cb = await acct.handleAuthCallback(
+    "#access_token=tok&refresh_token=ref&expires_in=3600&type=recovery");
+  assert.equal(cb.type, "recovery");
+  assert.equal(acct.currentUser().email, "a@b.c", "callback session stored");
+  await assert.rejects(
+    acct.handleAuthCallback("#error=access_denied&error_description=Email+link+is+invalid+or+has+expired"),
+    /过期/, "expired link message in Chinese");
+  // already-registered (empty identities) + wrong-password messages
+  const acct2 = Account.createAccount(
+    { SUPABASE_URL: "https://abcd1234.supabase.co", SUPABASE_ANON_KEY: "anon" },
+    { storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      fetch: async url => url.includes("signup")
+        ? { ok: true, status: 200,
+            text: async () => JSON.stringify({ user: { id: "u2", identities: [] } }) }
+        : { ok: false, status: 400,
+            text: async () => JSON.stringify({ msg: "Invalid login credentials" }) } });
+  await assert.rejects(acct2.register("a@b.c", "secret1"), /已经注册/);
+  await assert.rejects(acct2.login("a@b.c", "wrong"), /邮箱或密码不对/);
+}
+// iOS/readability guards in CSS + import accept
+const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+assert.ok(css.includes("safe-area-inset-top") && css.includes("100dvh"), "safe-area + dvh");
+assert.ok(/input\[type=text\][\s\S]*?font-size:16px/.test(css), "inputs 16px, no iOS zoom");
+assert.ok(css.includes("prefers-color-scheme:dark") && css.includes(".hero"), "dark mode + hero");
+assert.ok(app.includes('accept=".json,application/json"'), "iOS file picker accepts .json");
+assert.ok(app.includes("handleAuthCallback") && app.includes("onvoiceschanged"),
+  "auth callback + async voices wired");
+assert.ok(app.includes("ielts7-update-dismissed"), "update banner dismiss sticks");
+
+console.log("smoke ok: content, scheduling, caps, grading, masking, update detection, SW shell, privacy/sync/profile");
+// --- update-button regressions (1.1.3) ---
+assert.ok(app.includes("const local = VERSION ||"), "update check compares loaded version");
+assert.ok(app.includes('lsSet(LS_VER, JSON.stringify(version))'), "version marker tracks loaded version");
+assert.ok(app.includes('btn.textContent = "更新中…"'), "update button shows progress + guards double tap");
+assert.ok(app.includes('location.replace(location.pathname + "?v="'), "cache-busting reload after update");
+console.log("update-button regressions ok");
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  assert.ok(css.includes("[hidden]{display:none!important}"),
+    "hidden wins over banner flex (banner can actually hide)");
+}
+console.log("hidden-banner regression ok");
+
+// --- human-friendly + update-banner root fix (1.1.5) ---
+{
+  const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.ok(index.includes("<style>[hidden]{display:none!important}</style>"),
+    "index inlines hidden rule, immune to stale cached CSS");
+  for (const f of ["assets/app.css", "assets/logic.js", "assets/sync.js",
+                   "assets/config.js", "assets/account.js", "assets/app.js"]) {
+    assert.ok(index.includes(f + "?v=" + version.appVersion),
+      "index versions " + f + " to bypass old SW cache");
+    assert.ok(sw.includes(f + "?v=" + version.appVersion),
+      "SW shell caches versioned " + f + " for offline");
+  }
+  assert.ok(index.includes('getElementById("update-btn")'),
+    "inline fallback binds update button even if app.js stale");
+  assert.ok(app.includes("bindUpdateFallback()"),
+    "checkUpdate binds fallback handlers in every state");
+  assert.ok(app.includes("STEP_GUIDE") && app.includes("还剩"),
+    "each step explains itself + remaining steps");
+  assert.ok(app.includes("少学一点") && app.includes("正常学") && app.includes("多学一点"),
+    "tier labels are plain words with minutes");
+  assert.ok(!app.includes("量档") && !app.includes("行级权限（RLS）"),
+    "no jargon in UI copy");
+  assert.ok(app.includes("ENTER_ACT"), "phone keyboard return submits answers");
+}
+console.log("human-friendly 1.1.5 regressions ok");
+assert.ok(app.includes("s.feedback = { ok, answer: cur.answer, prompt: cur.prompt, given:"),
+  "review feedback snapshots this question answer");
+assert.ok(app.includes("never the next item"), "review feedback cannot show next answer");
+console.log("review-feedback regression ok");
+
+// --- Claude 美化方案 (1.2.0) ---
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  assert.ok(css.includes("--bg:#FBF9F4"), "warm-white ground");
+  assert.ok(css.includes("--accent:#0B7F6E") && css.includes("--accent-soft:#E4F5F1"),
+    "teal + soft teal");
+  assert.ok(css.includes("--orange:#FF8A3D") && css.includes("--orange-soft:#FFF1E5"),
+    "orange main-action + soft orange");
+  assert.ok(/button\.primary\{[^}]*background:var\(--orange\)/.test(css),
+    "primary button is orange");
+  assert.ok(css.includes("box-shadow:0 4px 0 var(--orange-deep)") &&
+            css.includes("translateY(4px)"), "Duolingo-style 3D press");
+  assert.ok(css.includes("--good:#2FB36D") && css.includes("--bad:#F26B5B") &&
+            css.includes("--gold:#F5B93A"), "good/coral/gold palette");
+  assert.ok(css.includes("conic-gradient") || app.includes("conic-gradient"),
+    "ring progress conic-gradient");
+  assert.ok(app.includes('class="ring"') && app.includes("ringDeg"),
+    "today ring shows done/9");
+  assert.ok(app.includes('class="timeline"') && app.includes("tl-item"),
+    "nine-step vertical timeline");
+  assert.ok(css.includes(".tl-item.now .tl-dot") && css.includes("@keyframes breathe"),
+    "current timeline node breathes orange");
+  assert.ok(app.includes("greetingWord()") && app.includes("今天也来一点点") &&
+            app.includes("streakDays()"), "greeting + streak on home");
+  assert.ok(app.includes("STEP_ICONS") && css.includes(".step-badge"),
+    "per-step badge");
+  assert.ok(css.includes("prefers-reduced-motion:reduce") &&
+            css.includes("animation:none!important"), "reduced motion kills animation");
+  assert.ok(css.includes("cubic-bezier(.2,.8,.2,1)"), "shared easing curve");
+  assert.ok(css.includes("@keyframes pop") && css.includes("@keyframes shake"),
+    "right-answer pop + wrong-answer shake");
+  assert.ok(app.includes("PRAISE") && app.includes("praiseFor("),
+    "rotating completion praise");
+}
+console.log("claude-beautify 1.2.0 regressions ok");
+
+// --- import/backup validation regressions (1.2.1) ---
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {},
+    wrong: [], weak: {}, stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0,
+      gameCorrect: 0, byCategory: [] }, quizDone: {}, notes: {}, activityDates: [],
+    carryVocab: [], resume: null, seeded: false, started: false,
+    profile: Sync.defaultProfile(), _meta: { updatedAt: null } };
+  // Wrong files are refused (null), so current progress is never wiped.
+  for (const bad of [{}, { hello: 1 }, { state: 123 }, { state: "x" }, [], 42, null,
+                     { state: { notes: {} } }]) {
+    assert.equal(Sync.parseBackup(bad, defaults), null,
+      "non-backup rejected: " + JSON.stringify(bad));
+  }
+  // A real export round-trips; mistyped fields fall back instead of bricking.
+  const good = Sync.parseBackup({ exportedAt: "2026-12-18T00:00:00Z", state: {
+    tier: "30", voice: "en-US", started: true,
+    lessonsProgress: { 1: { doneSteps: ["review", 7] }, bad: "x" },
+    notes: { 1: { hardWords: ["hello", 3], pattern: "I am…", cause: 9 } },
+    activityDates: ["2026-12-17", 5], stats: { quizAttempts: 10, quizCorrect: -2 },
+    wrong: [{ id: "w1", prompt: "p", answer: "hello" }, { term: "junk" }, "junk"],
+    profile: { visibility: "public" } } }, defaults);
+  assert.equal(good.tier, "30"); assert.equal(good.voice, "en-US");
+  assert.deepEqual(good.lessonsProgress, { 1: { doneSteps: ["review"] } });
+  assert.deepEqual(good.notes, { 1: { hardWords: ["hello"], pattern: "I am…", cause: "" } });
+  assert.deepEqual(good.activityDates, ["2026-12-17"]);
+  assert.equal(good.stats.quizAttempts, 10); assert.equal(good.stats.quizCorrect, 0);
+  assert.equal(good.wrong.length, 1, "malformed wrong entries dropped");
+  assert.equal(good.wrong[0].answer, "hello");
+  assert.equal(good.profile.visibility, "public");
+  // Corrupted local/cloud state sanitizes to renderable shapes.
+  const healed = Sync.sanitizeState(
+    { notes: null, activityDates: "x", lessonsProgress: [], stats: "y" }, defaults);
+  assert.deepEqual(healed.notes, {}); assert.deepEqual(healed.activityDates, []);
+  assert.deepEqual(healed.lessonsProgress, {}); assert.equal(healed.stats.quizAttempts, 0);
+  assert.equal(Sync.sanitizeState("junk", defaults), null);
+  assert.ok(app.includes("Sync.parseBackup(data, freshState())"),
+    "import validates before replacing state");
+  assert.ok(!app.includes("Object.assign(freshState(), data"),
+    "import no longer merges untrusted file over fresh state");
+}
+console.log("import-validation 1.2.1 regressions ok");
+
+// --- Claude second-round polish (1.2.1) ---
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  // home declutter: one badge, no scary minutes paragraph, starter ring arc
+  assert.ok(!app.includes("一共学了 ${S.activityDates.length} 天</span>"), "home keeps only streak badge");
+  assert.ok(!app.includes("已经学了 ${doneSteps.length}/9 步，还剩"), "no scary remaining-minutes paragraph");
+  assert.ok(app.includes("Math.max(22,"), "ring 6% starter arc at 0 steps");
+  assert.ok(app.includes("var(--accent-soft) 0deg"), "ring track soft teal");
+  assert.ok(css.includes(".ring{flex:none;width:112px"), "ring enlarged");
+  assert.ok(app.includes("第 ${lesson.day} 天") && !app.includes("还没到\""), "第X天 + no 还没到");
+  assert.ok(app.includes("STEP_MINUTES") && app.includes("约 ${STEP_MINUTES[key]} 分钟"),
+    "timeline shows per-step minutes");
+  assert.ok(lessons.lessons[0].title.includes("打招呼的话"), "plain lesson title");
+  assert.ok(lessons.lessons[0].goal.includes("今天学会：打招呼"), "plain lesson goal");
+  // contrast + button colour rule
+  assert.ok(css.includes("--muted:#5B6B6A"), "aux text contrast colour");
+  assert.ok(/button\.primary\{[^}]*color:#2B1600;\s*font-weight:700/.test(css),
+    "orange button deep-brown 700 text");
+  assert.ok(css.includes("button.btn-teal{background:var(--accent)"), "teal next/submit buttons");
+  assert.ok(app.includes('class="btn-teal" data-act="review-submit"'), "review submit is teal");
+  assert.ok(app.includes('class="big-start primary" data-act="start"'), "home start stays orange");
+  assert.ok(css.includes(".tl-name{font-size:17px;font-weight:600"), "step name 17/600");
+  // focus mode + single progress + guide dismiss
+  assert.ok(css.includes("body.flow-focus .top-actions{display:none}"), "flow hides top entries");
+  assert.ok(app.includes('classList.toggle("flow-focus"'), "focus mode toggled in render");
+  assert.ok(css.includes(".progress{flex:1;height:12px;background:#E4F5F1"), "12px soft progress bar");
+  assert.ok(app.includes("progress-count") && !css.includes(".step-dots"), "one progress, no dots");
+  assert.ok(css.includes(".question{font-size:24px;font-weight:700;line-height:1.4"), "question 24/700/1.4");
+  assert.ok(css.includes(".flow-card{padding:28px}"), "flow card padding 28");
+  assert.ok(app.includes("ielts7-guide-dismissed") && app.includes('data-act="guide-dismiss"'),
+    "guide dismiss remembered");
+  assert.ok(css.includes("bottom:calc(env(safe-area-inset-bottom) + 10px)"), "sticky safe-area CTA/sheet");
+  // feedback sheet
+  assert.ok(css.includes(".feedback-sheet.bad{background:#FFF1EC}"), "wrong sheet bg");
+  assert.ok(css.includes(".feedback-sheet.good{background:#E8F8EF}"), "right sheet bg");
+  assert.ok(css.includes(".feedback-sheet.bad .fb-title{color:#B4432F}"), "wrong title colour");
+  assert.ok(css.includes(".feedback-sheet.good .fb-title{color:#1E8E52}"), "right title colour");
+  assert.ok(css.includes(".fb-answer{font-size:32px;font-weight:700"), "big answer 32/700");
+  assert.ok(css.includes("color:#0B6E5E") && css.includes(".fb-speak{flex:none;width:48px;height:48px"),
+    "answer teal + 48px speaker");
+  assert.ok(app.includes("你写的：") && app.includes("这个词稍后再练一次，不用担心"),
+    "given shown + gentle wording");
+  assert.ok(!app.includes("明天还会再测你") && !app.includes("明天起会再测你"),
+    "no threatening retest wording");
+  assert.ok(css.includes("animation:sheet-in .22s"), "sheet slides in 220ms");
+  assert.ok(css.includes("border-radius:24px 24px 0 0"), "sheet top radius 24, bottom 0");
+  // svg icons
+  assert.ok(app.includes("STEP_ICONS") && app.includes('stroke-width="2"'), "inline svg line icons");
+  assert.ok(!app.includes("STEP_META") && !app.includes("🎮"), "no emoji step icons");
+  assert.ok(css.includes(".tl-dot{flex:none;width:44px;height:44px"), "44px icon circles");
+  assert.ok(css.includes("background:#E4F5F1;border:2px solid #E4F5F1;color:#0B6E5E"),
+    "icon circle soft teal");
+  assert.ok(css.includes(".tl-item.now .tl-dot{background:#FFF1E5") &&
+            css.includes("color:#D9560B"), "current icon orange");
+  assert.ok(css.includes(".tl-item.done .tl-dot{background:#14A38B"), "done icon solid teal");
+  assert.ok(css.includes("min-height:60px") && css.includes("width:2px"), "timeline row 60, line 2px");
+  // ground + footer version moved
+  assert.ok(css.includes("html,body{margin:0;padding:0;background:#FBF9F4;min-height:100vh;min-height:100dvh}"),
+    "warm ground everywhere");
+  assert.ok(!index.includes("version-line"), "no footer version on home");
+  assert.ok(app.includes('class="version-small">说英语 · 版本 '), "version small print on mine page");
+}
+console.log("claude-polish 1.2.1 regressions ok");
+
+// --- full bug audit regressions (1.2.1) ---
+{
+  assert.ok(app.includes("s.queue = queue.map(it => ({ kind: it.kind, id: it.id, data: it.data }))"),
+    "review queue carries data so second round is not skipped");
+  assert.ok(app.includes("s.again.push({ kind: cur.kind, id: cur.id, data: it.data })"),
+    "wrong items reappear same round with data");
+  assert.ok(app.includes("Quantity switch must take effect"), "tier switch clears unstarted selections");
+  assert.ok(app.includes("(s.tries >= 2 && L.skeletonOk(v, p.skeleton))"),
+    "pattern empty answer cannot pass");
+  assert.ok(app.includes("Date.now() - s.readAt > (needSec + 30) * 1000"),
+    "reading timer resets after long leave");
+  assert.ok(app.includes("built.length < need"), "incomplete spelling submit ignored with hint");
+  assert.ok(app.includes("function stopBedtime()") && app.includes('next.name !== "bedtime") stopBedtime()'),
+    "bedtime stops when leaving page");
+  assert.ok(app.includes('if ("speechSynthesis" in window) speechSynthesis.cancel()'),
+    "bedtime stop guards missing speechSynthesis");
+  assert.ok(app.includes("(!ok && !wasNoSound))) render()"), "no-sound banner surfaces immediately");
+  assert.ok(app.includes('e.name !== "AbortError") downloadBackup()'),
+    "export share failure falls back to download");
+  assert.ok(app.includes("words.length >= 4 ? words : lesson.vocab"),
+    "tiny relearn list borrows distractors");
+  assert.ok(!app.includes('style="width:${(phase + 1) / 7 * 100}%"') &&
+            !app.includes('style="width:${(s.phase + 1) / 4 * 100}%"'),
+    "no duplicate inner progress bars");
+  assert.ok(app.includes('view = { name: "courses" }'),
+    "unknown resource id does not crash");
+  assert.ok(app.includes('active: "还没记住"'), "weak status in plain words");
+  assert.ok(app.includes("while (s.draft.hardWords.length < 3)"), "notes draft guard");
+}
+console.log("bug-audit 1.2.1 regressions ok");
+
+// --- Claude pre-launch checklist (1.2.2) ---
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.equal(version.contentVersion, "2026.12.18-32");
+  assert.ok(index.includes("?v=1.2.22") && sw.includes("?v=1.2.22"), "version strings synced");
+  // 1 question split
+  assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
+  assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
+  assert.ok(css.includes(".q-main{font-size:32px;font-weight:700"), "q main 32/700");
+  assert.ok(css.includes(".q-note{font-size:15px;color:#5B6B6A"), "q note 15");
+  // 2 sheet pinned bottom
+  assert.ok(css.includes(".feedback-sheet{position:fixed;left:0;right:0;bottom:0"), "sheet fixed bottom");
+  assert.ok(css.includes("max-width:640px;margin:0 auto;text-align:left"), "sheet 640 centred left");
+  assert.ok(css.includes("padding:24px 24px calc(env(safe-area-inset-bottom) + 20px)"), "sheet safe-area padding");
+  assert.ok(css.includes("box-shadow:0 -8px 32px"), "sheet upward shadow");
+  assert.ok(css.includes(".flow-card.has-sheet{padding-bottom:380px}"), "page padding avoids sheet cover");
+  assert.ok(css.includes(".feedback-sheet .big-start{min-height:56px}"), "sheet button 56");
+  assert.ok(app.includes('inner.includes("feedback-sheet") ? " has-sheet"'), "has-sheet toggled");
+  // 3 title grading + contrast line, wording order
+  assert.ok(app.includes("function editDistance") && app.includes("editDistance(fb.given, fb.answer) <= 2"),
+    "edit distance <=2 is near miss");
+  assert.ok(app.includes('"这两个容易混"') && app.includes("function givenMeaning"),
+    "different word title + real gloss lookup");
+  assert.ok(app.includes("（${esc(contrast)}）") && !app.includes("＝${esc(contrast)}"),
+    "given line deduped: word once + gloss");
+  assert.ok(app.indexOf("先点喇叭，听一遍") < app.indexOf("这个词稍后再练一次"),
+    "speaker first, practise later");
+  // 4 svg icons
+  assert.ok(app.includes("function speakerIcon") && app.includes('stroke="#0B7F6E"'), "volume-2 svg");
+  assert.ok(css.includes(".fb-speak{background:#FFFFFF;border:1.5px solid #CFE8E2"), "speaker white/teal border");
+  assert.ok(css.includes(".fb-speak:active{transform:scale(.94)}"), "speaker press scale");
+  assert.ok(app.includes("function bulbIcon") && !app.includes("💡 ${STEP_GUIDE"), "lightbulb svg replaces emoji");
+  assert.ok(app.includes("m9.5 14.5 2.5-6 2.5 6"), "vocab book-a icon");
+  assert.ok(app.includes("M21 15a2 2 0 0 1-2 2H7l-4 4V5"), "pattern message-square icon");
+  // 5 progress semantics
+  assert.ok(app.includes("本步 ${Math.min(s.idx + 1, total)}/${total}"), "review 本步 x/y");
+  assert.ok(css.includes(".step-count{font-size:14px;font-weight:600;color:#0B6E5E}"), "step count 14/600 teal");
+  assert.ok(css.includes(".rest-btn{min-height:44px"), "rest tap target 44");
+  // 6 home details
+  assert.ok(app.includes("今天这一课") && app.includes("today-title"), "home kicker");
+  assert.ok(css.includes(".today-head h1.today-title{font-size:22px;text-wrap:balance}"), "title 22 balance");
+  assert.ok(app.includes("<b>${doneSteps.length}/9步</b>"), "ring one line 0/9步");
+  // 7 rest point
+  assert.ok(app.includes('key === "vocab" || key === "reading"'), "rest after step3/6");
+  assert.ok(app.includes("function renderRestPoint") && app.includes('data-act="rest-continue"'),
+    "rest screen continue/rest");
+  assert.ok(css.includes("animation:confetti-fall 1.2s"), "confetti 1.2s");
+  // 8 empty review pool: message + completable next step, never a dead end
+  assert.ok(app.includes("今天没有要复习的，直接学新内容。"), "empty review message");
+  assert.ok(/今天没有要复习的[\s\S]{0,300}true\)/.test(app),
+    "empty review step completable");
+}
+console.log("claude-prelaunch 1.2.2 regressions ok");
+
+// --- Claude final five (1.2.3) ---
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  assert.ok(app.includes("先点喇叭，听一遍") && !app.includes("喇叭\\"),
+    "speaker copy comma, no stray backslash");
+  assert.ok(app.includes("const CONFUSABLE_GROUPS") && app.includes("function confusablePair"),
+    "hand-picked confusable groups");
+  assert.ok(app.includes('"good morning", "good afternoon", "good evening", "good night"'),
+    "greeting group confusable");
+  assert.ok(app.includes('return editDistance(fb.given, fb.answer) <= 2 ? "差一点点" : "正确答案是"'),
+    "non-confusable wrong word title is 正确答案是");
+  assert.ok(css.includes(".feedback-sheet{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px)"),
+    "sheet inset 12 + safe-area bottom");
+  assert.ok(css.includes("border-radius:20px;padding:24px;max-width:640px"),
+    "sheet radius 20 all corners");
+  assert.ok(css.includes(".flow-card>.term+.phonetic{margin-top:6px"),
+    "term to phonetic exactly 6px");
+  assert.ok(css.includes(".flow-card>.q-main+.q-note{margin-top:6px"),
+    "question word to gloss exactly 6px");
+  assert.ok(app.includes("s.feedback = { ok, given: given == null ? \"\" : given }"),
+    "game feedback stores given for title/given line");
+}
+console.log("claude-final-five 1.2.3 regressions ok");
+
+// --- carry-vocab queue (1.2.4) ---
+{
+  // Carry learned in a short lesson must clear, not repeat forever.
+  assert.deepEqual(L.planVocab(["a","b"], ["x","y"], 12),
+    { words: ["x","y","a","b"], carry: [] }, "empty carry stored, no stale repeat");
+  // Backlog cap applies to carry+new together; excess stays queued, none lost.
+  assert.deepEqual(L.planVocab(["a","b","c"], ["x","y","z","w","v"], 4),
+    { words: ["x","y","z","w"], carry: ["v","a","b","c"] }, "cap includes carry, rest queued");
+  // Duplicates (carry also in this lesson) taught once.
+  assert.deepEqual(L.planVocab(["a","b"], ["a","a"], 5),
+    { words: ["a","b"], carry: [] }, "carry deduped against lesson");
+  // Floor of 4 never exceeds a tiny lesson's vocab.
+  assert.equal(L.vocabCountFor({ vocab: [1,2], vocabTierCounts: { "60": 2 } }, "60", 50), 2,
+    "backlog floor capped by lesson size");
+  assert.ok(app.includes("S.carryVocab = carry; save();"), "carry queue always saved");
+  assert.ok(!app.includes("if (rest.length) { S.carryVocab = rest;"), "stale-carry branch gone");
+}
+console.log("carry-vocab 1.2.4 regressions ok");
+
+// --- app structure: welcome + tabs + back + bug deep-check (1.2.4) ---
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const syncJs = fs.readFileSync(path.join(root, "assets/sync.js"), "utf8");
+  const accountJs = fs.readFileSync(path.join(root, "assets/account.js"), "utf8");
+  assert.ok(app.includes("function shouldWelcome()") && app.includes("LS_GUEST"),
+    "welcome gate with remembered guest choice");
+  assert.ok(app.includes('data-act="welcome-login"') && app.includes("先看看，游客模式"),
+    "welcome primary login, guest secondary");
+  assert.ok(app.includes("!guestChosen() && !hasAnyProgress()"),
+    "imported/existing progress skips welcome");
+  for (const t of ["home", "courses", "records", "mine"])
+    assert.ok(index.includes(`data-nav="${t}"`), "tab " + t);
+  assert.ok(index.includes('id="tabbar"') && css.includes(".tabbar{position:fixed"),
+    "fixed bottom tab bar");
+  const homeFn = app.slice(app.indexOf("function renderHome()"),
+    app.indexOf("function renderCourses()"));
+  for (const banned of ["accountStatusCard", "睡前听一听", "第一次用", "class=\"timeline\"", "从文件导入"])
+    assert.ok(!homeFn.includes(banned), "home has no " + banned);
+  assert.ok(app.includes("function renderCourses()") && app.includes("课文资料"),
+    "courses owns timeline/resources/bedtime");
+  assert.ok(app.includes("function renderMine()") && app.includes("隐私设置"),
+    "mine owns account/profile/privacy entries");
+  assert.ok(app.includes("function goBack()") && app.includes("navStack"),
+    "in-app back stack");
+  assert.ok(app.includes('addEventListener("popstate"'), "browser/phone back gesture");
+  assert.ok(app.includes("historyDepth++") && app.includes("writeHistory(false)"),
+    "subpages push history, tabs replace");
+  assert.ok(app.includes('class="back-btn" data-act="back"') &&
+            css.includes(".back-btn{min-height:48px"), "big back tap target");
+  for (const page of ["课程详情", "睡前听力", "账号", "个人主页", "隐私设置"])
+    assert.ok(app.includes(`backHeader("${page}")`), "back header " + page);
+  assert.ok(css.includes("body.flow-focus .topbar"), "flow focus hides chrome");
+  assert.ok(app.includes("if (s.feedback) return; /* double-tap"), "review double-tap guard");
+  assert.ok(app.includes("s.emptyWarn = true"), "empty answer not graded wrong");
+  assert.ok(app.includes("s.opts = null; s.optsFor = null; s.letters = null"),
+    "game reshuffle clears stale options");
+  assert.ok(app.includes("s.deadline < Date.now()"), "recall deadline resets on re-enter");
+  assert.ok(app.includes("returnResume"), "inserted review preserves breakpoint");
+  assert.ok(app.includes("authBusy"), "auth double-submit guard");
+  assert.ok(app.includes("PRESERVE_INPUTS"), "re-render keeps typed input");
+  assert.ok(app.includes('reason: "imported"'), "import while logged in asks, no silent overwrite");
+  assert.ok(app.includes("meta.userId"), "sync bookkeeping bound to account");
+  assert.ok(syncJs.includes("malformed breakpoint"), "corrupt resume sanitized");
+  assert.ok(accountJs.includes("claims.sub"), "auth callback JWT user fallback");
+}
+console.log("app-structure 1.2.4 regressions ok");
+
+// --- scroll position: open at top, back restores (1.2.5) ---
+{
+  assert.ok(app.includes("function rememberScroll()") && app.includes("function restoreScroll(v)"),
+    "scroll remember/restore helpers");
+  assert.ok(app.includes("scrollPositions[viewScrollKey(view)] = y"),
+    "scroll saved per view");
+  const navFn = app.slice(app.indexOf("function navigate(next, opts)"),
+    app.indexOf("function goBack()"));
+  assert.ok(navFn.includes("rememberScroll();") && navFn.includes("scrollPageTo(0);"),
+    "navigate saves outgoing scroll, opens new page at top");
+  const backFn = app.slice(app.indexOf("function goBack()"),
+    app.indexOf("function backHeader("));
+  assert.ok(backFn.includes("restoreScroll(view);"),
+    "goBack restores previous page scroll");
+  assert.ok(app.includes('history.scrollRestoration = "manual"'),
+    "browser does not fight manual scroll restore");
+  assert.ok(app.includes("renderCourses(); scrollPageTo(0);"),
+    "unknown resource fallback opens courses at top");
+}
+console.log("scroll-position 1.2.5 regressions ok");
+
+// --- speech/recording races (1.2.6) ---
+{
+  assert.ok(app.includes("let speakSeq = 0") && app.includes("seq === speakSeq"),
+    "only the latest utterance reports success/failure (no false no-sound)");
+  assert.ok(app.includes("if (seq === speakSeq) speechSynthesis.speak(u)"),
+    "superseded delayed utterance never speaks out of turn");
+  const stopFn = app.slice(app.indexOf("function stopBedtime()"),
+    app.indexOf("function bind()"));
+  assert.ok(stopFn.includes("speakSeq++"),
+    "stopping bedtime invalidates the cancelled utterance");
+  assert.ok(app.includes("function stopRecording()") && app.includes("recStarting"),
+    "recording stop helper + double-tap mic guard");
+  for (const fn of ["function navigate(next, opts)", "function goBack()",
+                    "function completeStep()"]) {
+    const body = app.slice(app.indexOf(fn), app.indexOf(fn) + 220);
+    assert.ok(body.includes("stopRecording()"), fn + " stops the mic");
+  }
+  assert.ok(app.includes('addEventListener("popstate"') &&
+            app.includes("stopRecording();\n      const st"),
+    "browser back gesture stops the mic");
+  assert.ok(app.includes("function recordUi()") &&
+            (app.match(/recordUi\(\)/g) || []).length >= 3,
+    "record button/playback re-derived from state on every render");
+  assert.ok(app.includes("URL.revokeObjectURL(recUrl)"),
+    "previous recording blob URL revoked");
+  assert.ok(app.includes('typeof MediaRecorder === "undefined"'),
+    "unsupported recording falls back to the friendly alert");
+}
+console.log("speech-recording 1.2.6 regressions ok");
+
+// --- auth session refresh races (1.2.7) ---
+{
+  const expired = () => JSON.stringify({ access_token: "old", refresh_token: "ref1",
+    expires_at: Math.floor(Date.now() / 1000) - 10,
+    user: { id: "u1", email: "a@b.c" } });
+  const mk = (store, fetch) => Account.createAccount(
+    { SUPABASE_URL: "https://abcd1234.supabase.co", SUPABASE_ANON_KEY: "anon" },
+    { storage: { getItem: k => store.get(k) ?? null,
+                 setItem: (k, v) => store.set(k, v),
+                 removeItem: k => store.delete(k) }, fetch });
+  // Transient network failure during refresh must NOT log the user out.
+  let store = new Map([["ielts7-session-v1", expired()]]);
+  let acct = mk(store, async () => { throw new Error("offline"); });
+  await assert.rejects(acct.pullState(), /网络连接失败/,
+    "offline refresh reports network, not expired login");
+  assert.ok(store.get("ielts7-session-v1") && acct.currentUser(),
+    "offline refresh keeps the stored session for the next try");
+  // Concurrent callers share ONE refresh (rotating tokens invalidate reuse).
+  store = new Map([["ielts7-session-v1", expired()]]);
+  let rcalls = 0;
+  acct = mk(store, async url => {
+    if (url.includes("grant_type=refresh_token")) {
+      rcalls++; await new Promise(r => setTimeout(r, 20));
+      if (rcalls > 1) return { ok: false, status: 400, text: async () =>
+        JSON.stringify({ error_code: "refresh_token_already_used" }) };
+      return { ok: true, status: 200, text: async () => JSON.stringify(
+        { access_token: "new", refresh_token: "ref2", expires_in: 3600,
+          user: { id: "u1", email: "a@b.c" } }) };
+    }
+    return { ok: true, status: 200, text: async () => "[]" };
+  });
+  const rs = await Promise.allSettled(
+    [acct.pullState(), acct.pullProfile(), acct.changePassword("secret2")]);
+  assert.equal(rcalls, 1, "concurrent refresh deduped to one request");
+  assert.ok(rs.every(r => r.status === "fulfilled"),
+    "all concurrent callers survive the shared refresh");
+  assert.ok(store.get("ielts7-session-v1"), "session kept after shared refresh");
+  // Definitive rejection of the refresh token still clears the session.
+  store = new Map([["ielts7-session-v1", expired()]]);
+  acct = mk(store, async () => ({ ok: false, status: 400, text: async () =>
+    JSON.stringify({ error_code: "refresh_token_not_found" }) }));
+  await assert.rejects(acct.pullState(), /登录已过期/);
+  assert.ok(!store.get("ielts7-session-v1"), "rejected refresh token clears session");
+  // Mail-link callback: server-rejected token is not stored as a fake login,
+  // and a malformed "%" in the hash does not throw URIError.
+  store = new Map();
+  acct = mk(store, async () => ({ ok: false, status: 401, text: async () =>
+    JSON.stringify({ msg: "invalid JWT" }) }));
+  await assert.rejects(
+    acct.handleAuthCallback("#access_token=bad&refresh_token=r&type=recovery"),
+    /过期/, "rejected mail-link token reported as expired");
+  assert.ok(!store.get("ielts7-session-v1"), "rejected mail-link token not stored");
+  assert.equal(acct.parseAuthHash("#error_description=100%expired").error_description,
+    "100%expired", "malformed hash percent does not throw");
+}
+console.log("auth-refresh 1.2.7 regressions ok");
+
+// --- sync conflict / device-clock skew (1.2.8) ---
+{
+  const T = h => `2026-12-18T${h}:00:00.000Z`;
+  // First sync, both sides have (different) progress: ask, whichever
+  // timestamp is larger — guest progress used to be silently overwritten
+  // whenever the cloud copy happened to be newer.
+  assert.equal(Sync.decideSync({ cloudHasState: true, cloudUpdatedAt: T("12"),
+    localUpdatedAt: T("10"), localHasProgress: true }).action, "conflict",
+    "first sync both-progress (cloud newer) asks user");
+  assert.equal(Sync.decideSync({ cloudHasState: true, cloudUpdatedAt: T("10"),
+    localUpdatedAt: T("12"), localHasProgress: true }).action, "conflict",
+    "first sync both-progress (local newer) asks user");
+  assert.equal(Sync.decideSync({ cloudHasState: true, cloudUpdatedAt: T("12"),
+    localUpdatedAt: T("10"), localHasProgress: true,
+    sameState: true }).action, "none", "identical progress is not a conflict");
+  // Slow device clock: fresh local edit stamped before the baseline must
+  // upload, not be overwritten by the unchanged cloud copy.
+  assert.equal(Sync.decideSync({ cloudHasState: true, cloudUpdatedAt: T("12"),
+    lastSyncedCloudUpdatedAt: T("12"), localUpdatedAt: T("11"),
+    localPending: true, localHasProgress: true }).action, "upload",
+    "pending edit with slow clock uploads");
+  // Slow-clock upload from another device moved cloud ts backwards: that
+  // is still a cloud change, local unchanged must download, not upload over.
+  assert.equal(Sync.decideSync({ cloudHasState: true, cloudUpdatedAt: T("10"),
+    lastSyncedCloudUpdatedAt: T("12"), localUpdatedAt: T("12"),
+    localHasProgress: true }).action, "download",
+    "cloud timestamp moving backwards still counts as cloud change");
+  // Both moved since baseline (either direction) -> ask.
+  assert.equal(Sync.decideSync({ cloudHasState: true, cloudUpdatedAt: T("10"),
+    lastSyncedCloudUpdatedAt: T("12"), localUpdatedAt: T("11"),
+    localPending: true, localHasProgress: true }).action, "conflict",
+    "both changed since baseline asks user");
+  // Edits during an in-flight sync are kept pending / queued, and a
+  // download never lands on top of edits made while it was fetching.
+  assert.ok(app.includes("syncQueued") && app.includes("stampAtStart"),
+    "in-flight sync edits queued, not dropped");
+  assert.ok(app.includes("同步期间本机有新改动，已暂停覆盖"),
+    "download pauses instead of overwriting fresh local edits");
+  assert.ok(app.includes("localPending: !!meta.pending") &&
+            app.includes("sameState:"),
+    "app passes pending + identical-state into the merge decision");
+}
+console.log("sync-conflict 1.2.8 regressions ok");
+
+// --- profile avatar / privacy sync (1.2.10) ---
+{
+  // A quote-carrying avatar from an imported backup or cloud row used to
+  // break out of <img src="...">; SVG payloads were kept too.
+  assert.equal(Sync.normalizeProfile({
+    avatar: 'data:image/x" onerror="alert(1)' }).avatar, "",
+    "avatar attribute-breakout rejected");
+  assert.equal(Sync.normalizeProfile({
+    avatar: "data:image/svg+xml,<svg onload=alert(1)>" }).avatar, "",
+    "svg avatar rejected");
+  // Oversized avatar: the profiles table caps avatar_data at 200000 chars,
+  // so keeping a bigger one failed every profile push — including a
+  // visibility change back to private, which then never reached the cloud.
+  assert.equal(Sync.normalizeProfile({
+    avatar: "data:image/jpeg;base64," + "A".repeat(200001) }).avatar, "",
+    "oversized avatar rejected before it can jam profile sync");
+  const okAvatar = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
+  assert.equal(Sync.normalizeProfile({ avatar: okAvatar }).avatar, okAvatar,
+    "app-produced jpeg avatar kept");
+  // Rendering escapes the src anyway, unsaved nickname/bio survive an
+  // avatar change/remove re-render, and a failed profile push keeps the
+  // sync pending (baseline already recorded) instead of inventing a
+  // conflict or silently leaving stale visibility in the cloud.
+  assert.ok(app.includes('src="${esc(pr.avatar)}"'), "avatar src escaped");
+  assert.ok(app.includes("captureProfileInputs"),
+    "unsaved profile inputs captured before avatar re-render");
+  assert.ok(app.includes("m2.pending = true") &&
+            app.indexOf("meta.lastSyncedCloudUpdatedAt") <
+            app.indexOf("account.pushProfile"),
+    "profile push failure keeps pending, baseline recorded first");
+}
+console.log("profile-avatar 1.2.10 regressions ok");
+
+// --- nine-step flow audit (1.2.10) ---
+{
+  // Every ledger entry must be answerable: 12 pronunciation entries have an
+  // empty example and used to grade every answer wrong forever; the grammar
+  // skeleton used to demand a literal "/" in the sentence.
+  for (const e of lessons.ledger) {
+    const r = L.reviewAnswerFor(e);
+    assert.ok(r.answer, `ledger ${e.id} has a review answer`);
+    if (r.skeletonWords) {
+      assert.ok(!r.skeletonWords.includes("/"), `ledger ${e.id} skeleton has no slash`);
+      assert.ok(L.skeletonOk(r.skeletonWords.join(" ") + " something", r.skeletonWords),
+        `ledger ${e.id} skeleton passable`);
+    } else {
+      assert.ok(L.gradeAnswer(r, r.answer), `ledger ${e.id} answer grades correct`);
+      for (const a of r.accept) assert.ok(L.gradeAnswer(r, a), `ledger ${e.id} accept ${a}`);
+    }
+  }
+  assert.deepEqual(L.reviewAnswerFor({ kind: "pronunciation", term: "/iː/ see · sheep", example: "" }),
+    { answer: "see", accept: ["sheep"], skeletonWords: null });
+  assert.deepEqual(L.reviewAnswerFor({ kind: "grammar", term: "I am ... / You are ... / He-She is ..." }).skeletonWords,
+    ["i", "am"]);
+  // Wrong-question accept answers survive sanitize (import/cloud) round-trip.
+  const cleaned = Sync.sanitizeState({ wrong: [{ id: "w1", prompt: "p", answer: "My name is Xiaoming.",
+    accept: ["my name is xiao ming", 42], status: "active" }] }, {});
+  assert.deepEqual(cleaned.wrong[0].accept, ["my name is xiao ming"], "accept kept, junk dropped");
+  // Flow guards wired in app.js.
+  assert.ok(app.includes("if (!s.secondRound) applyReviewResult"),
+    "second-round practice does not cancel wrong->tomorrow");
+  assert.ok(app.includes("accept: q.accept || []") && app.includes("accept: cur.accept"),
+    "quiz accept flows into wrong book and review grading");
+  assert.ok(app.includes("only wrong answers create/revive") && app.includes("weak.stage = 0"),
+    "game correct answers invent no weak entry; wrong resets stage");
+  assert.ok(app.includes("s.queueDate") && app.includes("merge in items that became due"),
+    "cross-day review queue merges newly due items");
+  assert.ok(app.includes("TAP_LOCKED") && app.includes("lastTap"),
+    "double-tap lock on options without feedback sheet");
+  assert.ok(app.includes("Browser forward can resurrect"),
+    "popstate stale flow snapshot redirected to current step");
+  assert.ok(app.includes('"pattern-input"') && app.includes("s.guess"),
+    "pattern input preserved; vocab guess shown after reveal");
+  assert.ok(app.includes("第 ${esc(d)} 天"), "notes day key escaped");
+  assert.ok(app.includes("liveIds") && app.includes("r.order = r.order.filter"),
+    "stale breakpoint refs filtered after content update");
+}
+console.log("nine-step-flow 1.2.10 regressions ok");
+
+// --- SW / update-banner robustness (1.2.11) ---
+{
+  // Simulate sw.js with mocked Cache Storage + fetch: HTTP 5xx and slow
+  // networks must fall back to the cached lessons instead of killing boot,
+  // and cache cleanup must only ever touch our own caches.
+  const vm = require("node:vm");
+  const swSrc = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  function loadSw({ fetchImpl, cached, cacheNames, instantTimer }) {
+    const listeners = {};
+    const deleted = [], puts = [];
+    const cacheObj = {
+      addAll: async () => {}, add: async () => {},
+      put: async (k, v) => { puts.push(k); }
+    };
+    const self = {
+      location: { origin: "https://unsent-game.github.io" },
+      addEventListener: (t, fn) => { listeners[t] = fn; },
+      skipWaiting: () => {}, clients: { claim: async () => {} }
+    };
+    const ctx = vm.createContext({
+      self, console, URL, Response, Promise, Error,
+      setTimeout: instantTimer ? (fn) => { fn(); return 0; } : setTimeout,
+      clearTimeout,
+      fetch: fetchImpl,
+      caches: {
+        open: async () => cacheObj,
+        keys: async () => cacheNames || [],
+        delete: async k => { deleted.push(k); return true; },
+        match: async k => (cached && cached[k] && cached[k].clone()) || undefined
+      }
+    });
+    vm.runInContext(swSrc, ctx);
+    return { listeners, deleted, puts };
+  }
+  const req = (url, mode) => ({ url, method: "GET", mode: mode || "cors" });
+  async function dispatchFetch(sw, request) {
+    let out;
+    sw.listeners.fetch({ request, respondWith: p => { out = p; } });
+    return out;
+  }
+  const lessonsUrl = "https://unsent-game.github.io/ielts-colearning/content/lessons.json";
+  const cachedLessons = { [lessonsUrl]: new Response('{"cached":1}', { status: 200 }) };
+
+  // Host 5xx + cached lessons -> serve cache, not the error.
+  let sw = loadSw({ cached: cachedLessons,
+    fetchImpl: async () => new Response("err", { status: 503 }) });
+  let res = await dispatchFetch(sw, req(lessonsUrl + "?cb=1"));
+  assert.equal(res.status, 200, "content 5xx falls back to cache");
+  assert.equal(await res.text(), '{"cached":1}');
+
+  // Network down + no cache -> 503 JSON (retry card), not 200 "{}" crash.
+  sw = loadSw({ cached: {}, fetchImpl: async () => { throw new Error("offline"); } });
+  res = await dispatchFetch(sw, req(lessonsUrl));
+  assert.equal(res.status, 503, "content offline without cache is a real error");
+
+  // Slow network + cached lessons -> cache wins after the timeout instead
+  // of hanging the boot screen; the late response still refreshes cache.
+  sw = loadSw({ cached: cachedLessons, instantTimer: true,
+    fetchImpl: () => new Promise(r => setTimeout(
+      () => r(new Response('{"fresh":1}', { status: 200 })), 20)) });
+  res = await dispatchFetch(sw, req(lessonsUrl));
+  assert.equal(await res.text(), '{"cached":1}', "slow network falls back to cache");
+
+  // Fresh content is cached under the query-less key the app reads offline.
+  sw = loadSw({ cached: {},
+    fetchImpl: async () => new Response('{"fresh":1}', { status: 200 }) });
+  res = await dispatchFetch(sw, req(lessonsUrl + "?cb=2"));
+  assert.equal(await res.text(), '{"fresh":1}');
+  await new Promise(r => setTimeout(r, 10));
+  assert.deepEqual(sw.puts, [lessonsUrl], "content cached under query-less key");
+
+  // Navigation 5xx -> cached shell.
+  sw = loadSw({ cached: { "index.html": new Response("<html>shell", { status: 200 }) },
+    fetchImpl: async () => new Response("err", { status: 500 }) });
+  res = await dispatchFetch(sw,
+    req("https://unsent-game.github.io/ielts-colearning/", "navigate"));
+  assert.equal(await res.text(), "<html>shell", "navigation 5xx falls back to shell");
+
+  // Activate deletes only our own stale caches, never other apps' on the origin.
+  sw = loadSw({ fetchImpl: async () => new Response("ok"),
+    cacheNames: ["shuo-yingyu-v1.2.10", "shuo-yingyu-v1.2.11", "shuo-yingyu-v1.2.12", "shuo-yingyu-v1.2.13", "shuo-yingyu-v1.2.20", "shuo-yingyu-v1.2.21", "other-app-v3"] });
+  let done;
+  sw.listeners.activate({ waitUntil: p => { done = p; } });
+  await done;
+  assert.deepEqual(sw.deleted, ["shuo-yingyu-v1.2.10", "shuo-yingyu-v1.2.11", "shuo-yingyu-v1.2.12", "shuo-yingyu-v1.2.13", "shuo-yingyu-v1.2.20", "shuo-yingyu-v1.2.21"],
+    "activate deletes only own stale caches");
+
+  // Update button keeps the new precache and doesn't race controllerchange.
+  assert.ok(app.includes('const keep = "shuo-yingyu-v" + remote.appVersion') &&
+            app.includes('k.startsWith("shuo-yingyu-") && k !== keep'),
+    "update click keeps new precache, deletes only own stale caches");
+  assert.ok(!app.includes("for (const k of await caches.keys()) await caches.delete(k)"),
+    "update click no longer wipes every cache");
+  assert.ok(app.includes("if (updateReloading) return;"),
+    "controllerchange does not race the update-button reload");
+}
+console.log("sw-update 1.2.11 regressions ok");
+
+// --- iOS Safari / PWA storage + CSS fallbacks (1.2.12) ---
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  // dvh (iOS 15.4+) and color-mix (iOS 16.2+) need fallbacks declared first,
+  // else older Safari drops them: no min-height, transparent top/tab bars.
+  assert.ok(css.indexOf("min-height:100vh") > -1 &&
+            css.indexOf("min-height:100vh") < css.indexOf("min-height:100dvh"),
+    "100vh fallback before 100dvh");
+  assert.ok(css.includes("background:var(--bg);\n  background:color-mix") &&
+            css.includes("background:var(--card);\n  background:color-mix"),
+    "solid bar background before color-mix");
+  assert.ok(css.includes("min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px)"),
+    "welcome height vh fallback");
+  assert.ok(css.includes("-webkit-text-size-adjust:100%"),
+    "iOS landscape text inflation off");
+  // Bookkeeping storage writes go through the guarded helpers: an unguarded
+  // boot write landed in the content catch (false 课本没打开), an unguarded
+  // update-button write stuck it on 更新中… in private mode / full storage.
+  assert.ok(app.includes("function lsSet(k, v)") && app.includes("function lsRemove(k)"),
+    "guarded storage helpers exist");
+  assert.ok(!app.includes("localStorage.setItem(LS_VER") &&
+            !app.includes('localStorage.setItem("ielts7-update-dismissed"') &&
+            !app.includes("localStorage.removeItem(LS_SYNC)"),
+    "no unguarded bookkeeping storage writes");
+  assert.ok(app.includes("lsSet(LS_VER, JSON.stringify(version))"),
+    "boot version marker write is guarded");
+  // Login that succeeded server-side must not fail on a throwing store
+  // (iOS private mode / quota): session lives in memory for the visit.
+  const quota = () => { throw new Error("QuotaExceededError"); };
+  const acct = Account.createAccount(
+    { SUPABASE_URL: "https://abcd1234.supabase.co", SUPABASE_ANON_KEY: "anon" },
+    { storage: { getItem: () => null, setItem: quota, removeItem: quota },
+      fetch: async () => ({ ok: true, status: 200, text: async () =>
+        JSON.stringify({ access_token: "at", refresh_token: "rt",
+          expires_in: 3600, user: { id: "u1", email: "a@b.c" } }) }) });
+  const sess = await acct.login("a@b.c", "secret1");
+  assert.equal(sess.user.email, "a@b.c", "login succeeds despite throwing storage");
+  assert.equal(acct.currentUser().email, "a@b.c",
+    "session kept in memory when storage throws");
+  await acct.logout();
+  assert.equal(acct.currentUser(), null, "logout clears memory session");
+}
+console.log("ios-pwa 1.2.12 regressions ok");
+
+// --- readability: small-text contrast, wrapping, sheet cap (1.2.13) ---
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const lum = hex => {
+    const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  };
+  const ratio = (a, b) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const varOf = name => css.match(new RegExp(name + ":(#[0-9A-Fa-f]{6})"))[1];
+  // Light-mode small text on its soft background must clear 4.5:1
+  // (was: orange 3.24, good 2.70, accent 4.36 before 1.2.13).
+  for (const [fg, bg] of [["--accent-text", "--accent-soft"],
+                          ["--orange-text", "--orange-soft"],
+                          ["--good-text", "--good-soft"]]) {
+    assert.ok(ratio(varOf(fg), varOf(bg)) >= 4.5,
+      fg + " on " + bg + " contrast >= 4.5");
+  }
+  assert.ok(css.includes(".chip.streak{color:var(--orange-text)}") &&
+            css.includes(".tl-item.done .tl-state{color:var(--good-text)}") &&
+            css.includes(".tabbar button.on{color:var(--accent-text)}"),
+    "small coloured text uses the darker text shades");
+  assert.ok(css.includes("overflow-wrap:anywhere"),
+    "long words wrap instead of overflowing the phone screen");
+  assert.ok(css.includes(".feedback-sheet{max-height:calc(100vh") &&
+            css.includes("overflow-y:auto"),
+    "feedback sheet capped to viewport with inner scroll");
+  assert.ok(css.includes(".update-banner{flex-wrap:wrap}"),
+    "update banner wraps instead of squeezing its buttons");
+  assert.ok(css.includes("button:focus-visible"),
+    "keyboard focus is visible");
+  assert.ok(css.includes(".rest-btn{min-height:48px}") &&
+            css.includes(".auth-pass-toggle{min-height:48px}"),
+    "tap targets at least 48px");
+}
+console.log("readability 1.2.13 regressions ok");
+
+// --- no-sound fallback: banner shows, listening defers, game switches (1.2.14) ---
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(!app.includes("(!ok && !wasNoSound && !onDone)"),
+    "speak failure renders banner even when caller passed onDone");
+  assert.ok(app.includes("((ok && wasNoSound) || (!ok && !wasNoSound))) render()"),
+    "speak failure surfaces no-sound banner");
+  assert.ok(app.includes("10000 + String(text || \"\").length"),
+    "hung utterance has a finish cap (bedtime loop cannot stall forever)");
+  assert.ok(app.includes('data-act="listen-defer"') &&
+            app.includes('"listen-defer-" + lesson.day') &&
+            app.includes("s.phase === 0 || s.phase === 1"),
+    "blind listening phases can defer when no sound, recorded for tomorrow");
+  assert.ok(!app.includes('data-act="complete-step">先跳过，完成这一步'),
+    "dictation skip no longer completes listening into oblivion");
+  assert.ok(app.includes('data-act="game-switch"') &&
+            app.includes('case "game-switch"'),
+    "listen game can switch to spell mode when no sound");
+  const sw = app.slice(app.indexOf('case "game-switch"'),
+                       app.indexOf('case "game-opt"'));
+  assert.ok(!sw.includes("s.done = 0"),
+    "game switch keeps already-earned correct count");
+}
+console.log("no-sound-fallback 1.2.14 regressions ok");
+
+// --- bedtime/masking whole-word match (1.2.15) ---
+{
+  // Short due words must not mask unrelated words containing them.
+  assert.ok(!L.containsTerm("This is my book. Thirteen, ship, white.", "hi"),
+    "hi does not match this/thirteen/ship/white");
+  assert.ok(!L.containsTerm("Listen to the money.", "ten") &&
+            !L.containsTerm("Listen to the money.", "one"),
+    "ten/one do not match listen/money");
+  assert.ok(L.containsTerm("Hi, Tom.", "hi"), "hi matches as a word");
+  assert.ok(L.containsTerm("Hello! Good morning. My name is Tom.", "good morning"),
+    "phrase matches across punctuation");
+  assert.ok(!L.containsTerm("Good night. Goodbye.", "good morning"),
+    "different phrase does not match");
+  const m = L.maskContent("EN: This is my book.\nEN: Hi, Tom.\n中文说明", ["hi"]);
+  assert.ok(m.includes("This is my book") && !m.includes("Hi, Tom") && m.includes("中文说明"),
+    "masking locks only lines with the due word itself");
+  // Bedtime: spoken text (term + example) checked whole-word, so an example
+  // containing another due term cannot speak its answer before the test.
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("L.containsTerm(w.term + \". \" + w.example, t)") &&
+            app.includes("L.containsTerm(ln.en, t)"),
+    "bedtime excludes due terms in examples and listening lines whole-word");
+  assert.ok(!app.includes("ln.en.toLowerCase().includes(t)"),
+    "bedtime no longer substring-matches listening lines");
+}
+console.log("bedtime-masking 1.2.15 regressions ok");
+
+// --- scheduling dates/stage sanitize (1.2.16) ---
+{
+  // Malformed dates compared as strings never came due: the item vanished
+  // from review and its answer unlocked in records.
+  const today = L.todayStr();
+  const cleaned = Sync.sanitizeState({
+    lessonsProgress: { 1: { doneSteps: ["review", "review", "junk", "vocab",
+      "a", "b", "c", "d", "e", "f", "g"] } },
+    reviewSchedule: {
+      ok: { stage: 2, nextDate: "2026-12-25", retired: false },
+      badDate: { stage: 1, nextDate: "2026-99-99", retired: false },
+      unpadded: { stage: 1, nextDate: "2026-1-5", retired: false },
+      hugeStage: { stage: 99, nextDate: "2026-12-25", retired: false },
+      done: { stage: 0, nextDate: "2020-01-01", retired: true }
+    },
+    weak: {
+      hello: { term: "hello", meaning: "你好", status: "active", stage: 99,
+        nextDate: "garbage" },
+      bye: { term: "bye", meaning: "再见", status: "retired", stage: 5,
+        nextDate: "2020-01-01" }
+    },
+    wrong: [{ id: "w1", prompt: "p", answer: "a", status: "active",
+      stage: -3, nextDate: null }],
+    activityDates: ["2026-12-18", "2026-12-18", "junk", "2026-02-30", "2026-12-17"],
+    quizDone: { 1: { score: 99, total: 10, date: "junk" }, 2: { score: 1, total: 0 } },
+    lastReviewDate: "not-a-date"
+  }, {});
+  assert.deepEqual(cleaned.lessonsProgress[1].doneSteps, ["review", "vocab"],
+    "junk/duplicate doneSteps cannot fake a finished lesson");
+  assert.deepEqual(cleaned.reviewSchedule.ok,
+    { stage: 2, nextDate: "2026-12-25", retired: false }, "valid schedule kept");
+  assert.ok(!("badDate" in cleaned.reviewSchedule) &&
+            !("unpadded" in cleaned.reviewSchedule),
+    "broken schedule dates dropped so ledger dueDate applies again");
+  assert.equal(cleaned.reviewSchedule.hugeStage.stage, 5, "stage clamped");
+  assert.deepEqual(cleaned.reviewSchedule.done,
+    { stage: 5, nextDate: null, retired: true }, "retired schedule normalized");
+  assert.equal(cleaned.weak.hello.nextDate, today,
+    "weak word with broken date is due today, not never");
+  assert.equal(cleaned.weak.hello.stage, 5, "weak stage clamped");
+  assert.equal(cleaned.weak.bye.nextDate, null, "retired weak word has no due date");
+  assert.equal(cleaned.wrong[0].nextDate, today,
+    "active wrong question with no date is due today");
+  assert.equal(cleaned.wrong[0].stage, 0, "negative stage clamped");
+  assert.deepEqual(cleaned.activityDates, ["2026-12-17", "2026-12-18"],
+    "activity dates real, deduped, sorted");
+  assert.deepEqual(cleaned.quizDone[1], { score: 10, total: 10, date: "" },
+    "quiz score clamped to total, junk date cleared");
+  assert.ok(!("2" in cleaned.quizDone), "quizDone with no total dropped");
+  assert.ok(!("lastReviewDate" in cleaned), "junk lastReviewDate dropped");
+  // reschedule itself must never yield a NaN date from a corrupt stage.
+  assert.deepEqual(L.reschedule(-3, true, "2026-12-18"),
+    { stage: 1, nextDate: "2026-12-21", retired: false });
+  assert.deepEqual(L.reschedule("2", true, "2026-12-18"),
+    { stage: 3, nextDate: "2027-01-01", retired: false });
+  assert.equal(L.reschedule(NaN, true, "2026-12-18").nextDate, "2026-12-21");
+  assert.equal(L.reschedule(99, true, "2026-12-18").retired, true);
+  // Retired weak words are excluded from due items and records locking.
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes('w.status !== "retired" && w.nextDate && w.nextDate <= today'),
+    "retired weak words never come due or lock again");
+}
+console.log("schedule-dates 1.2.16 regressions ok");
+
+// --- quiz/review no-sound audio skip + refail reschedule (1.2.17) ---
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  // Audio quiz questions must be skippable when TTS is dead, deferred as a
+  // deterministic 补听 item, and kept out of the score denominator.
+  assert.ok(app.includes('data-act="quiz-skip-audio"') &&
+            app.includes("noSound && q.audioText && !s.feedback"),
+    "quiz audio questions offer no-sound skip");
+  assert.ok(app.includes('"quiz-audio-" + lesson.day + "-" + q.id') &&
+            app.includes("s.skipped = (s.skipped || 0) + 1"),
+    "quiz audio skip records one 补听 item, counts as skipped not wrong");
+  assert.ok(app.includes("attempted = s.ids.length - skipped") &&
+            app.includes("total: attempted"),
+    "skipped audio questions excluded from quiz score denominator");
+  // Listening review items: skip leaves them due (no reschedule/second round).
+  assert.ok(app.includes('data-act="review-skip-audio"') &&
+            app.includes("noSound && q.audio && /听/.test(q.prompt)"),
+    "listening review items offer no-sound skip");
+  const rskip = app.slice(app.indexOf('case "review-skip-audio"'),
+                          app.indexOf('case "game-mode"'));
+  assert.ok(rskip.length > 0 && !rskip.includes("applyReviewResult(") &&
+            !rskip.includes("again.push"),
+    "review audio skip neither reschedules nor queues a second round");
+  // Re-failing a question already in 错题本 pulls it back to tomorrow.
+  assert.ok(!app.includes('!S.wrong.some(w => w.prompt === q.prompt'),
+    "refail no longer leaves existing wrong entry on its far-off date");
+  assert.ok((app.match(/exist\.nextDate = L\.addDays\(L\.todayStr\(\), 1\)/g) || []).length >= 3,
+    "quiz + reading refail reschedule existing wrong entry to tomorrow");
+  // Every audio quiz question is listening-dependent, so the skip gate
+  // (audioText present) covers exactly the questions that need sound.
+  for (const set of quiz.sets) for (const q of set.questions)
+    if (q.audioText) assert.ok(/听/.test(q.prompt), `q${q.id} audio prompt says 听`);
+}
+console.log("quiz-audio-skip 1.2.17 regressions ok");
+
+// --- resume sub-state + stats sanitizing (1.2.18) ---
+{
+  // A corrupt breakpoint sub (words:"hello", queue:[null], ...) used to
+  // crash that step's render on every open; malformed pieces are dropped
+  // so the step re-initializes them, valid pieces survive.
+  const cleaned = Sync.sanitizeState({
+    stats: { quizAttempts: 2, quizCorrect: 99, gameAttempts: 1, gameCorrect: 50,
+      byCategory: [{ category: { x: 1 }, attempts: "x", correct: 99 },
+        { category: "词汇", attempts: 1, correct: 5 },
+        { category: "词汇", attempts: 2, correct: 1 },
+        { category: "语法", attempts: 0, correct: 0 }] },
+    resume: { day: 1, stepIdx: 2, sub: { words: "hello", idx: "x", phase: 99,
+      retest: "x", ids: "x", opts: "x", percept: "x", draft: "x",
+      picked: "x", feedback: "x", mode: "hack", unknownField: 1,
+      queue: [null, { kind: "wrong", id: "w1",
+        data: { prompt: "p", answer: "a", options: "no" } },
+        { kind: "junk", id: 1 }],
+      letters: [{ c: "ab", i: 0 }, { c: "a", i: 1 }],
+      played: { 0: true, 1: false }, current: { kind: "weak", id: 5 } } }
+  }, {});
+  const sub = cleaned.resume.sub;
+  assert.ok(!("words" in sub) && !("idx" in sub) && !("retest" in sub) &&
+            !("ids" in sub) && !("opts" in sub) && !("percept" in sub) &&
+            !("draft" in sub) && !("picked" in sub) && !("feedback" in sub) &&
+            !("mode" in sub) && !("current" in sub) && !("unknownField" in sub),
+    "malformed breakpoint sub fields dropped, step can re-initialize");
+  assert.equal(sub.phase, 6, "vocab phase clamped to last micro-step");
+  assert.deepEqual(sub.queue,
+    [{ kind: "wrong", id: "w1", data: { prompt: "p", answer: "a" } }],
+    "review queue keeps only well-shaped items, options must be an array");
+  assert.deepEqual(sub.letters, [{ c: "a", i: 1 }], "game letters cleaned");
+  assert.deepEqual(sub.played, { 0: true }, "bool maps keep only true entries");
+  // Valid breakpoints survive untouched in substance.
+  const good = Sync.sanitizeState({ resume: { day: 1, stepIdx: 2,
+    sub: { words: ["hello", "hi"], idx: 1, phase: 4,
+      quizOpts: ["你好", "嗨"], quizFor: 1, revealed: true, guess: "你好" } } }, {});
+  assert.deepEqual(good.resume.sub.words, ["hello", "hi"]);
+  assert.equal(good.resume.sub.idx, 1);
+  assert.equal(good.resume.sub.phase, 4);
+  const game = Sync.sanitizeState({ resume: { day: 2, stepIdx: 7,
+    sub: { mode: "spell", done: 3, queue: ["one", "two"], pos: 1,
+      letters: [{ c: "o", i: 0 }], picked: [0], currentTerm: "one" } } }, {});
+  assert.deepEqual(game.resume.sub.queue, ["one", "two"],
+    "game term queue stays strings, not review items");
+  assert.equal(game.resume.sub.mode, "spell");
+  // Stats: correct never exceeds attempts; categories merged, no NaN rows.
+  assert.equal(cleaned.stats.quizCorrect, 2, "quizCorrect clamped to attempts");
+  assert.equal(cleaned.stats.gameCorrect, 1, "gameCorrect clamped to attempts");
+  assert.deepEqual(cleaned.stats.byCategory,
+    [{ category: "词汇", attempts: 3, correct: 2 }],
+    "byCategory merged, clamped, junk/zero rows dropped");
+}
+console.log("resume-sub-stats 1.2.18 regressions ok");
+
+// --- deletion must stick (1.2.19) ---
+{
+  // After 删除云端数据: cloud empty + local progress used to re-upload on
+  // the next auto-sync, silently undoing the privacy deletion.
+  assert.deepEqual(Sync.decideSync({ cloudHasState: false,
+    localHasProgress: true, cloudDeleted: true }),
+    { action: "none", reason: "cloud-deleted" },
+    "auto-sync never re-uploads after cloud deletion");
+  // After 删除本机数据 while logged in: local empty + cloud progress used
+  // to download straight back on boot/online auto-sync.
+  const T = h => `2026-12-18T${h}:00:00.000Z`;
+  assert.deepEqual(Sync.decideSync({ cloudHasState: true,
+    cloudUpdatedAt: T("10"), localHasProgress: false, localDeleted: true }),
+    { action: "none", reason: "local-deleted" },
+    "auto-sync never downloads back after local deletion");
+  // Fresh local progress after a local deletion still asks, never silently
+  // overwrites the cloud copy (no baseline is recorded during the hold).
+  assert.equal(Sync.decideSync({ cloudHasState: true, cloudUpdatedAt: T("10"),
+    localHasProgress: true, localDeleted: true }).action, "conflict",
+    "new local progress after deletion conflicts instead of overwriting");
+  // Without the flags the old behaviour is unchanged.
+  assert.equal(Sync.decideSync({ cloudHasState: false,
+    localHasProgress: true }).action, "upload");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("meta.cloudDeleted = true") &&
+            app.includes("localDeleted: true"),
+    "delete handlers set the deletion holds");
+  assert.ok(app.includes("delete meta.cloudDeleted") &&
+            app.includes("delete meta.localDeleted"),
+    "only explicit upload/restore clears the holds");
+  assert.ok(app.includes('decision.reason === "in-sync"'),
+    "no sync baseline recorded while a deletion hold is on");
+  assert.ok(app.includes('"ielts7-auth-email"') &&
+            app.slice(app.indexOf('case "delete-local"'),
+              app.indexOf('case "profile-save"')).includes("lsRemove"),
+    "delete-local also removes the saved email");
+  assert.ok(!app.includes('case "reset"'), "dead reset path removed");
+}
+console.log("deletion-sticks 1.2.19 regressions ok");
+
+// --- Chinese-IME typed answers (1.2.20) ---
+{
+  // Full-width letters/punctuation, smart quotes, zero-width marks and
+  // hyphen-vs-space are typographic variants, not wrong answers.
+  assert.ok(L.gradeAnswer({ answer: "hello" }, "ｈｅｌｌｏ"), "full-width letters grade correct");
+  assert.ok(L.gradeAnswer({ answer: "don't" }, "don＇t"), "full-width apostrophe grades correct");
+  assert.ok(L.gradeAnswer({ answer: "My name is Tom." }, "“My name is Tom”"), "smart quotes grade correct");
+  assert.ok(L.gradeAnswer({ answer: "good morning" }, "good-morning"), "hyphen for space grades correct");
+  assert.ok(L.gradeAnswer({ answer: "well-known" }, "well known"), "space for hyphen grades correct");
+  assert.ok(L.gradeAnswer({ answer: "hello" }, "\u200bhello…"), "zero-width + ellipsis grade correct");
+  assert.ok(L.skeletonOk("Ｉ ａｍ ａ ｓｔｕｄｅｎｔ", ["i", "am"]), "full-width skeleton ok");
+  assert.equal(L.validateNote({ hardWords: ["ｈｅｌｌｏ", "goodbye", "student"],
+    pattern: "Ｍｙ ｎａｍｅ ｉｓ Ｔｏｍ", cause: "重音放错了位置" }), null,
+    "full-width English note passes validation");
+  // Real spelling errors stay wrong; the apostrophe in don't still matters.
+  assert.ok(!L.gradeAnswer({ answer: "hello" }, "helo"), "misspelling still wrong");
+  assert.ok(!L.gradeAnswer({ answer: "don't" }, "dont"), "missing apostrophe still wrong");
+  assert.ok(!L.gradeAnswer({ answer: "good morning" }, "good night"), "other phrase still wrong");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("e.isComposing || e.keyCode === 229"),
+    "IME-composition Enter never submits a half-typed answer");
+  assert.ok((app.match(/autocorrect="off"/g) || []).length >= 10,
+    "typed-answer inputs disable autocorrect");
+}
+console.log("ime-typing 1.2.20 regressions ok");
+
+// --- sound symbols 3-a-day + correspondence (1.2.21) ---
+{
+  const queue = L.phonemeQueue(lessons.lessons);
+  assert.equal(queue.length, 32, "12+8+12 symbols all queued, none deleted");
+  assert.ok(queue.every(p => p.symbol && p.example && p.letters),
+    "every symbol card names its example word and corresponding letters");
+  const ae = queue.find(p => p.symbol === "/æ/");
+  assert.equal(ae.example, "cat"); assert.equal(ae.letters, "a",
+    "/æ/ = the a in cat");
+  // Day1's 12 split over four days of 3, then Day2's, then Day3's.
+  assert.deepEqual(L.phonemeBatch(lessons.lessons, 0).items.map(p => p.symbol),
+    ["/iː/", "/ɪ/", "/e/"], "first day only 3 symbols");
+  assert.deepEqual(L.phonemeBatch(lessons.lessons, 9).items.map(p => p.symbol),
+    ["/ʌ/", "/ɜː/", "/ə/"], "fourth batch finishes Day1's 12");
+  assert.deepEqual(L.phonemeBatch(lessons.lessons, 12).items.map(p => p.symbol),
+    ["/eɪ/", "/aɪ/", "/ɔɪ/"], "then Day2 symbols queue on");
+  assert.equal(L.phonemeBatch(lessons.lessons, 30).items.length, 2);
+  assert.equal(L.phonemeBatch(lessons.lessons, 32).items.length, 0,
+    "queue exhausts cleanly");
+  // Migration: boss finished Day1 学发音, breakpoint in vocab -> offset 12,
+  // nothing repeated; fresh -> 0; mid-old-step -> its 3-symbol batch.
+  assert.equal(L.inferPhonemeOffset({ lessonsProgress:
+    { 1: { doneSteps: ["review", "phoneme"] } },
+    resume: { day: 1, stepIdx: 2, sub: { idx: 3, phase: 4 } } },
+    lessons.lessons), 12, "boss Day1 phoneme done -> offset 12");
+  assert.equal(L.inferPhonemeOffset(initial.state, lessons.lessons), 12,
+    "imported initial-data progress migrates the same way");
+  assert.equal(L.inferPhonemeOffset({}, lessons.lessons), 0, "fresh starts at 0");
+  assert.equal(L.inferPhonemeOffset({ resume:
+    { day: 1, stepIdx: 1, sub: { idx: 7 } } }, lessons.lessons), 6,
+    "mid-old-step breakpoint lands in its batch");
+  assert.equal(L.inferPhonemeOffset({ lessonsProgress:
+    { 1: { doneSteps: ["phoneme"] }, 2: { doneSteps: ["phoneme"] } } },
+    lessons.lessons), 20, "two finished old steps -> 12+8");
+  assert.equal(L.inferPhonemeOffset({ phonemeOffset: 3, lessonsProgress:
+    { 1: { doneSteps: ["phoneme"] } } }, lessons.lessons), 3,
+    "stored offset wins, never re-inferred");
+  // Sanitize keeps a stored offset, absent stays null for inference.
+  const defaults = { lessonsProgress: {}, wrong: [], weak: {}, quizDone: {},
+    notes: {}, activityDates: [], carryVocab: [], resume: null,
+    stats: { byCategory: [] }, profile: Sync.defaultProfile() };
+  assert.equal(Sync.sanitizeState({ phonemeOffset: 12 }, defaults).phonemeOffset, 12);
+  assert.equal(Sync.sanitizeState({}, defaults).phonemeOffset, null);
+  assert.equal(Sync.sanitizeState({ hidePhonetic: true }, defaults).hidePhonetic, true);
+  // Quiz: same ids/counts, no pure-IPA options or answers anywhere.
+  assert.deepEqual(quiz.sets.map(x => x.questions.length), [10, 20, 20]);
+  for (const set of quiz.sets) for (const q of set.questions) {
+    assert.ok(!q.options.some(o => /^\/[^/]+\/$/.test(o)),
+      `q${q.id} has no IPA options`);
+    assert.ok(!/^\/[^/]+\/$/.test(q.answer), `q${q.id} answer is not IPA`);
+  }
+  const byId = Object.fromEntries(quiz.sets.flatMap(x => x.questions)
+    .map(q => [q.id, q]));
+  for (const id of [10, 11, 31]) {
+    assert.equal(byId[id].answer, "你好", `hello q${id} is listen-choose-meaning`);
+    assert.equal(byId[id].audioText, "hello");
+  }
+  assert.equal(byId[18].answer, "day（天）", "day is listen-choose-word");
+  assert.equal(byId[49].answer, "day（天）");
+  assert.ok(!JSON.stringify(quiz).includes("音标") &&
+            !JSON.stringify(quiz).includes("双元音"), "quiz copy is plain words");
+  // Lesson/resource titles carry no jargon; content itself is kept.
+  for (const t of [...lessons.lessons.map(l => l.title),
+                   ...lessons.resources.map(r => r.title)])
+    assert.ok(!/音素|双元音|辅音|基础发音/.test(t), "plain title: " + t);
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("这个符号") && app.includes("发的声音"),
+    "correspondence line on the card");
+  assert.ok(app.includes("每天只学 3 个声音符号"), "guide says 3 a day");
+  assert.ok(app.includes("downgradeIpaWrong") &&
+            app.includes("听一听，跟着读一遍，再选意思"),
+    "hello wrong item re-asked as listen+shadow+meaning");
+  assert.ok(app.includes("howToReadHtml") && app.includes("这个词怎么读"),
+    "vocab word expand shows its one key sound");
+  assert.ok(app.includes("hidePhonetic") && app.includes("小符号看不懂？先藏起来"),
+    "small symbols can be hidden");
+  assert.ok(!app.includes("kbd-row"), "no IPA keyboard for typed answers");
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  assert.ok(css.includes(".symbol-big{font-size:64px"), "big symbol card");
+  assert.ok(css.includes(".phonetic{font-size:14px"), "phonetic is small print");
+}
+console.log("sound-symbols-3-a-day 1.2.21 regressions ok");
+
+/* phoneme-batch-guard 1.2.22: a breakpoint whose batchOffset disagrees
+   with phonemeOffset (imported/cloud state) must restart the batch at
+   the learned offset — ahead used to skip symbols forever, and stale
+   percept answers pre-passed the next batch's test. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("s.batchOffset !== (S.phonemeOffset || 0)"),
+    "batch restarts unless it starts exactly at the learned offset");
+  assert.ok(app.includes("s.percept = {}; s.perceptWrong = false;"),
+    "batch restart clears previous answers");
+  assert.ok(app.includes(
+    "const batch = L.phonemeBatch(CONTENT.lessons, S.phonemeOffset);"),
+    "completing advances from the learned offset, not the breakpoint");
+  assert.ok(app.includes("s.shadow = Math.min(2, (s.shadow || 0) + 1);"),
+    "shadow count caps at 2/2");
+}
+console.log("phoneme-batch-guard 1.2.22 regressions ok");

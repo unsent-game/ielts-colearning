@@ -1,0 +1,274 @@
+/* Minimal DOM stub boot test: welcome/login-first -> guest -> four tabs ->
+   sub-page back chain -> nine learning steps, without a browser. */
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import assert from "node:assert";
+const root = path.join(path.dirname(new URL(import.meta.url).pathname), "..");
+
+class El {
+  constructor(id = "") { this.id = id; this.children = []; this.dataset = {}; this.style = {};
+    this._html = ""; this.hidden = false; this.textContent = ""; this.value = "";
+    this.classes = new Set();
+    this.classList = { toggle: (c, on) => on ? this.classes.add(c) : this.classes.delete(c),
+      add: c => this.classes.add(c), remove: c => this.classes.delete(c),
+      contains: c => this.classes.has(c) }; }
+  set innerHTML(v) { this._html = v; }
+  get innerHTML() { return this._html; }
+  addEventListener() {} click() { if (this.onclick) this.onclick(); }
+  querySelectorAll() { return []; } setAttribute() {} focus() {}
+}
+const els = {};
+const listeners = {};
+const historyLog = [];
+const documentStub = {
+  getElementById: id => (els[id] = els[id] || new El(id)),
+  querySelectorAll: () => [],
+  querySelector: () => null,
+  addEventListener: () => {},
+  createElement: () => new El(),
+  hidden: false,
+  body: new El("body"),
+};
+const store = new Map();
+const sandbox = {
+  console, setTimeout, clearTimeout, setInterval, clearInterval, Date, JSON, Math, Promise,
+  document: documentStub,
+  localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)),
+    removeItem: k => store.delete(k) },
+  navigator: { onLine: true },
+  location: { reload() {}, hash: "", pathname: "/", search: "" },
+  history: {
+    pushState: st => historyLog.push(["push", st && st.view && st.view.name]),
+    replaceState: st => historyLog.push(["replace", st && st.view && st.view.name]),
+    back: () => { historyLog.push(["back"]);
+      if (listeners.popstate) listeners.popstate({ state: null }); },
+  },
+  addEventListener: (name, fn) => { listeners[name] = fn; },
+  scrollY: 0,
+  scrollTo(x, y) { this.scrollY = y; },
+  confirm: () => true, alert: () => {},
+  fetch: async url => {
+    const file = path.join(root, String(url).split("?")[0]);
+    if (!fs.existsSync(file)) return { ok: false, json: async () => ({}) };
+    const text = fs.readFileSync(file, "utf8");
+    return { ok: true, json: async () => JSON.parse(text), text: async () => text };
+  },
+};
+sandbox.window = sandbox;
+sandbox.globalThis = sandbox;
+vm.createContext(sandbox);
+for (const f of ["assets/logic.js", "assets/sync.js", "assets/config.js",
+                 "assets/account.js", "assets/app.js"])
+  vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), sandbox);
+await new Promise(r => setTimeout(r, 300));
+const run = s => vm.runInContext(s, sandbox);
+const html = () => els["app"].innerHTML;
+const viewName = () => run("view.name");
+
+// 1. Login first: fresh logged-out user lands on welcome, no tab bar.
+assert.equal(viewName(), "welcome", "fresh user sees welcome first");
+assert.ok(html().includes("说英语") && html().includes("登录 / 注册"), "welcome primary login");
+assert.ok(html().includes("先看看，游客模式"), "welcome guest secondary");
+assert.equal(els["tabbar"].hidden, true, "tab bar hidden on welcome");
+assert.ok(!html().includes("开始学习"), "no learning piled on welcome");
+
+// Welcome -> account (pushed) -> back -> welcome.
+run("act('welcome-login', { dataset: {} })");
+assert.equal(viewName(), "account", "welcome login opens account page");
+assert.ok(html().includes("← 返回") && html().includes("注册账号"), "account back + register");
+assert.equal(run("navStack.length"), 1, "account pushed on stack");
+run("goBack()");
+assert.equal(viewName(), "welcome", "back returns to welcome, not home");
+
+// Guest choice remembered -> home (学习) with ONLY greeting/today/start/pace.
+run("act('welcome-guest', { dataset: {} })");
+assert.equal(viewName(), "home", "guest enters home");
+assert.equal(store.get("ielts7-guest-v1"), "1", "guest choice remembered");
+assert.equal(run("shouldWelcome()"), false, "guest not walled again");
+assert.ok(html().includes("开始学习") || html().includes("继续学习"), "home start button");
+assert.ok(html().includes("今天这一课") && html().includes("0/9步"), "today card + ring");
+assert.ok(html().includes("正常学"), "pace selector on home");
+for (const banned of ["timeline", "睡前听一听", "登录 / 注册账号", "从文件导入", "第一次用"])
+  assert.ok(!html().includes(banned), "home decluttered: no " + banned);
+assert.equal(els["tabbar"].hidden, false, "tab bar visible in app");
+
+// Existing/imported progress never sees welcome.
+assert.equal(run("(() => { const keep = S.started; S.started = true;" +
+  " const r = shouldWelcome(); S.started = keep; return r; })()"), false,
+  "existing progress skips welcome");
+
+// 2. Back chain: 学习 -> 课程 -> 资料详情 -> 返回 -> 返回(学习).
+run("window.scrollY = 500");
+run("navigate({ name: 'courses' }, { tab: true })");
+assert.equal(viewName(), "courses");
+assert.equal(run("window.scrollY"), 0, "tab switch opens at top");
+assert.ok(html().includes("课程") && html().includes("timeline"), "courses timeline");
+assert.ok(html().includes("课文资料") && html().includes("睡前听一听"),
+  "courses owns resources + bedtime entry");
+assert.equal(run("navStack.length"), 0, "tab switch does not stack");
+const rid = run("CONTENT.resources[0].id");
+run("window.scrollY = 640");
+run(`act('resource', { dataset: { id: '${rid}' } })`);
+assert.equal(viewName(), "resource", "resource detail pushed");
+assert.equal(run("window.scrollY"), 0, "detail opens at top, back button visible");
+assert.ok(html().includes("← 返回") && html().includes("课程详情"), "detail back header");
+run("window.scrollY = 120");
+run("goBack()");
+assert.equal(viewName(), "courses", "back: detail -> courses");
+assert.equal(run("window.scrollY"), 640, "back restores courses scroll position");
+run("goBack()");
+assert.equal(viewName(), "home", "back: courses -> home （学习）");
+assert.equal(run("window.scrollY"), 500, "back restores home scroll position");
+assert.ok(historyLog.some(([k]) => k === "push"), "subpage pushed browser history");
+assert.ok(historyLog.some(([k]) => k === "replace"), "tabs replace browser history");
+
+// Bedtime is a courses sub-page with back.
+run("navigate({ name: 'courses' }, { tab: true }); navigate({ name: 'bedtime' })");
+assert.ok(html().includes("← 返回") && html().includes("睡前听力"), "bedtime back header");
+assert.equal(run("bedtimeList().items.length"), 0, "fresh user bedtime has no unlearned words");
+run("goBack()"); assert.equal(viewName(), "courses", "bedtime back to courses");
+
+// 3. 记录 tab: stats/wrong/weak/ledger/notes/import-export, no resources.
+run("navigate({ name: 'records' }, { tab: true })");
+for (const t of ["记录", "我的成绩", "错题本", "还没记住的词", "学过的内容",
+                 "每日笔记", "把进度存成备份文件", "从备份文件恢复进度"])
+  assert.ok(html().includes(t), "records has " + t);
+assert.ok(!html().includes("课文资料"), "records no longer piles resources");
+
+// 4. 我的 tab + account/profile/privacy sub-pages, each with back.
+run("navigate({ name: 'mine' }, { tab: true })");
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.22"])
+  assert.ok(html().includes(t), "mine has " + t);
+for (const sub of ["profile", "account", "privacy"]) {
+  run(`navigate({ name: '${sub}' })`);
+  assert.equal(viewName(), sub);
+  assert.ok(html().includes("← 返回"), sub + " back header");
+  run("goBack()");
+  assert.equal(viewName(), "mine", sub + " back to mine");
+}
+run("navigate({ name: 'privacy' })");
+assert.ok(html().includes("私密（仅自己可见，默认）"), "privacy default private");
+run("goBack()");
+
+// Auth validation: bad email / empty password never reach the network.
+run("navigate({ name: 'account' })");
+els["auth-email"].value = "not-an-email"; els["auth-password"].value = "123456";
+run("act('auth-login', { dataset: {}, textContent: '' })");
+await new Promise(r => setTimeout(r, 30));
+assert.ok(run("authMsg").includes("邮箱格式不对"), "invalid email rejected locally");
+els["auth-email"].value = "a@b.com"; els["auth-password"].value = "";
+run("act('auth-login', { dataset: {}, textContent: '' })");
+await new Promise(r => setTimeout(r, 30));
+assert.ok(run("authMsg").includes("先填密码"), "empty password rejected locally");
+run("goBack()");
+
+// 5. Nine steps render with back; flow hides tab bar; back exits to entry tab.
+run("navigate({ name: 'courses' }, { tab: true })");
+run("act('start', { dataset: {} })");
+assert.equal(viewName(), "flow", "start enters flow");
+assert.equal(els["tabbar"].hidden, true, "tab bar hidden in flow (focus)");
+assert.ok(html().includes("← 返回"), "flow step back button");
+run("goBack()");
+assert.equal(viewName(), "courses", "flow back returns to entry tab, not home");
+for (let i = 0; i < 9; i++) {
+  run(`view = { name: 'flow', day: 1, stepIdx: ${i} };` +
+      `S.resume = { day: 1, stepIdx: ${i}, sub: {} }; render();`);
+  assert.ok(html().includes("← 返回"), "step " + (i + 1) + " back");
+  assert.ok(!html().includes("undefined"), "step " + (i + 1) + " clean render");
+}
+
+// Empty answers are not graded wrong; double answers grade once.
+run("view = { name: 'flow', day: 1, stepIdx: 0 }; S.resume = { day: 1, stepIdx: 0, sub: {} }; render();");
+run("reviewAnswer('')");
+assert.equal(run("S.resume.sub.feedback"), null, "empty review not graded");
+assert.ok(html().includes("先写点什么"), "empty review hint shown");
+run("view = { name: 'flow', day: 1, stepIdx: 6 }; S.resume = { day: 1, stepIdx: 6, sub: {} };" +
+    "S.quizDone = {}; render();");
+const attemptsBefore = run("S.stats.quizAttempts");
+run("quizAnswer('')");
+assert.equal(run("S.stats.quizAttempts"), attemptsBefore, "empty quiz not counted");
+
+// Game queue reshuffle clears stale options.
+run("view = { name: 'flow', day: 1, stepIdx: 7 };" +
+    "S.resume = { day: 1, stepIdx: 7, sub: { mode: 'listen', done: 0," +
+    "queue: gamePool().map(w => w.term), pos: 0, opts: ['STALE'], optsFor: 0 } };" +
+    "S.resume.sub.pos = S.resume.sub.queue.length; render();");
+assert.ok(!run("JSON.stringify(S.resume.sub.opts)").includes("STALE"),
+  "reshuffled game options are fresh");
+assert.ok(run("S.resume.sub.opts.includes(S.resume.sub.currentTerm)"),
+  "game options contain the answer");
+
+// Inserted cross-day review preserves the interrupted breakpoint.
+run("S.lessonsProgress = { 1: { doneSteps: ['review', 'phoneme'] } };" +
+    "S.lastReviewDate = '2000-01-01';" +
+    "S.resume = { day: 1, stepIdx: 2, sub: { idx: 3, phase: 4 } };" +
+    "view = { name: 'home' }; startFlow();");
+assert.equal(run("view.stepIdx"), 0, "due review inserted first");
+assert.equal(run("S.resume.returnResume.sub.idx"), 3, "vocab breakpoint preserved");
+run("completeStep()");
+assert.equal(run("view.stepIdx"), 2, "after review, back to vocab step");
+assert.equal(run("S.resume.sub.phase"), 4, "vocab phase restored");
+
+// 1.2.2/1.2.3 helpers still behave.
+const qh = run("reviewQuestionHtml('不看答案，写出英文：「早上好（中午之前）」')");
+assert.ok(qh.includes("q-label") && qh.includes("早上好"), "prompt split");
+assert.equal(run("feedbackTitle({ok:false,given:'good morning',answer:'good evening'})"), "这两个容易混");
+assert.equal(run("feedbackTitle({ok:false,given:'student',answer:'good evening'})"), "正确答案是");
+assert.equal(run("givenMeaning('zzzzqq')"), "", "unknown gloss never invented");
+
+// Sound symbols (1.2.21): one big card, correspondence, shadow, then quiz.
+run("S.phonemeOffset = 0; S.hidePhonetic = false;" +
+    "view = { name: 'flow', day: 1, stepIdx: 1 };" +
+    "S.resume = { day: 1, stepIdx: 1, sub: {} }; render();");
+assert.ok(html().includes("symbol-big") && html().includes("/iː/"),
+  "first card is one big symbol");
+assert.ok(html().includes("这个符号") && html().includes("sheep") &&
+          html().includes("ee") && html().includes("发的声音"),
+  "card says symbol = sound = letters in the word");
+assert.ok(html().includes("今天学 3 个符号"), "only 3 symbols today");
+assert.ok(!html().includes("小测一下"), "quiz waits until after shadowing");
+run("act('phoneme-shadow', { dataset: {} }); act('phoneme-shadow', { dataset: {} });");
+assert.ok(html().includes("小测一下"), "listen-choose-symbol quiz after shadow");
+assert.equal(run("S.resume.sub.opts.length"), 3, "three symbol options");
+run("act('phoneme-opt', { dataset: { val: '/iː/' } });");
+assert.ok(html().includes("对上了"), "correct correspondence praised");
+run("act('phoneme-next', { dataset: {} });");
+assert.ok(html().includes("/ɪ/") && html().includes("ship"),
+  "next card is the next symbol, one at a time");
+// Boss migration: Day1 review+phoneme done, breakpoint mid-vocab.
+run("S.phonemeOffset = null;" +
+    "S.lessonsProgress = { 1: { doneSteps: ['review', 'phoneme'] } };" +
+    "S.resume = { day: 1, stepIdx: 2, sub: { idx: 3, phase: 4 } };" +
+    "migratePhonemeQueue();");
+assert.equal(run("S.phonemeOffset"), 12, "boss offset inferred, no repeat");
+assert.equal(run("S.resume.stepIdx"), 2, "vocab breakpoint untouched");
+assert.equal(run("S.resume.sub.idx"), 3, "vocab word position untouched");
+assert.equal(run("L.phonemeBatch(CONTENT.lessons, S.phonemeOffset).items[0].symbol"),
+  "/eɪ/", "next symbols are Day2's, Day1's 12 not repeated");
+// Hello wrong item: re-asked as listen + shadow + choose meaning.
+const helloQ = run("reviewPrompt({ kind: 'wrong', data: {" +
+  "prompt: '听音选音标：点播放，hello 的正确音标是？', audioText: 'hello'," +
+  "options: ['/həˈləʊ/', '/ˈheloʊ/'], answer: '/həˈləʊ/' } })");
+assert.equal(helloQ.answer, "你好", "hello retest grades the meaning");
+assert.ok(helloQ.options.includes("再见") &&
+          !helloQ.options.some(o => o.startsWith("/")),
+  "hello retest options are meanings, not IPA");
+assert.ok(helloQ.prompt.includes("跟着读一遍"), "hello retest says shadow first");
+const pronQ = run("reviewPrompt({ kind: 'ledger', id: 'ledger:16'," +
+  "data: CONTENT.ledger.find(x => x.kind === 'pronunciation') })");
+assert.equal(pronQ.answer, "sheep（羊）",
+  "pronunciation review is symbol-to-word correspondence");
+// Vocab expand + hideable small symbols.
+run("view = { name: 'flow', day: 1, stepIdx: 2 };" +
+    "S.resume = { day: 1, stepIdx: 2, sub: { words: ['hello'], idx: 0," +
+    "phase: 0, showHow: true } }; render();");
+assert.ok(html().includes("这个词怎么读") || html().includes("收起"),
+  "vocab expand present");
+assert.ok(html().includes("go") && html().includes("发的声音"),
+  "hello expand shows its one key sound correspondence");
+run("S.hidePhonetic = true; render();");
+assert.ok(!html().includes("/həˈləʊ/"), "small symbols hide on request");
+run("S.hidePhonetic = false; render();");
+
+console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
