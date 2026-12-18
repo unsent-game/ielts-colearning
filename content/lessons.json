@@ -784,6 +784,373 @@
     "60": 82,
     "120": 115
    }
+  },
+  {
+   "day": 3,
+   "date": "2026-12-19",
+   "title": "第 3 天：12 个辅音（上）+ 介绍家人",
+   "goal": "今天学会：介绍家人，说「这是我妈妈」",
+   "phonemes": [
+    {
+     "symbol": "/p/",
+     "example": "pen",
+     "meaning": "笔",
+     "guide": "清音：双唇紧闭，憋气后爆破送气，手放嘴前能感到气流。例词 cup、happy。",
+     "confusable": "b 浊音震声带"
+    },
+    {
+     "symbol": "/b/",
+     "example": "book",
+     "meaning": "书",
+     "guide": "浊音：双唇紧闭爆破，声带振动，不送气。例词 baby、job。",
+     "confusable": "p 清音送气"
+    },
+    {
+     "symbol": "/t/",
+     "example": "tea",
+     "meaning": "茶",
+     "guide": "清音：舌尖抵上齿龈，爆破送气。例词 cat、water。",
+     "confusable": "d 浊音震声带"
+    },
+    {
+     "symbol": "/d/",
+     "example": "dog",
+     "meaning": "狗",
+     "guide": "浊音：舌尖抵上齿龈爆破，声带振动。例词 day、red。",
+     "confusable": "t 清音送气"
+    },
+    {
+     "symbol": "/k/",
+     "example": "cat",
+     "meaning": "猫",
+     "guide": "清音：舌根抵软腭，爆破送气。例词 book、school。",
+     "confusable": "g 浊音震声带"
+    },
+    {
+     "symbol": "/g/",
+     "example": "go",
+     "meaning": "去",
+     "guide": "浊音：舌根抵软腭爆破，声带振动。例词 big、egg。",
+     "confusable": "k 清音送气"
+    },
+    {
+     "symbol": "/f/",
+     "example": "fish",
+     "meaning": "鱼",
+     "guide": "清音：上齿轻咬下唇，气流摩擦而出。例词 life、coffee。",
+     "confusable": "v 浊音震声带"
+    },
+    {
+     "symbol": "/v/",
+     "example": "very",
+     "meaning": "很",
+     "guide": "浊音：上齿轻咬下唇摩擦，声带振动。别读成 w。例词 love、five。",
+     "confusable": "w 双唇收圆"
+    },
+    {
+     "symbol": "/θ/",
+     "example": "think",
+     "meaning": "想",
+     "guide": "清音：舌尖轻触上齿边缘，气流从缝隙出，别读成 s。例词 three、mouth。",
+     "confusable": "s 舌尖近齿龈"
+    },
+    {
+     "symbol": "/ð/",
+     "example": "this",
+     "meaning": "这个",
+     "guide": "浊音：舌尖轻触上齿，声带振动，别读成 z 或 d。例词 mother、the。",
+     "confusable": "z 嗡嗡声"
+    },
+    {
+     "symbol": "/s/",
+     "example": "see",
+     "meaning": "看见",
+     "guide": "清音：舌尖近上齿龈，气流摩擦，嘶嘶声。例词 bus、class。",
+     "confusable": "θ 舌尖放牙齿边"
+    },
+    {
+     "symbol": "/z/",
+     "example": "zoo",
+     "meaning": "动物园",
+     "guide": "浊音：同 s 位置，声带振动，嗡嗡声。例词 please、nose。",
+     "confusable": "s 清音不震"
+    }
+   ],
+   "vocab": [
+    {
+     "term": "father",
+     "phonetic": "/ˈfɑːðə/",
+     "meaning": "父亲",
+     "syllables": "FA-ther",
+     "example": "This is my father.",
+     "exampleZh": "这是我的父亲。"
+    },
+    {
+     "term": "mother",
+     "phonetic": "/ˈmʌðə/",
+     "meaning": "母亲",
+     "syllables": "MO-ther",
+     "example": "This is my mother.",
+     "exampleZh": "这是我的母亲。"
+    },
+    {
+     "term": "parents",
+     "phonetic": "/ˈpeərənts/",
+     "meaning": "父母",
+     "syllables": "PA-rents",
+     "example": "These are my parents.",
+     "exampleZh": "这些是我的父母。"
+    },
+    {
+     "term": "brother",
+     "phonetic": "/ˈbrʌðə/",
+     "meaning": "兄弟",
+     "syllables": "BRO-ther",
+     "example": "He is my brother.",
+     "exampleZh": "他是我的兄弟。"
+    },
+    {
+     "term": "sister",
+     "phonetic": "/ˈsɪstə/",
+     "meaning": "姐妹",
+     "syllables": "SIS-ter",
+     "example": "She is my sister.",
+     "exampleZh": "她是我的姐妹。"
+    },
+    {
+     "term": "son",
+     "phonetic": "/sʌn/",
+     "meaning": "儿子",
+     "syllables": "son",
+     "example": "This is my son.",
+     "exampleZh": "这是我的儿子。"
+    },
+    {
+     "term": "daughter",
+     "phonetic": "/ˈdɔːtə/",
+     "meaning": "女儿",
+     "syllables": "DAUGH-ter",
+     "example": "She is my daughter.",
+     "exampleZh": "她是我的女儿。"
+    },
+    {
+     "term": "husband",
+     "phonetic": "/ˈhʌzbənd/",
+     "meaning": "丈夫",
+     "syllables": "HUS-band",
+     "example": "He is my husband.",
+     "exampleZh": "他是我的丈夫。"
+    },
+    {
+     "term": "wife",
+     "phonetic": "/waɪf/",
+     "meaning": "妻子",
+     "syllables": "wife",
+     "example": "She is my wife.",
+     "exampleZh": "她是我的妻子。"
+    },
+    {
+     "term": "friend",
+     "phonetic": "/frend/",
+     "meaning": "朋友",
+     "syllables": "friend",
+     "example": "This is my friend.",
+     "exampleZh": "这是我的朋友。"
+    },
+    {
+     "term": "family",
+     "phonetic": "/ˈfæməli/",
+     "meaning": "家庭",
+     "syllables": "FA-mi-ly",
+     "example": "This is my family.",
+     "exampleZh": "这是我的家庭。"
+    }
+   ],
+   "vocabTierCounts": {
+    "30": 6,
+    "60": 11,
+    "120": 11
+   },
+   "patterns": [
+    {
+     "pattern": "This is my mother.",
+     "zh": "这是我妈妈（介绍家人）",
+     "skeleton": [
+      "this",
+      "is",
+      "my"
+     ],
+     "backTranslation": {
+      "zh": "这是我的妈妈。",
+      "answers": [
+       "this is my mother"
+      ]
+     },
+     "substitutionHint": "用 This is my ... 换一个家人词，如 This is my father。"
+    },
+    {
+     "pattern": "He is my father.",
+     "zh": "他是我的父亲（he 男，配 is）",
+     "skeleton": [
+      "he",
+      "is",
+      "my"
+     ],
+     "backTranslation": {
+      "zh": "他是我的父亲。",
+      "answers": [
+       "he is my father"
+      ]
+     },
+     "substitutionHint": "用 He is my ... 造一句，如 He is my brother。"
+    },
+    {
+     "pattern": "She is my sister.",
+     "zh": "她是我的姐妹（she 女，配 is）",
+     "skeleton": [
+      "she",
+      "is",
+      "my"
+     ],
+     "backTranslation": {
+      "zh": "她是我的姐妹。",
+      "answers": [
+       "she is my sister"
+      ]
+     },
+     "substitutionHint": "用 She is my ... 造一句，如 She is my mother。"
+    }
+   ],
+   "listening": {
+    "title": "场景二：买东西",
+    "lines": [
+     {
+      "en": "Excuse me. How much is this apple?",
+      "zh": "打扰一下。这个苹果多少钱？"
+     },
+     {
+      "en": "It is three yuan. The bananas are five yuan.",
+      "zh": "三块钱。香蕉五块钱。"
+     },
+     {
+      "en": "I want two apples and one banana, please.",
+      "zh": "我要两个苹果和一根香蕉，谢谢。"
+     },
+     {
+      "en": "Here you are. Thank you.",
+      "zh": "给你。谢谢。"
+     }
+    ],
+    "questions": [
+     {
+      "prompt": "一个苹果多少钱？",
+      "options": [
+       "three yuan 三块",
+       "five yuan 五块",
+       "two yuan 两块"
+      ],
+      "answer": "three yuan 三块",
+      "hint": "It is ... yuan。"
+     },
+     {
+      "prompt": "香蕉多少钱？",
+      "options": [
+       "three yuan 三块",
+       "five yuan 五块",
+       "one yuan 一块"
+      ],
+      "answer": "five yuan 五块",
+      "hint": "The bananas are ... yuan。"
+     },
+     {
+      "prompt": "顾客要了什么？",
+      "options": [
+       "two apples and one banana 两个苹果一根香蕉",
+       "one apple 一个苹果",
+       "five bananas 五根香蕉"
+      ],
+      "answer": "two apples and one banana 两个苹果一根香蕉",
+      "hint": "I want ..."
+     }
+    ],
+    "dictation": "It is three yuan."
+   },
+   "reading": {
+    "title": "A New Friend（新朋友）A1 · 复述",
+    "segments": [
+     {
+      "en": "Li Ming is a student. He is twelve years old. He lives in a small city with his mother and father.",
+      "zh": "李明是一名学生。他十二岁。他和爸爸妈妈住在一个小城市。"
+     },
+     {
+      "en": "Today is Monday. Li Ming goes to school at seven thirty. He has a red bag and a blue book.",
+      "zh": "今天星期一。李明七点半去学校。他有一个红书包和一本蓝书。"
+     },
+     {
+      "en": "In class, he sees a new boy. The boy is tall. His name is Jack.",
+      "zh": "在教室里，他看见一个新来的男孩。男孩个子高。他叫 Jack。"
+     },
+     {
+      "en": "Hello, I am Li Ming. Nice to meet you. Hi, Li Ming. I am Jack. I am from England. I like football.",
+      "zh": "「你好，我是李明。很高兴认识你。」「嗨，李明。我是 Jack。我来自英国。我喜欢足球。」"
+     },
+     {
+      "en": "I like football too! Do you want to play after school? Yes! Thank you. You are my first friend here.",
+      "zh": "「我也喜欢足球！放学后你想一起踢吗？」「好！谢谢你。你是我在这里的第一个朋友。」"
+     },
+     {
+      "en": "Li Ming is happy. A new friend is a good gift.",
+      "zh": "李明很开心。一个新朋友是一份好礼物。"
+     }
+    ],
+    "questions": [
+     {
+      "prompt": "Li Ming lives with whom?",
+      "options": [
+       "his mother and father",
+       "Jack",
+       "his sister"
+      ],
+      "answer": "his mother and father",
+      "hint": "第一段最后一句。"
+     },
+     {
+      "prompt": "How old is Li Ming?",
+      "options": [
+       "ten",
+       "twelve",
+       "seven"
+      ],
+      "answer": "twelve",
+      "hint": "第一段第二句。"
+     },
+     {
+      "prompt": "Where is Jack from?",
+      "options": [
+       "China",
+       "England",
+       "America"
+      ],
+      "answer": "England",
+      "hint": "Jack 自我介绍那句。"
+     },
+     {
+      "prompt": "What do they like?",
+      "options": [
+       "football",
+       "books",
+       "school"
+      ],
+      "answer": "football",
+      "hint": "两人共同喜欢的东西。"
+     }
+    ]
+   },
+   "focusedMinutes": {
+    "30": 45,
+    "60": 75,
+    "120": 110
+   }
   }
  ],
  "resources": [

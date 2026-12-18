@@ -455,6 +455,309 @@
      "explanation": "只换名字：My name is Anna."
     }
    ]
+  },
+  {
+   "day": 3,
+   "date": "2026-12-19",
+   "questions": [
+    {
+     "id": 31,
+     "type": "listening",
+     "category": "发音",
+     "prompt": "【到期重测】听音选音标：hello 的正确音标是？（重音在第几音节）",
+     "options": [
+      "/həˈləʊ/",
+      "/ˈheloʊ/",
+      "/həˈluː/"
+     ],
+     "audioText": "hello",
+     "answer": "/həˈləʊ/",
+     "accept": [],
+     "explanation": "重音在第二音节，第一音节弱读 /ə/；美音 /həˈloʊ/ 也对，课上教英音。"
+    },
+    {
+     "id": 32,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "【薄弱词】goodbye 是什么意思？",
+     "options": [
+      "你好",
+      "再见",
+      "谢谢",
+      "晚安"
+     ],
+     "audioText": "",
+     "answer": "再见",
+     "accept": [],
+     "explanation": "goodbye = 再见。"
+    },
+    {
+     "id": 33,
+     "type": "fill",
+     "category": "拼写",
+     "prompt": "拼写填空：moth__（妈妈 mother）缺哪两个字母？",
+     "options": [],
+     "audioText": "",
+     "answer": "er",
+     "accept": [
+      "er"
+     ],
+     "explanation": "mother = m-o-t-h-e-r，缺 e、r。"
+    },
+    {
+     "id": 34,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "father 是什么意思？",
+     "options": [
+      "父亲",
+      "母亲",
+      "哥哥",
+      "儿子"
+     ],
+     "audioText": "",
+     "answer": "父亲",
+     "accept": [],
+     "explanation": "father = 父亲，th 读 /ð/。"
+    },
+    {
+     "id": 35,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "“姐妹”用英语怎么说？（sister）",
+     "options": [
+      "brother",
+      "sister",
+      "mother",
+      "son"
+     ],
+     "audioText": "",
+     "answer": "sister",
+     "accept": [],
+     "explanation": "姐妹 = sister；brother 是兄弟。"
+    },
+    {
+     "id": 36,
+     "type": "listening",
+     "category": "听力",
+     "prompt": "听音选词：听到的是哪个数字？（five）",
+     "options": [
+      "four（四）",
+      "five（五）",
+      "nine（九）"
+     ],
+     "audioText": "five",
+     "answer": "five（五）",
+     "accept": [],
+     "explanation": "听到 five，五。注意 v 咬下唇。"
+    },
+    {
+     "id": 37,
+     "type": "choice",
+     "category": "发音",
+     "prompt": "three 的第一个音 /θ/ 怎么发？",
+     "options": [
+      "舌尖轻触上齿边缘送气",
+      "嘴唇收圆",
+      "舌尖抵上齿龈爆破"
+     ],
+     "audioText": "",
+     "answer": "舌尖轻触上齿边缘送气",
+     "accept": [],
+     "explanation": "/θ/ 舌尖放牙齿边送气，别读成 s。"
+    },
+    {
+     "id": 38,
+     "type": "choice",
+     "category": "发音",
+     "prompt": "this 的 th 读哪个音？",
+     "options": [
+      "/θ/",
+      "/ð/",
+      "/z/"
+     ],
+     "audioText": "",
+     "answer": "/ð/",
+     "accept": [],
+     "explanation": "this 的 th 是浊音 /ð/，舌尖轻触上齿、声带振动。"
+    },
+    {
+     "id": 39,
+     "type": "fill",
+     "category": "语法",
+     "prompt": "填空：She ___ my mother. He ___ my father.",
+     "options": [],
+     "audioText": "",
+     "answer": "is; is",
+     "accept": [
+      "is is",
+      "is; is",
+      "is,is",
+      "is / is"
+     ],
+     "explanation": "She/He 单数都用 is。"
+    },
+    {
+     "id": 40,
+     "type": "translate",
+     "category": "语法",
+     "prompt": "回译：这是我的妈妈。",
+     "options": [],
+     "audioText": "",
+     "answer": "This is my mother.",
+     "accept": [
+      "this is my mother"
+     ],
+     "explanation": "This is my + 家人词。"
+    },
+    {
+     "id": 41,
+     "type": "listening",
+     "category": "听力",
+     "prompt": "听音选意思：听到的是哪句？",
+     "options": [
+      "这是我的父亲",
+      "这是我的母亲",
+      "这是我的书"
+     ],
+     "audioText": "This is my father.",
+     "answer": "这是我的父亲",
+     "accept": [],
+     "explanation": "This is my father. 这是我的父亲。"
+    },
+    {
+     "id": 42,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "parents 是什么意思？",
+     "options": [
+      "父母",
+      "兄弟",
+      "儿子",
+      "姐妹"
+     ],
+     "audioText": "",
+     "answer": "父母",
+     "accept": [],
+     "explanation": "parents = 父母（复数）。"
+    },
+    {
+     "id": 43,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "son 和 brother 哪个是“儿子”？",
+     "options": [
+      "son",
+      "brother"
+     ],
+     "audioText": "",
+     "answer": "son",
+     "accept": [],
+     "explanation": "son = 儿子；brother = 兄弟。"
+    },
+    {
+     "id": 44,
+     "type": "dictation",
+     "category": "听力",
+     "prompt": "听写：听语音，写下整句。",
+     "options": [],
+     "audioText": "She is my sister.",
+     "answer": "She is my sister.",
+     "accept": [
+      "she is my sister"
+     ],
+     "explanation": "逐词听：She is my sister."
+    },
+    {
+     "id": 45,
+     "type": "reading",
+     "category": "阅读",
+     "prompt": "读：Hi, I am Anna. This is my mother. —— Anna 介绍的是谁？",
+     "options": [
+      "她的妈妈",
+      "她的爸爸",
+      "她的姐妹"
+     ],
+     "audioText": "",
+     "answer": "她的妈妈",
+     "accept": [],
+     "explanation": "This is my mother，介绍的是妈妈。"
+    },
+    {
+     "id": 46,
+     "type": "chunk",
+     "category": "词汇",
+     "prompt": "词块：thank you 的正确回应是？",
+     "options": [
+      "You're welcome.",
+      "Goodbye.",
+      "Sorry."
+     ],
+     "audioText": "",
+     "answer": "You're welcome.",
+     "accept": [],
+     "explanation": "thank you 的回应是 You're welcome.（不客气）"
+    },
+    {
+     "id": 47,
+     "type": "pattern",
+     "category": "语法",
+     "prompt": "句型替换：把 This is my mother. 换成“这是我的父亲”。",
+     "options": [],
+     "audioText": "",
+     "answer": "This is my father.",
+     "accept": [
+      "this is my father"
+     ],
+     "explanation": "只换家人词：mother → father。"
+    },
+    {
+     "id": 48,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "these 是什么意思？（Day2错题重测）",
+     "options": [
+      "这些",
+      "这个",
+      "那些"
+     ],
+     "audioText": "",
+     "answer": "这些",
+     "accept": [],
+     "explanation": "these = 这些（复数）；this = 这个。"
+    },
+    {
+     "id": 49,
+     "type": "listening",
+     "category": "发音",
+     "prompt": "听音选音标：day 的双元音是？（Day2错题重测）",
+     "options": [
+      "/eɪ/",
+      "/aɪ/",
+      "/ɔɪ/"
+     ],
+     "audioText": "day",
+     "answer": "/eɪ/",
+     "accept": [],
+     "explanation": "day /deɪ/，双元音 /eɪ/，从 e 滑向 ɪ。"
+    },
+    {
+     "id": 50,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "excuse me 是什么意思？（和 sorry 区分）",
+     "options": [
+      "打扰一下",
+      "对不起",
+      "谢谢",
+      "请"
+     ],
+     "audioText": "",
+     "answer": "打扰一下",
+     "accept": [],
+     "explanation": "excuse me = 打扰一下/借过；sorry 才是对不起。"
+    }
+   ]
   }
  ],
  "note": "答案键由老师按题面重建（导出为闭卷遮罩了答案）；题目原文来自空间题库。"
