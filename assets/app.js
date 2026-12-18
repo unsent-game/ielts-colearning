@@ -40,22 +40,52 @@ function writeHistory(push) {
     history[push ? "pushState" : "replaceState"](historySnapshot(), "", url);
   } catch (e) { /* file:// etc: in-app stack still works */ }
 }
+/* Scroll position (1.2.5): opening any sub-page or switching tabs starts
+   at the top (title + ← 返回 visible); going back restores where the
+   previous page was scrolled to. Positions live on the view objects in
+   navStack/history snapshots, plus a per-view map for root tabs. */
+let scrollPositions = {};
+function viewScrollKey(v) {
+  return v.name + (v.id != null ? ":" + v.id : "") +
+    (v.name === "flow" ? ":" + v.day + ":" + v.stepIdx : "");
+}
+function currentScrollY() {
+  return (typeof window !== "undefined" && (window.scrollY || window.pageYOffset)) || 0;
+}
+function scrollPageTo(y) {
+  if (typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, y || 0);
+}
+function rememberScroll() {
+  const y = currentScrollY();
+  view.scrollY = y; scrollPositions[viewScrollKey(view)] = y;
+}
+function restoreScroll(v) {
+  scrollPageTo(v && typeof v.scrollY === "number" ? v.scrollY
+    : (scrollPositions[viewScrollKey(v)] || 0));
+}
 function navigate(next, opts) {
   opts = opts || {};
   if (view.name === "bedtime" && next.name !== "bedtime") stopBedtime();
+  rememberScroll();
   if (opts.tab || (isTab(next.name) && !opts.push)) {
     navStack = []; view = next; writeHistory(false);
   } else {
+    /* Stamp the outgoing page's scroll into its history entry first, so
+       the phone/browser back gesture restores it too. */
+    writeHistory(false);
     navStack.push(view); view = next; historyDepth++; writeHistory(true);
   }
   render();
+  scrollPageTo(0);
 }
 function goBack() {
   if (view.name === "bedtime") stopBedtime();
+  rememberScroll();
   if (navStack.length) {
     view = navStack.pop();
     if (view.name === "welcome" && !shouldWelcome()) view = { name: "home" };
     render();
+    restoreScroll(view);
     if (historyDepth > 0) {
       historyDepth--; suppressPop = true;
       try { history.back(); } catch (e) { suppressPop = false; }
@@ -64,9 +94,9 @@ function goBack() {
   } else if (isTab(view.name) && view.name !== "home") {
     /* Root tabs do not stack, but back from 课程/记录/我的 lands on 学习:
        学习 → 课程 → 资料详情 → 返回 → 返回 ends back at 学习. */
-    navigate({ name: "home" }, { tab: true });
+    view = { name: "home" }; writeHistory(false); render(); restoreScroll(view);
   } else if (!isTab(view.name)) {
-    view = { name: "home" }; writeHistory(false); render();
+    view = { name: "home" }; writeHistory(false); render(); restoreScroll(view);
   }
 }
 function backHeader(title) {
@@ -440,7 +470,7 @@ function completeStep() {
       <p class="praise">${praiseFor(lesson.day + S.activityDates.length)}</p>
       <p>今天的九步全部学完了，辛苦啦 👏 ${currentLesson() ? "下一课已经排好，休息一下再学、或者明天再来都行。哪天没学也没关系，课程只往后排，学过的不会删。" : "新课好了会自动更新到这里。"}</p>
       <button class="big-start primary" data-act="back">回到学习页</button></div>`;
-    bind(); return;
+    bind(); scrollPageTo(0); return;
   }
   view.stepIdx = next;
   S.resume = { day: view.day, stepIdx: next, sub: {} };
@@ -466,7 +496,7 @@ function renderRestPoint(lesson) {
     <p>到这里可以歇一歇，喝口水。进度已经保存，关掉下次接着学，不会丢。</p>
     <button class="big-start primary" data-act="rest-continue">继续学下一步</button>
     <button class="big-start" data-act="back">先休息，回去</button></div>`;
-  bind();
+  bind(); scrollPageTo(0);
 }
 function guideDismissed(key) {
   try { return (JSON.parse(localStorage.getItem("ielts7-guide-dismissed") || "[]")).includes(key); }
@@ -494,7 +524,7 @@ function flowShell(inner, canComplete, completeLabel, prog) {
     ${canComplete ? `<button class="big-start btn-teal sticky-cta" data-act="complete-step">${completeLabel || "✅ 这一步学完了，下一步"}</button>` : ""}
     </div>`;
   bind();
-  if (typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, 0);
+  scrollPageTo(0);
 }
 
 /* ---------- step 1: review ---------- */
@@ -1247,7 +1277,7 @@ function bindImportInput() {
 }
 function renderResource(id) {
   const r = CONTENT.resources.find(x => x.id === id);
-  if (!r) { view = { name: "courses" }; navStack = []; writeHistory(false); return renderCourses(); }
+  if (!r) { view = { name: "courses" }; navStack = []; writeHistory(false); renderCourses(); scrollPageTo(0); return; }
   const masked = L.maskContent(r.content, dueTerms());
   const html = masked.split("\n").map(line => {
     if (line.startsWith("## ")) return `<h3>${esc(line.slice(3))}</h3>`;
@@ -2000,6 +2030,7 @@ async function boot() {
       fetchContent("version.json")]);
     CONTENT = lessons; QUIZ = quiz; VERSION = version;
     if (view.name === "home" && shouldWelcome()) view = { name: "welcome" };
+    try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
     writeHistory(false);
     /* Version lives in account page small print, not on the home footer. */
     /* Marker always tracks the version that actually loaded. */
@@ -2016,9 +2047,10 @@ async function boot() {
         if (view.name === "welcome" && !shouldWelcome()) view = { name: "home" };
         if (view.name !== "bedtime") stopBedtime();
         render();
+        restoreScroll(view);
       } else {
         view = { name: shouldWelcome() ? "welcome" : "home" };
-        navStack = []; historyDepth = 0; render();
+        navStack = []; historyDepth = 0; render(); restoreScroll(view);
       }
     });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
