@@ -266,7 +266,7 @@ function flowShell(inner, canComplete, completeLabel) {
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
   const [key, title] = STEPS[view.stepIdx];
   $app.innerHTML = soundBanner() + `<div class="card">
-    <div class="step-head"><span class="step-count">Day ${lesson.day} · 第 ${view.stepIdx + 1}/9 步，还剩 ${STEPS.length - view.stepIdx} 步</span>
+    <div class="step-head"><span class="step-count">Day ${lesson.day} · 第 ${view.stepIdx + 1}/9 步${view.stepIdx < 8 ? `，后面还有 ${8 - view.stepIdx} 步` : "，最后一步了"}</span>
     <button class="ghost" data-act="nav" data-view="home">← 先休息</button></div>
     <div class="progress"><i style="width:${view.stepIdx / STEPS.length * 100}%"></i></div>
     <div class="step-dots">${STEPS.map((st, i) =>
