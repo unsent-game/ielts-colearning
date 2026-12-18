@@ -1906,7 +1906,7 @@ function bind() {
   document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => {
     authMsg = "";
     navigate({ name: b.dataset.nav }, { tab: true }); });
-  document.querySelectorAll("[data-act]").forEach(b => b.onclick = () => act(b.dataset.act, b));
+  document.querySelectorAll("[data-act]").forEach(b => b.onclick = e => act(b.dataset.act, b, e));
   /* Phone keyboard "done/return" submits instead of doing nothing. */
   document.querySelectorAll("input").forEach(inp => {
     inp.onkeydown = e => {
@@ -1929,22 +1929,31 @@ function bind() {
   });
   bindImportInput();
 }
-let lastTap = { key: "", at: 0 };
-function act(name, b) {
+let lastTap = { at: 0, x: null, y: null };
+function act(name, b, e) {
   const s = S.resume ? S.resume.sub : {};
-  /* Options without a feedback sheet re-render instantly, so a double-tap
-     used to grade twice / blind-answer the next question; sticky CTAs in
-     the same spot could skip a sub-step. Ignore the identical tap <450ms. */
-  const TAP_LOCKED = ["read-opt", "listen-opt", "vocab-retest", "vocab-quiz",
-    "phoneme-opt", "complete-step", "vocab-next", "phoneme-next",
-    "vocab-word-done", "review-next", "quiz-next", "game-next"];
-  if (TAP_LOCKED.includes(name)) {
-    const key = name + "|" + (b.dataset.val || "") + "|" +
-      [s.idx, s.qIdx, s.pos, s.phase, s.retest && s.retest.pos].join(",");
-    const now = Date.now();
-    if (lastTap.key === key && now - lastTap.at < 450) return;
-    lastTap = { key, at: now };
+  /* Advancing/grading taps re-render instantly, so the second half of a
+     double-tap lands on whatever button now sits in the same spot: it used
+     to skip a sub-step or blind-answer the next question. The old lock
+     keyed on idx/phase/pos — exactly what the first tap changes — so the
+     second tap never matched and was never blocked, and review/quiz/game
+     options were not locked at all. Guard by place instead: an advancing
+     tap within 450ms and 60px of the previous tap is the same double-tap.
+     A deliberate tap elsewhere (next option row, feedback button) passes;
+     keyboard activation (detail 0, no coordinates) locks on time alone. */
+  const TAP_LOCKED = ["read-opt", "read-next", "listen-opt", "listen-phase",
+    "listen-dict", "vocab-retest", "vocab-quiz", "vocab-spell",
+    "vocab-example-shadow", "phoneme-opt", "complete-step", "vocab-next",
+    "phoneme-next", "vocab-word-done", "review-opt", "review-next",
+    "quiz-opt", "quiz-next", "game-opt", "game-next",
+    "pattern-back", "pattern-sub"];
+  if (e && TAP_LOCKED.includes(name)) {
+    const sameSpot = e.detail === 0 || (lastTap.x != null &&
+      Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 60);
+    if (sameSpot && Date.now() - lastTap.at < 450) return;
   }
+  if (e) lastTap = { at: Date.now(),
+    x: e.detail === 0 ? null : e.clientX, y: e.detail === 0 ? null : e.clientY };
   /* Real partial progress counts as a study day (half a step still counts);
      merely opening a page does not. */
   if (["phoneme-next", "vocab-next", "vocab-word-done", "vocab-retest",
