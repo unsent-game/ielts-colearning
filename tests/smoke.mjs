@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.40");
-assert.ok(sw.includes("shuo-yingyu-v1.2.40"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.41");
+assert.ok(sw.includes("shuo-yingyu-v1.2.41"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -421,7 +421,7 @@ console.log("claude-polish 1.2.1 regressions ok");
   assert.ok(!app.includes('case "tier"'), "no pace switch handler");
   assert.ok(app.includes("(s.tries >= 2 && L.skeletonOk(v, p.skeleton))"),
     "pattern empty answer cannot pass");
-  assert.ok(app.includes("Date.now() - s.readAt > (needSec + 30) * 1000"),
+  assert.ok(app.includes("nowMs - s.readAt > (needSec + 30) * 1000"),
     "reading timer resets after long leave");
   assert.ok(app.includes("built.length < need"), "incomplete spelling submit ignored with hint");
   assert.ok(app.includes("function stopBedtime()") && app.includes('next.name !== "bedtime") stopBedtime()'),
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-50");
-  assert.ok(index.includes("?v=1.2.40") && sw.includes("?v=1.2.40"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-51");
+  assert.ok(index.includes("?v=1.2.41") && sw.includes("?v=1.2.41"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1892,3 +1892,19 @@ console.log("import-confirm 1.2.39 regressions ok");
     "retest rebuilt over surviving words");
 }
 console.log("stale-vocab-words 1.2.40 regressions ok");
+
+/* future-timestamps 1.2.41: a breakpoint synced/imported from a
+   fast-clock device carries readAt/deadline in the future. Reading
+   then waited hours-to-days for its next-segment button (far-future
+   stamps overflow setTimeout into a re-render loop), and 15s recall
+   with a missing/far-future deadline armed a ~0ms timer and graded an
+   instant timeout. Both must restart their wait instead. Functional
+   coverage in dom-boot; here pin the guards. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("s.readAt > nowMs"),
+    "future reading start restarts the wait");
+  assert.ok(app.includes("!s.deadline || s.deadline > nowMs + 15000"),
+    "missing/far-future recall deadline restarts the round");
+}
+console.log("future-timestamps 1.2.41 regressions ok");

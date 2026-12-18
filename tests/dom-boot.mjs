@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.40"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.41"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -515,5 +515,31 @@ assert.deepEqual(run("S.resume.sub.words"), ["hello","hi"],
   "retest words pruned to survivors");
 assert.ok(run("S.resume.sub.retest.order.length") === 2,
   "retest rebuilt over surviving words only");
+
+
+// Future timestamps (1.2.41): fast-clock breakpoint must not strand
+// reading for a day or grade recall as an instant timeout.
+run("view = { name: 'flow', day: 1, stepIdx: 5 };" +
+    "S.resume = { day: 1, stepIdx: 5, sub: { seg: 0, qIdx: 0," +
+    " readAt: Date.now() + 86400000 } }; render();");
+assert.ok(run("S.resume.sub.readAt <= Date.now()"),
+  "future readAt reset to now");
+assert.ok(!/约 \d{3,} 秒/.test(html()),
+  "reading wait is seconds, not a day");
+run("S.resume.sub.readAt = Date.now() - 60000; render();");
+assert.ok(html().includes("下一段"), "reading next button after wait");
+run("S.lessonsProgress = { 1: { doneSteps: ['vocab'] } }; S.carryVocab = [];" +
+    "view = { name: 'flow', day: 1, stepIdx: 7 };" +
+    "S.resume = { day: 1, stepIdx: 7, sub: { mode: 'recall'," +
+    " queue: ['hello'], pos: 0, done: 0," +
+    " opts: ['hello','hi','goodbye'], optsFor: 0, deadline: null } }; render();");
+assert.ok(run("S.resume.sub.deadline > Date.now() +" +
+  " 14000 && S.resume.sub.deadline <= Date.now() + 15000"),
+  "missing recall deadline gets a fresh 15 seconds");
+assert.ok(html().includes("还剩约 15 秒"), "recall shows full time left");
+run("S.resume.sub.deadline = Date.now() + 86400000 * 365; render();");
+assert.ok(run("S.resume.sub.deadline <= Date.now() + 15000"),
+  "far-future recall deadline reset instead of timer overflow");
+run("clearTimeout(gameTimer);");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
