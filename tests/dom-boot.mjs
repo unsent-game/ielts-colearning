@@ -81,15 +81,16 @@ assert.equal(run("navStack.length"), 1, "account pushed on stack");
 run("goBack()");
 assert.equal(viewName(), "welcome", "back returns to welcome, not home");
 
-// Guest choice remembered -> home (学习) with ONLY greeting/today/start/pace.
+// Guest choice remembered -> home (学习) with ONLY greeting/title/start.
 run("act('welcome-guest', { dataset: {} })");
 assert.equal(viewName(), "home", "guest enters home");
 assert.equal(store.get("ielts7-guest-v1"), "1", "guest choice remembered");
 assert.equal(run("shouldWelcome()"), false, "guest not walled again");
 assert.ok(html().includes("开始学习") || html().includes("继续学习"), "home start button");
-assert.ok(html().includes("今天这一课") && html().includes("0/9步"), "today card + ring");
-assert.ok(html().includes("正常学"), "pace selector on home");
-for (const banned of ["timeline", "睡前听一听", "登录 / 注册账号", "从文件导入", "第一次用"])
+assert.ok(html().includes("今天这一课") && html().includes("home-title"), "today title only");
+assert.ok(html().includes("大概一小时左右，累了关掉下次接着学"), "one small line");
+for (const banned of ["timeline", "睡前听一听", "登录 / 注册账号", "从文件导入", "第一次用",
+                      "少学一点", "多学一点", "正常学", "分钟", "ring", "连续学了", "0/9步"])
   assert.ok(!html().includes(banned), "home decluttered: no " + banned);
 assert.equal(els["tabbar"].hidden, false, "tab bar visible in app");
 
@@ -104,8 +105,12 @@ run("navigate({ name: 'courses' }, { tab: true })");
 assert.equal(viewName(), "courses");
 assert.equal(run("window.scrollY"), 0, "tab switch opens at top");
 assert.ok(html().includes("课程") && html().includes("timeline"), "courses timeline");
-assert.ok(html().includes("课文资料") && html().includes("睡前听一听"),
-  "courses owns resources + bedtime entry");
+assert.ok(html().includes("资料（19 份）") && html().includes("睡前听一听"),
+  "courses owns folded resources + bedtime entry");
+assert.ok(html().includes('<details class="fold">') &&
+          !html().includes('<details class="fold" open>'),
+  "resources folded shut by default");
+assert.ok(!/约 \d+ 分钟/.test(html()), "no estimated minutes on courses");
 assert.equal(run("navStack.length"), 0, "tab switch does not stack");
 const rid = run("CONTENT.resources[0].id");
 run("window.scrollY = 640");
@@ -134,11 +139,16 @@ run("navigate({ name: 'records' }, { tab: true })");
 for (const t of ["记录", "我的成绩", "错题本", "还没记住的词", "学过的内容",
                  "每日笔记", "把进度存成备份文件", "从备份文件恢复进度"])
   assert.ok(html().includes(t), "records has " + t);
-assert.ok(!html().includes("课文资料"), "records no longer piles resources");
+assert.ok(!html().includes("资料（19"), "records no longer piles resources");
+assert.ok(html().indexOf("错题本") < html().indexOf("我的成绩") &&
+          html().indexOf("还没记住的词") < html().indexOf("我的成绩"),
+  "records: wrong + weak first, rest folded");
+assert.ok((html().match(/<details class="fold">/g) || []).length >= 4,
+  "records extras folded");
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.22"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.27"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -270,5 +280,48 @@ assert.ok(html().includes("go") && html().includes("发的声音"),
 run("S.hidePhonetic = true; render();");
 assert.ok(!html().includes("/həˈləʊ/"), "small symbols hide on request");
 run("S.hidePhonetic = false; render();");
+
+// Learned-words only (1.2.24): Day3 teaches ten..twenty carried from
+// Day2 while father..family queue onward. Game/bedtime used to take
+// lesson.vocab wholesale: untaught family words were tested/heard and
+// just-learned ten..twenty were missing.
+run("S.lessonsProgress = { 1: { doneSteps: ['vocab','listening'] }," +
+    " 2: { doneSteps: ['vocab','listening'] }," +
+    " 3: { doneSteps: ['vocab','listening'] } };" +
+    "S.carryVocab = ['father','mother','parents','brother','sister','son'," +
+    " 'daughter','husband','wife','friend','family'];" +
+    "S.weak = { father: { term: 'father', phonetic: '', meaning: '父亲'," +
+    " status: 'active', nextDate: '2999-01-01' } };" +
+    "S.wrong = []; S.reviewSchedule = {};" +
+    "view = { name: 'flow', day: 3, stepIdx: 7 };" +
+    "S.resume = { day: 3, stepIdx: 7, sub: {} };");
+const poolTerms = run("gamePool().map(w => w.term)");
+for (const t of ["ten", "twenty", "zero", "student"])
+  assert.ok(poolTerms.includes(t), "game pool has learned " + t);
+for (const t of ["father", "mother", "family"])
+  assert.ok(!poolTerms.includes(t), "game pool excludes untaught carry " + t);
+const bedLabels = run("bedtimeList().items.map(i => i.label)");
+assert.ok(bedLabels.includes("ten"), "bedtime has just-learned ten");
+for (const t of ["father", "mother", "family"])
+  assert.ok(!bedLabels.includes(t), "bedtime excludes untaught carry " + t);
+// Mid-vocab-step: words not reached yet stay out of bedtime.
+run("S.carryVocab = []; S.weak = {};" +
+    "S.resume = { day: 3, stepIdx: 2, sub: { words: ['ten','eleven'], idx: 1 } };");
+const bedLabels2 = run("bedtimeList().items.map(i => i.label)");
+assert.ok(bedLabels2.includes("ten"), "bedtime keeps finished word ten");
+assert.ok(!bedLabels2.includes("eleven"),
+  "bedtime excludes not-yet-reached eleven");
+
+// Double-tap guard (1.2.27): second tap in the same spot <450ms must not
+// skip a vocab phase; a deliberate tap elsewhere still advances.
+run("view = { name: 'flow', day: 1, stepIdx: 2 };" +
+    "S.resume = { day: 1, stepIdx: 2, sub: { words: ['hello'], idx: 0, phase: 0 } };" +
+    "lastTap = { at: 0, x: null, y: null }; render();");
+run("act('vocab-next', { dataset: {} }, { detail: 1, clientX: 200, clientY: 700 })");
+assert.equal(run("S.resume.sub.phase"), 1, "first tap advances one phase");
+run("act('vocab-next', { dataset: {} }, { detail: 1, clientX: 205, clientY: 705 })");
+assert.equal(run("S.resume.sub.phase"), 1, "same-spot double-tap does not skip a phase");
+run("act('vocab-next', { dataset: {} }, { detail: 1, clientX: 200, clientY: 300 })");
+assert.equal(run("S.resume.sub.phase"), 2, "deliberate tap elsewhere advances");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
