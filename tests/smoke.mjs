@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.32");
-assert.ok(sw.includes("shuo-yingyu-v1.2.32"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.33");
+assert.ok(sw.includes("shuo-yingyu-v1.2.33"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-42");
-  assert.ok(index.includes("?v=1.2.32") && sw.includes("?v=1.2.32"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-43");
+  assert.ok(index.includes("?v=1.2.33") && sw.includes("?v=1.2.33"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1716,3 +1716,22 @@ console.log("learned-stats 1.2.31 regressions ok");
   assert.ok(!app.includes("${esc(r.title)}"), "raw resource title never rendered");
 }
 console.log("resource-title-masking 1.2.32 regressions ok");
+
+/* records-notes-masking 1.2.33: ledger/weak/wrong rows locked due
+   answers, but the user's own daily notes in 记录 rendered raw —
+   hardWords are exactly the words most likely due today, and the
+   pattern/cause lines quote them, so the answer was readable pre-test. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("L.maskInline(S.notes[d].hardWords.join"),
+    "own hard words masked in records");
+  assert.ok(app.includes("L.maskInline(S.notes[d].pattern, [...due])"),
+    "own pattern sentence masked in records");
+  assert.ok(app.includes("L.maskInline(S.notes[d].cause, [...due])"),
+    "own cause note masked in records");
+  assert.ok(app.includes("L.maskInline(l.title, [...due])"),
+    "daily log titles masked in records");
+  assert.ok(!app.includes("${esc(S.notes[d].pattern)}"),
+    "raw own note never rendered");
+}
+console.log("records-notes-masking 1.2.33 regressions ok");

@@ -148,7 +148,7 @@ assert.ok((html().match(/<details class="fold">/g) || []).length >= 4,
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.32"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.33"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -383,5 +383,16 @@ assert.ok(!html().includes("sheep"), "courses list masks due sheep in title");
 assert.ok(html().includes("\uD83D\uDD12"), "courses list shows lock for due title word");
 run("navigate({ name: 'resource', id: 4 })");
 assert.ok(!html().includes("sheep"), "resource detail masks due sheep in title");
+
+// Records-notes masking (1.2.33): own daily notes quoted due hard
+// words raw in 记录 while every other row locked them.
+run("S.reviewSchedule = {}; S.wrong = [];" +
+    "S.weak = { sheep: { term: 'sheep', phonetic: '', meaning: '绵羊'," +
+    " status: 'active', nextDate: L.todayStr() } };" +
+    "S.notes = { 1: { hardWords: ['sheep', 'zebra', 'apple']," +
+    " pattern: 'I see a sheep', cause: 'sheep 拉长记错了' } };" +
+    "navigate({ name: 'records' }, { tab: true })");
+assert.ok(!html().includes("sheep"), "records masks due sheep in own notes");
+assert.ok(html().includes("zebra"), "records keeps non-due note words readable");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
