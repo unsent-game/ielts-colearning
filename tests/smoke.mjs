@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.33");
-assert.ok(sw.includes("shuo-yingyu-v1.2.33"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.34");
+assert.ok(sw.includes("shuo-yingyu-v1.2.34"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-43");
-  assert.ok(index.includes("?v=1.2.33") && sw.includes("?v=1.2.33"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-44");
+  assert.ok(index.includes("?v=1.2.34") && sw.includes("?v=1.2.34"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1678,8 +1678,8 @@ console.log("stale-options 1.2.29 regressions ok");
   assert.equal(lines[5], "普通一行", "unrelated line stays readable");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes("function dueMaskTerms()"), "app mask helper exists");
-  assert.equal(app.split("dueMaskTerms()").length - 1, 5,
-    "bedtime + records + courses + resource masking all use dueMaskTerms");
+  assert.equal(app.split("dueMaskTerms()").length - 1, 6,
+    "bedtime + records + courses + resource + quiz-review masking all use dueMaskTerms");
   assert.ok(!app.includes("function dueTerms()"), "vocab-only masking removed");
 }
 console.log("due-masking 1.2.30 regressions ok");
@@ -1735,3 +1735,25 @@ console.log("resource-title-masking 1.2.32 regressions ok");
     "raw own note never rendered");
 }
 console.log("records-notes-masking 1.2.33 regressions ok");
+
+/* wrong-prompt-masking 1.2.34: records locked a due wrong item's answer
+   column but rendered its prompt raw — and prompts often quote the
+   answer verbatim ("姐妹…（sister）", "moth__（妈妈 mother）"). The quiz
+   「看题目与讲解」 list likewise showed due questions in full. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes('locked ? "🔒" : esc(L.maskInline(w.prompt, [...due]))'),
+    "due wrong prompt locked in records");
+  assert.ok(!app.includes("<td>${esc(w.prompt)}</td>"),
+    "raw wrong prompt never rendered");
+  assert.ok(app.includes("function quizReviewLocked(q)"),
+    "quiz review lock helper present");
+  assert.ok(app.includes("quizReviewLocked(q)"),
+    "quiz review list locks due questions");
+  // Real content really has answer-quoting prompts (the leak was live).
+  const quoting = quiz.sets.flatMap(s => s.questions)
+    .filter(q => q.answer.length >= 2 && q.prompt.includes(q.answer));
+  assert.ok(quoting.length >= 3,
+    "content has prompts quoting their answer: " + quoting.length);
+}
+console.log("wrong-prompt-masking 1.2.34 regressions ok");
