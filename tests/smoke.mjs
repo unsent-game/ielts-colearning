@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.42");
-assert.ok(sw.includes("shuo-yingyu-v1.2.42"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.43");
+assert.ok(sw.includes("shuo-yingyu-v1.2.43"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-52");
-  assert.ok(index.includes("?v=1.2.42") && sw.includes("?v=1.2.42"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-53");
+  assert.ok(index.includes("?v=1.2.43") && sw.includes("?v=1.2.43"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1924,3 +1924,36 @@ console.log("future-timestamps 1.2.41 regressions ok");
     "game pool only learned ledger vocab");
 }
 console.log("due-ledger-learned-only 1.2.42 regressions ok");
+
+/* future-activity-dates 1.2.43: activity/quiz/review dates in the future
+   (fast-clock device synced or imported, then the clock corrected) were
+   kept verbatim, so 累计学习天数 counted days not lived yet — including in
+   the public profile summary — and a finished quiz showed a future date.
+   Sanitize drops future activity/review stamps and blanks future quiz
+   dates; computeStats never counts a future day. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {},
+    wrong: [], weak: {}, stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0,
+      gameCorrect: 0, byCategory: [] }, quizDone: {}, notes: {}, activityDates: [],
+    carryVocab: [], resume: null, seeded: false, started: false,
+    profile: Sync.defaultProfile(), _meta: { updatedAt: null } };
+  const today = L.todayStr();
+  const cleaned = Sync.sanitizeState({
+    activityDates: ["2020-01-01", today, "2999-01-01"],
+    lastReviewDate: "2999-01-01",
+    quizDone: { 1: { score: 5, total: 10, date: "2999-01-01" },
+                2: { score: 6, total: 10, date: today } } }, defaults);
+  assert.deepEqual(cleaned.activityDates, ["2020-01-01", today],
+    "future activity day dropped, real days kept");
+  assert.equal(cleaned.lastReviewDate, undefined, "future review stamp dropped");
+  assert.equal(cleaned.quizDone[1].date, "", "future quiz date blanked");
+  assert.equal(cleaned.quizDone[2].date, today, "today quiz date kept");
+  assert.equal(Sync.computeStats(cleaned, 0).days, 2, "stats count real days only");
+  assert.equal(Sync.computeStats(
+    { activityDates: [today, "2999-01-01", "junk"] }, 0).days, 1,
+    "computeStats ignores future/junk days even unsanitized");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("S.activityDates.filter(d => d <= today).length"),
+    "records total excludes future days");
+}
+console.log("future-activity-dates 1.2.43 regressions ok");
