@@ -136,7 +136,12 @@
       return weak[t].status === "conquered" || weak[t].status === "retired";
     }).length;
     return {
-      days: (state.activityDates || []).length,
+      /* Future activity dates (fast-clock device / old backup) are days
+         not lived yet: counting them inflated 累计学习天数 in the profile
+         summary pushed to the cloud. */
+      days: (state.activityDates || []).filter(function (d) {
+        return validDate(d) && d <= todayStr();
+      }).length,
       ledger: learnedCount || 0,
       conquered: conquered
     };
@@ -372,7 +377,9 @@
         out.quizDone[d] = {
           score: isFinite(score) ? Math.min(total, Math.max(0, Math.floor(score))) : 0,
           total: total,
-          date: validDate(q.date) || "",
+          /* A quiz cannot have been finished in the future (fast-clock
+             sync/import); blank it instead of showing a future date. */
+          date: validDate(q.date) && q.date <= todayStr() ? q.date : "",
           note: typeof q.note === "string" ? q.note : ""
         };
         if (!out.quizDone[d].note) delete out.quizDone[d].note;
@@ -421,10 +428,13 @@
     }
     var dates = strArray(state.activityDates);
     if (dates) {
-      /* Real dates only, deduped: junk/duplicates inflated 已学天数. */
-      var seenDay = {};
+      /* Real dates only, deduped, and not in the future: junk/duplicates
+         inflated 已学天数, and a fast-clock device's tomorrow-dated
+         activity counted a study day that has not happened yet (the
+         progress itself is kept; studying that day for real re-adds it). */
+      var seenDay = {}, today = todayStr();
       out.activityDates = dates.filter(function (d) {
-        return validDate(d) && !seenDay[d] && (seenDay[d] = 1);
+        return validDate(d) && d <= today && !seenDay[d] && (seenDay[d] = 1);
       }).sort();
     }
     var carry = strArray(state.carryVocab); if (carry) out.carryVocab = carry;
@@ -489,7 +499,11 @@
     }).filter(function (w) { return w.prompt && w.answer; });
     if (typeof state.seeded === "boolean") out.seeded = state.seeded;
     if (typeof state.started === "boolean") out.started = state.started;
-    if (validDate(state.lastReviewDate)) out.lastReviewDate = state.lastReviewDate;
+    /* A future lastReviewDate (fast-clock sync/import) is not a real
+       review day; drop it so the stamp only ever means a day that
+       actually happened. */
+    if (validDate(state.lastReviewDate) && state.lastReviewDate <= todayStr())
+      out.lastReviewDate = state.lastReviewDate;
     else delete out.lastReviewDate;
     out.profile = normalizeProfile(isPlainObject(state.profile) ? state.profile : out.profile);
     out._meta = isPlainObject(state._meta) ? state._meta : (out._meta || { updatedAt: null });
