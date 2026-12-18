@@ -1602,7 +1602,7 @@ function bindImportInput() {
       if (account.currentUser()) {
         S._meta = { updatedAt: new Date().toISOString() };
         save(false);
-        const meta = syncMeta(); meta.pending = true; setSyncMeta(meta);
+        const meta = syncMeta(); meta.pending = true; meta.syncHold = true; setSyncMeta(meta);
         syncConflict = { action: "conflict", reason: "imported" };
         syncStatus = "刚导入了本机备份，云端还有一份进度，请在「我的」里选保留哪一份，不会悄悄覆盖。";
         render();
@@ -1680,7 +1680,9 @@ function renderMine() {
     : guestChosen() ? "游客模式，只存在这台手机里" : "还没登录，登录后换手机也不丢";
   $app.innerHTML = `<h1 class="page-title">我的</h1>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
-    ${syncConflict ? `<div class="feedback bad">⚠️ 本机和云端都有新进度，已暂停自动同步，不会悄悄覆盖任何一边。
+    ${syncConflict ? `<div class="feedback bad">⚠️ ${syncConflict.reason === "account-switch"
+      ? "这台手机上的进度是上一个账号留下的，已暂停自动同步，不会传到当前账号。"
+      : "本机和云端都有新进度，已暂停自动同步，不会悄悄覆盖任何一边。"}
       <div class="row"><button data-act="sync-use-cloud">用云端进度（覆盖本机）</button>
       <button data-act="sync-use-local">用本机进度（覆盖云端）</button></div></div>` : ""}
     <div class="menu-list">
@@ -1734,7 +1736,9 @@ function renderAccount() {
       <div class="muted">账号邮箱（仅自己可见）：${esc(user.email)}</div>
       <div class="muted">${meta.lastSyncAt ? "上次同步 " + esc(formatSyncTime(meta.lastSyncAt)) : "还没同步过"}${meta.pending ? " · 有改动待同步（联网后自动同步）" : ""}</div>
       </div></div>
-      ${syncConflict ? `<div class="feedback bad">⚠️ 本机和云端都有新进度，请选一份保留，另一份会被覆盖：
+      ${syncConflict ? `<div class="feedback bad">⚠️ ${syncConflict.reason === "account-switch"
+        ? "这台手机上的进度是上一个账号留下的，不会自动传到当前账号。请选一份保留："
+        : "本机和云端都有新进度，请选一份保留，另一份会被覆盖："}
         <div class="row"><button data-act="sync-use-cloud">用云端进度</button>
         <button data-act="sync-use-local">用本机进度</button></div></div>` : ""}
       <div class="row"><button class="btn-teal" data-act="sync-now">立即同步</button>
@@ -1848,6 +1852,7 @@ async function pushAll() {
      sent: keep them pending (and queue a follow-up) instead of marking
      everything synced and stranding them on this device. */
   delete meta.cloudDeleted; /* an explicit upload re-enables cloud sync */
+  delete meta.syncHold; delete meta.foreignLocal;
   meta.pending = !!(S._meta && S._meta.updatedAt !== stampAtStart);
   if (meta.pending) syncQueued = true;
   meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
@@ -1873,6 +1878,18 @@ async function pullAll() {
      (upload or ask) with both versions intact. */
   if ((S._meta && S._meta.updatedAt) !== stampAtStart)
     throw new Error("同步期间本机有新改动，已暂停覆盖");
+  /* "用云端进度" with an empty cloud used to report success while
+     keeping the local copy — and clearing the hold, so the next
+     auto-sync uploaded that local copy anyway. With a hold on, an
+     empty cloud is not a choice the user can pick; say so and keep
+     everything untouched. A profile-only cloud still restores the
+     profile when no hold is on. */
+  const meta0 = syncMeta();
+  if (!(row && row.state)) {
+    if (meta0.syncHold || meta0.foreignLocal)
+      throw new Error("云端还没有进度，本机进度先原样保留。想把本机进度存到这个账号，点「用本机进度」；不想留，去隐私设置删本机数据。");
+    if (!pr) throw new Error("云端还没有进度可恢复，本机进度没有动。");
+  }
   if (row && row.state) {
     S = Sync.sanitizeState(row.state, freshState()) || S;
     migratePhonemeQueue();
@@ -1888,8 +1905,11 @@ async function pullAll() {
   const meta = syncMeta();
   meta.lastSyncAt = new Date().toISOString();
   meta.lastSyncedCloudUpdatedAt = row ? row.updated_at : meta.lastSyncedCloudUpdatedAt;
-  meta.pending = false;
-  delete meta.localDeleted; delete meta.cloudDeleted;
+  meta.pending = row && row.state ? false : meta.pending;
+  if (row && row.state) {
+    delete meta.localDeleted; delete meta.cloudDeleted;
+    delete meta.syncHold; delete meta.foreignLocal;
+  }
   meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
   setSyncMeta(meta);
   syncConflict = null;
@@ -1911,8 +1931,19 @@ async function syncNow(mode) {
       let meta = syncMeta();
       const uid = account.currentUser() && account.currentUser().id;
       if (meta.userId && uid && meta.userId !== uid) {
-        /* Sync bookkeeping from a different account must not steer merge. */
-        meta = { pending: true }; setSyncMeta(meta);
+        if (Sync.hasProgress(S)) {
+          /* Local progress belongs to the previous account: hold it
+             (foreignLocal) instead of resetting the bookkeeping and
+             auto-uploading it into this account. meta.userId stays the
+             old account so logging back into it clears the hold. */
+          meta.foreignLocal = true; meta.pending = true; setSyncMeta(meta);
+        } else {
+          /* No local progress to protect: the old account's deletion
+             flags/baseline must not steer this account's merge. */
+          meta = { pending: true }; setSyncMeta(meta);
+        }
+      } else if (meta.foreignLocal && uid && meta.userId === uid) {
+        delete meta.foreignLocal; setSyncMeta(meta);
       }
       const decision = Sync.decideSync({
         localUpdatedAt: S._meta && S._meta.updatedAt,
@@ -1923,6 +1954,8 @@ async function syncNow(mode) {
         localPending: !!meta.pending,
         cloudDeleted: !!meta.cloudDeleted,
         localDeleted: !!meta.localDeleted,
+        foreignLocal: !!meta.foreignLocal,
+        syncHold: !!meta.syncHold,
         /* Compare after sanitizing the cloud copy the same way a download
            would, so identical progress is not mistaken for a conflict. */
         sameState: !!(row && row.state &&
@@ -1932,15 +1965,22 @@ async function syncNow(mode) {
       else if (decision.action === "download") { await pullAll(); syncStatus = "已同步云端进度到本机。"; }
       else if (decision.action === "conflict") {
         syncConflict = decision;
-        syncStatus = "本机和云端都有新进度，请在账号页选择保留哪一份。";
+        syncStatus = decision.reason === "account-switch"
+          ? "这台手机上的进度是上一个账号留下的，已暂停自动同步，不会传到当前账号。请在账号页选择保留哪一份。"
+          : decision.reason === "sync-hold"
+          ? "本机和云端进度还没选保留哪一份，已暂停自动同步，不会悄悄覆盖。请在账号页选择。"
+          : "本机和云端都有新进度，请在账号页选择保留哪一份。";
       } else {
         const m2 = syncMeta(); m2.pending = false;
         m2.lastSyncAt = new Date().toISOString();
         /* No baseline while a deletion hold is on: recording the cloud
            timestamp would let later fresh local progress silently upload
            over the cloud copy instead of asking the user to choose. */
-        if (row && decision.reason === "in-sync")
+        if (row && decision.reason === "in-sync") {
           m2.lastSyncedCloudUpdatedAt = row.updated_at;
+          /* Identical copies: nothing to protect, the hold is moot. */
+          delete m2.syncHold; delete m2.foreignLocal; syncConflict = null;
+        }
         if (uid) m2.userId = uid;
         setSyncMeta(m2);
         syncStatus = decision.reason === "cloud-deleted"
@@ -2129,6 +2169,7 @@ function act(name, b, e) {
                local progress and re-uploaded everything, undoing the
                deletion. Only explicit 上传本机进度 clears it. */
             meta.cloudDeleted = true; meta.pending = false;
+            delete meta.syncHold; delete meta.foreignLocal;
             meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
             setSyncMeta(meta); syncConflict = null;
             authMsg = "云端数据已删除，不会自动重新上传。这台手机上的记录还在；想恢复云端同步，点账号页的「上传本机进度」。";
@@ -2138,6 +2179,7 @@ function act(name, b, e) {
                  deletion, or it re-uploads the deleted half. */
               const meta = syncMeta(); delete meta.lastSyncedCloudUpdatedAt;
               meta.cloudDeleted = true; meta.pending = false;
+            delete meta.syncHold; delete meta.foreignLocal;
               meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
               setSyncMeta(meta); syncConflict = null;
               authMsg = "删除了一半：" + e.message + "。不会自动重新上传，联网后再点一次删除就能删干净。";

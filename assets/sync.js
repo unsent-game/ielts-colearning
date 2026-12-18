@@ -58,6 +58,19 @@
        downloads after a local deletion; only the explicit 上传/恢复
        buttons (which bypass decideSync) clear those flags. A genuine
        both-sides conflict still surfaces for the user to choose. */
+    /* Progress left on this phone by a DIFFERENT account (foreignLocal),
+       or a backup imported while logged in that the user has not yet
+       chosen over the cloud copy (syncHold), must never auto-sync in
+       either direction: logging into a fresh account used to silently
+       upload the previous account's progress into it (cloud empty ->
+       "upload"), and the import conflict prompt was bypassed by the
+       very next scheduled auto-sync uploading over the cloud. Only the
+       explicit 用本机/用云端 buttons (which bypass decideSync) clear
+       these flags. */
+    if ((input.foreignLocal || input.syncHold) &&
+        (decision.action === "upload" || decision.action === "download"))
+      return { action: "conflict",
+        reason: input.foreignLocal ? "account-switch" : "sync-hold" };
     if (input.cloudDeleted && decision.action === "upload")
       return { action: "none", reason: "cloud-deleted" };
     if (input.localDeleted && decision.action === "download")
