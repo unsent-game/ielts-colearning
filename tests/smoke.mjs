@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.39");
-assert.ok(sw.includes("shuo-yingyu-v1.2.39"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.40");
+assert.ok(sw.includes("shuo-yingyu-v1.2.40"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-49");
-  assert.ok(index.includes("?v=1.2.39") && sw.includes("?v=1.2.39"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-50");
+  assert.ok(index.includes("?v=1.2.40") && sw.includes("?v=1.2.40"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1875,3 +1875,20 @@ console.log("records-learned-ledger 1.2.38 regressions ok");
     "import falls back when file.text is unavailable");
 }
 console.log("import-confirm 1.2.39 regressions ok");
+
+/* stale-vocab-words 1.2.40: a breakpoint word removed by a content
+   update / old backup was filtered out of the render but not out of
+   s.words, so shadow/quiz/spell taps indexed the unfiltered list and
+   crashed on the missing word (or graded a different word than shown).
+   The breakpoint itself must be pruned, idx kept on the same surviving
+   word, and an in-flight retest rebuilt. Functional coverage in dom-boot. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("const knownWords = s.words.filter"),
+    "stale vocab words pruned from breakpoint");
+  assert.ok(app.includes("s.idx = knownWords.indexOf(curTerm)"),
+    "idx stays on the same surviving word");
+  assert.ok(app.includes("if (s.retest) { s.retest = null; s.idx = knownWords.length; }"),
+    "retest rebuilt over surviving words");
+}
+console.log("stale-vocab-words 1.2.40 regressions ok");

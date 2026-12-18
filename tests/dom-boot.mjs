@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.39"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.40"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -487,5 +487,33 @@ assert.equal(run("backupDateLabel({ exportedAt: '2026-12-18T16:30:00.000Z' })"),
   "2026-12-19 00:30", "backup date label in Asia/Shanghai");
 assert.equal(run("backupDateLabel({ exportedAt: 'junk' })"), "",
   "invalid backup date label empty");
+
+
+// Stale vocab breakpoint (1.2.40): render filtered words removed by a
+// content update / old backup, but the tap actions still indexed the
+// unfiltered list — shadow/quiz/spell taps crashed on the missing word
+// or graded a different word than the one on screen.
+run("view = { name: 'flow', day: 1, stepIdx: 2 };" +
+    "S.resume = { day: 1, stepIdx: 2, sub: { words: ['gone-word','hello']," +
+    " idx: 0, phase: 2, shadowSlow: 0, shadowNormal: 0 } }; render();");
+assert.ok(html().includes("hello"), "stale vocab render shows surviving word");
+assert.deepEqual(run("S.resume.sub.words"), ["hello"],
+  "stale vocab word pruned from breakpoint");
+run("act('vocab-shadow-slow', { dataset: {} })");
+assert.equal(run("S.resume.sub.shadowSlow"), 1,
+  "shadow tap on surviving word does not crash");
+// Current word itself removed: next surviving word starts at phase 0.
+run("S.resume = { day: 1, stepIdx: 2, sub: { words: ['hello','gone-word','hi']," +
+    " idx: 1, phase: 4, quizOpts: ['x','y'] } }; render();");
+assert.equal(run("S.resume.sub.idx"), 1, "idx lands on next surviving word");
+assert.equal(run("S.resume.sub.phase"), 0, "next word restarts at first micro-step");
+assert.ok(html().includes("hi"), "next surviving word rendered");
+// Retest order indices pointed into the old list: rebuild over survivors.
+run("S.resume = { day: 1, stepIdx: 2, sub: { words: ['gone-word','hello','hi']," +
+    " idx: 3, phase: 0, retest: { order: [0,1,2], pos: 0, wrong: [] } } }; render();");
+assert.deepEqual(run("S.resume.sub.words"), ["hello","hi"],
+  "retest words pruned to survivors");
+assert.ok(run("S.resume.sub.retest.order.length") === 2,
+  "retest rebuilt over surviving words only");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
