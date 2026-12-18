@@ -148,7 +148,7 @@ assert.ok((html().match(/<details class="fold">/g) || []).length >= 4,
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.33"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.34"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -394,5 +394,22 @@ run("S.reviewSchedule = {}; S.wrong = [];" +
     "navigate({ name: 'records' }, { tab: true })");
 assert.ok(!html().includes("sheep"), "records masks due sheep in own notes");
 assert.ok(html().includes("zebra"), "records keeps non-due note words readable");
+
+// Wrong-prompt masking (1.2.34): a due wrong item's prompt quotes its
+// answer ("姐妹…（sister）"); records and quiz review must lock it whole.
+run("S.reviewSchedule = {}; S.weak = {}; S.notes = {};" +
+    "S.wrong = [{ id: 'w-test', prompt: '“姐妹”用英语怎么说？（sister）'," +
+    " answer: 'sister', explanation: 'sister 是姐妹', options: []," +
+    " status: 'active', stage: 0, nextDate: L.todayStr(), wrongCount: 1 }];" +
+    "navigate({ name: 'records' }, { tab: true })");
+assert.ok(!html().includes("sister"), "records locks due wrong prompt+answer");
+assert.ok(html().includes("今天要再测"), "records due wrong row explains lock");
+run("S.quizDone = { 3: { score: 1, total: 1, date: L.todayStr() } };" +
+    "view = { name: 'flow', day: 3, stepIdx: 6 };" +
+    "S.resume = { day: 3, stepIdx: 6, sub: { reviewing: true } }; render();");
+assert.ok(!html().includes("sister"), "quiz review locks due question whole");
+assert.ok(html().includes("这道题今天要先测"), "quiz review lock explained");
+run("S.wrong[0].nextDate = L.addDays(L.todayStr(), 1); render();");
+assert.ok(html().includes("sister"), "quiz review readable again after due date passes");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
