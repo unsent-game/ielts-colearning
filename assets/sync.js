@@ -164,6 +164,127 @@
     var n = Number(v);
     return isFinite(n) ? Math.min(5, Math.max(0, Math.floor(n))) : 0;
   }
+  /* The resume breakpoint's sub-state drives every step's render
+     (s.words.map, s.queue[s.idx], s.retest.order, s.letters.find...), but
+     only its outer shape was checked: an imported/cloud/local sub with
+     words:"hello" or queue:[null] crashed that step on every open, with
+     no way to finish it. Keep only known fields with the right type and
+     drop the rest, so the step re-initializes just that piece and the
+     rest of the breakpoint (and all progress) survives. */
+  function numField(v, cap) {
+    var n = Number(v);
+    return isFinite(n) && n >= 0 ? Math.min(cap, Math.floor(n)) : null;
+  }
+  function intArray(v) {
+    if (!Array.isArray(v)) return null;
+    return v.map(function (x) { return numField(x, 9999); })
+      .filter(function (x) { return x !== null; });
+  }
+  function boolMap(v) {
+    if (!isPlainObject(v)) return null;
+    var out = {};
+    Object.keys(v).forEach(function (k) { if (v[k]) out[k] = true; });
+    return out;
+  }
+  function reviewQueueItems(v) {
+    if (!Array.isArray(v)) return null;
+    return v.filter(isPlainObject).map(function (it) {
+      if (["wrong", "weak", "ledger"].indexOf(it.kind) < 0) return null;
+      if (typeof it.id !== "string" && !isFinite(Number(it.id))) return null;
+      var data = {};
+      if (isPlainObject(it.data)) {
+        ["prompt", "audioText", "answer", "explanation", "category",
+         "term", "meaning", "phonetic", "example", "kind"].forEach(function (k) {
+          if (typeof it.data[k] === "string") data[k] = it.data[k];
+        });
+        ["options", "accept"].forEach(function (k) {
+          var arr = strArray(it.data[k]); if (arr) data[k] = arr;
+        });
+        if (isFinite(Number(it.data.id))) data.id = Number(it.data.id);
+      }
+      return { kind: it.kind, id: it.id, data: data };
+    }).filter(Boolean);
+  }
+  function sanitizeSub(sub) {
+    if (!isPlainObject(sub)) return {};
+    var out = {};
+    [["idx", 999], ["qIdx", 999], ["pos", 999], ["seg", 999],
+     ["phase", 6], ["stage", 1], ["tries", 99], ["shadow", 99],
+     ["shadowSlow", 99], ["shadowNormal", 99], ["exShadow", 99],
+     ["done", 999], ["score", 999], ["skipped", 999], ["backlog", 9999],
+     ["deferred", 9999], ["qWrong", 99], ["optsFor", 999],
+     ["quizFor", 999], ["lettersFor", 999]].forEach(function (pair) {
+      var n = numField(sub[pair[0]], pair[1]);
+      if (n !== null && sub[pair[0]] != null) out[pair[0]] = n;
+    });
+    ["deadline", "readAt"].forEach(function (k) {
+      var n = Number(sub[k]);
+      if (isFinite(n) && n > 0) out[k] = n;
+    });
+    ["secondRound", "reviewing", "retaking", "relearn", "revealed",
+     "perceptWrong", "quizWrong", "spellWrong", "spellEmpty", "spellWarn",
+     "subWrong", "dictWrong", "dictEmpty", "emptyWarn"].forEach(function (k) {
+      if (typeof sub[k] === "boolean") out[k] = sub[k];
+    });
+    ["guess", "error", "backAnswer", "currentTerm", "skipGuard"].forEach(function (k) {
+      if (typeof sub[k] === "string") out[k] = sub[k];
+    });
+    if (validDate(sub.queueDate)) out.queueDate = sub.queueDate;
+    if (["listen", "spell", "recall"].indexOf(sub.mode) >= 0) out.mode = sub.mode;
+    if (isFinite(Number(sub.currentQ)) && sub.currentQ != null)
+      out.currentQ = Number(sub.currentQ);
+    ["words", "opts", "quizOpts", "missed"].forEach(function (k) {
+      var arr = strArray(sub[k]); if (arr) out[k] = arr;
+    });
+    /* queue is overloaded: review items (objects) in step 1, game terms
+       (strings) in step 8. Keep it homogeneous or the other step crashes. */
+    if (Array.isArray(sub.queue)) {
+      out.queue = sub.queue.some(isPlainObject)
+        ? reviewQueueItems(sub.queue) : (strArray(sub.queue) || []);
+    }
+    var again = reviewQueueItems(sub.again); if (again) out.again = again;
+    var ids = intArray(sub.ids); if (ids) out.ids = ids;
+    var picked = intArray(sub.picked); if (picked) out.picked = picked;
+    if (Array.isArray(sub.letters))
+      out.letters = sub.letters.filter(function (x) {
+        return isPlainObject(x) && typeof x.c === "string" && x.c.length === 1 &&
+          numField(x.i, 9999) !== null;
+      }).map(function (x) { return { c: x.c, i: Math.floor(Number(x.i)) }; });
+    ["percept", "played", "shadowed"].forEach(function (k) {
+      var m = boolMap(sub[k]); if (m) out[k] = m;
+    });
+    if (isPlainObject(sub.retest)) {
+      var r = {}, order = intArray(sub.retest.order),
+          wrong = intArray(sub.retest.wrong), ropts = strArray(sub.retest.opts);
+      if (order) r.order = order;
+      if (wrong) r.wrong = wrong;
+      if (ropts) r.opts = ropts;
+      var rpos = numField(sub.retest.pos, 999);
+      if (rpos !== null && sub.retest.pos != null) r.pos = rpos;
+      var rof = numField(sub.retest.optsFor, 999);
+      if (rof !== null && sub.retest.optsFor != null) r.optsFor = rof;
+      out.retest = r;
+    } else if (sub.retest === null) out.retest = null;
+    if (isPlainObject(sub.draft))
+      out.draft = { hardWords: strArray(sub.draft.hardWords) || [],
+        pattern: typeof sub.draft.pattern === "string" ? sub.draft.pattern : "",
+        cause: typeof sub.draft.cause === "string" ? sub.draft.cause : "" };
+    if (isPlainObject(sub.feedback))
+      out.feedback = { ok: sub.feedback.ok === true,
+        answer: typeof sub.feedback.answer === "string" ? sub.feedback.answer : "",
+        prompt: typeof sub.feedback.prompt === "string" ? sub.feedback.prompt : "",
+        given: typeof sub.feedback.given === "string" ? sub.feedback.given : "" };
+    else if (sub.feedback === null) out.feedback = null;
+    if (isPlainObject(sub.current) &&
+        ["wrong", "weak", "ledger"].indexOf(sub.current.kind) >= 0 &&
+        typeof sub.current.id === "string")
+      out.current = { kind: sub.current.kind, id: sub.current.id,
+        answer: typeof sub.current.answer === "string" ? sub.current.answer : "",
+        prompt: typeof sub.current.prompt === "string" ? sub.current.prompt : "",
+        accept: strArray(sub.current.accept) || [],
+        skeletonWords: strArray(sub.current.skeletonWords) || null };
+    return out;
+  }
   var STEP_KEYS = ["review", "phoneme", "vocab", "pattern", "listening",
     "reading", "quiz", "game", "notes"];
   var STATE_FIELDS = ["tier", "voice", "lessonsProgress", "reviewSchedule",
@@ -225,8 +346,26 @@
         var n = Number(state.stats[k]);
         if (isFinite(n) && n >= 0) st[k] = Math.floor(n);
       });
-      if (Array.isArray(state.stats.byCategory))
-        st.byCategory = state.stats.byCategory.filter(isPlainObject);
+      /* Correct can never exceed attempts: a corrupt backup showed
+         "做题 2 道对 99 道" and category rows at NaN% / over 100%. */
+      st.quizCorrect = Math.min(st.quizCorrect || 0, st.quizAttempts || 0);
+      st.gameCorrect = Math.min(st.gameCorrect || 0, st.gameAttempts || 0);
+      if (Array.isArray(state.stats.byCategory)) {
+        var byCat = {};
+        state.stats.byCategory.forEach(function (c) {
+          if (!isPlainObject(c) || typeof c.category !== "string" || !c.category) return;
+          var attempts = numField(c.attempts, 1000000),
+              correct = numField(c.correct, 1000000);
+          if (attempts === null) return;
+          var name = c.category.slice(0, 30);
+          var row = byCat[name] || (byCat[name] =
+            { category: name, attempts: 0, correct: 0 });
+          row.attempts += attempts;
+          row.correct += Math.min(correct || 0, attempts);
+        });
+        st.byCategory = Object.keys(byCat).map(function (k) { return byCat[k]; })
+          .filter(function (c) { return c.attempts > 0; });
+      }
       out.stats = st;
     }
     var notes = objMap(state.notes);
@@ -250,17 +389,27 @@
     }
     var carry = strArray(state.carryVocab); if (carry) out.carryVocab = carry;
     /* A malformed breakpoint (sub:"x", stepIdx:99) used to crash every
-       later open; only a well-shaped resume survives sanitizing. */
+       later open; only a well-shaped resume survives sanitizing, and its
+       sub-state is field-cleaned by sanitizeSub (words:"hello" crashed
+       the vocab step forever). */
     if (state.resume === null) out.resume = null;
     else if (isPlainObject(state.resume) &&
              isFinite(Number(state.resume.day)) &&
              Number(state.resume.stepIdx) >= 0 && Number(state.resume.stepIdx) <= 8 &&
              isPlainObject(state.resume.sub)) {
-      out.resume = state.resume;
-      out.resume.day = Number(state.resume.day);
-      out.resume.stepIdx = Math.floor(Number(state.resume.stepIdx));
-      if (out.resume.returnResume && !(isPlainObject(out.resume.returnResume) &&
-          isPlainObject(out.resume.returnResume.sub))) delete out.resume.returnResume;
+      out.resume = { day: Number(state.resume.day),
+        stepIdx: Math.floor(Number(state.resume.stepIdx)),
+        sub: sanitizeSub(state.resume.sub) };
+      if (state.resume.insertReview === true) out.resume.insertReview = true;
+      var rsi = numField(state.resume.returnStepIdx, 8);
+      if (rsi !== null && state.resume.returnStepIdx != null)
+        out.resume.returnStepIdx = rsi;
+      var rr = state.resume.returnResume;
+      if (isPlainObject(rr) && isFinite(Number(rr.day)) &&
+          Number(rr.stepIdx) >= 0 && Number(rr.stepIdx) <= 8 &&
+          isPlainObject(rr.sub))
+        out.resume.returnResume = { day: Number(rr.day),
+          stepIdx: Math.floor(Number(rr.stepIdx)), sub: sanitizeSub(rr.sub) };
     } else out.resume = null;
     if (isPlainObject(out.weak)) {
       Object.keys(out.weak).forEach(function (t) {
