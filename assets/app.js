@@ -1437,13 +1437,34 @@ function renderGame() {
   s.done = s.done || 0;
   if (s.done >= target) return flowShell(`<p>游戏过关，答对了 ${s.done} 次 🎉</p>`, true);
   const pool = gamePool();
+  s.pos = Math.max(0, s.pos || 0);
   if (!s.queue) { s.queue = L.shuffle(pool.map(w => w.term)); s.pos = 0; save(); }
-  s.queue = s.queue.filter(t => pool.some(w => w.term === t));
-  if (!s.queue.length) { s.queue = L.shuffle(pool.map(w => w.term)); s.pos = 0; save(); }
-  if (s.pos >= s.queue.length) {
+  /* Pruning terms a content update removed (or an old backup carried)
+     must not just filter the queue: pos is positional, so a removed
+     earlier term shifted the current word out from under pos and it
+     was skipped unanswered, and a removed current term left its
+     feedback sheet rendering with the NEXT word's answer/meaning.
+     Recompute pos from surviving terms before it; if the current term
+     itself is gone, drop its feedback/cached options and land on the
+     next surviving term without skipping it. */
+  const poolTerms = new Set(pool.map(w => w.term));
+  const currentTerm = s.queue[s.pos];
+  const survivingBefore = s.queue.slice(0, s.pos)
+    .filter(t => poolTerms.has(t)).length;
+  s.queue = s.queue.filter(t => poolTerms.has(t));
+  if (s.queue.length) {
+    s.pos = survivingBefore;
+    if (s.queue[s.pos] !== currentTerm) {
+      s.feedback = null; s.opts = null; s.optsFor = null;
+      s.letters = null; s.lettersFor = null; s.picked = [];
+      s.deadline = null; s.spellWarn = false; save();
+    }
+  }
+  if (!s.queue.length || s.pos >= s.queue.length) {
     s.queue = L.shuffle(pool.map(w => w.term)); s.pos = 0;
-    s.opts = null; s.optsFor = null; s.letters = null; s.lettersFor = null;
-    s.deadline = null; save();
+    s.feedback = null; s.opts = null; s.optsFor = null;
+    s.letters = null; s.lettersFor = null; s.picked = [];
+    s.deadline = null; s.spellWarn = false; save();
   }
   const w = pool.find(x => x.term === s.queue[s.pos]);
   s.currentTerm = w.term; save();
