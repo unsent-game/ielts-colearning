@@ -36,8 +36,17 @@
   function ts(v) { var n = v ? Date.parse(v) : NaN; return isNaN(n) ? null : n; }
 
   /* input: { localUpdatedAt, cloudUpdatedAt, lastSyncedCloudUpdatedAt,
-              localHasProgress, cloudHasState }
-     output: { action: "upload"|"download"|"conflict"|"none", reason } */
+              localHasProgress, cloudHasState, localPending, sameState }
+     output: { action: "upload"|"download"|"conflict"|"none", reason }
+     Timestamps come from device clocks, so "newer" is not proof of which
+     side changed: a phone with a slow clock used to have its fresh edits
+     silently overwritten by the cloud, and a slow-clock upload moved the
+     cloud timestamp backwards so the next device uploaded over it. Change
+     is therefore detected against the last-synced baseline (any movement,
+     either direction), plus the pending flag for local edits; with no
+     baseline at all (first login, guest progress meeting an account that
+     already has progress) both sides count as changed and the user picks,
+     whichever timestamp happens to be larger. */
   function decideSync(input) {
     input = input || {};
     var local = ts(input.localUpdatedAt), cloud = ts(input.cloudUpdatedAt),
@@ -48,19 +57,16 @@
         : { action: "none", reason: "both-empty" };
     }
     if (!input.localHasProgress) return { action: "download", reason: "local-empty" };
-    var cloudChanged = synced === null ? true : cloud > synced;
-    var localChanged = synced === null
-      ? (local !== null && local > cloud)
-      : (local !== null && local > synced);
-    if (cloudChanged && localChanged && local !== cloud)
+    if (input.sameState) return { action: "none", reason: "in-sync" };
+    if (synced === null)
+      return { action: "conflict", reason: "first-sync-both" };
+    var cloudChanged = cloud !== synced;
+    var localChanged = !!input.localPending ||
+      (local !== null && local !== synced);
+    if (cloudChanged && localChanged)
       return { action: "conflict", reason: "both-changed" };
-    if (cloudChanged && cloud >= (local || 0))
-      return { action: "download", reason: "cloud-newer" };
-    if (localChanged) return { action: "upload", reason: "local-newer" };
-    if (local !== null && cloud !== null && local > cloud)
-      return { action: "upload", reason: "local-newer" };
-    if (cloud !== null && local !== null && cloud > local)
-      return { action: "download", reason: "cloud-newer" };
+    if (cloudChanged) return { action: "download", reason: "cloud-changed" };
+    if (localChanged) return { action: "upload", reason: "local-changed" };
     return { action: "none", reason: "in-sync" };
   }
   /* Strip sync metadata before upload/export comparison. */

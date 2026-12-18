@@ -1495,7 +1495,7 @@ function processAvatar(file) {
   img.onerror = () => { authMsg = "这张图片读不了，换一张试试。"; render(); };
   img.src = URL.createObjectURL(file);
 }
-let syncTimer = null, syncing = false;
+let syncTimer = null, syncing = false, syncQueued = false;
 function scheduleSync() {
   if (!account.configured || !account.currentUser()) return;
   const meta = syncMeta(); meta.pending = true; setSyncMeta(meta);
@@ -1503,25 +1503,36 @@ function scheduleSync() {
   syncTimer = setTimeout(() => { syncNow("auto").catch(() => {}); }, 3000);
 }
 async function pushAll() {
-  const row = await account.pushState(S, S._meta && S._meta.updatedAt);
+  const stampAtStart = S._meta && S._meta.updatedAt;
+  const row = await account.pushState(S, stampAtStart);
   await account.pushProfile(profile(), statsSummary());
   const meta = syncMeta();
   meta.lastSyncAt = new Date().toISOString();
-  meta.lastSyncedCloudUpdatedAt = row ? row.updated_at : (S._meta || {}).updatedAt;
-  meta.pending = false;
+  meta.lastSyncedCloudUpdatedAt = row ? row.updated_at : stampAtStart;
+  /* Edits made while the upload was in flight are not in the snapshot just
+     sent: keep them pending (and queue a follow-up) instead of marking
+     everything synced and stranding them on this device. */
+  meta.pending = !!(S._meta && S._meta.updatedAt !== stampAtStart);
+  if (meta.pending) syncQueued = true;
   meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
   setSyncMeta(meta);
   syncConflict = null;
 }
 async function pullAll() {
+  const stampAtStart = S._meta && S._meta.updatedAt;
   const row = await account.pullState();
+  const pr = await account.pullProfile().catch(() => null);
+  /* Applying the cloud copy over edits made while it was downloading
+     would silently discard them; pause and let the next sync decide
+     (upload or ask) with both versions intact. */
+  if ((S._meta && S._meta.updatedAt) !== stampAtStart)
+    throw new Error("同步期间本机有新改动，已暂停覆盖");
   if (row && row.state) {
     S = Sync.sanitizeState(row.state, freshState()) || S;
     S.profile = Sync.normalizeProfile(S.profile);
     S._meta = { updatedAt: row.updated_at };
     save(false);
   }
-  const pr = await account.pullProfile().catch(() => null);
   if (pr) {
     S.profile = Sync.normalizeProfile({ nickname: pr.nickname, bio: pr.bio,
       avatar: pr.avatar_data, visibility: pr.visibility });
@@ -1536,12 +1547,14 @@ async function pullAll() {
   syncConflict = null;
 }
 async function syncNow(mode) {
-  if (!account.configured || !account.currentUser() || syncing) return;
+  if (!account.configured || !account.currentUser()) return;
+  if (syncing) { syncQueued = true; return; }
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     const meta = syncMeta(); meta.pending = true; setSyncMeta(meta);
     syncStatus = "离线中，改动已排队，联网后自动同步。"; return;
   }
   syncing = true;
+  let completed = false;
   try {
     if (mode === "push") { await pushAll(); syncStatus = "本机进度已上传到你的账号。"; }
     else if (mode === "pull") { await pullAll(); syncStatus = "已从云端恢复进度。"; }
@@ -1558,7 +1571,12 @@ async function syncNow(mode) {
         cloudUpdatedAt: row && row.updated_at,
         lastSyncedCloudUpdatedAt: meta.lastSyncedCloudUpdatedAt,
         localHasProgress: Sync.hasProgress(S),
-        cloudHasState: !!(row && row.state && Sync.hasProgress(row.state))
+        cloudHasState: !!(row && row.state && Sync.hasProgress(row.state)),
+        localPending: !!meta.pending,
+        /* Compare after sanitizing the cloud copy the same way a download
+           would, so identical progress is not mistaken for a conflict. */
+        sameState: !!(row && row.state &&
+          Sync.sameState(S, Sync.sanitizeState(row.state, freshState()) || row.state))
       });
       if (decision.action === "upload") { await pushAll(); syncStatus = "已同步到云端。"; }
       else if (decision.action === "download") { await pullAll(); syncStatus = "已同步云端进度到本机。"; }
@@ -1567,15 +1585,28 @@ async function syncNow(mode) {
         syncStatus = "本机和云端都有新进度，请在账号页选择保留哪一份。";
       } else {
         const m2 = syncMeta(); m2.pending = false;
-        m2.lastSyncAt = new Date().toISOString(); setSyncMeta(m2);
+        m2.lastSyncAt = new Date().toISOString();
+        if (row) m2.lastSyncedCloudUpdatedAt = row.updated_at;
+        if (uid) m2.userId = uid;
+        setSyncMeta(m2);
         syncStatus = "已是最新，无需同步。";
       }
     }
+    completed = true;
   } catch (e) {
     const meta = syncMeta(); meta.pending = true; setSyncMeta(meta);
     syncStatus = "同步没成功（" + e.message + "），改动保留在本机，联网后会自动重试。";
     if (mode !== "auto") throw e;
-  } finally { syncing = false; }
+  } finally {
+    syncing = false;
+    /* A sync requested (or edits made) while this one ran used to be
+       dropped on the floor; run one follow-up instead. Not after a
+       conflict (waiting on the user) or a failure (would spin offline). */
+    if (syncQueued) {
+      syncQueued = false;
+      if (completed && !syncConflict) scheduleSync();
+    }
+  }
 }
 
 /* ---------- actions ---------- */
