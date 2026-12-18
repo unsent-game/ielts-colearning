@@ -1,6 +1,6 @@
 {
- "appVersion": "1.1.7",
- "contentVersion": "2026.12.18-9",
+ "appVersion": "1.2.0",
+ "contentVersion": "2026.12.18-10",
  "updatedAt": "2026-12-18",
- "notes": "步数提示说清楚：后面还有几步。"
+ "notes": "界面大美化：暖色配色、橙色大按钮、首页环形进度和九步时间线。"
 }
