@@ -12,7 +12,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="说英语">
-<link rel="stylesheet" href="assets/app.css">
+<style>[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="assets/app.css?v=1.1.5">
 </head>
 <body>
 <div id="update-banner" class="update-banner" hidden>
@@ -20,20 +21,28 @@
   <button id="update-btn" type="button">点此更新</button>
   <button id="update-dismiss" type="button" aria-label="稍后再说">✕</button>
 </div>
+<script>
+/* Inline fallback (runs even if cached app.js is stale/broken):
+   the update button always hides the banner and reloads fresh. */
+(function(){var b=document.getElementById("update-banner"),
+u=document.getElementById("update-btn"),d=document.getElementById("update-dismiss");
+if(u)u.onclick=function(){b.hidden=true;location.replace(location.pathname+"?v="+Date.now());};
+if(d)d.onclick=function(){b.hidden=true;};})();
+</script>
 <header class="topbar">
   <div class="brand">说英语</div>
   <div class="top-actions">
-    <button type="button" data-nav="account">账号</button>
-    <button type="button" data-nav="bedtime">睡前听力</button>
-    <button type="button" data-nav="records">资料与记录</button>
+    <button type="button" data-nav="account">我的账号</button>
+    <button type="button" data-nav="bedtime">睡前听</button>
+    <button type="button" data-nav="records">资料</button>
   </div>
 </header>
 <main id="app" aria-live="polite"><p class="loading">正在打开课本…</p></main>
 <footer class="foot"><span id="version-line"></span></footer>
-<script src="assets/logic.js"></script>
-<script src="assets/sync.js"></script>
-<script src="assets/config.js"></script>
-<script src="assets/account.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/logic.js?v=1.1.5"></script>
+<script src="assets/sync.js?v=1.1.5"></script>
+<script src="assets/config.js?v=1.1.5"></script>
+<script src="assets/account.js?v=1.1.5"></script>
+<script src="assets/app.js?v=1.1.5"></script>
 </body>
 </html>
