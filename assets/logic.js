@@ -29,7 +29,11 @@
   function reschedule(stage, correct, today) {
     today = today || todayStr();
     if (!correct) return { stage: 0, nextDate: addDays(today, 1), retired: false };
-    var s = Math.min(stage + 1, INTERVALS.length);
+    /* A corrupt stage (negative, string, NaN) used to index INTERVALS out
+       of bounds and yield a "NaN-NaN-NaN" nextDate that never came due. */
+    var cur = Number(stage);
+    cur = isFinite(cur) ? Math.min(INTERVALS.length, Math.max(0, Math.floor(cur))) : 0;
+    var s = Math.min(cur + 1, INTERVALS.length);
     if (s >= INTERVALS.length) return { stage: s, nextDate: null, retired: true };
     return { stage: s, nextDate: addDays(today, INTERVALS[s]), retired: false };
   }
