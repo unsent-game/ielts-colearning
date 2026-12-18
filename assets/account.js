@@ -249,12 +249,22 @@
           method: "POST", body: { email: email, password: password } });
         return setSession(data);
       },
+      /* Local session is always cleared, even offline / expired token.
+         Report whether the server confirmed, so the UI never claims
+         "退出出错" while actually logged out locally, nor claims other
+         devices were signed out when the request never landed. */
       async logout(scope) {
         var s = session();
+        var serverConfirmed = !s;
         try {
-          if (s) await call("/auth/v1/logout" + (scope ? "?scope=" + scope : ""),
-            { method: "POST", token: s.access_token });
-        } finally { setSession(null); }
+          if (s) {
+            await call("/auth/v1/logout" + (scope ? "?scope=" + scope : ""),
+              { method: "POST", token: s.access_token });
+            serverConfirmed = true;
+          }
+        } catch (e) { /* local logout below still happens */ }
+        setSession(null);
+        return { serverConfirmed: serverConfirmed };
       },
       async forgotPassword(email) {
         var rt = redirectTo();
@@ -268,7 +278,7 @@
       /* Returns { state, updated_at } or null when the account has no row yet. */
       async pullState() {
         var s = await freshSession();
-        if (!s) throw new Error("登录已过期，请重新登录");
+        if (!s || !s.user || !s.user.id) throw new Error("登录已过期，请重新登录");
         var rows = await call(
           "/rest/v1/user_state?select=state,updated_at&user_id=eq." +
             encodeURIComponent(s.user.id),
@@ -277,7 +287,7 @@
       },
       async pushState(state, updatedAt) {
         var s = await freshSession();
-        if (!s) throw new Error("登录已过期，请重新登录");
+        if (!s || !s.user || !s.user.id) throw new Error("登录已过期，请重新登录");
         var rows = await call("/rest/v1/user_state?on_conflict=user_id", {
           method: "POST", token: s.access_token,
           prefer: "resolution=merge-duplicates,return=representation",
@@ -289,7 +299,7 @@
          RLS lets others read it only when visibility='public'. */
       async pullProfile() {
         var s = await freshSession();
-        if (!s) throw new Error("登录已过期，请重新登录");
+        if (!s || !s.user || !s.user.id) throw new Error("登录已过期，请重新登录");
         var rows = await call(
           "/rest/v1/profiles?select=nickname,bio,avatar_data,visibility,stats_summary,updated_at&user_id=eq." +
             encodeURIComponent(s.user.id), { token: s.access_token });
@@ -297,7 +307,7 @@
       },
       async pushProfile(profile, statsSummary) {
         var s = await freshSession();
-        if (!s) throw new Error("登录已过期，请重新登录");
+        if (!s || !s.user || !s.user.id) throw new Error("登录已过期，请重新登录");
         var rows = await call("/rest/v1/profiles?on_conflict=user_id", {
           method: "POST", token: s.access_token,
           prefer: "resolution=merge-duplicates,return=representation",
@@ -310,11 +320,29 @@
       },
       async deleteCloudState() {
         var s = await freshSession();
-        if (!s) throw new Error("登录已过期，请重新登录");
-        await call("/rest/v1/user_state?user_id=eq." + encodeURIComponent(s.user.id),
-          { method: "DELETE", token: s.access_token });
-        await call("/rest/v1/profiles?user_id=eq." + encodeURIComponent(s.user.id),
-          { method: "DELETE", token: s.access_token });
+        if (!s || !s.user || !s.user.id) throw new Error("登录已过期，请重新登录");
+        /* Two rows, no transaction: attempt BOTH even if the first
+           fails, and flag partial success. Before, state deleted +
+           profile delete failing left the caller thinking nothing was
+           deleted, so the next auto-sync re-uploaded everything and
+           silently undid the deletion. */
+        var stateErr = null, profileErr = null;
+        try {
+          await call("/rest/v1/user_state?user_id=eq." + encodeURIComponent(s.user.id),
+            { method: "DELETE", token: s.access_token });
+        } catch (e) { stateErr = e; }
+        try {
+          await call("/rest/v1/profiles?user_id=eq." + encodeURIComponent(s.user.id),
+            { method: "DELETE", token: s.access_token });
+        } catch (e) { profileErr = e; }
+        if (stateErr && profileErr) throw stateErr;
+        if (stateErr || profileErr) {
+          var err = new Error(stateErr
+            ? "主页已删，但云端进度没删掉"
+            : "云端进度已删，但主页没删掉");
+          err.partial = true;
+          throw err;
+        }
       }
     };
   }
