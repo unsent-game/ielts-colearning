@@ -1992,10 +1992,15 @@ function act(name, b) {
       })(); } break;
     case "auth-logout": case "auth-logout-all":
       (async () => {
-        try { await account.logout(name === "auth-logout-all" ? "global" : "local");
+        try {
+          const r = await account.logout(name === "auth-logout-all" ? "global" : "local");
           syncConflict = null;
-          authMsg = name === "auth-logout-all" ? "已退出所有设备登录。" : "已退出登录，本机进度保留。";
-        } catch (e) { authMsg = "退出时出错：" + e.message; }
+          authMsg = r && r.serverConfirmed
+            ? (name === "auth-logout-all" ? "已退出所有设备登录。" : "已退出登录，本机进度保留。")
+            : (name === "auth-logout-all"
+              ? "这台手机已退出登录；网络没确认，其他设备可能还没退出，联网后可以再点一次。"
+              : "已退出登录，本机进度保留（服务器没确认，不影响这台手机）。");
+        } catch (e) { syncConflict = null; authMsg = "已退出登录，本机进度保留。"; }
         render();
       })(); break;
     case "auth-change-password": {
@@ -2031,7 +2036,17 @@ function act(name, b) {
             meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
             setSyncMeta(meta); syncConflict = null;
             authMsg = "云端数据已删除，不会自动重新上传。这台手机上的记录还在；想恢复云端同步，点账号页的「上传本机进度」。";
-          } catch (e) { authMsg = "删除没成功：" + e.message; }
+          } catch (e) {
+            if (e && e.partial) {
+              /* Half deleted: hold auto-sync off exactly like a full
+                 deletion, or it re-uploads the deleted half. */
+              const meta = syncMeta(); delete meta.lastSyncedCloudUpdatedAt;
+              meta.cloudDeleted = true; meta.pending = false;
+              meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
+              setSyncMeta(meta); syncConflict = null;
+              authMsg = "删除了一半：" + e.message + "。不会自动重新上传，联网后再点一次删除就能删干净。";
+            } else authMsg = "删除没成功：" + e.message;
+          }
           render();
         })(); break;
     case "delete-local":
