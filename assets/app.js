@@ -1341,7 +1341,7 @@ function statsSummary() {
 }
 function avatarHtml(size) {
   const pr = profile();
-  if (pr.avatar) return `<img class="avatar" src="${pr.avatar}" alt="头像" style="width:${size}px;height:${size}px">`;
+  if (pr.avatar) return `<img class="avatar" src="${esc(pr.avatar)}" alt="头像" style="width:${size}px;height:${size}px">`;
   const initial = (pr.nickname || "学").slice(0, 1);
   return `<div class="avatar-fallback" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.42)}px">${esc(initial)}</div>`;
 }
@@ -1478,6 +1478,14 @@ function renderProfile() {
     if (f) processAvatar(f);
   });
 }
+/* Typed-but-unsaved nickname/bio must survive the re-render that changing
+   or removing the avatar triggers; read them back before rendering. */
+function captureProfileInputs() {
+  const nick = document.getElementById("profile-nickname");
+  const bio = document.getElementById("profile-bio");
+  if (nick) profile().nickname = nick.value.trim().slice(0, 30);
+  if (bio) profile().bio = bio.value.trim().slice(0, 120);
+}
 /* Crop center square + compress to 256px JPEG on-device; the small data URL
    is stored in the profiles table (no Storage bucket needed). */
 function processAvatar(file) {
@@ -1488,11 +1496,15 @@ function processAvatar(file) {
     canvas.width = canvas.height = 256;
     canvas.getContext("2d").drawImage(img,
       (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+    captureProfileInputs();
     profile().avatar = canvas.toDataURL("image/jpeg", 0.82);
     URL.revokeObjectURL(img.src);
     save(); authMsg = "头像已更新。"; render();
   };
-  img.onerror = () => { authMsg = "这张图片读不了，换一张试试。"; render(); };
+  img.onerror = () => {
+    captureProfileInputs();
+    authMsg = "这张图片读不了，换一张试试。"; render();
+  };
   img.src = URL.createObjectURL(file);
 }
 let syncTimer = null, syncing = false, syncQueued = false;
@@ -1505,7 +1517,10 @@ function scheduleSync() {
 async function pushAll() {
   const stampAtStart = S._meta && S._meta.updatedAt;
   const row = await account.pushState(S, stampAtStart);
-  await account.pushProfile(profile(), statsSummary());
+  /* Record the sync baseline as soon as the state upload lands. The
+     profile row is a separate request; if it fails after the state
+     succeeded and the baseline was not yet saved, the next sync would see
+     cloud-moved + local-pending and invent a conflict over our own upload. */
   const meta = syncMeta();
   meta.lastSyncAt = new Date().toISOString();
   meta.lastSyncedCloudUpdatedAt = row ? row.updated_at : stampAtStart;
@@ -1516,6 +1531,16 @@ async function pushAll() {
   if (meta.pending) syncQueued = true;
   meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
   setSyncMeta(meta);
+  try {
+    await account.pushProfile(profile(), statsSummary());
+  } catch (e) {
+    /* Keep pending so the profile (including a visibility change back to
+       private) retries on the next sync instead of silently staying stale
+       in the cloud while the state sync reports success. */
+    const m2 = syncMeta(); m2.pending = true; setSyncMeta(m2);
+    syncQueued = true;
+    throw e;
+  }
   syncConflict = null;
 }
 async function pullAll() {
@@ -1757,7 +1782,9 @@ function act(name, b) {
         : "主页已设为私密，仅自己可见。";
       render(); break;
     case "avatar-pick": document.getElementById("avatar-input").click(); break;
-    case "avatar-remove": profile().avatar = ""; save(); authMsg = "头像已移除。"; render(); break;
+    case "avatar-remove":
+      captureProfileInputs();
+      profile().avatar = ""; save(); authMsg = "头像已移除。"; render(); break;
     case "tier": S.tier = b.dataset.tier;
       /* Quantity switch must take effect: drop selections not yet started
          (review queue / vocab list / quiz set at position 0), keep breakpoints. */

@@ -87,7 +87,14 @@
     return {
       nickname: String(p.nickname || "").slice(0, 30),
       bio: String(p.bio || "").slice(0, 120),
-      avatar: typeof p.avatar === "string" && p.avatar.indexOf("data:image/") === 0
+      /* Only the small base64 raster the app itself produces. A loose
+         "data:image/" prefix check let an imported/cloud avatar carry a
+         quote that broke out of the <img src="..."> attribute, an SVG
+         payload, or >200000 chars that the profiles table rejects — and
+         that rejection failed every sync's profile push, so even switching
+         visibility back to private never reached the cloud. */
+      avatar: typeof p.avatar === "string" && p.avatar.length <= 200000 &&
+        /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(p.avatar)
         ? p.avatar : "",
       visibility: p.visibility === "public" ? "public" : "private"
     };
