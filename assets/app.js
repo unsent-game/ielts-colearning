@@ -757,6 +757,14 @@ function renderReview() {
       <div class="row"><button class="btn-teal" data-act="review-submit">写好了，看对不对</button>
       <button data-act="review-giveup">想不起来，看答案</button></div>`;
   }
+  /* No-sound escape for listening review items (补听 dictation, 听音选词):
+     without it the user must blind-guess, gets marked wrong, stage resets
+     and the answer is revealed — the deferral loop never ends. Skipping
+     leaves the item due (no reschedule, no second round) for a day with
+     sound. */
+  if (noSound && q.audio && /听/.test(q.prompt) && !s.feedback)
+    inner += `<p class="muted">现在没声音，这项先跳过不算错，明天有声音了再补听。</p>
+      <button class="big-start btn-teal" data-act="review-skip-audio">没声音，先跳过这一项</button>`;
   s.current = { kind: it.kind, id: it.id, answer: q.answer, prompt: q.prompt,
     accept: q.accept || [], skeletonWords: q.skeletonWords || null };
   save();
@@ -1056,14 +1064,22 @@ function renderQuiz() {
       ${s.reviewing ? set.questions.map(q => `<div class="seg"><b>${esc(q.prompt)}</b><br>
         答案：${esc(q.answer)}<br><span class="muted">${esc(q.explanation)}</span></div>`).join("") : ""}`, true);
   }
-  if (!s.ids) { s.ids = quizSelection(set).map(q => q.id); s.idx = 0; s.score = 0; s.feedback = null; save(); }
+  if (!s.ids) { s.ids = quizSelection(set).map(q => q.id); s.idx = 0; s.score = 0; s.skipped = 0; s.feedback = null; save(); }
   /* Content update may have removed a question the breakpoint points at. */
   const liveIds = s.ids.filter(id => set.questions.some(q => q.id === id));
   if (liveIds.length !== s.ids.length) { s.ids = liveIds; s.idx = Math.min(s.idx || 0, s.ids.length); save(); }
   if (s.idx >= s.ids.length) {
-    S.quizDone[lesson.day] = { score: s.score, total: s.ids.length, date: L.todayStr() };
+    const skipped = s.skipped || 0, attempted = s.ids.length - skipped;
+    if (attempted > 0) {
+      S.quizDone[lesson.day] = { score: s.score, total: attempted, date: L.todayStr() };
+      if (skipped) S.quizDone[lesson.day].note =
+        "没声音跳过 " + skipped + " 道听音题，已记补听";
+    }
     touchActivity(); save();
-    return flowShell(`<p>答完了：<b>${s.score}/${s.ids.length}</b> ${s.score === s.ids.length ? "全对，太棒了 🎉" : "错的题已经记下来，稍后再练几次就记住了，不用担心。"} </p>`, true);
+    return flowShell(`<p>${attempted > 0
+      ? `答完了：<b>${s.score}/${attempted}</b> ${s.score === attempted ? "全对，太棒了 🎉" : "错的题已经记下来，稍后再练几次就记住了，不用担心。"}`
+      : "这套题都是听音题，没声音先都跳过了，不算错。"}${skipped
+      ? ` 有 ${skipped} 道听音题没声音先跳过、不算错，明天复习时会补听。` : ""}</p>`, true);
   }
   const q = set.questions.find(x => x.id === s.ids[s.idx]);
   let inner = `<p class="muted">第 ${s.idx + 1}/${s.ids.length} 题 · ${esc(q.category)} · 凭记忆答，错了有讲解</p><h3 class="question">${esc(q.prompt)}</h3>`;
@@ -1084,6 +1100,13 @@ function renderQuiz() {
       ${s.emptyWarn ? `<div class="feedback bad">先写下答案再提交，空着交不算错，但也学不到东西。</div>` : ""}
       <div class="row"><button class="btn-teal" data-act="quiz-submit">提交</button></div>`;
   }
+  /* Audio questions (听音选词/听写) with dead TTS used to force a blind
+     guess that was recorded as a wrong answer in stats + 错题本, despite
+     the banner promising listening questions are deferred. Offer a skip
+     that records a 补听 item instead (see quiz-skip-audio). */
+  if (noSound && q.audioText && !s.feedback)
+    inner += `<p class="muted">现在没声音，这道听音题先跳过不算错，明天复习时会补听。</p>
+      <button class="big-start btn-teal" data-act="quiz-skip-audio">没声音，先跳过这道题</button>`;
   s.currentQ = q.id; save();
   flowShell(inner, false);
 }
@@ -1103,8 +1126,14 @@ function quizAnswer(given) {
     (S.stats.byCategory.push({ category: q.category, attempts: 0, correct: 0 }),
      S.stats.byCategory[S.stats.byCategory.length - 1]);
   cat.attempts++; if (ok) cat.correct++;
-  if (!ok && !S.wrong.some(w => w.prompt === q.prompt && w.status === "active")) {
-    S.wrong.push({ id: "w" + Date.now(), prompt: q.prompt, audioText: q.audioText || "",
+  if (!ok) {
+    /* Re-failing a question already in 错题本 must pull it back to tomorrow;
+       before, the existing entry kept its far-off date (up to 30 days), so
+       today's failure was not retested until long after it was forgotten. */
+    const exist = S.wrong.find(w => w.prompt === q.prompt && w.status === "active");
+    if (exist) { exist.stage = 0; exist.nextDate = L.addDays(L.todayStr(), 1);
+      exist.wrongCount = (exist.wrongCount || 0) + 1; exist.myAnswer = given; }
+    else S.wrong.push({ id: "w" + Date.now(), prompt: q.prompt, audioText: q.audioText || "",
       options: q.options || [], answer: q.answer, accept: q.accept || [],
       myAnswer: given, category: q.category,
       explanation: q.explanation, stage: 0, nextDate: L.addDays(L.todayStr(), 1),
@@ -2001,15 +2030,43 @@ function act(name, b) {
       if (b.dataset.val === q.answer) { s.qIdx++; s.qWrong = 0; }
       else {
         s.qWrong = (s.qWrong || 0) + 1;
-        if (s.qWrong >= 2 && !S.wrong.some(w => w.prompt === q.prompt && w.status === "active"))
-          S.wrong.push({ id: "w" + Date.now(), prompt: q.prompt, options: q.options, answer: q.answer,
+        if (s.qWrong >= 2) {
+          const exist = S.wrong.find(w => w.prompt === q.prompt && w.status === "active");
+          if (exist) { exist.stage = 0; exist.nextDate = L.addDays(L.todayStr(), 1);
+            exist.wrongCount = (exist.wrongCount || 0) + 1; exist.myAnswer = b.dataset.val; }
+          else S.wrong.push({ id: "w" + Date.now(), prompt: q.prompt, options: q.options, answer: q.answer,
             myAnswer: b.dataset.val, category: "阅读", explanation: q.hint, stage: 0,
             nextDate: L.addDays(L.todayStr(), 1), wrongCount: 1, status: "active" });
+        }
       }
       save(); render(); } break;
     case "quiz-opt": quizAnswer(b.dataset.val); break;
     case "quiz-submit": quizAnswer(document.getElementById("quiz-input").value); break;
     case "quiz-next": s.idx++; s.feedback = null; save(); render(); break;
+    case "quiz-skip-audio": {
+      /* Defer, don't grade: deterministic 补听 id so repeated no-sound
+         skips revive one item; skipped count keeps it out of the score. */
+      const set = QUIZ.sets.find(x => x.day === lesson.day);
+      const q = set && set.questions.find(x => x.id === s.currentQ);
+      if (!q || s.feedback || s.skipGuard === q.id) break;
+      s.skipGuard = q.id;
+      const id = "quiz-audio-" + lesson.day + "-" + q.id;
+      const exist = S.wrong.find(w => w.id === id);
+      if (exist) { exist.status = "active"; exist.stage = 0;
+        exist.nextDate = L.addDays(L.todayStr(), 1); }
+      else S.wrong.push({ id, prompt: q.prompt, options: q.options || [],
+        answer: q.answer, accept: q.accept || [], audioText: q.audioText || "",
+        myAnswer: "", category: q.category, explanation: q.explanation,
+        stage: 0, nextDate: L.addDays(L.todayStr(), 1), wrongCount: 0,
+        status: "active" });
+      s.skipped = (s.skipped || 0) + 1; s.idx++; s.feedback = null;
+      save(); render(); } break;
+    case "review-skip-audio": {
+      /* Leave the item due: no applyReviewResult, no second round. */
+      const cur = s.current;
+      if (!cur || s.feedback || s.skipGuard === cur.kind + ":" + cur.id) break;
+      s.skipGuard = cur.kind + ":" + cur.id;
+      s.idx++; s.feedback = null; s.emptyWarn = false; save(); render(); } break;
     case "quiz-review": s.reviewing = !s.reviewing; save(); render(); break;
     case "game-mode": s.mode = b.dataset.mode; s.done = 0; s.queue = null; s.pos = 0;
       s.feedback = null; s.opts = null; save(); render(); break;
