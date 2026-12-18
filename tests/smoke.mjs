@@ -28,7 +28,7 @@ assert.ok(day3 && day3.date === "2026-12-19", "Day3 lesson present");
 assert.equal(day3.phonemes.length, 12, "Day3 12 consonants");
 assert.deepEqual(day3.phonemes.map(p => p.symbol), ["/p/","/b/","/t/","/d/","/k/","/g/","/f/","/v/","/θ/","/ð/","/s/","/z/"]);
 assert.deepEqual(day3.vocab.slice(0, 6).map(w => w.term), ["father","mother","parents","brother","sister","son"]);
-assert.equal(L.vocabCountFor(day3, "30", 29), 3, "backlog 29 cuts Day3 30-tier to 3 words");
+assert.equal(L.vocabCountFor(day3, 29), 3, "backlog 29 cuts Day3 new words to 3");
 assert.ok(day3.patterns.some(p => p.pattern.includes("This is my mother")));
 assert.equal(manifest.name, "说英语");
 assert.ok(manifest.icons.length >= 3);
@@ -44,20 +44,19 @@ assert.deepEqual(L.reschedule(0, true, "2026-12-18"), { stage: 1, nextDate: "202
 assert.deepEqual(L.reschedule(2, false, "2026-12-18"), { stage: 0, nextDate: "2026-12-19", retired: false });
 assert.equal(L.reschedule(4, true, "2026-12-18").retired, true);
 
-// Review cap per tier + deferral (missed-day rule)
+// Fixed normal amount: review cap 15 + deferral (missed-day rule)
 const items = Array.from({ length: 40 }, (_, i) => ({ kind: "ledger", id: i, nextDate: "2026-12-18" }));
 items.push({ kind: "wrong", id: "w", nextDate: "2026-12-18" });
-const { queue, deferred } = L.buildReviewQueue(items, "60");
+const { queue, deferred } = L.buildReviewQueue(items);
 assert.equal(queue.length, 15); assert.equal(deferred.length, 26);
 assert.equal(queue[0].kind, "wrong", "wrong questions first");
-assert.equal(L.buildReviewQueue(items, "30").queue.length, 8);
-assert.equal(L.buildReviewQueue(items, "120").queue.length, 25);
+assert.equal(L.capForTier(), 15, "review cap fixed at 15");
+assert.equal(L.quizCountForTier(), 10, "quiz fixed at 10");
 
-// New words shrink under backlog; estimate buffer 30-50%
+// New words shrink under backlog (fixed normal amount)
 const lesson = lessons.lessons[1];
-assert.equal(L.vocabCountFor(lesson, "60", 0), 11);
-assert.ok(L.vocabCountFor(lesson, "60", 25) < 11);
-assert.deepEqual(L.estimateRange(100), { focused: 100, low: 130, high: 150 });
+assert.equal(L.vocabCountFor(lesson, 0), 11);
+assert.ok(L.vocabCountFor(lesson, 25) < 11);
 
 // Grading tolerance
 assert.ok(L.gradeAnswer({ answer: "My name is Xiaoming.", accept: ["my name is xiao ming"] }, "my name is xiao ming"));
@@ -164,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.22");
-assert.ok(sw.includes("shuo-yingyu-v1.2.22"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.27");
+assert.ok(sw.includes("shuo-yingyu-v1.2.27"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -255,8 +254,11 @@ console.log("hidden-banner regression ok");
     "checkUpdate binds fallback handlers in every state");
   assert.ok(app.includes("STEP_GUIDE") && app.includes("还剩"),
     "each step explains itself + remaining steps");
-  assert.ok(app.includes("少学一点") && app.includes("正常学") && app.includes("多学一点"),
-    "tier labels are plain words with minutes");
+  assert.ok(!app.includes("少学一点") && !app.includes("多学一点") &&
+            !app.includes('data-act="tier"') && !app.includes("STEP_MINUTES"),
+    "no pace/minutes choice anywhere (1.2.23)");
+  assert.ok(app.includes("大概一小时左右，累了关掉下次接着学"),
+    "one small line under the start button");
   assert.ok(!app.includes("量档") && !app.includes("行级权限（RLS）"),
     "no jargon in UI copy");
   assert.ok(app.includes("ENTER_ACT"), "phone keyboard return submits answers");
@@ -281,16 +283,15 @@ console.log("review-feedback regression ok");
             css.includes("translateY(4px)"), "Duolingo-style 3D press");
   assert.ok(css.includes("--good:#2FB36D") && css.includes("--bad:#F26B5B") &&
             css.includes("--gold:#F5B93A"), "good/coral/gold palette");
-  assert.ok(css.includes("conic-gradient") || app.includes("conic-gradient"),
-    "ring progress conic-gradient");
-  assert.ok(app.includes('class="ring"') && app.includes("ringDeg"),
-    "today ring shows done/9");
+  assert.ok(!app.includes('class="ring"') && !app.includes("ringDeg"),
+    "no ring on home (1.2.23 declutter)");
   assert.ok(app.includes('class="timeline"') && app.includes("tl-item"),
     "nine-step vertical timeline");
   assert.ok(css.includes(".tl-item.now .tl-dot") && css.includes("@keyframes breathe"),
     "current timeline node breathes orange");
-  assert.ok(app.includes("greetingWord()") && app.includes("今天也来一点点") &&
-            app.includes("streakDays()"), "greeting + streak on home");
+  assert.ok(app.includes("greetingWord()") && app.includes("home-greeting"),
+    "one greeting line on home");
+  assert.ok(app.includes("连续学了 ${streak} 天"), "streak moved to records");
   assert.ok(app.includes("STEP_ICONS") && css.includes(".step-badge"),
     "per-step badge");
   assert.ok(css.includes("prefers-reduced-motion:reduce") &&
@@ -324,7 +325,7 @@ console.log("claude-beautify 1.2.0 regressions ok");
     activityDates: ["2026-12-17", 5], stats: { quizAttempts: 10, quizCorrect: -2 },
     wrong: [{ id: "w1", prompt: "p", answer: "hello" }, { term: "junk" }, "junk"],
     profile: { visibility: "public" } } }, defaults);
-  assert.equal(good.tier, "30"); assert.equal(good.voice, "en-US");
+  assert.equal(good.tier, "60", "old tier migrates to fixed normal, progress kept"); assert.equal(good.voice, "en-US");
   assert.deepEqual(good.lessonsProgress, { 1: { doneSteps: ["review"] } });
   assert.deepEqual(good.notes, { 1: { hardWords: ["hello"], pattern: "I am…", cause: "" } });
   assert.deepEqual(good.activityDates, ["2026-12-17"]);
@@ -349,15 +350,16 @@ console.log("import-validation 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  // home declutter: one badge, no scary minutes paragraph, starter ring arc
-  assert.ok(!app.includes("一共学了 ${S.activityDates.length} 天</span>"), "home keeps only streak badge");
-  assert.ok(!app.includes("已经学了 ${doneSteps.length}/9 步，还剩"), "no scary remaining-minutes paragraph");
-  assert.ok(app.includes("Math.max(22,"), "ring 6% starter arc at 0 steps");
-  assert.ok(app.includes("var(--accent-soft) 0deg"), "ring track soft teal");
-  assert.ok(css.includes(".ring{flex:none;width:112px"), "ring enlarged");
+  // home declutter (1.2.23): greeting + title + one button only
+  const homeFn2 = app.slice(app.indexOf("function renderHome()"),
+    app.indexOf("function renderCourses()"));
+  for (const banned of ["hero-stats", "chip", "ring", "lesson.goal", "连续学了"])
+    assert.ok(!homeFn2.includes(banned), "home has no " + banned);
+  assert.ok(homeFn2.includes("home-title") && homeFn2.includes("home-note"),
+    "home is title + button + one small line");
   assert.ok(app.includes("第 ${lesson.day} 天") && !app.includes("还没到\""), "第X天 + no 还没到");
-  assert.ok(app.includes("STEP_MINUTES") && app.includes("约 ${STEP_MINUTES[key]} 分钟"),
-    "timeline shows per-step minutes");
+  assert.ok(!app.includes("STEP_MINUTES") && app.includes("现在学") &&
+            app.includes("待学"), "timeline shows state, no minutes");
   assert.ok(lessons.lessons[0].title.includes("打招呼的话"), "plain lesson title");
   assert.ok(lessons.lessons[0].goal.includes("今天学会：打招呼"), "plain lesson goal");
   // contrast + button colour rule
@@ -375,8 +377,8 @@ console.log("import-validation 1.2.1 regressions ok");
   assert.ok(app.includes("progress-count") && !css.includes(".step-dots"), "one progress, no dots");
   assert.ok(css.includes(".question{font-size:24px;font-weight:700;line-height:1.4"), "question 24/700/1.4");
   assert.ok(css.includes(".flow-card{padding:28px}"), "flow card padding 28");
-  assert.ok(app.includes("ielts7-guide-dismissed") && app.includes('data-act="guide-dismiss"'),
-    "guide dismiss remembered");
+  assert.ok(app.includes('class="guide-line"') && !app.includes("guide-dismiss"),
+    "one small guide line, no dismiss chrome");
   assert.ok(css.includes("bottom:calc(env(safe-area-inset-bottom) + 10px)"), "sticky safe-area CTA/sheet");
   // feedback sheet
   assert.ok(css.includes(".feedback-sheet.bad{background:#FFF1EC}"), "wrong sheet bg");
@@ -416,7 +418,7 @@ console.log("claude-polish 1.2.1 regressions ok");
     "review queue carries data so second round is not skipped");
   assert.ok(app.includes("s.again.push({ kind: cur.kind, id: cur.id, data: it.data })"),
     "wrong items reappear same round with data");
-  assert.ok(app.includes("Quantity switch must take effect"), "tier switch clears unstarted selections");
+  assert.ok(!app.includes('case "tier"'), "no pace switch handler");
   assert.ok(app.includes("(s.tries >= 2 && L.skeletonOk(v, p.skeleton))"),
     "pattern empty answer cannot pass");
   assert.ok(app.includes("Date.now() - s.readAt > (needSec + 30) * 1000"),
@@ -445,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.18-32");
-  assert.ok(index.includes("?v=1.2.22") && sw.includes("?v=1.2.22"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.18-37");
+  assert.ok(index.includes("?v=1.2.27") && sw.includes("?v=1.2.27"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -473,22 +475,23 @@ console.log("bug-audit 1.2.1 regressions ok");
   assert.ok(app.includes("function speakerIcon") && app.includes('stroke="#0B7F6E"'), "volume-2 svg");
   assert.ok(css.includes(".fb-speak{background:#FFFFFF;border:1.5px solid #CFE8E2"), "speaker white/teal border");
   assert.ok(css.includes(".fb-speak:active{transform:scale(.94)}"), "speaker press scale");
-  assert.ok(app.includes("function bulbIcon") && !app.includes("💡 ${STEP_GUIDE"), "lightbulb svg replaces emoji");
+  assert.ok(!app.includes("bulbIcon"), "guide bulb removed, plain small line");
   assert.ok(app.includes("m9.5 14.5 2.5-6 2.5 6"), "vocab book-a icon");
   assert.ok(app.includes("M21 15a2 2 0 0 1-2 2H7l-4 4V5"), "pattern message-square icon");
   // 5 progress semantics
   assert.ok(app.includes("本步 ${Math.min(s.idx + 1, total)}/${total}"), "review 本步 x/y");
-  assert.ok(css.includes(".step-count{font-size:14px;font-weight:600;color:#0B6E5E}"), "step count 14/600 teal");
+  assert.ok(!app.includes("step-count") && !app.includes("后面还有 ${8"),
+    "flow keeps one top progress only");
   assert.ok(css.includes(".rest-btn{min-height:44px"), "rest tap target 44");
   // 6 home details
-  assert.ok(app.includes("今天这一课") && app.includes("today-title"), "home kicker");
-  assert.ok(css.includes(".today-head h1.today-title{font-size:22px;text-wrap:balance}"), "title 22 balance");
-  assert.ok(app.includes("<b>${doneSteps.length}/9步</b>"), "ring one line 0/9步");
+  assert.ok(app.includes("今天这一课") && app.includes("home-title"), "home kicker + title");
+  assert.ok(css.includes(".home-title{font-size:32px"), "home title big and alone");
   // 7 rest point
   assert.ok(app.includes('key === "vocab" || key === "reading"'), "rest after step3/6");
   assert.ok(app.includes("function renderRestPoint") && app.includes('data-act="rest-continue"'),
     "rest screen continue/rest");
-  assert.ok(css.includes("animation:confetti-fall 1.2s"), "confetti 1.2s");
+  assert.ok(!app.includes("confetti") && !app.includes("rest-ring"),
+    "rest point is one message + buttons");
   // 8 empty review pool: message + completable next step, never a dead end
   assert.ok(app.includes("今天没有要复习的，直接学新内容。"), "empty review message");
   assert.ok(/今天没有要复习的[\s\S]{0,300}true\)/.test(app),
@@ -532,7 +535,7 @@ console.log("claude-final-five 1.2.3 regressions ok");
   assert.deepEqual(L.planVocab(["a","b"], ["a","a"], 5),
     { words: ["a","b"], carry: [] }, "carry deduped against lesson");
   // Floor of 4 never exceeds a tiny lesson's vocab.
-  assert.equal(L.vocabCountFor({ vocab: [1,2], vocabTierCounts: { "60": 2 } }, "60", 50), 2,
+  assert.equal(L.vocabCountFor({ vocab: [1,2], vocabTierCounts: { "60": 2 } }, 50), 2,
     "backlog floor capped by lesson size");
   assert.ok(app.includes("S.carryVocab = carry; save();"), "carry queue always saved");
   assert.ok(!app.includes("if (rest.length) { S.carryVocab = rest;"), "stale-carry branch gone");
@@ -559,8 +562,14 @@ console.log("carry-vocab 1.2.4 regressions ok");
     app.indexOf("function renderCourses()"));
   for (const banned of ["accountStatusCard", "睡前听一听", "第一次用", "class=\"timeline\"", "从文件导入"])
     assert.ok(!homeFn.includes(banned), "home has no " + banned);
-  assert.ok(app.includes("function renderCourses()") && app.includes("课文资料"),
-    "courses owns timeline/resources/bedtime");
+  assert.ok(app.includes("function renderCourses()") &&
+            app.includes("📚 资料（${CONTENT.resources.length} 份）"),
+    "courses: step list + bedtime + folded resources");
+  const coursesFn = app.slice(app.indexOf("function renderCourses()"),
+    app.indexOf("function startFlow()"));
+  assert.ok(coursesFn.includes('<details class="fold">') &&
+            !coursesFn.includes("page-sub") && !coursesFn.includes("lesson.goal"),
+    "resources folded, no sub/goal pile-up");
   assert.ok(app.includes("function renderMine()") && app.includes("隐私设置"),
     "mine owns account/profile/privacy entries");
   assert.ok(app.includes("function goBack()") && app.includes("navStack"),
@@ -577,7 +586,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(app.includes("s.emptyWarn = true"), "empty answer not graded wrong");
   assert.ok(app.includes("s.opts = null; s.optsFor = null; s.letters = null"),
     "game reshuffle clears stale options");
-  assert.ok(app.includes("s.deadline < Date.now()"), "recall deadline resets on re-enter");
+  assert.ok(app.includes("recallDeadlineState(s.deadline"), "recall deadline resets on re-enter");
   assert.ok(app.includes("returnResume"), "inserted review preserves breakpoint");
   assert.ok(app.includes("authBusy"), "auth double-submit guard");
   assert.ok(app.includes("PRESERVE_INPUTS"), "re-render keeps typed input");
@@ -1340,7 +1349,7 @@ console.log("ime-typing 1.2.20 regressions ok");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes("这个符号") && app.includes("发的声音"),
     "correspondence line on the card");
-  assert.ok(app.includes("每天只学 3 个声音符号"), "guide says 3 a day");
+  assert.ok(app.includes("一次学 3 个声音"), "guide says 3 a day, plain words");
   assert.ok(app.includes("downgradeIpaWrong") &&
             app.includes("听一听，跟着读一遍，再选意思"),
     "hello wrong item re-asked as listen+shadow+meaning");
@@ -1372,3 +1381,222 @@ console.log("sound-symbols-3-a-day 1.2.21 regressions ok");
     "shadow count caps at 2/2");
 }
 console.log("phoneme-batch-guard 1.2.22 regressions ok");
+
+// --- declutter + no pace choice (1.2.23) ---
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {},
+    wrong: [], weak: {}, stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0,
+      gameCorrect: 0, byCategory: [] }, quizDone: {}, notes: {}, activityDates: [],
+    carryVocab: [], resume: null, seeded: false, started: false,
+    profile: Sync.defaultProfile(), _meta: { updatedAt: null } };
+  // Old 30/120 saves migrate to fixed normal; progress + breakpoint intact.
+  for (const old of ["30", "120"]) {
+    const migrated = Sync.sanitizeState({ tier: old, started: true,
+      lessonsProgress: { 1: { doneSteps: ["review", "phoneme"] } },
+      resume: { day: 1, stepIdx: 2, sub: { idx: 3, phase: 4 } },
+      activityDates: ["2026-12-17"] }, defaults);
+    assert.equal(migrated.tier, "60", "tier " + old + " -> fixed normal");
+    assert.deepEqual(migrated.lessonsProgress, { 1: { doneSteps: ["review", "phoneme"] } });
+    assert.equal(migrated.resume.sub.idx, 3, "breakpoint kept in migration");
+    assert.deepEqual(migrated.activityDates, ["2026-12-17"]);
+  }
+  assert.equal(L.REVIEW_CAP, 15); assert.equal(L.QUIZ_COUNT, 10);
+  const homeFn = app.slice(app.indexOf("function renderHome()"),
+    app.indexOf("function renderCourses()"));
+  assert.equal((homeFn.match(/data-act="start"/g) || []).length, 2,
+    "home: one start button per state");
+  assert.ok(!/分钟|少学|多学|正常学/.test(homeFn), "home: no pace/minutes copy");
+  const mineFn = app.slice(app.indexOf("function renderMine()"),
+    app.indexOf("function renderPrivacy()"));
+  assert.equal((mineFn.match(/class="menu-item"/g) || []).length, 3,
+    "mine: exactly three rows");
+  assert.ok(mineFn.includes('<details class="fold"><summary>更多</summary>'),
+    "mine: sound/version folded");
+  const recFn = app.slice(app.indexOf("function renderRecords()"),
+    app.indexOf("function bindImportInput()"));
+  assert.ok(recFn.indexOf("错题本") < recFn.indexOf("我的成绩") &&
+            recFn.indexOf("还没记住的词") < recFn.indexOf("我的成绩"),
+    "records: wrong + weak first");
+  assert.ok(!recFn.includes('class="fold" open'), "records extras folded shut");
+  assert.ok(app.includes('class="guide-line"') && app.includes("progress-row"),
+    "flow: one guide line + one top progress");
+}
+console.log("declutter-no-pace 1.2.23 regressions ok");
+
+/* network-timeout 1.2.23: a hung fetch (weak signal, captive portal)
+   never rejects on its own — login stayed 正在处理… forever and one
+   hung sync blocked every later sync via the syncing flag. Account
+   requests now cap out as transient status-0 (session kept), and
+   remote native content caps out into the bundled fallback. */
+{
+  const store = new Map();
+  const hang = () => new Promise(() => {}); /* never settles */
+  const mkT = fetch => Account.createAccount(
+    { SUPABASE_URL: "https://abcd1234.supabase.co", SUPABASE_ANON_KEY: "anon" },
+    { storage: { getItem: k => store.get(k) ?? null,
+                 setItem: (k, v) => store.set(k, v),
+                 removeItem: k => store.delete(k) }, fetch, timeoutMs: 30 });
+  await assert.rejects(mkT(hang).login("a@b.c", "secret1"), /超时/,
+    "hung login times out instead of spinning forever");
+  // Hung refresh: transient, session must survive for the next try.
+  store.set("ielts7-session-v1", JSON.stringify(
+    { access_token: "old", refresh_token: "r1",
+      expires_at: Math.floor(Date.now() / 1000) - 10,
+      user: { id: "u1", email: "a@b.c" } }));
+  const acct = mkT(hang);
+  await assert.rejects(acct.pullState(), /超时/,
+    "hung refresh times out");
+  assert.ok(store.get("ielts7-session-v1") && acct.currentUser(),
+    "refresh timeout keeps the stored session (not a logout)");
+  // Hung response body also caps out.
+  await assert.rejects(mkT(async () => ({ ok: true, status: 200,
+    text: hang })).login("a@b.c", "secret1"), /超时/,
+    "hung response body times out");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("async function fetchTimeout") &&
+            app.includes("fetchTimeout(url, { cache: \"no-store\" }, 6000)"),
+    "remote content fetch capped, bundled fallback reachable");
+  assert.ok(app.includes("fetchTimeout(contentUrl(\"version.json\")"),
+    "update check fetch capped");
+  const acctJs = fs.readFileSync(path.join(root, "assets/account.js"), "utf8");
+  assert.ok(acctJs.includes("deps.timeoutMs || 15000") &&
+            acctJs.includes("err.status = 0"),
+    "account requests capped as transient");
+}
+console.log("network-timeout 1.2.23 regressions ok");
+
+/* learned-words-only 1.2.24: carry-queue words are not learned yet.
+   Day3's vocab step teaches ten..twenty (carried from Day2) while
+   father..family queue onward, so game/bedtime taking lesson.vocab
+   wholesale tested/played untaught words and missed just-learned
+   ones. Functional coverage in dom-boot; here pin the carry plan and
+   that both consumers consult unlearnedVocabTerms. */
+{
+  let carry = [];
+  const plans = lessons.lessons.map(l => {
+    const plan = L.planVocab(l.vocab.map(w => w.term), carry,
+      L.vocabCountFor(l, 0));
+    carry = plan.carry;
+    return plan;
+  });
+  assert.deepEqual(plans[2].words.slice(0, 3), ["ten", "eleven", "twelve"],
+    "Day3 teaches carried numbers, not family words");
+  assert.ok(plans[2].carry.includes("father") && plans[2].carry.includes("family"),
+    "family words queue onward untaught after Day3");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const gameFn = app.slice(app.indexOf("function gamePool()"),
+    app.indexOf("function renderGame()"));
+  const bedFn = app.slice(app.indexOf("function bedtimeList()"),
+    app.indexOf("let bedtimeState"));
+  assert.ok(gameFn.includes("unlearnedVocabTerms()") &&
+            !gameFn.includes("for (const w of lesson.vocab) pool.set(w.term, w);\n  for (const x of CONTENT.ledger)"),
+    "game pool excludes unlearned carry words");
+  assert.ok(bedFn.includes("unlearnedVocabTerms()") &&
+            bedFn.includes("!unlearned.has(w.term)"),
+    "bedtime excludes unlearned carry words");
+}
+console.log("learned-words-only 1.2.24 regressions ok");
+
+/* logout-delete-partial 1.2.25: logout always cleared the local session
+   (finally) but a failed server call made the UI say 退出时出错 while
+   already logged out; deleteCloudState's two deletes were sequential,
+   so state-deleted + profile-failed looked like total failure and the
+   next auto-sync re-uploaded everything, undoing the deletion. */
+{
+  const store = new Map();
+  const storage = { getItem: k => store.get(k) ?? null,
+    setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) };
+  const seed = () => store.set("ielts7-session-v1", JSON.stringify(
+    { access_token: "tok", refresh_token: "ref",
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user: { id: "u1", email: "a@b.c" } }));
+  const mkA = fetch => Account.createAccount(
+    { SUPABASE_URL: "https://abcd1234.supabase.co", SUPABASE_ANON_KEY: "anon" },
+    { storage, fetch });
+  const okRes = { ok: true, status: 200, text: async () => "[]" };
+  const failRes = { ok: false, status: 500,
+    text: async () => JSON.stringify({ message: "boom" }) };
+  // Offline logout: local session gone, serverConfirmed false, no throw.
+  seed();
+  let acct = mkA(async () => { throw new Error("offline"); });
+  let r = await acct.logout("global");
+  assert.equal(r.serverConfirmed, false, "offline logout unconfirmed");
+  assert.equal(acct.currentUser(), null, "offline logout still clears local");
+  // Confirmed logout.
+  seed();
+  acct = mkA(async () => okRes);
+  r = await acct.logout("local");
+  assert.equal(r.serverConfirmed, true, "online logout confirmed");
+  assert.equal(acct.currentUser(), null);
+  // Partial cloud deletion: state ok, profile fails -> partial flag,
+  // and BOTH deletes were attempted.
+  seed();
+  const seen = [];
+  acct = mkA(async url => { seen.push(url);
+    return url.includes("/profiles") ? failRes : okRes; });
+  await assert.rejects(acct.deleteCloudState(),
+    e => e.partial === true && /云端进度已删/.test(e.message),
+    "partial deletion flagged");
+  assert.equal(seen.length, 2, "both deletes attempted");
+  // First fails, second still attempted; both fail -> not partial.
+  seed(); seen.length = 0;
+  acct = mkA(async url => { seen.push(url); return failRes; });
+  await assert.rejects(acct.deleteCloudState(),
+    e => !e.partial, "total failure not partial");
+  assert.equal(seen.length, 2, "second delete attempted after first fails");
+  // Session without user: readable expiry error, not a TypeError.
+  store.set("ielts7-session-v1", JSON.stringify(
+    { access_token: "tok", refresh_token: "ref",
+      expires_at: Math.floor(Date.now() / 1000) + 3600, user: null }));
+  acct = mkA(async () => okRes);
+  await assert.rejects(acct.pullState(), /登录已过期/,
+    "user-less session gives readable error");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("serverConfirmed") && app.includes("e.partial") &&
+            app.includes("删除了一半"), "UI reports partial logout/deletion");
+}
+console.log("logout-delete-partial 1.2.25 regressions ok");
+
+/* recall-background-timeout 1.2.26: the 15s recall game's timer is
+   suspended when the phone backgrounds the app (call, lock, app switch)
+   and fired immediately on return, grading a timeout + weak entry for
+   an interruption. A timer firing seconds late must restart the round;
+   only an on-time expiry counts as a real timeout. */
+{
+  const t0 = 1_700_000_000_000;
+  assert.equal(L.recallDeadlineState(t0 + 15000, t0), "waiting");
+  assert.equal(L.recallDeadlineState(t0, t0), "timeout", "on-time expiry is a timeout");
+  assert.equal(L.recallDeadlineState(t0, t0 + 2500), "timeout", "small jitter still timeout");
+  assert.equal(L.recallDeadlineState(t0, t0 + 2501), "restart", "suspended timer restarts");
+  assert.equal(L.recallDeadlineState(t0, t0 + 600000), "restart", "10min background restarts");
+  assert.equal(L.recallDeadlineState(null, t0), "waiting");
+  assert.equal(L.recallDeadlineState("junk", t0), "waiting");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("recallDeadlineState(deadlineAtArm"),
+    "timer callback checks suspension before grading");
+  assert.ok(app.includes("document.hidden") && app.includes("clearTimeout(gameTimer)"),
+    "backgrounding stops the recall clock");
+  assert.ok(!app.includes("s.deadline < Date.now()) { s.deadline = Date.now() + 15000"),
+    "render no longer resets every expired deadline (real timeouts still grade)");
+}
+console.log("recall-background-timeout 1.2.26 regressions ok");
+
+/* double-tap-guard 1.2.27: the 450ms tap lock keyed on idx/phase/pos —
+   exactly what the first tap changes — so the second half of a double-tap
+   (landing on the new button in the same spot) never matched and skipped
+   a sub-step or blind-answered the next question; review/quiz/game
+   options were not locked at all. Guard is by tap place + time now. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("Math.hypot(e.clientX - lastTap.x"),
+    "tap guard compares tap position, not mutable step state");
+  assert.ok(!app.includes("lastTap.key === key"),
+    "old state-keyed lock (never matched after advancing) is gone");
+  for (const a of ["review-opt", "quiz-opt", "game-opt", "listen-phase", "read-next"])
+    assert.ok(app.includes('"' + a + '"'), "tap guard covers " + a);
+  assert.ok(app.includes("act(b.dataset.act, b, e)"),
+    "click event (coordinates) reaches the guard");
+  assert.ok(app.includes("e.detail === 0"), "keyboard activation locks on time alone");
+}
+console.log("double-tap-guard 1.2.27 regressions ok");
