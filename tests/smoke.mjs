@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.35");
-assert.ok(sw.includes("shuo-yingyu-v1.2.35"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.36");
+assert.ok(sw.includes("shuo-yingyu-v1.2.36"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-45");
-  assert.ok(index.includes("?v=1.2.35") && sw.includes("?v=1.2.35"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-46");
+  assert.ok(index.includes("?v=1.2.36") && sw.includes("?v=1.2.36"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1800,3 +1800,17 @@ console.log("wrong-prompt-masking 1.2.34 regressions ok");
     "用云端 with empty cloud under a hold refuses instead of fake success");
 }
 console.log("account-switch-sync-hold 1.2.35 regressions ok");
+
+/* bedtime-listening-unlearned 1.2.36: bedtime vocab items were filtered
+   against the carry queue, but listening lines only against due terms,
+   so Day2's "Look at page ten." played (and showed in the list) while
+   ten..twenty were still queued untaught. Functional coverage in
+   dom-boot; here pin that the listening branch consults unlearned too. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const bedFn = app.slice(app.indexOf("function bedtimeList()"),
+    app.indexOf("let bedtimeState"));
+  assert.ok(bedFn.includes("[...masked, ...unlearned].some(t => L.containsTerm(ln.en, t))"),
+    "bedtime listening lines exclude unlearned carry words");
+}
+console.log("bedtime-listening-unlearned 1.2.36 regressions ok");
