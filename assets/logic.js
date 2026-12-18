@@ -94,6 +94,65 @@
     }
     return { answer: term, accept: [], skeletonWords: null };
   }
+  /* Sound-symbol queue (1.2.21): symbols are learned one card at a time,
+     only ~3 a day, in lesson order across days — Day1's 12 vowels take
+     four days, then Day2's 8, then Day3's 12, queueing onward instead of
+     one overwhelming 12-symbol step. phonemeOffset in state is how many
+     queue symbols are already learned; each lesson's 学发音 step takes the
+     next batch from the queue, whatever lesson the symbols came from. */
+  var PHONEME_PER_DAY = 3;
+  function phonemeQueue(lessons) {
+    var out = [];
+    (lessons || []).forEach(function (l) {
+      (l.phonemes || []).forEach(function (p) {
+        var item = {}; for (var k in p) item[k] = p[k];
+        item.sourceDay = l.day; out.push(item);
+      });
+    });
+    return out;
+  }
+  function phonemeBatch(lessons, offset, perDay) {
+    var queue = phonemeQueue(lessons);
+    var start = Math.min(queue.length,
+      Math.max(0, Math.floor(Number(offset)) || 0));
+    var items = queue.slice(start, start + (perDay || PHONEME_PER_DAY));
+    return { items: items, offset: start, total: queue.length,
+      remaining: queue.length - start - items.length };
+  }
+  /* Old states have no phonemeOffset: infer it so nobody repeats or loses
+     symbols. A finished old-style 学发音 step counts that lesson's whole
+     symbol list (boss finished Day1's 12 -> offset 12, Day2 starts on the
+     next symbols); a breakpoint past 学发音 counts it too; a breakpoint
+     inside the old step lands in the 3-symbol batch it was in. Imported
+     initial-data states (lessonsProgress + resume / prog.resume) follow
+     the same rules. */
+  function inferPhonemeOffset(state, lessons) {
+    state = state || {}; lessons = lessons || [];
+    var total = phonemeQueue(lessons).length;
+    if (state.phonemeOffset != null && isFinite(Number(state.phonemeOffset)))
+      return Math.min(total, Math.max(0, Math.floor(Number(state.phonemeOffset))));
+    var prog = state.lessonsProgress || {}, offset = 0, before = {};
+    var cum = 0;
+    lessons.forEach(function (l) {
+      before[l.day] = cum;
+      var done = (prog[l.day] && prog[l.day].doneSteps) || [];
+      if (done.indexOf("phoneme") >= 0) offset = cum + (l.phonemes || []).length;
+      var pr = prog[l.day] && prog[l.day].resume;
+      if (pr && pr.step && pr.step !== "review" && pr.step !== "phoneme")
+        offset = Math.max(offset, cum + (l.phonemes || []).length);
+      cum += (l.phonemes || []).length;
+    });
+    [state.resume, state.resume && state.resume.returnResume].forEach(function (r) {
+      if (!r || before[r.day] == null) return;
+      var lesson = lessons.find(function (l) { return l.day === r.day; });
+      var len = lesson ? (lesson.phonemes || []).length : 0;
+      if (r.stepIdx > 1) offset = Math.max(offset, before[r.day] + len);
+      else if (r.stepIdx === 1 && r.sub && isFinite(Number(r.sub.idx)))
+        offset = Math.max(offset, before[r.day] +
+          Math.floor(Math.max(0, Number(r.sub.idx)) / PHONEME_PER_DAY) * PHONEME_PER_DAY);
+    });
+    return Math.min(total, offset);
+  }
   function capForTier(tier) { return REVIEW_CAPS[String(tier)] || 15; }
   function quizCountForTier(tier) { return QUIZ_COUNTS[String(tier)] || 10; }
   /* Focused minutes + 30-50% lazy/distracted buffer. */
@@ -205,6 +264,8 @@
     quizCountForTier: quizCountForTier, estimateRange: estimateRange,
     vocabCountFor: vocabCountFor, reviewAnswerFor: reviewAnswerFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,
     compareVersion: compareVersion, isNewer: isNewer, shuffle: shuffle,
+    PHONEME_PER_DAY: PHONEME_PER_DAY, phonemeQueue: phonemeQueue,
+    phonemeBatch: phonemeBatch, inferPhonemeOffset: inferPhonemeOffset,
     containsTerm: containsTerm, maskContent: maskContent, validateNote: validateNote };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.IeltsLogic = api;

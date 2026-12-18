@@ -163,7 +163,7 @@ h2{font-size:20px;font-weight:600;line-height:1.35;margin:.4em 0}
 h3{font-size:18px;font-weight:600;margin:.8em 0 .35em}
 .term{font-size:36px;font-weight:800;letter-spacing:.2px;line-height:1.25;
   color:var(--ink);text-align:center;margin:16px 0 4px}
-.phonetic{font-size:20px;color:var(--accent);font-weight:700;text-align:center}
+.phonetic{font-size:14px;color:var(--muted);font-weight:600;text-align:center}
 .syll{font-size:17px;color:var(--muted);text-align:center}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .row button{flex:1;min-width:128px;padding:13px}
@@ -412,3 +412,14 @@ button:focus-visible,summary:focus-visible{
 /* Two tap targets were 44px, below the app's own 48px rule. */
 .rest-btn{min-height:48px}
 .auth-pass-toggle{min-height:48px}
+
+/* --- sound symbols 3-a-day (1.2.21) ---
+   One big symbol per card with its correspondence line; phonetic
+   spellings elsewhere are small auxiliary print that can be hidden. */
+.symbol-big{font-size:64px;font-weight:800;line-height:1.15;text-align:center;
+  color:var(--accent-text);margin:12px 0 4px}
+.correspondence{font-size:19px;line-height:1.55;text-align:center;margin:8px 0}
+.correspondence b{color:var(--ink)}
+.phonetic-small{font-size:13px;color:var(--muted);font-weight:600}
+.how-read{border:1.5px solid var(--line);border-radius:16px;padding:4px 16px;
+  margin:12px 0;background:var(--accent-soft)}

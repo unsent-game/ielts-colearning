@@ -132,6 +132,7 @@ function freshState() {
   return { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {}, wrong: [], weak: {},
     stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0, gameCorrect: 0, byCategory: [] },
     quizDone: {}, notes: {}, activityDates: [], carryVocab: [], resume: null, seeded: false, started: false,
+    phonemeOffset: null, hidePhonetic: false,
     profile: Sync.defaultProfile(), _meta: { updatedAt: null } };
 }
 let S = loadState();
@@ -288,7 +289,7 @@ const STEPS = [
 /* One plain sentence per step: what am I doing and why. */
 const STEP_GUIDE = {
   review: "先快速测一下之前学过的。忘了很正常，测出来才会记得更牢，不用紧张。",
-  phoneme: "学每个音怎么发：先听，再看舌头和嘴巴怎么放，跟着出声读。",
+  phoneme: "每天只学 3 个声音符号，一个一个来：这个符号对应哪个声音、对应哪个词里的字母，先听、跟读，再选一选。",
   vocab: "一个词一个词慢慢学：听、跟读、想意思、拼写、读例句。学完还会抽测一遍。",
   pattern: "学能直接用的句子。先把中文翻成英文，再自己换个词造一句新的。",
   listening: "先只听不看字，听懂大概，再看文字跟读，最后听写一句。",
@@ -327,7 +328,7 @@ function bulbIcon() {
     <path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>`;
 }
 /* Rough minutes per step, shown on the timeline. */
-const STEP_MINUTES = { review: 5, phoneme: 8, vocab: 15, pattern: 8,
+const STEP_MINUTES = { review: 5, phoneme: 4, vocab: 15, pattern: 8,
   listening: 8, reading: 8, quiz: 8, game: 8, notes: 3 };
 /* Completion encouragement, rotated so it does not go stale. */
 const PRAISE = ["太棒了，今天又往前走了一步！", "坚持得真好，积少成多就是这样。",
@@ -366,6 +367,55 @@ function nextStepIdx(lesson) {
   const done = lessonProgress(lesson.day).doneSteps;
   const i = STEPS.findIndex(([k]) => !done.includes(k));
   return i < 0 ? STEPS.length : i;
+}
+/* Symbol queue migration (1.2.21): old progress has no phonemeOffset.
+   Infer it once from finished 学发音 steps / breakpoint (boss finished
+   Day1's 12 symbols and is mid-vocab -> offset 12, breakpoint untouched,
+   nothing repeated); a breakpoint inside the old 12-symbol step is
+   remapped into its 3-symbol batch. Imported/cloud states go through
+   the same path. Idempotent: a stored offset is never re-inferred. */
+function migratePhonemeQueue() {
+  if (!CONTENT || S.phonemeOffset != null) return;
+  S.phonemeOffset = L.inferPhonemeOffset(S, CONTENT.lessons);
+  const r = S.resume;
+  if (r && r.stepIdx === 1 && r.sub && typeof r.sub.idx === "number" &&
+      r.sub.batchOffset == null) {
+    r.sub.batchOffset = S.phonemeOffset;
+    r.sub.idx = r.sub.idx % L.PHONEME_PER_DAY;
+    r.sub.opts = null; r.sub.optsFor = null;
+  }
+  save(false);
+}
+/* Phonetic symbols are small auxiliary print next to a word, never the
+   main event, and can be hidden entirely. */
+function phoneticHtml(w) {
+  return !S.hidePhonetic && w && w.phonetic
+    ? `<div class="phonetic">${esc(w.phonetic)}</div>` : "";
+}
+function phoneticSmall(text) {
+  return !S.hidePhonetic && text
+    ? `<span class="phonetic-small">${esc(text)}</span>` : "";
+}
+function guideFirstSentence(guide) {
+  const first = String(guide || "").split("。")[0].trim();
+  return first ? first + "。" : "";
+}
+/* The one key sound in this word, matched from the symbol queue data:
+   longest symbol contained in the word's phonetic spelling wins, so
+   hello matches /əʊ/ (go's o), not the weaker /ə/. */
+function keySoundFor(w) {
+  if (!w || !w.phonetic || !CONTENT) return null;
+  let best = null;
+  for (const p of L.phonemeQueue(CONTENT.lessons)) {
+    const core = String(p.symbol || "").replace(/\//g, "");
+    if (core && w.phonetic.includes(core) &&
+        (!best || core.length > best.core.length)) best = { p, core };
+  }
+  return best && best.p;
+}
+function correspondenceLine(p) {
+  return `这个符号 <b>${esc(p.symbol)}</b> = <b>${esc(p.example)}</b>（${esc(p.meaning)}）里的 ` +
+    `<b>${esc(p.letters || "")}</b> 发的声音`;
 }
 function dueItems() {
   const today = L.todayStr(), items = [];
@@ -515,6 +565,15 @@ function completeStep() {
   const done = lessonProgress(lesson.day).doneSteps;
   if (!done.includes(key)) done.push(key);
   if (key === "review") S.lastReviewDate = L.todayStr();
+  if (key === "phoneme") {
+    /* Advance the symbol queue past today's batch exactly once. */
+    migratePhonemeQueue();
+    const subState = (S.resume && S.resume.sub) || {};
+    const batch = L.phonemeBatch(CONTENT.lessons,
+      subState.batchOffset != null ? subState.batchOffset : S.phonemeOffset);
+    S.phonemeOffset = Math.max(S.phonemeOffset || 0,
+      batch.offset + batch.items.length);
+  }
   touchActivity();
   if (key === "review" && S.resume && S.resume.insertReview &&
       S.resume.returnStepIdx != null && S.resume.returnStepIdx < STEPS.length) {
@@ -589,17 +648,75 @@ function flowShell(inner, canComplete, completeLabel, prog) {
 }
 
 /* ---------- step 1: review ---------- */
+function wordMeaning(term) {
+  const t = L.normalize(term || "");
+  if (!t || !CONTENT) return "";
+  const vocab = CONTENT.lessons.flatMap(l => l.vocab)
+    .find(w => L.normalize(w.term) === t);
+  if (vocab) return String(vocab.meaning).replace(/[（(].*$/, "").trim();
+  const ph = L.phonemeQueue(CONTENT.lessons)
+    .find(p => L.normalize(p.example) === t);
+  if (ph) return ph.meaning;
+  const led = CONTENT.ledger.find(x => x.kind === "vocab" &&
+    L.normalize(x.term) === t);
+  return led ? String(led.meaning).replace(/[（(].*$/, "").trim() : "";
+}
+/* Old wrong items that tested pure IPA symbols (hello 重音选音标 etc.)
+   are re-presented as listen + shadow + choose the meaning. The wrong
+   record itself is never edited or deleted — only how it is asked and
+   graded changes, so the boss's mistake history stays intact. */
+function downgradeIpaWrong(d) {
+  const opts = d.options || [];
+  const ipaOpts = opts.length && opts.every(o => /^\/[^/]+\/$/.test(String(o).trim()));
+  if (!ipaOpts && !/音标|双元音/.test(d.prompt || "")) return null;
+  const word = String(d.audioText || "").trim() ||
+    (String(d.prompt || "").match(/[A-Za-z][A-Za-z ]*[A-Za-z]/) || [""])[0];
+  const meaning = wordMeaning(word);
+  if (!word || !meaning) return null;
+  const pool = CONTENT.lessons.flatMap(l => l.vocab)
+    .map(w => String(w.meaning).replace(/[（(].*$/, "").trim())
+    .filter(m => m && m !== meaning);
+  const distractors = word === "hello" ? ["再见", "谢谢"]
+    : [...new Set(pool)].slice(0, 2);
+  const options = [meaning, ...distractors.filter(m => m !== meaning)];
+  /* Deterministic order (answer not always first), stable across renders. */
+  const rot = word.length % options.length;
+  return { prompt: "听一听，跟着读一遍，再选意思：点播放，听到的是什么意思？",
+    audio: word, options: options.slice(rot).concat(options.slice(0, rot)),
+    answer: meaning, accept: [] };
+}
+/* Pronunciation ledger entries become symbol <-> word correspondence
+   recognition (choose the word), never spelling or IPA dictation. */
+function pronunciationReview(d) {
+  const m = String(d.term || "").match(/^(\/[^/]+\/)\s*(.*)$/);
+  if (!m || !CONTENT) return null;
+  const queue = L.phonemeQueue(CONTENT.lessons);
+  const i = queue.findIndex(p => p.symbol === m[1]);
+  if (i < 0) return null;
+  const p = queue[i];
+  const label = x => `${x.example}（${x.meaning}）`;
+  const others = [queue[(i + 3) % queue.length], queue[(i + 7) % queue.length]]
+    .filter(x => x && x.example !== p.example);
+  const options = [label(p), ...others.map(label)];
+  const rot = i % options.length;
+  return { prompt: `符号 ${p.symbol} 是哪个词里的声音？听一听，选一个`,
+    audio: p.example,
+    options: options.slice(rot).concat(options.slice(0, rot)),
+    answer: label(p), accept: [] };
+}
 function reviewPrompt(it) {
   const d = it.data;
-  if (it.kind === "wrong") return { prompt: d.prompt, audio: d.audioText, options: d.options,
-    answer: d.answer, accept: d.accept || [] };
+  if (it.kind === "wrong") return downgradeIpaWrong(d) ||
+    { prompt: d.prompt, audio: d.audioText, options: d.options,
+      answer: d.answer, accept: d.accept || [] };
   if (it.kind === "weak") return { prompt: `再试一次，写出英文：「${d.meaning}」`, answer: d.term };
   const r = L.reviewAnswerFor(d);
   if (d.kind === "vocab") return { prompt: `不看答案，写出英文：「${d.meaning}」`, answer: r.answer };
   if (d.kind === "grammar") return { prompt: `不看答案，用这个句型造一句：「${d.meaning}」`,
     answer: r.answer, skeletonWords: r.skeletonWords };
-  return { prompt: `这个音 ${d.term} 是哪个词里面的？写出那个词`,
-    answer: r.answer, accept: r.accept };
+  return pronunciationReview(d) ||
+    { prompt: `这个音 ${d.term} 是哪个词里面的？写出那个词`,
+      answer: r.answer, accept: r.accept };
 }
 function applyReviewResult(it, correct) {
   const today = L.todayStr();
@@ -750,9 +867,7 @@ function renderReview() {
     inner += q.options.map(o => `<button class="opt" data-act="review-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
   } else {
     inner += `<input type="text" id="review-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="写下你的答案">
-      <div class="kbd-row">${"əˈɪʊæɒɔʌɜːθðʃʒŋ".split("").map(c =>
-        `<button data-act="kbd" data-c="${c}">${c}</button>`).join("")}</div>
-      <p class="muted small">写英文就行，大小写不用管。需要音标符号时点上面一排。</p>
+      <p class="muted small">写英文就行，大小写不用管。</p>
       ${s.emptyWarn ? `<div class="feedback bad">先写点什么再提交；实在想不起来，点「想不起来，看答案」，不算你偷懒。</div>` : ""}
       <div class="row"><button class="btn-teal" data-act="review-submit">写好了，看对不对</button>
       <button data-act="review-giveup">想不起来，看答案</button></div>`;
@@ -792,32 +907,49 @@ function reviewAnswer(given) {
   s.feedback = { ok, answer: cur.answer, prompt: cur.prompt, given: given == null ? "" : given }; save(); render();
 }
 
-/* ---------- step 2: phonemes ---------- */
+/* ---------- step 2: sound symbols, 3 a day, one card each ---------- */
 function renderPhoneme() {
-  const lesson = CONTENT.lessons.find(l => l.day === view.day);
-  const s = sub(); s.idx = s.idx || 0; s.shadow = s.shadow || 0; s.percept = s.percept || {};
-  if (s.idx >= lesson.phonemes.length)
-    return flowShell(`<p>${lesson.phonemes.length} 个音都听过、跟读过了 👏 发音不用一次到位，多读几次嘴就顺了。</p>`, true);
-  const p = lesson.phonemes[s.idx];
-  const others = L.shuffle(lesson.phonemes.filter(x => x.symbol !== p.symbol)).slice(0, 2);
-  if (!s.opts || s.optsFor !== s.idx) { s.opts = L.shuffle([p.symbol, ...others.map(x => x.symbol)]); s.optsFor = s.idx; save(); }
+  migratePhonemeQueue();
+  const s = sub();
+  if (s.batchOffset == null || s.batchOffset < (S.phonemeOffset || 0)) {
+    s.batchOffset = S.phonemeOffset || 0; s.idx = 0; s.shadow = 0;
+    s.opts = null; s.percept = {}; save();
+  }
+  s.idx = s.idx || 0; s.shadow = s.shadow || 0; s.percept = s.percept || {};
+  const batch = L.phonemeBatch(CONTENT.lessons, s.batchOffset);
+  if (!batch.items.length)
+    return flowShell(`<p>声音符号都学完了 🎉 以后在新词下面点「这个词怎么读」，还能随时回看每个符号对应哪个声音。</p>`, true);
+  if (s.idx >= batch.items.length)
+    return flowShell(`<p>今天的 ${batch.items.length} 个符号学完了 👏 一个符号对应一个声音、对应一个词里的字母，记住这个对应就够了。${batch.remaining ? `后面还有 ${batch.remaining} 个排队，明天再学 3 个，不用一次学完。` : ""}</p>`, true);
+  const p = batch.items[s.idx];
+  const queue = L.phonemeQueue(CONTENT.lessons);
+  const qi = queue.findIndex(x => x.symbol === p.symbol);
+  if (!s.opts || s.optsFor !== s.batchOffset + s.idx) {
+    const others = [queue[(qi + 3) % queue.length], queue[(qi + 7) % queue.length]]
+      .filter(x => x && x.symbol !== p.symbol).map(x => x.symbol);
+    s.opts = L.shuffle([p.symbol, ...others]);
+    s.optsFor = s.batchOffset + s.idx; save();
+  }
   const perceptOk = s.percept[s.idx];
-  const inner = `<p class="muted">第 ${s.idx + 1}/${lesson.phonemes.length} 个音 · 先听，再看嘴巴怎么放，最后出声跟读</p>
-    <div class="term">${esc(p.symbol)}</div>
-    <p>例词 <b>${esc(p.example)}</b>（${esc(p.meaning)}）</p>
-    <p>👄 舌头和嘴巴这样放：${esc(p.guide)}</p>
-    ${p.confusable ? `<p class="muted">⚠️ 容易和这个搞混：${esc(p.confusable)}</p>` : ""}
+  const shadowed = s.shadow >= 2;
+  const inner = `<p class="muted">今天学 ${batch.items.length} 个符号，这是第 ${s.idx + 1} 个 · 一共已学 ${s.batchOffset + s.idx}/${batch.total} 个，后面排队的不用急</p>
+    <div class="symbol-big">${esc(p.symbol)}</div>
+    <p class="correspondence">${correspondenceLine(p)}</p>
     ${playBtns(p.example)}
-    <h3>先听一听：例词里是哪个音？</h3><p class="muted">点上面的播放听几遍，再选。</p>
-    ${s.opts.map(o => `<button class="opt ${perceptOk && o === p.symbol ? "right" : ""}" data-act="phoneme-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
-    ${s.perceptWrong ? `<div class="feedback bad">差一点点，没关系。再听一遍例词，注意嘴巴张多大、音拉多长，再选一次。</div>` : ""}
-    ${perceptOk ? `<div class="feedback good">✅ 选对了！下面跟着出声读 3 遍。</div>` : ""}
+    <p>👄 嘴巴这样放：${esc(guideFirstSentence(p.guide))}</p>
+    ${p.confusable && !S.hidePhonetic ? `<p class="muted">容易混的：${phoneticSmall(p.confusable)}</p>` : ""}
     <h3>跟着读（要出声）</h3>
-    ${perceptOk ? "" : `<p class="muted">先把上面的音选对，这里才能打卡。</p>`}
-    <div class="row"><button data-act="phoneme-shadow" ${perceptOk ? "" : "disabled"}>我读了 1 遍（${s.shadow}/3）</button></div>
+    <div class="row"><button data-act="phoneme-shadow">我跟读了 1 遍（${s.shadow}/2）</button></div>
     <div class="row">${recordUi()}</div>
-    ${s.shadow >= 3 && perceptOk ? `<button class="big-start btn-teal" data-act="phoneme-next">下一个音</button>` : ""}`;
-  flowShell(inner, false);
+    ${shadowed ? `<h3>小测一下：点播放听 ${esc(p.example)}，它里面的声音是哪个符号？</h3>
+    ${s.opts.map(o => `<button class="opt ${perceptOk && o === p.symbol ? "right" : ""}" data-act="phoneme-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
+    ${s.perceptWrong ? `<div class="feedback bad">差一点点，没关系。再听一遍 ${esc(p.example)}，想想它里面的 ${esc(p.letters || "")} 发什么声音，再选一次。</div>` : ""}
+    ${perceptOk ? `<div class="feedback good">✅ 对上了！${correspondenceLine(p)}。</div>
+    <button class="big-start btn-teal" data-act="phoneme-next">${s.idx + 1 >= batch.items.length ? "今天的符号学完了" : "下一个符号"}</button>` : ""}`
+    : `<p class="muted">先跟着读 2 遍，读完这里会出现一个小测，选对就过。</p>`}`;
+  flowShell(inner, false, null,
+    { text: `本步 ${s.idx + 1}/${batch.items.length}`,
+      pct: (s.idx + (perceptOk ? 1 : 0.5)) / batch.items.length * 100 });
 }
 
 /* ---------- step 3: vocab micro-cycle ---------- */
@@ -831,6 +963,21 @@ function lessonVocab(lesson) {
   const plan = L.planVocab(lesson.vocab.map(w => w.term), knownCarry, count);
   const words = plan.words.map(t => allVocab.find(w => w.term === t)).filter(Boolean);
   return { words, carry: plan.carry, count, backlog };
+}
+/* Optional per-word expand: only this word's one key sound, in plain
+   words, with a listen button. No symbol memorising, no IPA test. */
+function howToReadHtml(w) {
+  const s = sub();
+  let html = `<div class="row"><button data-act="vocab-how">${s.showHow ? "收起" : "这个词怎么读？点开看"}</button></div>`;
+  if (!s.showHow) return html;
+  const p = keySoundFor(w);
+  html += `<div class="how-read">` + (p
+    ? `<p>${correspondenceLine(p)}。${esc(w.term)} 里也有这个声音。</p>
+       <p>👄 嘴巴这样放：${esc(guideFirstSentence(p.guide))}</p>`
+    : `<p>先点播放听几遍，跟着声音读。拆开是 ${esc(w.syllables || w.term)}，大写的部分读重一点。</p>`)
+    + playBtns(w.term)
+    + `<div class="row"><button data-act="phonetic-toggle">${S.hidePhonetic ? "把小符号显示出来" : "小符号看不懂？先藏起来"}</button></div></div>`;
+  return html;
 }
 function renderVocab() {
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
@@ -856,17 +1003,17 @@ function renderVocab() {
   const phaseNames = ["听一听", "拆开看", "跟着读", "想意思", "选意思", "拼一拼", "读例句"];
   let inner = `<p class="muted">新词 ${s.idx + 1}/${words.length} 个 · 这个词的第 ${phase + 1}/7 小步：${phaseNames[phase]}${s.backlog >= 10 ? ` · 要复习的比较多，今天新词少学几个，学扎实` : ""}</p>
 `;
-  if (phase === 0) inner += `<div class="term">${esc(w.term)}</div><div class="phonetic">${esc(w.phonetic)}</div>
-    <p>先点播放听几遍，中文意思等会儿再揭晓。</p>${playBtns(w.term)}
+  if (phase === 0) inner += `<div class="term">${esc(w.term)}</div>${phoneticHtml(w)}
+    <p>先点播放听几遍，中文意思等会儿再揭晓。</p>${playBtns(w.term)}${howToReadHtml(w)}
     <button class="big-start btn-teal sticky-cta" data-act="vocab-next">听好了，下一步</button>`;
-  else if (phase === 1) inner += `<div class="term">${esc(w.term)}</div><div class="phonetic">${esc(w.phonetic)}</div>
-    <p class="syll">拆开读：${esc(w.syllables)}（大写的部分读重一点）</p>${playBtns(w.term)}
+  else if (phase === 1) inner += `<div class="term">${esc(w.term)}</div>${phoneticHtml(w)}
+    <p class="syll">拆开读：${esc(w.syllables)}（大写的部分读重一点）</p>${playBtns(w.term)}${howToReadHtml(w)}
     <button class="big-start btn-teal sticky-cta" data-act="vocab-next">看懂了，下一步</button>`;
   else if (phase === 2) inner += `<div class="term">${esc(w.term)}</div>
     <p>跟着声音一起读：慢速读 3 遍，再正常速度读 1 遍。要出声，读错没关系。</p>
     <div class="row"><button data-act="vocab-shadow-slow">🐢 慢速跟读（${s.shadowSlow}/3）</button>
     <button data-act="vocab-shadow-normal">▶ 正常速跟读（${s.shadowNormal}/1）</button></div>
-    <div class="row">${recordUi()}</div>
+    <div class="row">${recordUi()}</div>${howToReadHtml(w)}
     ${s.shadowSlow >= 3 && s.shadowNormal >= 1 ? `<button class="big-start btn-teal" data-act="vocab-next">跟读完成，下一步</button>` : ""}`;
   else if (phase === 3) inner += `<div class="term">${esc(w.term)}</div>
     ${s.revealed ? `<p>意思：<b>${esc(w.meaning)}</b></p>
@@ -886,7 +1033,7 @@ function renderVocab() {
       ${s.quizOpts.map(o => `<button class="opt" data-act="vocab-quiz" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
       ${s.quizWrong ? `<div class="feedback bad">差一点。想想刚才看到的意思，再选一次，选对就过。</div>` : ""}`;
   }
-  else if (phase === 5) inner += `<p>把这个词拼出来：「${esc(w.meaning)}」 ${esc(w.phonetic)}，第一个字母是 ${esc(w.term[0])}。大小写不用管。</p>
+  else if (phase === 5) inner += `<p>把这个词拼出来：「${esc(w.meaning)}」 ${phoneticSmall(w.phonetic)}，第一个字母是 ${esc(w.term[0])}。大小写不用管。</p>
     <input type="text" id="spell-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="拼出这个词">
     ${s.spellEmpty ? `<div class="feedback bad">先把词拼出来再提交，第一个字母是 ${esc(w.term[0])}。</div>` : ""}
     ${s.spellWrong ? `<div class="feedback bad">拼错了，没关系，再试一次。提示：拆开是 ${esc(w.syllables)}。</div>` : ""}
@@ -1095,8 +1242,6 @@ function renderQuiz() {
     inner += q.options.map(o => `<button class="opt" data-act="quiz-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
   } else {
     inner += `<input type="text" id="quiz-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="写下答案">
-      <div class="kbd-row">${"əˈɪʊæɒɔʌɜːθðʃʒŋ".split("").map(c =>
-        `<button data-act="kbd" data-c="${c}" data-target="quiz-input">${c}</button>`).join("")}</div>
       ${s.emptyWarn ? `<div class="feedback bad">先写下答案再提交，空着交不算错，但也学不到东西。</div>` : ""}
       <div class="row"><button class="btn-teal" data-act="quiz-submit">提交</button></div>`;
   }
@@ -1184,7 +1329,7 @@ function renderGame() {
       <div class="fb-answer-row"><span class="fb-answer">${esc(w.term)}</span>
       <button class="fb-speak" data-act="speak" data-text="${esc(w.term)}" aria-label="听一听这个词">${speakerIcon()}</button></div>
       ${!s.feedback.ok && s.feedback.given ? `<p class="fb-given">你写的：${esc(s.feedback.given)}${givenMeaning(s.feedback.given) ? `（${esc(givenMeaning(s.feedback.given))}）` : ""}</p>` : ""}
-      <p class="fb-note">${esc(w.phonetic || "")} ${esc(w.meaning)}，跟着读一遍。${s.feedback.ok ? "" : "这个词稍后再练一次，不用担心。"}</p>
+      <p class="fb-note">${phoneticSmall(w.phonetic)} ${esc(w.meaning)}，跟着读一遍。${s.feedback.ok ? "" : "这个词稍后再练一次，不用担心。"}</p>
       <button class="big-start btn-teal" data-act="game-next">下一个 →</button></div>`;
     return flowShell(inner, false);
   }
@@ -1215,7 +1360,7 @@ function renderGame() {
       s.letters = L.shuffle(letters.map((c, i) => ({ c, i }))); s.picked = []; s.lettersFor = s.pos; save();
     }
     const built = s.picked.map(i => s.letters.find(x => x.i === i).c).join("");
-    inner += `<p>点下面的字母，把这个词拼出来：「${esc(w.meaning)}」 ${esc(w.phonetic || "")}（一共 ${letters.length} 个字母）</p>${playBtns(w.term)}
+    inner += `<p>点下面的字母，把这个词拼出来：「${esc(w.meaning)}」 ${phoneticSmall(w.phonetic)}（一共 ${letters.length} 个字母）</p>${playBtns(w.term)}
       <div class="slots">${esc(built) || "_".repeat(letters.length)}</div>
       <div class="letters">${s.letters.map(x =>
         `<button data-act="game-letter" data-i="${x.i}" class="${s.picked.includes(x.i) ? "used" : ""}" ${s.picked.includes(x.i) ? "disabled" : ""}>${esc(x.c)}</button>`).join("")}</div>
@@ -1342,7 +1487,7 @@ function renderRecords() {
     const next = sch ? sch.nextDate : x.dueDate;
     const locked = next && next <= today && !(sch && sch.retired);
     return `<tr><td>${locked ? "🔒" : esc(x.term)}</td><td>${locked ? "今天要先测，测完再看" :
-      esc(x.phonetic || "") + " " + esc(x.meaning)}</td><td>${esc(next || "已退役")}</td></tr>`;
+      (S.hidePhonetic || !x.phonetic ? "" : `<span class="phonetic-small">${esc(x.phonetic)}</span> `) + esc(x.meaning)}</td><td>${esc(next || "已退役")}</td></tr>`;
   }).join("");
   const wrongRows = S.wrong.map(w => {
     const locked = w.status === "active" && w.nextDate <= today;
@@ -1352,7 +1497,7 @@ function renderRecords() {
   const weakRows = Object.values(S.weak).map(w => {
     const locked = w.status !== "retired" && w.nextDate && w.nextDate <= today;
     return `<tr><td>${locked ? "🔒" : esc(w.term)}</td><td>${locked ? "今天要再测，测完再看" :
-      esc(w.phonetic || "") + " " + esc(w.meaning) + " · " + ({ active: "还没记住", conquered: "已经记住", retired: "已退役" }[w.status] || w.status)}</td><td>${esc(w.nextDate || "")}</td></tr>`;
+      (S.hidePhonetic || !w.phonetic ? "" : `<span class="phonetic-small">${esc(w.phonetic)}</span> `) + esc(w.meaning) + " · " + ({ active: "还没记住", conquered: "已经记住", retired: "已退役" }[w.status] || w.status)}</td><td>${esc(w.nextDate || "")}</td></tr>`;
   }).join("") || `<tr><td colspan="3" class="muted">还没有，游戏和抽测里没记住的词会记到这里。</td></tr>`;
   const cats = (S.stats.byCategory || []).map(c =>
     `<tr><td>${esc(c.category)}</td><td>${c.correct}/${c.attempts}</td>
@@ -1366,11 +1511,11 @@ function renderRecords() {
     ${cats ? `<table><tr><th>类别</th><th>对/总</th><th>正确率</th></tr>${cats}</table>` : "<p class='muted'>还没做过题，学完一课这里就有成绩了。</p>"}</details>
     <details class="fold"><summary>📖 学过的内容（${CONTENT.ledger.length} 条）</summary>
     <p class="muted">带 🔒 的是今天要先复习测试的，测完就能看答案，防止偷看。</p>
-    <table><tr><th>内容</th><th>音标/意思</th><th>下次复习</th></tr>${ledgerRows}</table></details>
+    <table><tr><th>内容</th><th>意思</th><th>下次复习</th></tr>${ledgerRows}</table></details>
     <details class="fold"><summary>❌ 错题本（错了的题都在这）</summary>
     <table><tr><th>题目</th><th>答案/讲解</th><th>再测日期</th></tr>${wrongRows}</table></details>
     <details class="fold"><summary>🔁 还没记住的词</summary>
-    <table><tr><th>词</th><th>音标/意思/状态</th><th>再测日期</th></tr>${weakRows}</table></details>
+    <table><tr><th>词</th><th>意思/状态</th><th>再测日期</th></tr>${weakRows}</table></details>
     <details class="fold"><summary>📝 每日笔记</summary>
     ${CONTENT.logs.map(l => `<details><summary>第 ${l.dayNumber} 天 · ${esc(l.title)}</summary>
       <pre class="content">${esc(L.maskContent([l.phonemes, l.reviewSummary, l.newContent, l.learnerWriting, l.tomorrow].filter(Boolean).join("\n"), [...due]))}</pre></details>`).join("")}
@@ -1403,6 +1548,7 @@ function bindImportInput() {
       if (!restored) throw new Error("not a shuo-yingyu backup");
       S = restored;
       S.started = true;
+      migratePhonemeQueue();
       if (account.currentUser()) {
         S._meta = { updatedAt: new Date().toISOString() };
         save(false);
@@ -1659,6 +1805,7 @@ async function pullAll() {
     throw new Error("同步期间本机有新改动，已暂停覆盖");
   if (row && row.state) {
     S = Sync.sanitizeState(row.state, freshState()) || S;
+    migratePhonemeQueue();
     S.profile = Sync.normalizeProfile(S.profile);
     S._meta = { updatedAt: row.updated_at };
     save(false);
@@ -1962,20 +2109,26 @@ function act(name, b) {
       if (!arr.includes(k)) arr.push(k);
       lsSet("ielts7-guide-dismissed", JSON.stringify(arr));
       render(); break; }
-    case "kbd": { const inp = document.getElementById(b.dataset.target || "review-input");
-      if (inp) { inp.value += b.dataset.c; inp.focus(); } } break;
     case "review-opt": reviewAnswer(b.dataset.val); break;
     case "review-submit": reviewAnswer(document.getElementById("review-input").value); break;
     case "review-giveup": reviewAnswer(null); break;
     case "review-next": s.idx++; s.feedback = null; save(); render(); break;
     case "phoneme-opt": {
-      const p = lesson.phonemes[s.idx];
-      if (b.dataset.val === p.symbol) { s.percept[s.idx] = true; s.perceptWrong = false; }
+      const batch = L.phonemeBatch(CONTENT.lessons, s.batchOffset);
+      const p = batch.items[s.idx];
+      if (p && b.dataset.val === p.symbol) { s.percept[s.idx] = true; s.perceptWrong = false; }
       else s.perceptWrong = true;
       save(); render(); } break;
-    case "phoneme-shadow": s.shadow = (s.shadow || 0) + 1;
-      speak(lesson.phonemes[s.idx].example, true); save(); render(); break;
-    case "phoneme-next": s.idx++; s.shadow = 0; s.opts = null; s.perceptWrong = false; save(); render(); break;
+    case "phoneme-shadow": {
+      const batch = L.phonemeBatch(CONTENT.lessons, s.batchOffset);
+      const p = batch.items[s.idx];
+      s.shadow = (s.shadow || 0) + 1;
+      if (p) speak(p.example, true);
+      save(); render(); } break;
+    case "phoneme-next": s.idx++; s.shadow = 0; s.opts = null; s.optsFor = null;
+      s.perceptWrong = false; save(); render(); break;
+    case "vocab-how": s.showHow = !s.showHow; save(); render(); break;
+    case "phonetic-toggle": S.hidePhonetic = !S.hidePhonetic; save(); render(); break;
     case "vocab-next": s.phase++; s.revealed = false; save(); render(); break;
     case "vocab-shadow-slow": speak(CONTENT.lessons.flatMap(l => l.vocab).find(w => w.term === s.words[s.idx]).term, true);
       s.shadowSlow++; save(); render(); break;
@@ -2001,7 +2154,7 @@ function act(name, b) {
     case "vocab-example-shadow": s.exShadow = (s.exShadow || 0) + 1;
       speak(CONTENT.lessons.flatMap(l => l.vocab).find(w => w.term === s.words[s.idx]).example, true); save(); render(); break;
     case "vocab-word-done": s.idx++; s.phase = 0; s.shadowSlow = 0; s.shadowNormal = 0;
-      s.quizOpts = null; s.exShadow = 0; save(); render(); break;
+      s.quizOpts = null; s.exShadow = 0; s.showHow = false; save(); render(); break;
     case "vocab-retest": {
       const words = s.words.map(t => CONTENT.lessons.flatMap(l => l.vocab).find(w => w.term === t));
       const w = words[s.retest.order[s.retest.pos]];
@@ -2338,6 +2491,7 @@ async function boot() {
       fetchContent("quiz.json"),
       fetchContent("version.json")]);
     CONTENT = lessons; QUIZ = quiz; VERSION = version;
+    migratePhonemeQueue();
     if (view.name === "home" && shouldWelcome()) view = { name: "welcome" };
     try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
     writeHistory(false);

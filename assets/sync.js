@@ -228,6 +228,7 @@
      ["phase", 6], ["stage", 1], ["tries", 99], ["shadow", 99],
      ["shadowSlow", 99], ["shadowNormal", 99], ["exShadow", 99],
      ["done", 999], ["score", 999], ["skipped", 999], ["backlog", 9999],
+     ["batchOffset", 9999],
      ["deferred", 9999], ["qWrong", 99], ["optsFor", 999],
      ["quizFor", 999], ["lettersFor", 999]].forEach(function (pair) {
       var n = numField(sub[pair[0]], pair[1]);
@@ -237,7 +238,7 @@
       var n = Number(sub[k]);
       if (isFinite(n) && n > 0) out[k] = n;
     });
-    ["secondRound", "reviewing", "retaking", "relearn", "revealed",
+    ["secondRound", "reviewing", "retaking", "relearn", "revealed", "showHow",
      "perceptWrong", "quizWrong", "spellWrong", "spellEmpty", "spellWarn",
      "subWrong", "dictWrong", "dictEmpty", "emptyWarn"].forEach(function (k) {
       if (typeof sub[k] === "boolean") out[k] = sub[k];
@@ -305,12 +306,20 @@
     "reading", "quiz", "game", "notes"];
   var STATE_FIELDS = ["tier", "voice", "lessonsProgress", "reviewSchedule",
     "wrong", "weak", "stats", "quizDone", "notes", "activityDates",
-    "carryVocab", "resume", "seeded", "started", "profile", "lastReviewDate"];
+    "carryVocab", "resume", "seeded", "started", "profile", "lastReviewDate",
+    "phonemeOffset", "hidePhonetic"];
   function sanitizeState(state, defaults) {
     if (!isPlainObject(state)) return null;
     var out = JSON.parse(JSON.stringify(defaults || {}));
     if (["30", "60", "120"].indexOf(String(state.tier)) >= 0) out.tier = String(state.tier);
     if (state.voice === "en-GB" || state.voice === "en-US") out.voice = state.voice;
+    /* Symbol-queue offset: keep a real number; absent stays null so the app
+       can infer it from old progress instead of resetting to 0 and making
+       the user relearn symbols they already finished. */
+    out.phonemeOffset = state.phonemeOffset != null &&
+      isFinite(Number(state.phonemeOffset))
+      ? Math.min(9999, Math.max(0, Math.floor(Number(state.phonemeOffset)))) : null;
+    out.hidePhonetic = state.hidePhonetic === true;
     ["lessonsProgress", "reviewSchedule", "weak", "quizDone"].forEach(function (k) {
       var m = objMap(state[k]); if (m) out[k] = m;
     });
