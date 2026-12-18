@@ -207,17 +207,27 @@ function speak(text, slow, onDone) {
       const wasNoSound = noSound;
       noSound = !ok; /* a successful play clears the no-sound banner */
       if (onDone) onDone(ok);
+      /* Failure must surface the banner even when the caller passed onDone
+         (every play button does): gating render on !onDone meant tapping
+         ▶ with broken TTS set noSound silently and showed nothing, so the
+         user just kept tapping a dead button. Bedtime renders itself. */
       if (CONTENT && !bedtimeState.playing &&
-          ((ok && wasNoSound) || (!ok && !wasNoSound && !onDone))) render(); } };
+          ((ok && wasNoSound) || (!ok && !wasNoSound))) render(); } };
     u.onstart = () => { started = true; };
     u.onend = () => finish(true);
     u.onerror = e => finish(e && e.error === "interrupted" ? started : false);
     setTimeout(() => { if (!done && !started && !speechSynthesis.speaking) finish(false); }, 4000);
+    /* Some engines fire onstart then never onend/onerror: without a cap the
+       bedtime loop (and any onDone chain) hangs forever on "播放中…".
+       Generous per-character budget so real long reads are not cut off. */
+    setTimeout(() => { if (!done) finish(started); },
+      10000 + String(text || "").length * (slow ? 450 : 320));
     /* iOS drops an utterance spoken in the same tick as cancel(); the seq
        guard stops a superseded delayed utterance speaking out of turn. */
     if (wasSpeaking) setTimeout(() => { if (seq === speakSeq) speechSynthesis.speak(u); }, 60);
     else speechSynthesis.speak(u);
-  } catch (e) { if (seq === speakSeq) { noSound = true; if (onDone) onDone(false); } }
+  } catch (e) { if (seq === speakSeq) { noSound = true; if (onDone) onDone(false);
+    if (CONTENT && !bedtimeState.playing) render(); } }
 }
 function playBtns(text) {
   return `<div class="row"><button data-act="speak" data-text="${esc(text)}" data-slow="1">🐢 慢速听</button>
@@ -966,10 +976,18 @@ function renderListening() {
       <input type="text" id="dict-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="听到的整句写下来">
       ${s.dictEmpty ? `<div class="feedback bad">先听一遍，把听到的词写下来再提交。</div>` : ""}
       ${s.dictWrong ? `<div class="feedback bad">还差一点，再听一遍，一个词一个词写。</div>` : ""}
-      ${noSound ? `<p class="muted">现在没声音，这句先跳过不算错，下次有声音了再补听。</p>
-        <button class="big-start btn-teal" data-act="complete-step">先跳过，完成这一步</button>` : ""}
+      ${noSound ? `<p class="muted">现在没声音，这句先跳过不算错，明天复习时会再出现补听。</p>
+        <button class="big-start btn-teal" data-act="listen-defer">先跳过，完成这一步</button>` : ""}
       <div class="row"><button class="btn-teal" data-act="listen-dict">写好了，看对不对</button></div>`;
   }
+  /* No-sound escape for the blind phases too (0 只听 / 1 答题): before, only
+     dictation could skip, so with dead TTS the user had to blind-guess the
+     questions and then phase 2 revealed the text anyway — the banner's
+     "听力题留到下次补听、答案不提前露" was not true. listen-defer records a
+    补听 item due tomorrow instead of silently completing the step. */
+  if (noSound && (s.phase === 0 || s.phase === 1))
+    inner += `<p class="muted">现在没声音，不用瞎猜：先跳过这一步，明天复习时会再出现补听，答案不会提前露出来。</p>
+      <button class="big-start btn-teal" data-act="listen-defer">没声音，先跳过这一步</button>`;
   flowShell(inner, false, null,
     { text: `本步 ${s.phase + 1}/4`, pct: (s.phase + 1) / 4 * 100 });
 }
@@ -1109,6 +1127,7 @@ function renderGame() {
   const target = { "30": 6, "60": 10, "120": 15 }[S.tier] || 10;
   if (!s.mode) {
     return flowShell(`<p>选一种玩法，答对 ${target} 次就过关。答错的词会反复出现，直到记住，不用怕错。</p>
+      ${noSound ? `<p class="muted">现在没声音，建议选点字母拼词或 15 秒选词。</p>` : ""}
       <div class="row"><button data-act="game-mode" data-mode="listen">🎧 听声音选词<br><span class="muted small">最轻松</span></button>
       <button data-act="game-mode" data-mode="spell">🔤 点字母拼词<br><span class="muted small">练拼写</span></button>
       <button data-act="game-mode" data-mode="recall">⏱ 15秒选词<br><span class="muted small">有点挑战</span></button></div>`, false);
@@ -1145,6 +1164,8 @@ function renderGame() {
     }
     inner += `<p>点播放听一听，选出你听到的词：</p>` + playBtns(w.term) + s.opts.map(o =>
       `<button class="opt" data-act="game-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
+    if (noSound) inner += `<p class="muted">现在没声音，听声音选词没法玩、瞎猜还会被记成没记住。换成点字母拼词吧，已答对的次数保留。</p>
+      <button class="big-start btn-teal" data-act="game-switch" data-mode="spell">换成点字母拼词</button>`;
   } else if (s.mode === "recall") {
     if (!s.opts || s.optsFor !== s.pos) {
       s.opts = L.shuffle([w.term, ...L.shuffle(pool.filter(x => x.term !== w.term)).slice(0, 3).map(x => x.term)]);
@@ -1944,6 +1965,20 @@ function act(name, b) {
       save(); render(); } break;
     case "listen-shadow": s.shadowed[b.dataset.i] = true;
       speak(lesson.listening.lines[+b.dataset.i].en, true); save(); render(); break;
+    case "listen-defer": {
+      /* Record a real 补听 item (due tomorrow, audio hidden until answered)
+         instead of completing listening into oblivion. Deterministic id so
+         repeated no-sound skips revive one item, never stack duplicates. */
+      const id = "listen-defer-" + lesson.day;
+      const prompt = "补听听写（第 " + lesson.day + " 天听力）：点播放，写出听到的整句";
+      const exist = S.wrong.find(w => w.id === id);
+      if (exist) { exist.status = "active"; exist.stage = 0;
+        exist.nextDate = L.addDays(L.todayStr(), 1); }
+      else S.wrong.push({ id, prompt, options: [], answer: lesson.listening.dictation,
+        audioText: lesson.listening.dictation, myAnswer: "", category: "听力补听",
+        explanation: "没声音时跳过的听力，有声音了补听一遍。", stage: 0,
+        nextDate: L.addDays(L.todayStr(), 1), wrongCount: 0, status: "active" });
+      completeStep(); } break;
     case "listen-dict":
       if (!document.getElementById("dict-input").value.trim()) {
         s.dictEmpty = true; save(); render();
@@ -1972,6 +2007,12 @@ function act(name, b) {
     case "quiz-review": s.reviewing = !s.reviewing; save(); render(); break;
     case "game-mode": s.mode = b.dataset.mode; s.done = 0; s.queue = null; s.pos = 0;
       s.feedback = null; s.opts = null; save(); render(); break;
+    /* No-sound escape from listen mode: switch玩法 without wiping the
+       already-earned correct count (game-mode resets done to 0). */
+    case "game-switch": s.mode = b.dataset.mode;
+      s.feedback = null; s.opts = null; s.optsFor = null;
+      s.letters = null; s.lettersFor = null; s.deadline = null;
+      save(); render(); break;
     case "game-opt": gameAnswer(b.dataset.val); break;
     case "game-letter": { const i = +b.dataset.i;
       if (!s.picked.includes(i)) s.picked.push(i); save(); render(); } break;
