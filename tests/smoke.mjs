@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.28");
-assert.ok(sw.includes("shuo-yingyu-v1.2.28"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.29");
+assert.ok(sw.includes("shuo-yingyu-v1.2.29"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-38");
-  assert.ok(index.includes("?v=1.2.28") && sw.includes("?v=1.2.28"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-39");
+  assert.ok(index.includes("?v=1.2.29") && sw.includes("?v=1.2.29"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1624,3 +1624,26 @@ console.log("double-tap-guard 1.2.27 regressions ok");
     "UTC 16:05 is Beijing 00:05 next day");
 }
 console.log("spell-tiles-sync-time 1.2.28 regressions ok");
+
+/* stale-options 1.2.29: breakpoint options are keyed only by position, so
+   after a content update (or importing an older backup) the saved options
+   could belong to another question and not contain the correct answer —
+   phoneme/vocab/retest/game steps then graded every pick wrong forever,
+   and stale spell tiles + a picked index with no tile crashed the game
+   render on every open. Cached options/tiles are validated against the
+   current answer and rebuilt when stale. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("function optsStale"), "stale-options guard exists");
+  for (const frag of ["optsStale(s.opts, p.symbol)",
+                      "optsStale(s.quizOpts, w.meaning)",
+                      "optsStale(r.opts, w.meaning)",
+                      "optsStale(s.opts, w.term)"])
+    assert.ok(app.includes(frag), "options validated: " + frag);
+  assert.equal(app.split("optsStale(s.opts, w.term)").length - 1, 2,
+    "both game modes (listen + recall) validate options");
+  assert.ok(app.includes("lettersOk") &&
+            app.includes("s.picked.every(i => s.letters.some(x => x.i === i))"),
+    "spell tiles + picked indices validated before render");
+}
+console.log("stale-options 1.2.29 regressions ok");

@@ -148,7 +148,7 @@ assert.ok((html().match(/<details class="fold">/g) || []).length >= 4,
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.28"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.29"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -323,5 +323,38 @@ run("act('vocab-next', { dataset: {} }, { detail: 1, clientX: 205, clientY: 705 
 assert.equal(run("S.resume.sub.phase"), 1, "same-spot double-tap does not skip a phase");
 run("act('vocab-next', { dataset: {} }, { detail: 1, clientX: 200, clientY: 300 })");
 assert.equal(run("S.resume.sub.phase"), 2, "deliberate tap elsewhere advances");
+
+
+// Stale breakpoint options (1.2.29): cached options from an older content
+// version / imported backup may not contain the correct answer, leaving
+// the step impossible to finish; stale spell tiles crashed the render.
+run("S.phonemeOffset = 0; view = { name: 'flow', day: 1, stepIdx: 1 };" +
+    "S.resume = { day: 1, stepIdx: 1, sub: { idx: 0, shadow: 2," +
+    " opts: ['/x/', '/y/'], optsFor: 0 } }; render();");
+assert.ok(run("S.resume.sub.opts.includes('/iː/')"),
+  "phoneme options rebuilt with the correct symbol");
+run("view = { name: 'flow', day: 1, stepIdx: 2 };" +
+    "S.resume = { day: 1, stepIdx: 2, sub: { words: ['hello', 'hi'], idx: 0," +
+    " phase: 4, quizOpts: ['再见', '谢谢'], quizFor: 0 } }; render();");
+assert.ok(run("S.resume.sub.quizOpts.includes('你好')"),
+  "vocab meaning options rebuilt with the correct meaning");
+run("S.resume = { day: 1, stepIdx: 2, sub: { words: ['hello', 'hi'], idx: 2," +
+    " retest: { order: [0, 1], pos: 0, wrong: [], opts: ['再见'], optsFor: 0 } } };" +
+    "render();");
+assert.ok(run("S.resume.sub.retest.opts.includes('你好')"),
+  "retest options rebuilt with the correct meaning");
+run("S.lessonsProgress = { 1: { doneSteps: ['vocab'] } }; S.carryVocab = [];" +
+    "S.weak = {}; view = { name: 'flow', day: 1, stepIdx: 7 };" +
+    "S.resume = { day: 1, stepIdx: 7, sub: { mode: 'listen', queue: ['hello']," +
+    " pos: 0, done: 0, opts: ['goodbye', 'please'], optsFor: 0 } }; render();");
+assert.ok(run("S.resume.sub.opts.includes('hello')"),
+  "game options rebuilt with the correct term");
+run("S.resume = { day: 1, stepIdx: 7, sub: { mode: 'spell', queue: ['hello']," +
+    " pos: 0, done: 0, letters: [{ c: 'a', i: 0 }], lettersFor: 0, picked: [5] } };" +
+    "render();");
+assert.equal(run("S.resume.sub.letters.map(x => x.c).sort().join('')"), "ehllo",
+  "stale spell tiles rebuilt for the current word");
+assert.deepEqual(run("S.resume.sub.picked"), [],
+  "picked index with no tile cleared instead of crashing");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
