@@ -93,6 +93,8 @@ input:focus,textarea:focus{border-color:var(--accent);
 table{width:100%;border-collapse:collapse;font-size:15px}
 td,th{border-bottom:1px solid var(--line);padding:8px 4px;text-align:left;vertical-align:top}
 .locked{color:var(--muted)}
+/* hidden must win over .update-banner display:flex, else banner never hides */
+[hidden]{display:none!important}
 .update-banner{position:sticky;top:0;z-index:9;display:flex;gap:10px;align-items:center;justify-content:center;
   background:#f59e0b;color:#23180a;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;font-weight:700}
 .update-banner button{background:#23180a;color:#fff;border:none;min-height:40px}
