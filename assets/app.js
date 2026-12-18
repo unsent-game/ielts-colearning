@@ -243,7 +243,8 @@ function soundBanner() {
    instead of resetting to 录我的发音 while the mic is still running.
    recSeq invalidates a permission prompt answered after leaving the page;
    recStarting stops a double-tap opening two mic streams, one orphaned. */
-let recStarting = false, recSeq = 0;
+let recStarting = false, recSeq = 0, recTimer = null;
+const REC_MAX_MS = 60000; /* a pronunciation clip, not an open mic */
 function isRecording() { return !!(recorder && recorder.state === "recording"); }
 function recordUi() {
   return `<button data-act="record">${isRecording() ? "⏹ 停止录音" : "🎙 录我的发音"}</button>
@@ -251,10 +252,12 @@ function recordUi() {
 }
 function stopRecording() {
   recSeq++;
+  clearTimeout(recTimer); recTimer = null;
   if (isRecording()) { try { recorder.stop(); } catch (e) {} }
 }
 async function toggleRecord(btn) {
-  if (isRecording()) { recorder.stop(); btn.textContent = "🎙 录我的发音"; return; }
+  if (isRecording()) { clearTimeout(recTimer); recTimer = null;
+    recorder.stop(); btn.textContent = "🎙 录我的发音"; return; }
   if (recStarting) return;
   recStarting = true;
   const seq = ++recSeq;
@@ -268,7 +271,12 @@ async function toggleRecord(btn) {
     rec.ondataavailable = e => chunks.push(e.data);
     rec.onstop = () => {
       stream.getTracks().forEach(t => t.stop());
-      if (recorder === rec) recorder = null;
+      /* A newer recording may already be running (stop, then immediately
+         record again): this stale onstop must not swap in the old clip
+         or reset the button to 录我的发音 while the mic is live. */
+      if (recorder !== rec) return;
+      recorder = null;
+      clearTimeout(recTimer); recTimer = null;
       if (recUrl) URL.revokeObjectURL(recUrl);
       recUrl = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType }));
       const a = document.getElementById("rec-play"); if (a) { a.src = recUrl; a.hidden = false; }
@@ -277,6 +285,11 @@ async function toggleRecord(btn) {
     };
     rec.onerror = () => { try { rec.stop(); } catch (e) {} };
     rec.start(); btn.textContent = "⏹ 停止录音";
+    /* Forgotten recording = mic left open, chunks growing in memory.
+       One minute is plenty to compare a word or symbol. */
+    clearTimeout(recTimer);
+    recTimer = setTimeout(() => { if (recorder === rec) stopRecording(); },
+      REC_MAX_MS);
   } catch (e) { alert("没拿到麦克风权限，没关系——录音只是帮你对比发音，跳过它照常跟读就行。想用的话去手机设置里允许麦克风。"); }
   finally { recStarting = false; }
 }
@@ -2077,6 +2090,12 @@ function act(name, b, e) {
   if (["phoneme-next", "vocab-next", "vocab-word-done", "vocab-retest",
        "pattern-back", "pattern-sub", "listen-opt", "listen-phase",
        "read-next", "read-opt"].includes(name)) touchActivity();
+  /* Advancing past the card that owns the record button must stop the
+     mic: vocab phase 2 -> 3 (and on through the rest of the word) has
+     no record UI at all, so a forgotten recording kept running with
+     nowhere to stop it. Same for the next symbol/word. */
+  if (["phoneme-next", "vocab-next", "vocab-word-done"].includes(name))
+    stopRecording();
   const lesson = view.day ? CONTENT.lessons.find(l => l.day === view.day) : null;
   switch (name) {
     case "nav": {
@@ -2672,7 +2691,8 @@ async function boot() {
       }
     });
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) { clearTimeout(gameTimer); return; }
+      /* Backgrounded/locked: the mic must not keep recording either. */
+      if (document.hidden) { clearTimeout(gameTimer); stopRecording(); return; }
       checkUpdate();
       /* Coming back from a call / app switch mid-recall-round: the 15s
          clock was not really running for the player, so restart it
