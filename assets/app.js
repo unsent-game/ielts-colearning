@@ -556,6 +556,28 @@ function optsStale(opts, answer) {
   return !Array.isArray(opts) || !opts.includes(answer) ||
     new Set(opts).size !== opts.length;
 }
+/* Pattern/listening/reading breakpoints are purely positional (idx/qIdx/
+   seg/phase + played/shadowed maps + tries/qWrong): if a content update
+   removes or reorders items mid-step, the saved position lands on a
+   different item — unanswered questions get skipped, played/shadowed
+   ticks credit lines never heard, and tries>=2 / qWrong>=2 reveal the
+   NEW item's answer before it is attempted. Fingerprint the step's own
+   lesson content in the breakpoint; on a mismatch restart just that
+   step's micro-progress (lesson progress and other steps untouched).
+   A breakpoint from before this guard has no key: adopt the current
+   content once, then it is protected like any other. */
+function stepContentKey(parts) {
+  const text = JSON.stringify(parts);
+  let h = 5381;
+  for (let i = 0; i < text.length; i++)
+    h = ((h << 5) + h + text.charCodeAt(i)) >>> 0;
+  return text.length + ":" + h.toString(36);
+}
+function guardStepContent(s, parts, reset) {
+  const key = stepContentKey(parts);
+  if (s.contentKey && s.contentKey !== key) reset();
+  s.contentKey = key;
+}
 function completeStep() {
   stopRecording();
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
@@ -1097,7 +1119,12 @@ function renderVocabRetest(words, lesson) {
 /* ---------- step 4: patterns ---------- */
 function renderPattern() {
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
-  const s = sub(); s.idx = s.idx || 0; s.stage = s.stage || 0; s.tries = s.tries || 0;
+  const s = sub();
+  guardStepContent(s, lesson.patterns, () => {
+    s.idx = 0; s.stage = 0; s.tries = 0;
+    s.emptyWarn = false; s.subWrong = false; s.backAnswer = "";
+  });
+  s.idx = s.idx || 0; s.stage = s.stage || 0; s.tries = s.tries || 0;
   if (s.idx >= lesson.patterns.length) return flowShell(`<p>句型都练完了 👏 能自己造句，比背单词管用。</p>`, true);
   const p = lesson.patterns[s.idx];
   let inner = `<p class="muted">句型 ${s.idx + 1}/${lesson.patterns.length}</p>
@@ -1122,7 +1149,15 @@ function renderPattern() {
 function renderListening() {
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
   const li = lesson.listening, s = sub();
-  s.phase = s.phase || 0; s.played = s.played || {}; s.qIdx = s.qIdx || 0; s.shadowed = s.shadowed || {};
+  guardStepContent(s, li, () => {
+    s.phase = 0; s.qIdx = 0; s.played = {}; s.shadowed = {};
+    s.qWrong = false; s.dictWrong = false; s.dictEmpty = false;
+  });
+  /* phase is shared with the vocab step (0-6) in sanitizeSub, so a
+     corrupt/imported 4-6 reached here and rendered "第 6/4 小步：undefined".
+     Listening has four phases; clamp to the last real one. */
+  s.phase = Math.min(3, s.phase || 0);
+  s.played = s.played || {}; s.qIdx = s.qIdx || 0; s.shadowed = s.shadowed || {};
   let inner = `<p class="muted">${esc(li.title)} · 第 ${s.phase + 1}/4 小步：${["只听不看字", "回答问题", "看文字跟读", "听写一句"][s.phase]}</p>
 `;
   if (s.phase === 0) {
@@ -1169,6 +1204,9 @@ function renderListening() {
 function renderReading() {
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
   const rd = lesson.reading, s = sub();
+  guardStepContent(s, rd, () => {
+    s.seg = 0; s.qIdx = 0; s.readAt = null; s.qWrong = 0;
+  });
   s.seg = s.seg || 0; s.qIdx = s.qIdx || 0; s.readAt = s.readAt || null;
   let inner = `<p class="muted">${esc(rd.title)} · 第 ${Math.min(s.seg + 1, rd.segments.length)}/${rd.segments.length} 段，慢慢读，不认识的词先猜</p>`;
   if (s.seg < rd.segments.length) {

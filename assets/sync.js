@@ -261,7 +261,8 @@
      "subWrong", "dictWrong", "dictEmpty", "emptyWarn"].forEach(function (k) {
       if (typeof sub[k] === "boolean") out[k] = sub[k];
     });
-    ["guess", "error", "backAnswer", "currentTerm", "skipGuard"].forEach(function (k) {
+    ["guess", "error", "backAnswer", "currentTerm", "skipGuard",
+     "contentKey"].forEach(function (k) {
       if (typeof sub[k] === "string") out[k] = sub[k];
     });
     if (validDate(sub.queueDate)) out.queueDate = sub.queueDate;
