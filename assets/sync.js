@@ -161,7 +161,48 @@
     }
     var dates = strArray(state.activityDates); if (dates) out.activityDates = dates;
     var carry = strArray(state.carryVocab); if (carry) out.carryVocab = carry;
-    if (state.resume === null || isPlainObject(state.resume)) out.resume = state.resume;
+    /* A malformed breakpoint (sub:"x", stepIdx:99) used to crash every
+       later open; only a well-shaped resume survives sanitizing. */
+    if (state.resume === null) out.resume = null;
+    else if (isPlainObject(state.resume) &&
+             isFinite(Number(state.resume.day)) &&
+             Number(state.resume.stepIdx) >= 0 && Number(state.resume.stepIdx) <= 8 &&
+             isPlainObject(state.resume.sub)) {
+      out.resume = state.resume;
+      out.resume.day = Number(state.resume.day);
+      out.resume.stepIdx = Math.floor(Number(state.resume.stepIdx));
+      if (out.resume.returnResume && !(isPlainObject(out.resume.returnResume) &&
+          isPlainObject(out.resume.returnResume.sub))) delete out.resume.returnResume;
+    } else out.resume = null;
+    if (isPlainObject(out.weak)) {
+      Object.keys(out.weak).forEach(function (t) {
+        var w = out.weak[t];
+        w.term = typeof w.term === "string" && w.term ? w.term : t;
+        w.meaning = typeof w.meaning === "string" ? w.meaning : "";
+        w.phonetic = typeof w.phonetic === "string" ? w.phonetic : "";
+        if (["active", "conquered", "retired"].indexOf(w.status) < 0) w.status = "active";
+        ["streak", "stage", "wrongCount", "correctCount"].forEach(function (k) {
+          var n = Number(w[k]); w[k] = isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+        });
+        if (typeof w.nextDate !== "string") w.nextDate = null;
+      });
+    }
+    out.wrong = (out.wrong || []).map(function (w, i) {
+      return {
+        id: typeof w.id === "string" && w.id ? w.id : "w-imported-" + i,
+        prompt: typeof w.prompt === "string" ? w.prompt : "",
+        audioText: typeof w.audioText === "string" ? w.audioText : "",
+        options: Array.isArray(w.options) ? w.options.filter(function (x) { return typeof x === "string"; }) : [],
+        answer: typeof w.answer === "string" ? w.answer : "",
+        myAnswer: typeof w.myAnswer === "string" ? w.myAnswer : "",
+        category: typeof w.category === "string" ? w.category : "",
+        explanation: typeof w.explanation === "string" ? w.explanation : "",
+        stage: isFinite(Number(w.stage)) ? Math.max(0, Math.floor(Number(w.stage))) : 0,
+        nextDate: typeof w.nextDate === "string" ? w.nextDate : null,
+        wrongCount: isFinite(Number(w.wrongCount)) ? Math.max(0, Math.floor(Number(w.wrongCount))) : 1,
+        status: w.status === "conquered" ? "conquered" : "active"
+      };
+    }).filter(function (w) { return w.prompt && w.answer; });
     if (typeof state.seeded === "boolean") out.seeded = state.seeded;
     if (typeof state.started === "boolean") out.started = state.started;
     if (typeof state.lastReviewDate === "string") out.lastReviewDate = state.lastReviewDate;

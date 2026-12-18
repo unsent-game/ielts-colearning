@@ -64,7 +64,20 @@
     base = Math.min(base, lesson.vocab.length);
     if (!backlog || backlog <= 0) return base;
     var cut = Math.floor(backlog / 10);
-    return Math.max(4, base - cut * Math.ceil(base / 3));
+    return Math.max(Math.min(4, base), base - cut * Math.ceil(base / 3));
+  }
+  /* Plan one lesson's words: carried-over words first, then this lesson's,
+     capped at count; everything past the cap stays queued for next time.
+     Deduped, and the returned carry is ALWAYS the new queue (possibly
+     empty) so learned carry words never repeat in later lessons. */
+  function planVocab(lessonTerms, carryTerms, count) {
+    var cap = Math.max(0, Math.floor(count) || 0);
+    var seen = {}, queue = [];
+    (carryTerms || []).concat(lessonTerms || []).forEach(function (t) {
+      t = String(t || "");
+      if (t && !seen[t]) { seen[t] = 1; queue.push(t); }
+    });
+    return { words: queue.slice(0, cap), carry: queue.slice(cap) };
   }
   /* Due review queue: wrong + weak first, then oldest ledger; capped, rest deferred. */
   function buildReviewQueue(items, tier) {
@@ -124,7 +137,7 @@
     todayStr: todayStr, addDays: addDays, reschedule: reschedule, normalize: normalize,
     gradeAnswer: gradeAnswer, skeletonOk: skeletonOk, capForTier: capForTier,
     quizCountForTier: quizCountForTier, estimateRange: estimateRange,
-    vocabCountFor: vocabCountFor, buildReviewQueue: buildReviewQueue,
+    vocabCountFor: vocabCountFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,
     compareVersion: compareVersion, isNewer: isNewer, shuffle: shuffle,
     maskContent: maskContent, validateNote: validateNote };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

@@ -131,7 +131,17 @@
         if (!h.access_token) return null;
         var user = null;
         try { user = await call("/auth/v1/user", { token: h.access_token }); }
-        catch (e) { /* session still stored; email filled on next login */ }
+        catch (e) { /* fall through to JWT claims below */ }
+        if (!user) {
+          /* If the user lookup fails (offline blip), the JWT itself carries
+             sub/email — without it the UI looked logged-out and a password
+             reset could not be completed. */
+          try {
+            var payload = h.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+            var claims = JSON.parse(decodeURIComponent(escape(atob(payload))));
+            if (claims.sub) user = { id: claims.sub, email: claims.email || "" };
+          } catch (e) { /* session still stored */ }
+        }
         setSession({ access_token: h.access_token,
           refresh_token: h.refresh_token,
           expires_in: parseInt(h.expires_in, 10) || 3600,
