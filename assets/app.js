@@ -128,6 +128,43 @@ const STEP_GUIDE = {
   quiz: "做几道题检查今天学得怎么样。错了没关系，会有讲解，还会记下来以后再测。",
   game: "用游戏把词再记一遍。答错的词会反复出现，直到你记住。",
   notes: "最后花一分钟记下今天最难的词和错的原因，明天复习就靠它。" };
+/* One soft-colour badge per step (pure emoji + CSS, no external assets). */
+const STEP_META = {
+  review:    { icon: "🔁", bg: "#E4F5F1" },
+  phoneme:   { icon: "🔊", bg: "#E8F0FE" },
+  vocab:     { icon: "🃏", bg: "#FFF1E5" },
+  pattern:   { icon: "🧩", bg: "#F0EAFB" },
+  listening: { icon: "🎧", bg: "#E3F6EA" },
+  reading:   { icon: "📚", bg: "#FFF6DB" },
+  quiz:      { icon: "✏️", bg: "#FDECE9" },
+  game:      { icon: "🎮", bg: "#E6F7F3" },
+  notes:     { icon: "📝", bg: "#FDF0E2" } };
+/* Completion encouragement, rotated so it does not go stale. */
+const PRAISE = ["太棒了，今天又往前走了一步！", "坚持得真好，积少成多就是这样。",
+  "你比昨天的自己多会了一点点。", "慢慢来、不断线，这就是最快的路。",
+  "今天的努力，明天的你会感谢。", "一步一个脚印，雅思 7.0 在前面等你。"];
+function praiseFor(seed) { return PRAISE[Math.abs(seed || 0) % PRAISE.length]; }
+function shanghaiHour() {
+  try { return Number(new Intl.DateTimeFormat("en-GB",
+    { timeZone: "Asia/Shanghai", hour: "numeric", hour12: false })
+    .format(new Date())) % 24; }
+  catch (e) { return new Date().getHours(); }
+}
+function greetingWord() {
+  const h = shanghaiHour();
+  return h >= 5 && h < 12 ? "早上好" : h >= 12 && h < 18 ? "下午好"
+       : h >= 18 ? "晚上好" : "夜深了";
+}
+/* Consecutive study days ending today (or yesterday, if today not yet
+   started — the streak is not broken until a whole day is missed). */
+function streakDays() {
+  const days = new Set(S.activityDates || []);
+  let cursor = L.todayStr();
+  if (!days.has(cursor)) cursor = L.addDays(cursor, -1);
+  let n = 0;
+  while (days.has(cursor)) { n++; cursor = L.addDays(cursor, -1); }
+  return n;
+}
 function lessonProgress(day) {
   if (!S.lessonsProgress[day]) S.lessonsProgress[day] = { doneSteps: [] };
   return S.lessonsProgress[day];
@@ -174,23 +211,18 @@ function renderHome() {
   const { queue, deferred } = L.buildReviewQueue(due, S.tier);
   const doneDays = CONTENT.lessons.filter(l =>
     lessonProgress(l.day).doneSteps.length >= STEPS.length).length;
-  let html = soundBanner() + `<section class="hero">
-    <div class="hero-brand">说英语</div>
-    <div class="hero-sub">每天学一点，慢慢冲雅思 7.0。不用一次学完，累了随时停。</div>
+  const streak = streakDays();
+  let html = soundBanner() + `<section class="greeting">
+    <h1>${greetingWord()}，今天也来一点点 👋</h1>
+    <p class="greeting-sub">每天学一点，慢慢冲雅思 7.0。不用一次学完，累了随时停。</p>
     <div class="hero-stats">
-      <span class="chip">🔥 已学 ${S.activityDates.length} 天</span>
+      <span class="chip streak">🔥 ${streak ? `连续学了 ${streak} 天` : "今天开始第一天"}</span>
+      <span class="chip">📅 一共学了 ${S.activityDates.length} 天</span>
       <span class="chip">✅ 学完 ${doneDays}/${CONTENT.lessons.length} 课</span>
     </div></section>`;
-  if (!S.started) {
-    html += `<details class="fold"><summary>第一次用？直接点下面「开始学习」就行</summary>
-      <p class="muted">不用先注册、不用先设置。如果你之前在别的手机学过、想把旧进度找回来，再点下面两个按钮；没有旧进度就不用管这一栏。</p>
-      <div class="row"><button data-act="nav" data-view="account">登录账号恢复进度</button>
-      <button data-act="import-file">从文件导入进度</button>
-      <button data-act="start-fresh">从零开始</button>
-      <input type="file" id="import-input" accept=".json,application/json" hidden></div></details>`;
-  }
   if (!lesson) {
-    html += `<div class="card"><h1>已学课程全部完成 🎉</h1>
+    html += `<div class="card celebrate"><h1>🎉 已学课程全部完成</h1>
+      <p class="praise">${praiseFor(S.activityDates.length)}</p>
       <p>新课好了会自动更新到这里，不用重新安装。今天还有 ${due.length} 项要复习，点下面先复习。</p>
       <button class="big-start primary" data-act="start">开始复习</button></div>`;
   } else {
@@ -199,13 +231,31 @@ function renderHome() {
       lessonProgress(l.day).doneSteps.length < STEPS.length);
     const tierLabel = t => ({ "30": "少学一点", "60": "正常学", "120": "多学一点" })[t] +
       " · 约" + ((lesson.focusedMinutes && lesson.focusedMinutes[t]) || "") + "分钟";
+    const doneSteps = lessonProgress(lesson.day).doneSteps;
+    const ringDeg = Math.round(doneSteps.length / STEPS.length * 360);
+    const timeline = STEPS.map(([key, label], i) => {
+      const state = doneSteps.includes(key) ? "done" : i === idx ? "now" : "todo";
+      const dot = state === "done" ? "✓" : STEP_META[key].icon;
+      const stateText = state === "done" ? "学完了"
+        : state === "now" ? (idx ? "接着学这里" : "今天从这里开始") : "还没到";
+      return `<li class="tl-item ${state}"><span class="tl-dot">${dot}</span>
+        <span class="tl-name">${label.replace(/^第\d步 /, "")}</span>
+        <span class="tl-state">${stateText}</span></li>`;
+    }).join("");
     html += `<div class="card">
-      <div class="muted">今天学这一课（Day ${lesson.day}）</div>
-      <h1>${esc(lesson.title)}</h1><p>${esc(lesson.goal)}</p>
-      <div class="progress"><i style="width:${idx / STEPS.length * 100}%"></i></div>
-      <p class="muted">已经学了 ${idx}/9 步，还剩 ${STEPS.length - idx} 步。大概还要 ${est.focused} 分钟，
+      <div class="today-head">
+        <div class="ring" role="img" aria-label="今天已完成 ${doneSteps.length}/9 步"
+          style="background:conic-gradient(var(--accent) ${ringDeg}deg, var(--line) 0deg)">
+          <b>${doneSteps.length}/9<small>步</small></b></div>
+        <div class="today-text">
+          <div class="muted">今天学这一课（Day ${lesson.day}）</div>
+          <h1>${esc(lesson.title)}</h1><p class="muted">${esc(lesson.goal)}</p>
+        </div>
+      </div>
+      <p class="muted">已经学了 ${doneSteps.length}/9 步，还剩 ${STEPS.length - doneSteps.length} 步。大概还要 ${est.focused} 分钟，
       中途累了直接关掉就行，下次打开接着学，不会丢。</p>
       <button class="big-start primary" data-act="start">${idx ? "▶ 继续学习" : "▶ 开始学习"} · ${STEPS[idx][1]}</button>
+      <ol class="timeline">${timeline}</ol>
       <p class="muted tier-note">今天想学多少？你说了算，学不完没关系：</p>
       <div class="tier-row">${["30", "60", "120"].map(t =>
         `<button data-act="tier" data-tier="${t}" class="${S.tier === t ? "on" : ""}">${tierLabel(t)}</button>`).join("")}</div>
@@ -217,6 +267,14 @@ function renderHome() {
       <p class="muted small">已学 ${S.activityDates.length} 天 · 做题 ${S.stats.quizAttempts} 道对 ${S.stats.quizCorrect} 道 ·
       游戏答对 ${S.stats.gameCorrect}/${S.stats.gameAttempts} 次 · 还没记住的词 ${Object.keys(S.weak).length} 个 ·
       错题 ${S.wrong.filter(w => w.status === "active").length} 道（都会安排再测）</p></details></div>`;
+  }
+  if (!S.started) {
+    html += `<details class="fold"><summary>第一次用？直接点下面「开始学习」就行</summary>
+      <p class="muted">不用先注册、不用先设置。如果你之前在别的手机学过、想把旧进度找回来，再点下面两个按钮；没有旧进度就不用管这一栏。</p>
+      <div class="row"><button data-act="nav" data-view="account">登录账号恢复进度</button>
+      <button data-act="import-file">从文件导入进度</button>
+      <button data-act="start-fresh">从零开始</button>
+      <input type="file" id="import-input" accept=".json,application/json" hidden></div></details>`;
   }
   html += accountStatusCard();
   html += `<div class="card slim"><h3>🌙 睡前听一听</h3>
@@ -253,7 +311,8 @@ function completeStep() {
   const next = nextStepIdx(lesson);
   if (next >= STEPS.length) {
     S.resume = null; save();
-    $app.innerHTML = `<div class="card"><h1>Day ${lesson.day} 完成 🎉</h1>
+    $app.innerHTML = `<div class="card celebrate"><h1>🎉 Day ${lesson.day} 完成</h1>
+      <p class="praise">${praiseFor(lesson.day + S.activityDates.length)}</p>
       <p>今天的九步全部学完了，辛苦啦 👏 ${currentLesson() ? "下一课已经排好，休息一下再学、或者明天再来都行。哪天没学也没关系，课程只往后排，学过的不会删。" : "新课好了会自动更新到这里。"}</p>
       <button class="big-start primary" data-act="nav" data-view="home">回首页</button></div>`;
     bind(); return;
@@ -265,13 +324,13 @@ function completeStep() {
 function flowShell(inner, canComplete, completeLabel) {
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
   const [key, title] = STEPS[view.stepIdx];
+  const doneCount = lessonProgress(lesson.day).doneSteps.length;
   $app.innerHTML = soundBanner() + `<div class="card">
     <div class="step-head"><span class="step-count">Day ${lesson.day} · 第 ${view.stepIdx + 1}/9 步${view.stepIdx < 8 ? `，后面还有 ${8 - view.stepIdx} 步` : "，最后一步了"}</span>
     <button class="ghost" data-act="nav" data-view="home">← 先休息</button></div>
-    <div class="progress"><i style="width:${view.stepIdx / STEPS.length * 100}%"></i></div>
-    <div class="step-dots">${STEPS.map((st, i) =>
-      `<span class="dot${i < view.stepIdx ? " done" : i === view.stepIdx ? " now" : ""}" title="${st[1]}"></span>`).join("")}</div>
-    <h2>${title}</h2>
+    <div class="progress"><i style="width:${doneCount / STEPS.length * 100}%"></i></div>
+    <div class="step-title"><span class="step-badge" style="background:${STEP_META[key].bg}">${STEP_META[key].icon}</span>
+    <h2>${title}</h2></div>
     <div class="guide">💡 ${STEP_GUIDE[key]}<br><span class="muted">学到一半想停，点右上角「先休息」就行，下次打开接着这里学。</span></div>
     ${inner}
     ${canComplete ? `<button class="big-start primary sticky-cta" data-act="complete-step">${completeLabel || "✅ 这一步学完了，下一步"}</button>` : ""}
