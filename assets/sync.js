@@ -132,6 +132,40 @@
     Object.keys(v).forEach(function (k) { if (isPlainObject(v[k])) out[k] = v[k]; });
     return out;
   }
+  /* Scheduling fields are compared as YYYY-MM-DD strings, so a malformed
+     date ("2026-99-99", "garbage", unpadded "2026-1-5") from a backup or
+     the cloud never compares as due: the item silently drops out of
+     review forever and its answer unlocks in records. Only real calendar
+     dates survive; callers fall back to "due now" / the ledger dueDate. */
+  function validDate(v) {
+    if (typeof v !== "string") return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (!m) return null;
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 &&
+      d.getUTCDate() === +m[3] ? v : null;
+  }
+  function todayStr() {
+    var d = new Date();
+    try {
+      var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai",
+        year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d);
+      var get = function (t) { return parts.find(function (x) { return x.type === t; }).value; };
+      return get("year") + "-" + get("month") + "-" + get("day");
+    } catch (e) {
+      var p = function (n) { return String(n).padStart(2, "0"); };
+      return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+    }
+  }
+  /* Review stage indexes the 1/3/7/14/30-day intervals (5 = retired);
+     an out-of-range stage used to retire an item on its next correct
+     answer or produce a NaN nextDate that never came due. */
+  function clampStage(v) {
+    var n = Number(v);
+    return isFinite(n) ? Math.min(5, Math.max(0, Math.floor(n))) : 0;
+  }
+  var STEP_KEYS = ["review", "phoneme", "vocab", "pattern", "listening",
+    "reading", "quiz", "game", "notes"];
   var STATE_FIELDS = ["tier", "voice", "lessonsProgress", "reviewSchedule",
     "wrong", "weak", "stats", "quizDone", "notes", "activityDates",
     "carryVocab", "resume", "seeded", "started", "profile", "lastReviewDate"];
@@ -145,8 +179,42 @@
     });
     if (isPlainObject(out.lessonsProgress)) {
       Object.keys(out.lessonsProgress).forEach(function (d) {
-        var done = strArray(out.lessonsProgress[d].doneSteps);
-        out.lessonsProgress[d].doneSteps = done || [];
+        /* Only real step keys, deduped: nine junk/duplicate strings used
+           to count as a finished lesson and skip it entirely. */
+        var done = strArray(out.lessonsProgress[d].doneSteps) || [];
+        out.lessonsProgress[d].doneSteps = STEP_KEYS.filter(function (k) {
+          return done.indexOf(k) >= 0;
+        });
+      });
+    }
+    if (isPlainObject(out.reviewSchedule)) {
+      Object.keys(out.reviewSchedule).forEach(function (id) {
+        var sch = out.reviewSchedule[id];
+        if (sch.retired === true) {
+          out.reviewSchedule[id] = { stage: 5, nextDate: null, retired: true };
+        } else if (validDate(sch.nextDate)) {
+          out.reviewSchedule[id] = { stage: clampStage(sch.stage),
+            nextDate: sch.nextDate, retired: false };
+        } else {
+          /* No usable date: drop the entry so the ledger dueDate applies
+             again and the item comes due instead of vanishing. */
+          delete out.reviewSchedule[id];
+        }
+      });
+    }
+    if (isPlainObject(out.quizDone)) {
+      Object.keys(out.quizDone).forEach(function (d) {
+        var q = out.quizDone[d];
+        var total = Number(q.total), score = Number(q.score);
+        if (!isFinite(total) || total <= 0) { delete out.quizDone[d]; return; }
+        total = Math.floor(total);
+        out.quizDone[d] = {
+          score: isFinite(score) ? Math.min(total, Math.max(0, Math.floor(score))) : 0,
+          total: total,
+          date: validDate(q.date) || "",
+          note: typeof q.note === "string" ? q.note : ""
+        };
+        if (!out.quizDone[d].note) delete out.quizDone[d].note;
       });
     }
     if (Array.isArray(state.wrong))
@@ -172,7 +240,14 @@
       });
       out.notes = notes;
     }
-    var dates = strArray(state.activityDates); if (dates) out.activityDates = dates;
+    var dates = strArray(state.activityDates);
+    if (dates) {
+      /* Real dates only, deduped: junk/duplicates inflated 已学天数. */
+      var seenDay = {};
+      out.activityDates = dates.filter(function (d) {
+        return validDate(d) && !seenDay[d] && (seenDay[d] = 1);
+      }).sort();
+    }
     var carry = strArray(state.carryVocab); if (carry) out.carryVocab = carry;
     /* A malformed breakpoint (sub:"x", stepIdx:99) used to crash every
        later open; only a well-shaped resume survives sanitizing. */
@@ -194,10 +269,14 @@
         w.meaning = typeof w.meaning === "string" ? w.meaning : "";
         w.phonetic = typeof w.phonetic === "string" ? w.phonetic : "";
         if (["active", "conquered", "retired"].indexOf(w.status) < 0) w.status = "active";
-        ["streak", "stage", "wrongCount", "correctCount"].forEach(function (k) {
+        ["streak", "wrongCount", "correctCount"].forEach(function (k) {
           var n = Number(w[k]); w[k] = isFinite(n) && n >= 0 ? Math.floor(n) : 0;
         });
-        if (typeof w.nextDate !== "string") w.nextDate = null;
+        w.stage = clampStage(w.stage);
+        /* Retired stays retired (no date, never due again); anything else
+           with a broken date is due today rather than never. */
+        w.nextDate = w.status === "retired" ? null
+          : (validDate(w.nextDate) || todayStr());
       });
     }
     out.wrong = (out.wrong || []).map(function (w, i) {
@@ -211,15 +290,18 @@
         myAnswer: typeof w.myAnswer === "string" ? w.myAnswer : "",
         category: typeof w.category === "string" ? w.category : "",
         explanation: typeof w.explanation === "string" ? w.explanation : "",
-        stage: isFinite(Number(w.stage)) ? Math.max(0, Math.floor(Number(w.stage))) : 0,
-        nextDate: typeof w.nextDate === "string" ? w.nextDate : null,
+        stage: clampStage(w.stage),
+        nextDate: w.status === "conquered"
+          ? (validDate(w.nextDate) || null)
+          : (validDate(w.nextDate) || todayStr()),
         wrongCount: isFinite(Number(w.wrongCount)) ? Math.max(0, Math.floor(Number(w.wrongCount))) : 1,
         status: w.status === "conquered" ? "conquered" : "active"
       };
     }).filter(function (w) { return w.prompt && w.answer; });
     if (typeof state.seeded === "boolean") out.seeded = state.seeded;
     if (typeof state.started === "boolean") out.started = state.started;
-    if (typeof state.lastReviewDate === "string") out.lastReviewDate = state.lastReviewDate;
+    if (validDate(state.lastReviewDate)) out.lastReviewDate = state.lastReviewDate;
+    else delete out.lastReviewDate;
     out.profile = normalizeProfile(isPlainObject(state.profile) ? state.profile : out.profile);
     out._meta = isPlainObject(state._meta) ? state._meta : (out._meta || { updatedAt: null });
     return out;
