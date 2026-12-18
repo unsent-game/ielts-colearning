@@ -288,15 +288,15 @@ const STEPS = [
   ["quiz", "第7步 做题检查"], ["game", "第8步 玩游戏记词"], ["notes", "第9步 记笔记"]];
 /* One plain sentence per step: what am I doing and why. */
 const STEP_GUIDE = {
-  review: "先快速测一下之前学过的。忘了很正常，测出来才会记得更牢，不用紧张。",
-  phoneme: "每天只学 3 个声音符号，一个一个来：这个符号对应哪个声音、对应哪个词里的字母，先听、跟读，再选一选。",
-  vocab: "一个词一个词慢慢学：听、跟读、想意思、拼写、读例句。学完还会抽测一遍。",
-  pattern: "学能直接用的句子。先把中文翻成英文，再自己换个词造一句新的。",
-  listening: "先只听不看字，听懂大概，再看文字跟读，最后听写一句。",
-  reading: "慢慢读一小段短文，不认识的词先猜意思，读完回答几个问题。",
-  quiz: "做几道题检查今天学得怎么样。错了没关系，会有讲解，稍后再练一次就好。",
-  game: "用游戏把词再记一遍。答错的词会反复出现，直到你记住。",
-  notes: "最后花一分钟记下今天最难的词和错的原因，明天复习就靠它。" };
+  review: "先测一下学过的，忘了没关系。",
+  phoneme: "一次学 3 个声音：听一听，跟读，再选一选。",
+  vocab: "一个词一个词学：听、跟读、记意思。",
+  pattern: "学一句能直接用的话，再换个词说一句。",
+  listening: "先只听，再看字跟读。",
+  reading: "读一小段，再答几个问题。",
+  quiz: "做几道题，看看学会没有。",
+  game: "玩游戏记词，错的会再出现。",
+  notes: "写下最难的词，和错的原因。" };
 /* One inline-SVG line icon per step (no emoji, no external assets):
    24px, stroke 2, round caps; colour identity comes from the circle. */
 const STEP_ICONS = {
@@ -322,14 +322,6 @@ function speakerIcon() {
     <path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>
     <path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></svg>`;
 }
-function bulbIcon() {
-  return `<svg class="icon-svg guide-bulb" viewBox="0 0 24 24" width="22" height="22" fill="none"
-    stroke="#0B7F6E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>`;
-}
-/* Rough minutes per step, shown on the timeline. */
-const STEP_MINUTES = { review: 5, phoneme: 4, vocab: 15, pattern: 8,
-  listening: 8, reading: 8, quiz: 8, game: 8, notes: 3 };
 /* Completion encouragement, rotated so it does not go stale. */
 const PRAISE = ["太棒了，今天又往前走了一步！", "坚持得真好，积少成多就是这样。",
   "你比昨天的自己多会了一点点。", "慢慢来、不断线，这就是最快的路。",
@@ -442,87 +434,52 @@ function dueTerms() {
   }
   return terms;
 }
-function estimate(lesson) {
-  const f = (lesson.focusedMinutes && lesson.focusedMinutes[S.tier]) || 75;
-  return L.estimateRange(f);
-}
-
-/* ---------- 学习 (home tab): greeting + today card + start + pace ONLY.
-   Timeline/resources/bedtime live in 课程, stats/backup in 记录,
-   account/profile/privacy in 我的. Home must not pile everything up. --- */
+/* ---------- 学习 (home tab): one thing only — greeting, today's lesson
+   title, one big start button, one small line. Stats/streak/ring live in
+   记录; no pace/minutes choice anywhere (fixed normal amount inside). --- */
 function renderHome() {
   const lesson = currentLesson();
-  const due = dueItems();
-  const streak = streakDays();
-  let html = soundBanner() + `<section class="greeting">
-    <h1>${greetingWord()}，今天也来一点点 👋</h1>
-    <p class="greeting-sub">每天学一点，慢慢冲雅思 7.0。不用一次学完，累了随时停。</p>
-    <div class="hero-stats">
-      <span class="chip streak">🔥 ${streak ? `连续学了 ${streak} 天` : "今天开始第一天"}</span>
-    </div></section>`;
+  let html = soundBanner() + `<section class="home-simple">
+    <p class="home-greeting">${greetingWord()} 👋</p>`;
   if (!lesson) {
-    html += `<div class="card celebrate"><h1>🎉 已学课程全部完成</h1>
-      <p class="praise">${praiseFor(S.activityDates.length)}</p>
-      <p>新课好了会自动更新到这里，不用重新安装。今天还有 ${due.length} 项要复习，点下面先复习。</p>
-      <button class="big-start primary" data-act="start">开始复习</button></div>`;
+    html += `<h1 class="home-title">🎉 已学课程全部完成</h1>
+      <button class="big-start primary" data-act="start">开始复习</button>
+      <p class="muted home-note">大概一小时左右，累了关掉下次接着学</p>`;
   } else {
     const idx = nextStepIdx(lesson);
-    const tierLabel = t => ({ "30": "少学一点", "60": "正常学", "120": "多学一点" })[t] +
-      " · 约" + ((lesson.focusedMinutes && lesson.focusedMinutes[t]) || "") + "分钟";
-    const doneSteps = lessonProgress(lesson.day).doneSteps;
-    /* 0 steps still gets a 6% starter arc so the ring never looks broken. */
-    const ringDeg = Math.max(22, Math.round(doneSteps.length / STEPS.length * 360));
-    html += `<div class="card">
-      <div class="today-head">
-        <div class="ring" role="img" aria-label="今天已完成 ${doneSteps.length}/9 步"
-          style="background:conic-gradient(var(--accent-bright) ${ringDeg}deg, var(--accent-soft) 0deg)">
-          <b>${doneSteps.length}/9步</b></div>
-        <div class="today-text">
-          <div class="muted today-kicker">今天这一课</div>
-          <h1 class="today-title">${esc(lesson.title.replace(/^第\s*\d+\s*天[:：]\s*/, ""))}</h1><p class="muted">${esc(lesson.goal)}</p>
-        </div>
-      </div>
-      <button class="big-start primary" data-act="start">${idx ? "▶ 继续学习" : "▶ 开始学习"} · ${STEPS[idx][1]}</button>
-      <p class="muted tier-note">今天想学多少？你说了算，学不完没关系：</p>
-      <div class="tier-row">${["30", "60", "120"].map(t =>
-        `<button data-act="tier" data-tier="${t}" class="${S.tier === t ? "on" : ""}">${tierLabel(t)}</button>`).join("")}</div>
-      </div>`;
+    html += `<p class="muted home-kicker">今天这一课</p>
+      <h1 class="home-title">${esc(lesson.title.replace(/^第\s*\d+\s*天[:：]\s*/, ""))}</h1>
+      <button class="big-start primary" data-act="start">${idx ? "▶ 继续学习" : "▶ 开始学习"}</button>
+      <p class="muted home-note">大概一小时左右，累了关掉下次接着学</p>`;
   }
-  $app.innerHTML = html; bind();
+  $app.innerHTML = html + `</section>`; bind();
 }
 
-/* ---------- 课程 (courses tab): nine-step timeline + resources + bedtime --- */
+/* ---------- 课程 (courses tab): simple step list + bedtime entry +
+   resources folded into one entry, never tiled out. --- */
 function renderCourses() {
   const lesson = currentLesson() || CONTENT.lessons[CONTENT.lessons.length - 1];
   const idx = nextStepIdx(lesson);
   const doneSteps = lessonProgress(lesson.day).doneSteps;
-  const queued = CONTENT.lessons.filter(l => l.day > lesson.day &&
-    lessonProgress(l.day).doneSteps.length < STEPS.length);
   const timeline = STEPS.map(([key, label], i) => {
     const state = doneSteps.includes(key) ? "done" : i === idx ? "now" : "todo";
-    const stateText = state === "done" ? "✓" : `约 ${STEP_MINUTES[key]} 分钟`;
+    const stateText = state === "done" ? "✓ 学完了" : state === "now" ? "现在学" : "待学";
     return `<li class="tl-item ${state}"><span class="tl-dot">${stepIcon(key, state === "done")}</span>
       <span class="tl-name">${label.replace(/^第\d步 /, "")}</span>
       <span class="tl-state">${stateText}</span></li>`;
   }).join("");
   $app.innerHTML = soundBanner() + `<h1 class="page-title">课程</h1>
-    <p class="page-sub">今天这一课分九步，一步一步来；资料都在软件里，点开就能读。</p>
     <div class="card">
       <div class="muted today-kicker">第 ${lesson.day} 天 · 今天这一课</div>
       <h2>${esc(lesson.title.replace(/^第\s*\d+\s*天[:：]\s*/, ""))}</h2>
-      <p class="muted">${esc(lesson.goal)}</p>
       <ol class="timeline">${timeline}</ol>
-      ${queued.length ? `<p class="muted">后面还有 ${queued.map(l => "第 " + l.day + " 天").join("、")} 排队。哪天没学也没关系，课程只往后排，不跳课、知识不删。</p>` : ""}
-      <button class="big-start primary" data-act="start">${idx && idx < STEPS.length ? "▶ 继续学习" : "▶ 开始学习"}${idx < STEPS.length ? " · " + STEPS[idx][1] : ""}</button>
     </div>
-    <div class="card slim"><h3>🌙 睡前听一听</h3>
-      <p class="muted">只放你学过、听得懂的词句，定好时间自动关，音量放低就行。</p>
-      <div class="row"><button data-act="nav" data-view="bedtime">打开睡前听力</button></div></div>
-    <div class="card"><h3>📚 课文资料（${CONTENT.resources.length} 份）</h3>
-      <p class="muted">点开就能读、能听，不用跳到别的网站。</p>
+    <button class="menu-item" data-act="nav" data-view="bedtime">🌙 睡前听一听
+      <small>只听学过的，定好时间自动关</small><span class="menu-arrow">›</span></button>
+    <details class="fold"><summary>📚 资料（${CONTENT.resources.length} 份）</summary>
       ${CONTENT.resources.map(r => `<button class="opt" data-act="resource" data-id="${r.id}">
         ${esc(r.title)}<br><span class="muted small">${esc(r.stage)} · ${esc(r.note)}</span></button>`).join("")}
-    </div>`;
+    </details>`;
   bind();
 }
 
@@ -603,25 +560,13 @@ function completeStep() {
 }
 function renderRestPoint(lesson) {
   const doneCount = lessonProgress(lesson.day).doneSteps.length;
-  const deg = Math.max(22, Math.round(doneCount / STEPS.length * 360));
-  const colors = ["#FF8A3D", "#14A38B", "#F5B93A", "#F26B5B", "#2FB36D"];
-  const confetti = Array.from({ length: 28 }, (_, i) =>
-    `<span class="confetti" style="left:${(i * 37) % 100}%;background:${colors[i % colors.length]};
-      animation-delay:${(i % 10) * 90}ms"></span>`).join("");
-  $app.innerHTML = `<div class="card celebrate rest-point">${confetti}
-    <div class="ring rest-ring" role="img" aria-label="已完成 ${doneCount}/9 步"
-      style="background:conic-gradient(var(--accent-bright) ${deg}deg, var(--accent-soft) 0deg)">
-      <b>${doneCount}/9步</b></div>
+  $app.innerHTML = `<div class="card celebrate rest-point">
     <h1>🎉 已经学完 ${doneCount} 步啦</h1>
     <p class="praise">${praiseFor(lesson.day + doneCount)}</p>
-    <p>到这里可以歇一歇，喝口水。进度已经保存，关掉下次接着学，不会丢。</p>
+    <p>可以歇一歇。进度存好了，关掉下次接着学。</p>
     <button class="big-start primary" data-act="rest-continue">继续学下一步</button>
     <button class="big-start" data-act="back">先休息，回去</button></div>`;
   bind(); scrollPageTo(0);
-}
-function guideDismissed(key) {
-  try { return (JSON.parse(localStorage.getItem("ielts7-guide-dismissed") || "[]")).includes(key); }
-  catch (e) { return false; }
 }
 function flowShell(inner, canComplete, completeLabel, prog) {
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
@@ -629,13 +574,11 @@ function flowShell(inner, canComplete, completeLabel, prog) {
   const doneCount = lessonProgress(lesson.day).doneSteps.length;
   const pct = prog && prog.pct != null ? prog.pct : doneCount / STEPS.length * 100;
   const progText = (prog && prog.text) || `${view.stepIdx + 1}/9`;
-  const guide = guideDismissed(key) ? "" :
-    `<div class="guide">${bulbIcon()}<span>${STEP_GUIDE[key]}</span>
-      <button class="guide-close" data-act="guide-dismiss" aria-label="知道了，关掉提示">✕</button></div>`;
+  const guide = `<p class="guide-line">${STEP_GUIDE[key]}</p>`;
   $app.innerHTML = soundBanner() + `<div class="card flow-card${inner.includes("feedback-sheet") ? " has-sheet" : ""}">
     <div class="back-row"><button class="back-btn" data-act="back"
       aria-label="返回上一页，先休息">← 返回</button>
-    <span class="step-count">第${view.stepIdx + 1}/9步${view.stepIdx < 8 ? ` · 后面还有 ${8 - view.stepIdx} 步` : " · 最后一步了"}</span></div>
+</div>
     <div class="progress-row"><div class="progress"><i style="width:${pct}%"></i></div>
     <span class="progress-count">${progText}</span></div>
     <div class="step-title"><span class="step-badge">${stepIcon(key, false)}</span>
@@ -822,7 +765,7 @@ function feedbackSheet(fb, nextAct, nextLabel) {
 function renderReview() {
   const s = sub();
   if (!s.queue) {
-    const { queue, deferred } = L.buildReviewQueue(dueItems(), S.tier);
+    const { queue, deferred } = L.buildReviewQueue(dueItems());
     s.queue = queue.map(it => ({ kind: it.kind, id: it.id, data: it.data }));
     s.deferred = deferred.length; s.idx = 0; s.again = []; s.feedback = null;
     s.queueDate = L.todayStr(); save();
@@ -833,8 +776,8 @@ function renderReview() {
     const inQueue = new Set([...s.queue, ...(s.again || [])]
       .map(x => x.kind + ":" + x.id));
     const fresh = dueItems().filter(it => !inQueue.has(it.kind + ":" + it.id));
-    const room = Math.max(0, L.capForTier(S.tier) - (s.queue.length - (s.idx || 0)));
-    const { queue: add } = L.buildReviewQueue(fresh, S.tier);
+    const room = Math.max(0, L.capForTier() - (s.queue.length - (s.idx || 0)));
+    const { queue: add } = L.buildReviewQueue(fresh);
     s.queue = s.queue.concat(add.slice(0, room)
       .map(it => ({ kind: it.kind, id: it.id, data: it.data })));
     s.deferred = fresh.length - Math.min(room, add.length);
@@ -928,7 +871,7 @@ function renderPhoneme() {
   if (!batch.items.length)
     return flowShell(`<p>声音符号都学完了 🎉 以后在新词下面点「这个词怎么读」，还能随时回看每个符号对应哪个声音。</p>`, true);
   if (s.idx >= batch.items.length)
-    return flowShell(`<p>今天的 ${batch.items.length} 个符号学完了 👏 一个符号对应一个声音、对应一个词里的字母，记住这个对应就够了。${batch.remaining ? `后面还有 ${batch.remaining} 个排队，明天再学 3 个，不用一次学完。` : ""}</p>`, true);
+    return flowShell(`<p>今天的 ${batch.items.length} 个符号学完了 👏${batch.remaining ? " 后面的明天再学，不用一次学完。" : ""}</p>`, true);
   const p = batch.items[s.idx];
   const queue = L.phonemeQueue(CONTENT.lessons);
   const qi = queue.findIndex(x => x.symbol === p.symbol);
@@ -963,7 +906,7 @@ function renderPhoneme() {
 /* ---------- step 3: vocab micro-cycle ---------- */
 function lessonVocab(lesson) {
   const backlog = dueItems().length;
-  const count = L.vocabCountFor(lesson, S.tier, backlog);
+  const count = L.vocabCountFor(lesson, backlog);
   const allVocab = CONTENT.lessons.flatMap(l => l.vocab);
   /* Drop carry terms no longer in any lesson; planVocab caps the total
      (carry first) and returns the exact queue left for next lesson. */
@@ -1191,7 +1134,7 @@ function renderReading() {
 
 /* ---------- step 7: quiz ---------- */
 function quizSelection(set) {
-  const count = Math.min(L.quizCountForTier(S.tier), set.questions.length);
+  const count = Math.min(L.quizCountForTier(), set.questions.length);
   const byCat = {};
   for (const q of set.questions) (byCat[q.category] = byCat[q.category] || []).push(q);
   const cats = Object.keys(byCat), picked = [];
@@ -1308,7 +1251,7 @@ function gamePool() {
 }
 function renderGame() {
   const s = sub();
-  const target = { "30": 6, "60": 10, "120": 15 }[S.tier] || 10;
+  const target = 10; /* fixed normal amount, no pace choice */
   if (!s.mode) {
     return flowShell(`<p>选一种玩法，答对 ${target} 次就过关。答错的词会反复出现，直到记住，不用怕错。</p>
       ${noSound ? `<p class="muted">现在没声音，建议选点字母拼词或 15 秒选词。</p>` : ""}
@@ -1460,8 +1403,8 @@ function renderBedtime() {
     ${backHeader("睡前听力")}
     <p>睡前听学过的、听得懂的，最管用。先在脑子里回想一下今天学的内容，再点播放，音量放低，到时间会自动停。不要整夜戴耳机。</p>
     ${maskedCount ? `<p class="muted">有 ${maskedCount} 个词今天要先复习测试，测完就会自动加进今晚的清单。</p>` : ""}
-    ${items.length ? `<p>今晚会循环播放 ${items.length} 条你学过的词句。先选听多久：</p>
-      <div class="tier-row">${[10, 20, 30].map(m =>
+    ${items.length ? `<p>今晚会循环播放 ${items.length} 条你学过的词句。选听多久：</p>
+      <div class="choice-row">${[10, 20, 30].map(m =>
         `<button data-act="bedtime-min" data-min="${m}" class="${bedtimeState.minutes === m ? "on" : ""}">${m} 分钟</button>`).join("")}</div>
       <div class="timer" id="bedtime-clock">${bedtimeState.playing ? "播放中…" : bedtimeState.minutes + ":00"}</div>
       <div class="row"><button class="btn-teal" data-act="bedtime-toggle">${bedtimeState.playing ? "停止" : "开始循环播放"}</button></div>
@@ -1495,7 +1438,7 @@ function renderRecords() {
     const next = sch ? sch.nextDate : x.dueDate;
     const locked = next && next <= today && !(sch && sch.retired);
     return `<tr><td>${locked ? "🔒" : esc(x.term)}</td><td>${locked ? "今天要先测，测完再看" :
-      (S.hidePhonetic || !x.phonetic ? "" : `<span class="phonetic-small">${esc(x.phonetic)}</span> `) + esc(x.meaning)}</td><td>${esc(next || "已退役")}</td></tr>`;
+      (S.hidePhonetic || !x.phonetic ? "" : `<span class="phonetic-small">${esc(x.phonetic)}</span> `) + esc(x.meaning)}</td><td>${esc(next || "不用再测了")}</td></tr>`;
   }).join("");
   const wrongRows = S.wrong.map(w => {
     const locked = w.status === "active" && w.nextDate <= today;
@@ -1505,31 +1448,31 @@ function renderRecords() {
   const weakRows = Object.values(S.weak).map(w => {
     const locked = w.status !== "retired" && w.nextDate && w.nextDate <= today;
     return `<tr><td>${locked ? "🔒" : esc(w.term)}</td><td>${locked ? "今天要再测，测完再看" :
-      (S.hidePhonetic || !w.phonetic ? "" : `<span class="phonetic-small">${esc(w.phonetic)}</span> `) + esc(w.meaning) + " · " + ({ active: "还没记住", conquered: "已经记住", retired: "已退役" }[w.status] || w.status)}</td><td>${esc(w.nextDate || "")}</td></tr>`;
+      (S.hidePhonetic || !w.phonetic ? "" : `<span class="phonetic-small">${esc(w.phonetic)}</span> `) + esc(w.meaning) + " · " + ({ active: "还没记住", conquered: "已经记住", retired: "记住了，不用再测" }[w.status] || w.status)}</td><td>${esc(w.nextDate || "")}</td></tr>`;
   }).join("") || `<tr><td colspan="3" class="muted">还没有，游戏和抽测里没记住的词会记到这里。</td></tr>`;
   const cats = (S.stats.byCategory || []).map(c =>
     `<tr><td>${esc(c.category)}</td><td>${c.correct}/${c.attempts}</td>
      <td>${c.attempts ? Math.round(c.correct / c.attempts * 100) + "%" : "-"}</td></tr>`).join("");
+  const streak = streakDays();
   $app.innerHTML = `<h1 class="page-title">记录</h1>
-    <p class="page-sub">成绩、错题、没记住的词和笔记都在这里，备份也在这里。</p>
     <div class="card">
-    <details class="fold" open><summary>📊 我的成绩</summary>
-    <p>已学 ${S.activityDates.length} 天 · 做题 ${S.stats.quizAttempts} 道对 ${S.stats.quizCorrect} 道 ·
+    <h3>❌ 错题本</h3>
+    <table><tr><th>题目</th><th>答案</th><th>再测</th></tr>${wrongRows}</table>
+    <h3>🔁 还没记住的词</h3>
+    <table><tr><th>词</th><th>意思</th><th>再测</th></tr>${weakRows}</table>
+    <details class="fold"><summary>📊 我的成绩</summary>
+    <p>${streak ? `连续学了 ${streak} 天 · ` : ""}一共学了 ${S.activityDates.length} 天 · 做题 ${S.stats.quizAttempts} 道对 ${S.stats.quizCorrect} 道 ·
     游戏答对 ${S.stats.gameCorrect}/${S.stats.gameAttempts} 次</p>
-    ${cats ? `<table><tr><th>类别</th><th>对/总</th><th>正确率</th></tr>${cats}</table>` : "<p class='muted'>还没做过题，学完一课这里就有成绩了。</p>"}</details>
+    ${cats ? `<table><tr><th>类别</th><th>对/总</th><th>答对</th></tr>${cats}</table>` : "<p class='muted'>还没做过题，学完一课这里就有成绩了。</p>"}</details>
     <details class="fold"><summary>📖 学过的内容（${CONTENT.ledger.length} 条）</summary>
-    <p class="muted">带 🔒 的是今天要先复习测试的，测完就能看答案，防止偷看。</p>
-    <table><tr><th>内容</th><th>意思</th><th>下次复习</th></tr>${ledgerRows}</table></details>
-    <details class="fold"><summary>❌ 错题本（错了的题都在这）</summary>
-    <table><tr><th>题目</th><th>答案/讲解</th><th>再测日期</th></tr>${wrongRows}</table></details>
-    <details class="fold"><summary>🔁 还没记住的词</summary>
-    <table><tr><th>词</th><th>意思/状态</th><th>再测日期</th></tr>${weakRows}</table></details>
+    <p class="muted">带 🔒 的今天要先测，测完就能看。</p>
+    <table><tr><th>内容</th><th>意思</th><th>下次测</th></tr>${ledgerRows}</table></details>
     <details class="fold"><summary>📝 每日笔记</summary>
     ${CONTENT.logs.map(l => `<details><summary>第 ${l.dayNumber} 天 · ${esc(l.title)}</summary>
       <pre class="content">${esc(L.maskContent([l.phonemes, l.reviewSummary, l.newContent, l.learnerWriting, l.tomorrow].filter(Boolean).join("\n"), [...due]))}</pre></details>`).join("")}
     ${Object.keys(S.notes).map(d => `<details><summary>我的笔记 · 第 ${esc(d)} 天</summary>
       <pre class="content">最难的3个词：${esc(S.notes[d].hardWords.join("、"))}\n句型：${esc(S.notes[d].pattern)}\n为什么错：${esc(S.notes[d].cause)}</pre></details>`).join("")}</details>
-    <h3>备份进度</h3>
+    <details class="fold"><summary>💾 备份进度</summary>
     <p class="muted">${account.currentUser()
       ? "已登录 " + esc(account.currentUser().email) + "，进度会自动存到你的账号里，只有你自己能看。"
       : account.configured ? "还没登录，进度只存在这台手机里。登录后换手机也不丢。"
@@ -1537,6 +1480,7 @@ function renderRecords() {
     <div class="row"><button data-act="export">把进度存成备份文件</button>
     <button data-act="import-file">从备份文件恢复进度</button>
     <input type="file" id="import-input" accept=".json,application/json" hidden></div>
+    </details>
     </div>`;
   bind(); bindImportInput();
 }
@@ -1603,39 +1547,36 @@ function avatarHtml(size) {
   const initial = (pr.nickname || "学").slice(0, 1);
   return `<div class="avatar-fallback" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.42)}px">${esc(initial)}</div>`;
 }
-/* ---------- 我的 (mine tab): profile + account state + entries + version --- */
+/* ---------- 我的 (mine tab): three rows only — avatar/nickname, account,
+   privacy. Sound + version folded under 更多. --- */
 function renderMine() {
   const user = account.currentUser();
   const meta = syncMeta();
   const pr = profile();
   const accountLine = !account.configured
-    ? "云端账号未开通，本机模式"
-    : user ? `已登录 ${user.email}${meta.pending ? " · 有改动待同步" : ""}`
-    : guestChosen() ? "游客模式，进度只存在这台手机里" : "还没登录，登录后换手机也不丢";
+    ? "只存在这台手机里"
+    : user ? `已登录 ${user.email}${meta.pending ? " · 待同步" : ""}`
+    : guestChosen() ? "游客模式，只存在这台手机里" : "还没登录，登录后换手机也不丢";
   $app.innerHTML = `<h1 class="page-title">我的</h1>
-    <p class="page-sub">账号、主页和隐私都在这里。</p>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     ${syncConflict ? `<div class="feedback bad">⚠️ 本机和云端都有新进度，已暂停自动同步，不会悄悄覆盖任何一边。
       <div class="row"><button data-act="sync-use-cloud">用云端进度（覆盖本机）</button>
       <button data-act="sync-use-local">用本机进度（覆盖云端）</button></div></div>` : ""}
-    <div class="card"><div class="profile-head">${avatarHtml(72)}
-      <div><b style="font-size:20px">${esc(pr.nickname || "我的主页")}</b>
-      <div class="muted">${esc(pr.bio || "还没有简介")}</div>
-      <div class="muted">${esc(accountLine)}</div>
-      ${syncStatus ? `<div class="muted">${esc(syncStatus)}</div>` : ""}</div></div>
-      <div class="menu-list">
-        <button class="menu-item" data-act="nav" data-view="profile">👤 个人主页
-          <small>头像、昵称、简介</small><span class="menu-arrow">›</span></button>
-        <button class="menu-item" data-act="nav" data-view="account">☁️ ${user ? "账号与同步" : "登录 / 注册账号"}
-          <small>${esc(accountLine)}</small><span class="menu-arrow">›</span></button>
-        <button class="menu-item" data-act="nav" data-view="privacy">🔒 隐私设置
-          <small>${pr.visibility === "public" ? "主页摘要公开" : "私密，仅自己可见（默认）"}</small><span class="menu-arrow">›</span></button>
-      </div>
-      <h3>声音</h3>
+    <div class="menu-list">
+      <button class="menu-item" data-act="nav" data-view="profile">${avatarHtml(48)}
+        <span>${esc(pr.nickname || "我的主页")}<small>个人主页 · 头像、昵称</small></span>
+        <span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="account">☁️ ${user ? "账号" : "登录 / 注册账号"}
+        <small>${esc(accountLine)}</small><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="privacy">🔒 隐私设置
+        <small>${pr.visibility === "public" ? "主页摘要公开" : "私密，仅自己可见（默认）"}</small><span class="menu-arrow">›</span></button>
+    </div>
+    ${syncStatus ? `<p class="muted">${esc(syncStatus)}</p>` : ""}
+    <details class="fold"><summary>更多</summary>
       <div class="row"><button data-act="voice">${S.voice === "en-GB" ? "🇬🇧 现在是英音（点一下换美音）" : "🇺🇸 现在是美音（点一下换英音）"}</button>
       <button data-act="test-sound">🔊 试一下有没有声音</button></div>
-    </div>
-    <p class="version-small">说英语 · 版本 ${VERSION ? esc(VERSION.appVersion) : ""}</p>`;
+      <p class="version-small">说英语 · 版本 ${VERSION ? esc(VERSION.appVersion) : ""}</p>
+    </details>`;
   bind();
 }
 function renderPrivacy() {
@@ -2069,7 +2010,7 @@ function act(name, b) {
         const user = account.currentUser();
         if (user) setSyncMeta({ localDeleted: true, userId: user.id });
         else lsRemove(LS_SYNC);
-        [LS_GUEST, "ielts7-auth-email", "ielts7-guide-dismissed",
+        [LS_GUEST, "ielts7-auth-email",
          "ielts7-update-dismissed"].forEach(lsRemove);
         syncConflict = null; syncStatus = "";
         save(false);
@@ -2095,28 +2036,12 @@ function act(name, b) {
     case "avatar-remove":
       captureProfileInputs();
       profile().avatar = ""; save(); authMsg = "头像已移除。"; render(); break;
-    case "tier": S.tier = b.dataset.tier;
-      /* Quantity switch must take effect: drop selections not yet started
-         (review queue / vocab list / quiz set at position 0), keep breakpoints. */
-      if (S.resume && S.resume.sub) { const rs = S.resume.sub;
-        if (rs.queue && !rs.idx && !rs.feedback) { rs.queue = null; rs.again = []; }
-        if (rs.words && !rs.idx && !rs.phase) rs.words = null;
-        if (rs.ids && !rs.idx && !rs.feedback) rs.ids = null; }
-      save(); render(); break;
     case "voice": S.voice = S.voice === "en-GB" ? "en-US" : "en-GB"; save(); render(); break;
     case "test-sound": speak("Hello. Good morning.", false, ok => { if (ok) { noSound = false; render(); } }); break;
     case "speak": speak(b.dataset.text, b.dataset.slow === "1", ok => { if (ok && noSound) { noSound = false; render(); } }); break;
     case "record": toggleRecord(b); break;
     case "complete-step": completeStep(); break;
     case "rest-continue": render(); break;
-    case "guide-dismiss": {
-      let arr = [];
-      try { arr = JSON.parse(lsGet("ielts7-guide-dismissed") || "[]"); } catch (e) {}
-      if (!Array.isArray(arr)) arr = [];
-      const k = STEPS[view.stepIdx][0];
-      if (!arr.includes(k)) arr.push(k);
-      lsSet("ielts7-guide-dismissed", JSON.stringify(arr));
-      render(); break; }
     case "review-opt": reviewAnswer(b.dataset.val); break;
     case "review-submit": reviewAnswer(document.getElementById("review-input").value); break;
     case "review-giveup": reviewAnswer(null); break;
@@ -2376,10 +2301,31 @@ function contentUrl(name) {
   return native && base ? base.replace(/\/?$/, "/") + "content/" + name
                         : "content/" + name;
 }
+/* A hung fetch never rejects on weak signal. Remote (native-shell)
+   content gets a cap so the bundled lessons actually take over instead
+   of 正在打开课本… forever; same-origin web fetches stay uncapped
+   because the SW already falls back to cache after 4s and a slow first
+   download with no cache should be allowed to finish. */
+async function fetchTimeout(url, opts, ms) {
+  let controller = null;
+  try { controller = new AbortController(); } catch (e) {}
+  if (controller) opts = { ...opts, signal: controller.signal };
+  let timer = null;
+  try {
+    return await Promise.race([fetch(url, opts), new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        if (controller) { try { controller.abort(); } catch (e) {} }
+        reject(new Error("timeout"));
+      }, ms);
+    })]);
+  } finally { clearTimeout(timer); }
+}
 async function fetchContent(name) {
   const url = contentUrl(name);
   try {
-    const r = await fetch(url, { cache: "no-store" });
+    const r = url === "content/" + name
+      ? await fetch(url, { cache: "no-store" })
+      : await fetchTimeout(url, { cache: "no-store" }, 6000);
     if (!r.ok) throw new Error(r.status);
     return await r.json();
   } catch (e) {
@@ -2411,7 +2357,7 @@ let updateReloading = false;
 async function checkUpdate() {
   bindUpdateFallback();
   try {
-    const res = await fetch(contentUrl("version.json"), { cache: "no-store" });
+    const res = await fetchTimeout(contentUrl("version.json"), { cache: "no-store" }, 8000);
     if (!res.ok) return;
     const remote = await res.json();
     /* Compare against the version actually loaded (VERSION), not only the

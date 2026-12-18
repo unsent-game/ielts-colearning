@@ -141,9 +141,9 @@ main>*:nth-child(5){animation-delay:240ms}
 @media (prefers-color-scheme:dark){.praise{color:var(--orange)}}
 
 .muted{color:var(--muted);font-size:14px}.small{font-size:14px}
-.tier-row{display:flex;gap:8px;margin:14px 0 4px}
-.tier-row button{flex:1;padding:12px 4px;border-radius:999px;font-weight:600;font-size:15px}
-.tier-row button.on{background:var(--accent-soft);color:var(--accent);
+.choice-row{display:flex;gap:8px;margin:14px 0 4px}
+.choice-row button{flex:1;padding:12px 4px;border-radius:999px;font-weight:600;font-size:15px}
+.choice-row button.on{background:var(--accent-soft);color:var(--accent);
   border-color:var(--accent);font-weight:800}
 .progress-row{display:flex;align-items:center;gap:12px;margin:14px 0 6px}
 .progress{flex:1;height:12px;background:#E4F5F1;border-radius:999px;overflow:hidden}
@@ -224,7 +224,6 @@ label.field span{display:block;font-weight:700;margin-bottom:5px;color:var(--ink
 input,textarea{scroll-margin-bottom:120px}
 details.fold{border:1px solid var(--line);border-radius:16px;padding:4px 16px 12px;margin:12px 0;background:var(--bg)}
 details.fold>summary{font-size:17px}
-.tier-note{margin:12px 0 0}
 .step-count{font-weight:700;color:var(--accent);font-size:15px}
 
 /* --- Claude second-round polish (1.2.1) --- */
@@ -383,7 +382,7 @@ body.flow-focus .topbar,body.welcome-focus .topbar{display:none}
 .tl-item.now .tl-state{color:var(--orange-text)}
 .tl-item.now .tl-dot{color:var(--orange-text)}
 .step-badge{color:var(--orange-text)}
-.tier-row button.on{color:var(--accent-text)}
+.choice-row button.on{color:var(--accent-text)}
 .tabbar button.on{color:var(--accent-text)}
 .back-btn{color:var(--accent-text)}
 .feedback-sheet.good .fb-title{color:var(--good-text)}
@@ -423,3 +422,13 @@ button:focus-visible,summary:focus-visible{
 .phonetic-small{font-size:13px;color:var(--muted);font-weight:600}
 .how-read{border:1.5px solid var(--line);border-radius:16px;padding:4px 16px;
   margin:12px 0;background:var(--accent-soft)}
+
+/* --- declutter (1.2.23): open the app, see one thing --- */
+.home-simple{padding:48px 4px 24px;text-align:center;animation:fade-up .25s var(--ease) both}
+.home-greeting{font-size:20px;color:var(--muted);margin:0 0 28px}
+.home-kicker{margin:0}
+.home-title{font-size:32px;line-height:1.35;margin:6px 0 28px;text-wrap:balance}
+.home-simple .big-start{max-width:420px;margin:0 auto}
+.home-note{margin-top:14px}
+.guide-line{color:var(--muted);font-size:15px;margin:0}
+.flow-card>*+*{margin-top:18px}

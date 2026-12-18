@@ -101,18 +101,40 @@
       var headers = { apikey: cfg.anonKey, "Content-Type": "application/json" };
       if (opts.token) headers.Authorization = "Bearer " + opts.token;
       if (opts.prefer) headers.Prefer = opts.prefer;
-      var res;
+      /* Weak-signal networks can hang a fetch forever without ever
+         rejecting: login stayed on 正在处理… with buttons disabled, and
+         one hung sync set the syncing flag for the rest of the session,
+         silently blocking every later sync. Cap every account request;
+         a timeout is transient (status 0, session kept), never a logout.
+         Writes are idempotent upserts / same-password retries, so a
+         request that landed server-side just before the cap is safe. */
+      var timeoutMs = deps.timeoutMs || 15000;
+      var controller = null;
+      try { controller = new AbortController(); } catch (e) {}
+      var timer = null;
+      var timeout = new Promise(function (_, reject) {
+        timer = setTimeout(function () {
+          if (controller) { try { controller.abort(); } catch (e) {} }
+          var err = new Error("网络太慢或连接超时，检查网络后再试（本机进度不受影响）。");
+          err.status = 0;
+          reject(err);
+        }, timeoutMs);
+      });
+      var res, text;
       try {
-        res = await fetchFn(cfg.url + path, {
+        var reqOpts = {
           method: opts.method || "GET", headers: headers,
           body: opts.body ? JSON.stringify(opts.body) : undefined
-        });
+        };
+        if (controller) reqOpts.signal = controller.signal;
+        res = await Promise.race([fetchFn(cfg.url + path, reqOpts), timeout]);
+        text = await Promise.race([res.text(), timeout]);
       } catch (e) {
+        if (e && e.status === 0) throw e; /* our timeout above */
         var netErr = new Error("网络连接失败，检查网络后再试（本机进度不受影响）。");
         netErr.status = 0; /* no answer at all: transient, never a logout */
         throw netErr;
-      }
-      var text = await res.text();
+      } finally { clearTimeout(timer); }
       var data = null;
       try { data = text ? JSON.parse(text) : null; } catch (e) { /* non-JSON */ }
       if (!res.ok) {

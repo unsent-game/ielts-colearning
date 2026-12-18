@@ -2,8 +2,10 @@
 (function (root) {
   "use strict";
   var INTERVALS = [1, 3, 7, 14, 30];
-  var REVIEW_CAPS = { "30": 8, "60": 15, "120": 25 };
-  var QUIZ_COUNTS = { "30": 5, "60": 10, "120": 20 };
+  /* Fixed normal amount (the old 60 pace): no pace choice in the UI.
+     Review capped at 15, quiz 10; backlog still shrinks new words. */
+  var REVIEW_CAP = 15;
+  var QUIZ_COUNT = 10;
 
   /* Study dates are Asia/Shanghai dates regardless of device timezone,
      so travelling / a mis-set phone clock cannot shift due reviews. */
@@ -153,15 +155,11 @@
     });
     return Math.min(total, offset);
   }
-  function capForTier(tier) { return REVIEW_CAPS[String(tier)] || 15; }
-  function quizCountForTier(tier) { return QUIZ_COUNTS[String(tier)] || 10; }
-  /* Focused minutes + 30-50% lazy/distracted buffer. */
-  function estimateRange(focused) {
-    return { focused: focused, low: Math.round(focused * 1.3), high: Math.round(focused * 1.5) };
-  }
+  function capForTier() { return REVIEW_CAP; }
+  function quizCountForTier() { return QUIZ_COUNT; }
   /* Backlog shrinks new words: each 10 overdue items cuts ~1/3, floor 3 (space Day3 backlog preview). */
-  function vocabCountFor(lesson, tier, backlog) {
-    var base = (lesson.vocabTierCounts && lesson.vocabTierCounts[String(tier)]) || 11;
+  function vocabCountFor(lesson, backlog) {
+    var base = (lesson.vocabTierCounts && lesson.vocabTierCounts["60"]) || 11;
     base = Math.min(base, lesson.vocab.length);
     if (!backlog || backlog <= 0) return base;
     var cut = Math.floor(backlog / 10);
@@ -181,13 +179,13 @@
     return { words: queue.slice(0, cap), carry: queue.slice(cap) };
   }
   /* Due review queue: wrong + weak first, then oldest ledger; capped, rest deferred. */
-  function buildReviewQueue(items, tier) {
+  function buildReviewQueue(items) {
     var sorted = items.slice().sort(function (a, b) {
       var rank = { wrong: 0, weak: 1, ledger: 2 };
       if (rank[a.kind] !== rank[b.kind]) return rank[a.kind] - rank[b.kind];
       return String(a.nextDate).localeCompare(String(b.nextDate));
     });
-    var cap = capForTier(tier);
+    var cap = REVIEW_CAP;
     return { queue: sorted.slice(0, cap), deferred: sorted.slice(cap) };
   }
   function compareVersion(a, b) {
@@ -258,10 +256,10 @@
     if (cause.length < 6 || /^(.)\1+$/.test(cause)) return "第 3 项：至少写 6 个字，说说为什么错，比如「重音记错了」。";
     return null;
   }
-  var api = { INTERVALS: INTERVALS, REVIEW_CAPS: REVIEW_CAPS, QUIZ_COUNTS: QUIZ_COUNTS,
+  var api = { INTERVALS: INTERVALS, REVIEW_CAP: REVIEW_CAP, QUIZ_COUNT: QUIZ_COUNT,
     todayStr: todayStr, addDays: addDays, reschedule: reschedule, normalize: normalize,
     gradeAnswer: gradeAnswer, skeletonOk: skeletonOk, capForTier: capForTier,
-    quizCountForTier: quizCountForTier, estimateRange: estimateRange,
+    quizCountForTier: quizCountForTier,
     vocabCountFor: vocabCountFor, reviewAnswerFor: reviewAnswerFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,
     compareVersion: compareVersion, isNewer: isNewer, shuffle: shuffle,
     PHONEME_PER_DAY: PHONEME_PER_DAY, phonemeQueue: phonemeQueue,

@@ -311,7 +311,9 @@
   function sanitizeState(state, defaults) {
     if (!isPlainObject(state)) return null;
     var out = JSON.parse(JSON.stringify(defaults || {}));
-    if (["30", "60", "120"].indexOf(String(state.tier)) >= 0) out.tier = String(state.tier);
+    /* Pace choice removed (1.2.23): any old tier migrates to the fixed
+       normal amount; every other field (progress/resume) is untouched. */
+    out.tier = "60";
     if (state.voice === "en-GB" || state.voice === "en-US") out.voice = state.voice;
     /* Symbol-queue offset: keep a real number; absent stays null so the app
        can infer it from old progress instead of resetting to 0 and making
