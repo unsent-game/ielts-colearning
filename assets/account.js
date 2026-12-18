@@ -66,11 +66,16 @@
     }
     function parseAuthHash(hash) {
       var out = {};
+      /* A stray "%" in a mail-client-mangled link must not throw URIError
+         and hide the real (expired-link) message behind English text. */
+      function dec(s) {
+        try { return decodeURIComponent(s); } catch (e) { return s; }
+      }
       String(hash || "").replace(/^#/, "").split("&").forEach(function (kv) {
         if (!kv) return;
         var i = kv.indexOf("=");
-        var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i));
-        var v = i < 0 ? "" : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, " "));
+        var k = dec(i < 0 ? kv : kv.slice(0, i));
+        var v = i < 0 ? "" : dec(kv.slice(i + 1).replace(/\+/g, " "));
         out[k] = v;
       });
       return out;
@@ -88,24 +93,56 @@
           body: opts.body ? JSON.stringify(opts.body) : undefined
         });
       } catch (e) {
-        throw new Error("网络连接失败，检查网络后再试（本机进度不受影响）。");
+        var netErr = new Error("网络连接失败，检查网络后再试（本机进度不受影响）。");
+        netErr.status = 0; /* no answer at all: transient, never a logout */
+        throw netErr;
       }
       var text = await res.text();
       var data = null;
       try { data = text ? JSON.parse(text) : null; } catch (e) { /* non-JSON */ }
-      if (!res.ok) throw new Error(errMsg(data, res.status));
+      if (!res.ok) {
+        var err = new Error(errMsg(data, res.status));
+        err.status = res.status;
+        err.code = String((data && (data.error_code || data.code)) || "");
+        throw err;
+      }
       return data;
     }
+    /* One in-flight refresh shared by every caller. Refresh tokens rotate:
+       parallel refreshes with the same token used to invalidate each
+       other and wipe the session, logging the user out. A transient
+       failure (offline, 429, 5xx) must also keep the stored session so
+       the next try can succeed — only a definitive rejection of the
+       refresh token itself (400/401/403) clears it. */
+    var refreshPromise = null;
     async function freshSession() {
       var s = session();
       if (!s) return null;
       if (s.expires_at && s.expires_at - Math.floor(Date.now() / 1000) > 60) return s;
       if (!s.refresh_token) { setSession(null); return null; }
-      try {
-        var data = await call("/auth/v1/token?grant_type=refresh_token", {
-          method: "POST", body: { refresh_token: s.refresh_token } });
-        return setSession(data);
-      } catch (e) { setSession(null); return null; }
+      if (refreshPromise) return refreshPromise;
+      var usedToken = s.refresh_token, oldUser = s.user;
+      refreshPromise = (async function () {
+        try {
+          var data = await call("/auth/v1/token?grant_type=refresh_token", {
+            method: "POST", body: { refresh_token: usedToken } });
+          /* Logged out / switched account while refreshing: the newer
+             stored session wins, never resurrect or overwrite it. */
+          var now = session();
+          if (!now || now.refresh_token !== usedToken) return now;
+          if (data && !data.user && oldUser) data.user = oldUser;
+          return setSession(data);
+        } catch (e) {
+          if (e && (e.status === 400 || e.status === 401 || e.status === 403)) {
+            var cur = session();
+            if (cur && cur.refresh_token === usedToken) setSession(null);
+            return null;
+          }
+          throw e; /* transient: keep session, caller shows retry message */
+        }
+      })();
+      try { return await refreshPromise; }
+      finally { refreshPromise = null; }
     }
     async function authed(path, opts) {
       var s = await freshSession();
@@ -131,7 +168,13 @@
         if (!h.access_token) return null;
         var user = null;
         try { user = await call("/auth/v1/user", { token: h.access_token }); }
-        catch (e) { /* fall through to JWT claims below */ }
+        catch (e) {
+          /* Server definitively rejected this link's token: storing it
+             would fake a login whose every sync/password change fails. */
+          if (e && (e.status === 401 || e.status === 403))
+            throw new Error("邮件链接已过期或已用过，请重新注册确认或重新发送重置邮件。");
+          /* transient failure: fall through to JWT claims below */
+        }
         if (!user) {
           /* If the user lookup fails (offline blip), the JWT itself carries
              sub/email — without it the UI looked logged-out and a password
