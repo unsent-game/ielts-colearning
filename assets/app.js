@@ -1249,11 +1249,30 @@ function renderQuiz() {
         答案：${esc(q.answer)}<br><span class="muted">${esc(q.explanation)}</span></div>`).join("") : ""}`, true);
   }
   if (!s.ids) { s.ids = quizSelection(set).map(q => q.id); s.idx = 0; s.score = 0; s.skipped = 0; s.feedback = null; save(); }
-  /* Content update may have removed a question the breakpoint points at. */
-  const liveIds = s.ids.filter(id => set.questions.some(q => q.id === id));
-  if (liveIds.length !== s.ids.length) { s.ids = liveIds; s.idx = Math.min(s.idx || 0, s.ids.length); save(); }
+  /* Content update may have removed questions the breakpoint points at.
+     idx is positional, so merely filtering ids and clamping idx skips
+     unanswered questions (answered ones before idx vanished) or re-asks
+     answered ones, feedback for a removed question renders with the
+     NEXT question's answer, and score can end up above the total
+     (5/4). Recompute idx from which answered ids survive; a removed
+     current question drops its feedback (already graded) and moves on. */
+  const liveIds = [...new Set(s.ids)]
+    .filter(id => set.questions.some(q => q.id === id));
+  if (liveIds.length !== s.ids.length) {
+    const answered = s.ids.slice(0, (s.idx || 0) + (s.feedback ? 1 : 0));
+    const survivingAnswered = [...new Set(answered)]
+      .filter(id => liveIds.includes(id)).length;
+    const currentGone = s.feedback && !liveIds.includes(s.ids[s.idx || 0]);
+    if (currentGone) s.feedback = null;
+    s.ids = liveIds;
+    s.idx = s.feedback ? Math.max(0, survivingAnswered - 1) : survivingAnswered;
+    s.skipped = Math.min(s.skipped || 0, s.ids.length);
+    save();
+  }
   if (s.idx >= s.ids.length) {
-    const skipped = s.skipped || 0, attempted = s.ids.length - skipped;
+    const skipped = Math.min(s.skipped || 0, s.ids.length),
+      attempted = s.ids.length - skipped;
+    s.score = Math.min(s.score || 0, attempted);
     if (attempted > 0) {
       S.quizDone[lesson.day] = { score: s.score, total: attempted, date: L.todayStr() };
       if (skipped) S.quizDone[lesson.day].note =
