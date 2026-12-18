@@ -1,6 +1,6 @@
 {
- "appVersion": "1.1.6",
- "contentVersion": "2026.12.18-8",
+ "appVersion": "1.1.7",
+ "contentVersion": "2026.12.18-9",
  "updatedAt": "2026-12-18",
- "notes": "修复复习答错后显示下一题答案的问题，课程标题改成人话。"
+ "notes": "步数提示说清楚：后面还有几步。"
 }
