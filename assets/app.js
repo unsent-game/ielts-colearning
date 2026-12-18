@@ -1480,7 +1480,10 @@ function bedtimeList() {
           items.push({ text: w.term + ". " + w.example, label: w.term });
     if (done.includes("listening"))
       for (const ln of lesson.listening.lines)
-        if (![...masked].some(t => L.containsTerm(ln.en, t)))
+        /* Listening lines get the same unlearned check as vocab: Day2's
+           "Look at page ten." used to play at bedtime while ten..twenty
+           were still queued untaught in the carry queue. */
+        if (![...masked, ...unlearned].some(t => L.containsTerm(ln.en, t)))
           items.push({ text: ln.en, label: ln.en });
   }
   /* No ledger fallback: bedtime plays only words from steps actually
