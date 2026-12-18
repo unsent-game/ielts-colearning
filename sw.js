@@ -1,7 +1,7 @@
 /* Service worker: versioned shell cache + network-first content (cloud updates).
    Bump CACHE_VERSION whenever the app shell changes; content updates only need
    content/version.json + the changed content JSON on the host. */
-const CACHE_VERSION = "shuo-yingyu-v1.1.1";
+const CACHE_VERSION = "shuo-yingyu-v1.1.2";
 const SHELL = [
   ".", "index.html", "manifest.json",
   "assets/app.css", "assets/logic.js", "assets/sync.js", "assets/config.js",
@@ -36,11 +36,14 @@ self.addEventListener("fetch", event => {
     event.respondWith(
       fetch(event.request)
         .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE_VERSION).then(cache => cache.put(event.request, copy));
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_VERSION).then(cache => cache.put(event.request, copy));
+          }
           return res;
         })
-        .catch(() => caches.match(event.request))
+        .catch(async () => (await caches.match(event.request)) ||
+          new Response("{}", { headers: { "Content-Type": "application/json" } }))
     );
     return;
   }
@@ -52,8 +55,10 @@ self.addEventListener("fetch", event => {
   /* Shell assets: cache-first. */
   event.respondWith(
     caches.match(event.request).then(hit => hit || fetch(event.request).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE_VERSION).then(cache => cache.put(event.request, copy));
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE_VERSION).then(cache => cache.put(event.request, copy));
+      }
       return res;
     }))
   );
