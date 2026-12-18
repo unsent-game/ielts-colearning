@@ -253,6 +253,52 @@
       return hit ? "🔒 今天到期抽测，测完再看这一行。" : line;
     }).join("\n");
   }
+
+  /* Closed-book mask terms for everything due today. Masking used to
+     collect only vocab/weak words, so a due grammar pattern
+     ("My name is ...", "I am ... / You are ..."), a due pronunciation
+     example (see/sheep) or a due wrong answer ("am; is", a dictation
+     sentence, a Chinese meaning) stayed readable in resources, daily
+     notes and bedtime listening before its test. Expand each due item
+     to the phrases/words that would give its answer away. Single
+     letters ("a", "r" spelling answers) are skipped: masking every
+     line containing the word "a" would hide the whole resource. */
+  function maskTermsForDue(items) {
+    var out = [], seen = {};
+    function add(t) {
+      t = String(t == null ? "" : t).trim().toLowerCase();
+      if (t && !seen[t]) { seen[t] = 1; out.push(t); }
+    }
+    function addAnswer(t) {
+      String(t == null ? "" : t).split(/[;；,，/]/).forEach(function (part) {
+        part = part.trim();
+        var toks = termTokens(part);
+        if (toks.length && toks.every(function (w) { return w.length < 2; }))
+          return;
+        add(part);
+      });
+    }
+    (items || []).forEach(function (it) {
+      var d = (it && it.data) || {};
+      if (it.kind === "weak") add(d.term);
+      else if (it.kind === "wrong") {
+        addAnswer(d.answer);
+        (d.accept || []).forEach(addAnswer);
+        if (d.audioText) add(d.audioText);
+      } else if (it.kind === "ledger" && d.kind === "pronunciation") {
+        var a = reviewAnswerFor(d);
+        add(a.answer); (a.accept || []).forEach(add);
+      } else if (it.kind === "ledger" && d.kind === "grammar") {
+        String(d.term || "").split("/").forEach(function (alt) {
+          alt = alt.replace(/\.\.\./g, " ").trim();
+          var m = alt.match(/^([A-Za-z]+)-([A-Za-z]+)\s+(.*)$/);
+          if (m) { add(m[1] + " " + m[3]); add(m[2] + " " + m[3]); }
+          else add(alt);
+        });
+      } else if (it.kind === "ledger") add(d.term);
+    });
+    return out;
+  }
   function validateNote(note) {
     /* Full-width English from a Chinese IME (ｈｅｌｌｏ) is still English. */
     var words = (note.hardWords || []).map(function (w) { return foldWidth(w).trim(); });
@@ -274,7 +320,8 @@
     compareVersion: compareVersion, isNewer: isNewer, shuffle: shuffle,
     PHONEME_PER_DAY: PHONEME_PER_DAY, phonemeQueue: phonemeQueue,
     phonemeBatch: phonemeBatch, inferPhonemeOffset: inferPhonemeOffset,
-    containsTerm: containsTerm, maskContent: maskContent, validateNote: validateNote,
+    containsTerm: containsTerm, maskContent: maskContent, maskTermsForDue: maskTermsForDue,
+    validateNote: validateNote,
     recallDeadlineState: recallDeadlineState };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.IeltsLogic = api;

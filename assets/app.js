@@ -437,14 +437,10 @@ function dueItems() {
   }
   return items;
 }
-function dueTerms() {
-  const terms = [];
-  for (const it of dueItems()) {
-    if (it.kind === "ledger" && it.data.kind === "vocab") terms.push(it.data.term);
-    if (it.kind === "weak") terms.push(it.data.term);
-  }
-  return terms;
-}
+/* Everything that would give away a due answer — grammar patterns,
+   pronunciation examples and wrong answers too, not just vocab words.
+   Used wherever content is shown/heard before today's test. */
+function dueMaskTerms() { return L.maskTermsForDue(dueItems()); }
 /* ---------- 学习 (home tab): one thing only — greeting, today's lesson
    title, one big start button, one small line. Stats/streak/ring live in
    记录; no pace/minutes choice anywhere (fixed normal amount inside). --- */
@@ -1449,7 +1445,7 @@ function renderNotes() {
 
 /* ---------- bedtime ---------- */
 function bedtimeList() {
-  const masked = new Set(dueTerms().map(t => t.toLowerCase()));
+  const masked = new Set(dueMaskTerms());
   const unlearned = unlearnedVocabTerms();
   const items = [];
   for (const lesson of CONTENT.lessons) {
@@ -1472,7 +1468,7 @@ function bedtimeList() {
   }
   /* No ledger fallback: bedtime plays only words from steps actually
      learned — a fresh user must not hear unlearned hello/hi tonight. */
-  return { items, maskedCount: masked.size };
+  return { items, maskedCount: dueItems().length };
 }
 let bedtimeState = { playing: false, idx: 0, minutes: 20, endsAt: 0 };
 function renderBedtime() {
@@ -1480,7 +1476,7 @@ function renderBedtime() {
   $app.innerHTML = soundBanner() + `<div class="card">
     ${backHeader("睡前听力")}
     <p>睡前听学过的、听得懂的，最管用。先在脑子里回想一下今天学的内容，再点播放，音量放低，到时间会自动停。不要整夜戴耳机。</p>
-    ${maskedCount ? `<p class="muted">有 ${maskedCount} 个词今天要先复习测试，测完就会自动加进今晚的清单。</p>` : ""}
+    ${maskedCount ? `<p class="muted">有 ${maskedCount} 项今天要先复习测试，测完就会自动加进今晚的清单。</p>` : ""}
     ${items.length ? `<p>今晚会循环播放 ${items.length} 条你学过的词句。选听多久：</p>
       <div class="choice-row">${[10, 20, 30].map(m =>
         `<button data-act="bedtime-min" data-min="${m}" class="${bedtimeState.minutes === m ? "on" : ""}">${m} 分钟</button>`).join("")}</div>
@@ -1509,7 +1505,7 @@ function bedtimeLoop(items) {
 
 /* ---------- records / resources / backup ---------- */
 function renderRecords() {
-  const due = new Set(dueTerms().map(t => t.toLowerCase()));
+  const due = new Set(dueMaskTerms());
   const today = L.todayStr();
   const ledgerRows = CONTENT.ledger.map(x => {
     const sch = S.reviewSchedule[x.id];
@@ -1594,7 +1590,7 @@ function bindImportInput() {
 function renderResource(id) {
   const r = CONTENT.resources.find(x => x.id === id);
   if (!r) { view = { name: "courses" }; navStack = []; writeHistory(false); renderCourses(); scrollPageTo(0); return; }
-  const masked = L.maskContent(r.content, dueTerms());
+  const masked = L.maskContent(r.content, dueMaskTerms());
   const html = masked.split("\n").map(line => {
     if (line.startsWith("## ")) return `<h3>${esc(line.slice(3))}</h3>`;
     if (line.startsWith("EN: ")) {
