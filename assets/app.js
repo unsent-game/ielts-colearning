@@ -1239,14 +1239,43 @@ function quizAnswer(given) {
 }
 
 /* ---------- step 8: game ---------- */
+/* Words not actually learned yet: the carry queue (planVocab leftovers
+   waiting for a later lesson) plus the tail of an interrupted vocab
+   step. A lesson's vocab list is NOT its learned set — Day3 teaches
+   ten..twenty carried over from Day2 while father..family queue
+   onward — so game/bedtime must not use lesson.vocab wholesale:
+   untaught carry words got tested (and marked weak) / played at
+   bedtime, and the just-learned carry words were missing. */
+function unlearnedVocabTerms() {
+  const out = new Set(S.carryVocab || []);
+  for (const r of [S.resume, S.resume && S.resume.returnResume]) {
+    if (!r || !r.sub || !Array.isArray(r.sub.words)) continue;
+    const step = r.step || (STEPS[r.stepIdx] && STEPS[r.stepIdx][0]);
+    if (step !== "vocab") continue;
+    for (const t of r.sub.words.slice(Math.max(0, r.sub.idx || 0))) out.add(t);
+  }
+  return out;
+}
 function gamePool() {
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
+  const unlearned = unlearnedVocabTerms();
   const pool = new Map();
-  for (const w of lesson.vocab) pool.set(w.term, w);
-  for (const x of CONTENT.ledger) if (x.kind === "vocab")
+  for (const l of CONTENT.lessons) {
+    if (l.day > lesson.day) continue;
+    const done = lessonProgress(l.day).doneSteps;
+    if (!done.includes("vocab") && done.length < STEPS.length) continue;
+    for (const w of l.vocab) if (!unlearned.has(w.term)) pool.set(w.term, w);
+  }
+  for (const x of CONTENT.ledger) if (x.kind === "vocab" && !unlearned.has(x.term))
     pool.set(x.term, { term: x.term, phonetic: x.phonetic, meaning: x.meaning });
   for (const t in S.weak) { const w = S.weak[t];
-    pool.set(t, { term: t, phonetic: w.phonetic, meaning: w.meaning }); }
+    if (!unlearned.has(t))
+      pool.set(t, { term: t, phonetic: w.phonetic, meaning: w.meaning }); }
+  /* Never an empty pool (imported state jumped straight to the game):
+     fall back to this lesson's words, learned ones first. */
+  if (!pool.size)
+    for (const w of lesson.vocab) if (!unlearned.has(w.term)) pool.set(w.term, w);
+  if (!pool.size) for (const w of lesson.vocab) pool.set(w.term, w);
   return [...pool.values()];
 }
 function renderGame() {
@@ -1377,15 +1406,20 @@ function renderNotes() {
 /* ---------- bedtime ---------- */
 function bedtimeList() {
   const masked = new Set(dueTerms().map(t => t.toLowerCase()));
+  const unlearned = unlearnedVocabTerms();
   const items = [];
   for (const lesson of CONTENT.lessons) {
     const done = lessonProgress(lesson.day).doneSteps;
     if (done.includes("vocab") || done.length >= STEPS.length)
       for (const w of lesson.vocab)
-        /* The example can contain another due term ("hello. Hello! Good
-           morning." would speak the answer before its test), so the whole
-           spoken text must be due-free, matched as whole words/phrases. */
-        if (![...masked].some(t => L.containsTerm(w.term + ". " + w.example, t)))
+        /* Carry-queue words are not learned yet even though their
+           lesson's vocab step is done (Day2 done, ten..twenty still
+           queued), and the example can contain another due/unlearned
+           term ("hello. Hello! Good morning." would speak the answer
+           before its test), so the whole spoken text must be free of
+           both, matched as whole words/phrases. */
+        if (!unlearned.has(w.term) &&
+            ![...masked, ...unlearned].some(t => L.containsTerm(w.term + ". " + w.example, t)))
           items.push({ text: w.term + ". " + w.example, label: w.term });
     if (done.includes("listening"))
       for (const ln of lesson.listening.lines)
