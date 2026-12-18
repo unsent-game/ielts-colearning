@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.38");
-assert.ok(sw.includes("shuo-yingyu-v1.2.38"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.39");
+assert.ok(sw.includes("shuo-yingyu-v1.2.39"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-48");
-  assert.ok(index.includes("?v=1.2.38") && sw.includes("?v=1.2.38"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-49");
+  assert.ok(index.includes("?v=1.2.39") && sw.includes("?v=1.2.39"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1854,3 +1854,24 @@ console.log("recording-mic-orphan 1.2.37 regressions ok");
     "records rows come from the learned filter");
 }
 console.log("records-learned-ledger 1.2.38 regressions ok");
+
+/* import-confirm 1.2.39: a valid-but-old (or empty) backup replaced
+   current local progress instantly with no confirmation — as a guest
+   that loss was irreversible. Restoring over real, different progress
+   must ask first (showing the backup date); a fresh phone or an
+   identical backup restores without friction. A huge wrong file was
+   also read whole into memory. Functional coverage in dom-boot. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("function importNeedsConfirm(current, restored)"),
+    "import confirm guard exists");
+  assert.ok(app.includes("Sync.hasProgress(current) && !Sync.sameState(current, restored)"),
+    "confirm only when real progress would change");
+  assert.ok(app.includes("已取消恢复，你现在的进度没有动。"),
+    "cancelling import keeps progress and says so");
+  assert.ok(app.includes("file.size > 20 * 1024 * 1024"),
+    "oversized wrong file refused before reading");
+  assert.ok(app.includes("new FileReader()"),
+    "import falls back when file.text is unavailable");
+}
+console.log("import-confirm 1.2.39 regressions ok");

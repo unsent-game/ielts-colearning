@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.38"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.39"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -470,5 +470,22 @@ run("act('phoneme-next', { dataset: {} })");
 assert.equal(run("recorder.stopped"), true,
   "mic stopped when moving to the next symbol");
 run("recorder = null;");
+
+
+// Import-confirm (1.2.39): restoring over real different progress asks
+// first; fresh/identical does not; backup date shows in Beijing time.
+assert.equal(run("importNeedsConfirm({ started: true, activityDates: ['2026-12-18'] }," +
+  " { started: false, activityDates: [] })"), true,
+  "old/empty backup over real progress needs confirm");
+assert.equal(run("importNeedsConfirm({ started: false, activityDates: [] }," +
+  " { started: true, activityDates: ['2026-12-18'] })"), false,
+  "fresh phone restores without friction");
+assert.equal(run("(() => { const s = { started: true, activityDates: ['2026-12-18'] };" +
+  " return importNeedsConfirm(s, JSON.parse(JSON.stringify(s))); })()"), false,
+  "identical backup needs no confirm");
+assert.equal(run("backupDateLabel({ exportedAt: '2026-12-18T16:30:00.000Z' })"),
+  "2026-12-19 00:30", "backup date label in Asia/Shanghai");
+assert.equal(run("backupDateLabel({ exportedAt: 'junk' })"), "",
+  "invalid backup date label empty");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
