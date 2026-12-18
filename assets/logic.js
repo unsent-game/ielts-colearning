@@ -37,9 +37,22 @@
     if (s >= INTERVALS.length) return { stage: s, nextDate: null, retired: true };
     return { stage: s, nextDate: addDays(today, INTERVALS[s]), retired: false };
   }
+  /* Chinese IMEs produce full-width letters/punctuation (ｈｅｌｌｏ, don＇t),
+     smart quotes and zero-width marks; a correctly typed answer used to be
+     graded wrong for those alone. NFKC folds full-width to half-width
+     (phonetic symbols like /iː/ and /ə/ are untouched), quotes/hyphens are
+     typographic variants of space, but the apostrophe in don't stays
+     significant. Guarded for very old Safari without String.normalize. */
+  function foldWidth(s) {
+    s = String(s == null ? "" : s);
+    try { if (s.normalize) s = s.normalize("NFKC"); } catch (e) { /* keep raw */ }
+    return s.replace(/[\u200b-\u200d\ufeff]/g, "");
+  }
   function normalize(s) {
-    return String(s == null ? "" : s).toLowerCase()
-      .replace(/[’‘]/g, "'").replace(/[.,!?;:，。！？；：]/g, " ")
+    return foldWidth(s).toLowerCase()
+      .replace(/[’‘]/g, "'")
+      .replace(/[.,!?;:，。！？；：、"“”«»「」『』]/g, " ")
+      .replace(/[-‐‑‒–—―]/g, " ")
       .replace(/\s+/g, " ").trim();
   }
   function gradeAnswer(question, input) {
@@ -87,13 +100,13 @@
   function estimateRange(focused) {
     return { focused: focused, low: Math.round(focused * 1.3), high: Math.round(focused * 1.5) };
   }
-  /* Backlog shrinks new words: each 10 overdue items cuts ~1/3, floor 4. */
+  /* Backlog shrinks new words: each 10 overdue items cuts ~1/3, floor 3 (space Day3 backlog preview). */
   function vocabCountFor(lesson, tier, backlog) {
     var base = (lesson.vocabTierCounts && lesson.vocabTierCounts[String(tier)]) || 11;
     base = Math.min(base, lesson.vocab.length);
     if (!backlog || backlog <= 0) return base;
     var cut = Math.floor(backlog / 10);
-    return Math.max(Math.min(4, base), base - cut * Math.ceil(base / 3));
+    return Math.max(Math.min(3, base), base - cut * Math.ceil(base / 3));
   }
   /* Plan one lesson's words: carried-over words first, then this lesson's,
      capped at count; everything past the cap stays queued for next time.
@@ -148,7 +161,7 @@
      count. Token-sequence match handles both, and avoids regex lookbehind
      (unsupported on older iOS Safari). */
   function termTokens(s) {
-    return String(s == null ? "" : s).toLowerCase().replace(/[’‘]/g, "'")
+    return foldWidth(s).toLowerCase().replace(/[’‘]/g, "'")
       .match(/[a-z]+(?:'[a-z]+)?/g) || [];
   }
   function containsTerm(text, term) {
@@ -174,12 +187,13 @@
     }).join("\n");
   }
   function validateNote(note) {
-    var words = (note.hardWords || []).map(function (w) { return String(w || "").trim(); });
+    /* Full-width English from a Chinese IME (ｈｅｌｌｏ) is still English. */
+    var words = (note.hardWords || []).map(function (w) { return foldWidth(w).trim(); });
     if (words.length !== 3 || words.some(function (w) { return !/^[A-Za-z][A-Za-z' -]{1,}$/.test(w); }))
       return "第 1 项：填 3 个英文词，每个词至少 2 个字母。";
     if (new Set(words.map(function (w) { return w.toLowerCase(); })).size !== 3)
       return "第 1 项：3 个词不能填一样的。";
-    if ((String(note.pattern || "").match(/[A-Za-z]+/g) || []).length < 3)
+    if ((foldWidth(note.pattern || "").match(/[A-Za-z]+/g) || []).length < 3)
       return "第 2 项：写一整句英文，至少 3 个单词，比如 My name is Tom。";
     var cause = String(note.cause || "").trim();
     if (cause.length < 6 || /^(.)\1+$/.test(cause)) return "第 3 项：至少写 6 个字，说说为什么错，比如「重音记错了」。";
