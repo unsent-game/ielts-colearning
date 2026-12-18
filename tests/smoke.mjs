@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.36");
-assert.ok(sw.includes("shuo-yingyu-v1.2.36"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.37");
+assert.ok(sw.includes("shuo-yingyu-v1.2.37"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-46");
-  assert.ok(index.includes("?v=1.2.36") && sw.includes("?v=1.2.36"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-47");
+  assert.ok(index.includes("?v=1.2.37") && sw.includes("?v=1.2.37"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1814,3 +1814,24 @@ console.log("account-switch-sync-hold 1.2.35 regressions ok");
     "bedtime listening lines exclude unlearned carry words");
 }
 console.log("bedtime-listening-unlearned 1.2.36 regressions ok");
+
+/* recording-mic-orphan 1.2.37: advancing past the card that owns the
+   record button (vocab phase 2 -> 3 has no record UI at all) left the
+   mic running with nowhere to stop it; backgrounding the app did too,
+   and a forgotten recording had no duration cap. A stale onstop could
+   also clobber a newer recording's button/clip. Functional coverage in
+   dom-boot; here pin the guards. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes('["phoneme-next", "vocab-next", "vocab-word-done"].includes(name)') &&
+    app.includes("stopRecording();"),
+    "advancing past the record card stops the mic");
+  assert.ok(app.includes("if (document.hidden) { clearTimeout(gameTimer); stopRecording();"),
+    "backgrounding stops the mic");
+  assert.ok(app.includes("REC_MAX_MS = 60000") &&
+    app.includes("recTimer = setTimeout"),
+    "recording auto-stops at one minute");
+  assert.ok(app.includes("if (recorder !== rec) return;"),
+    "stale onstop cannot clobber a newer recording");
+}
+console.log("recording-mic-orphan 1.2.37 regressions ok");

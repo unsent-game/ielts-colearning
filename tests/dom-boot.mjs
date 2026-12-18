@@ -148,7 +148,7 @@ assert.ok((html().match(/<details class="fold">/g) || []).length >= 4,
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.36"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.37"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -430,5 +430,27 @@ assert.ok(bedTexts.some(t => t.includes("close your books")),
   "bedtime listening keeps line with only learned words");
 assert.ok(!run("bedtimeList().items.map(i => i.label)").includes("ten"),
   "bedtime vocab still excludes untaught ten");
+
+// Recording mic orphan (1.2.37): vocab phase 2 owns the record button;
+// advancing to phase 3+ (no record UI) must stop the mic, same for the
+// next symbol card.
+run("view = { name: 'flow', day: 1, stepIdx: 2 };" +
+    "S.resume = { day: 1, stepIdx: 2, sub: { words: ['hello'], idx: 0, phase: 2," +
+    " shadowSlow: 3, shadowNormal: 1 } }; render();");
+run("recorder = { state: 'recording', stopped: false," +
+    " stop() { this.state = 'inactive'; this.stopped = true; } };");
+run("act('vocab-next', { dataset: {} })");
+assert.equal(run("S.resume.sub.phase"), 3, "vocab advances past shadow phase");
+assert.equal(run("recorder.stopped"), true,
+  "mic stopped when leaving the record card");
+run("S.phonemeOffset = 0; view = { name: 'flow', day: 1, stepIdx: 1 };" +
+    "S.resume = { day: 1, stepIdx: 1, sub: { idx: 0, shadow: 2, percept: { 0: true } } };" +
+    "render();");
+run("recorder = { state: 'recording', stopped: false," +
+    " stop() { this.state = 'inactive'; this.stopped = true; } };");
+run("act('phoneme-next', { dataset: {} })");
+assert.equal(run("recorder.stopped"), true,
+  "mic stopped when moving to the next symbol");
+run("recorder = null;");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
