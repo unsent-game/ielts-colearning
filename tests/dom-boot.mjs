@@ -146,9 +146,27 @@ assert.ok(html().indexOf("错题本") < html().indexOf("我的成绩") &&
 assert.ok((html().match(/<details class="fold">/g) || []).length >= 4,
   "records extras folded");
 
+// records-learned-ledger 1.2.38: a fresh user has learned nothing, so
+// records must say 0 条 with no ledger rows (not 学过的内容（27 条）
+// listing untaught words); finishing Day1 vocab+pattern and 3 symbols
+// (hello still carry-queued) shows exactly those 11+3+3 ledger items.
+assert.ok(html().includes("学过的内容（0 条）"), "fresh records learned = 0");
+assert.ok(html().includes("还没学过的内容"), "fresh records empty state");
+assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed");
+{
+  const n = run("(() => { S.lessonsProgress[1] = { doneSteps: ['vocab', 'pattern'] };" +
+    " S.carryVocab = ['hello']; S.phonemeOffset = 3;" +
+    " const items = learnedLedgerItems(); render(); return items.length; })()");
+  assert.equal(n, 17, "learned ledger = 11 vocab + 3 grammar + 3 symbols");
+  assert.ok(html().includes("学过的内容（17 条）"), "records header matches rows");
+  assert.ok(!html().includes("<td>hello</td>"), "carry-queued word still not listed");
+  run("S.lessonsProgress = {}; S.carryVocab = []; S.phonemeOffset = null; render()");
+  assert.ok(html().includes("学过的内容（0 条）"), "learned ledger resets with progress");
+}
+
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.37"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.38"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
