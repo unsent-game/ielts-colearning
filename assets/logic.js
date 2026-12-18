@@ -1,0 +1,122 @@
+/* Pure learning logic shared by the app and node tests. No DOM here. */
+(function (root) {
+  "use strict";
+  var INTERVALS = [1, 3, 7, 14, 30];
+  var REVIEW_CAPS = { "30": 8, "60": 15, "120": 25 };
+  var QUIZ_COUNTS = { "30": 5, "60": 10, "120": 20 };
+
+  function todayStr(d) {
+    d = d || new Date();
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function addDays(dateStr, days) {
+    var d = new Date(dateStr + "T12:00:00");
+    d.setDate(d.getDate() + days);
+    return todayStr(d);
+  }
+  /* stage = index into INTERVALS for the NEXT gap. Correct -> advance, wrong -> tomorrow. */
+  function reschedule(stage, correct, today) {
+    today = today || todayStr();
+    if (!correct) return { stage: 0, nextDate: addDays(today, 1), retired: false };
+    var s = Math.min(stage + 1, INTERVALS.length);
+    if (s >= INTERVALS.length) return { stage: s, nextDate: null, retired: true };
+    return { stage: s, nextDate: addDays(today, INTERVALS[s]), retired: false };
+  }
+  function normalize(s) {
+    return String(s == null ? "" : s).toLowerCase()
+      .replace(/[’‘]/g, "'").replace(/[.,!?;:，。！？；：]/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  function gradeAnswer(question, input) {
+    var got = normalize(input);
+    if (!got) return false;
+    var accepted = [question.answer].concat(question.accept || []);
+    return accepted.some(function (a) { return normalize(a) === got; });
+  }
+  function skeletonOk(sentence, skeleton) {
+    var words = normalize(sentence).split(" ");
+    var i = 0;
+    for (var k = 0; k < words.length && i < skeleton.length; k++) {
+      if (words[k] === skeleton[i]) i++;
+    }
+    return i === skeleton.length;
+  }
+  function capForTier(tier) { return REVIEW_CAPS[String(tier)] || 15; }
+  function quizCountForTier(tier) { return QUIZ_COUNTS[String(tier)] || 10; }
+  /* Focused minutes + 30-50% lazy/distracted buffer. */
+  function estimateRange(focused) {
+    return { focused: focused, low: Math.round(focused * 1.3), high: Math.round(focused * 1.5) };
+  }
+  /* Backlog shrinks new words: each 10 overdue items cuts ~1/3, floor 4. */
+  function vocabCountFor(lesson, tier, backlog) {
+    var base = (lesson.vocabTierCounts && lesson.vocabTierCounts[String(tier)]) || 11;
+    base = Math.min(base, lesson.vocab.length);
+    if (!backlog || backlog <= 0) return base;
+    var cut = Math.floor(backlog / 10);
+    return Math.max(4, base - cut * Math.ceil(base / 3));
+  }
+  /* Due review queue: wrong + weak first, then oldest ledger; capped, rest deferred. */
+  function buildReviewQueue(items, tier) {
+    var sorted = items.slice().sort(function (a, b) {
+      var rank = { wrong: 0, weak: 1, ledger: 2 };
+      if (rank[a.kind] !== rank[b.kind]) return rank[a.kind] - rank[b.kind];
+      return String(a.nextDate).localeCompare(String(b.nextDate));
+    });
+    var cap = capForTier(tier);
+    return { queue: sorted.slice(0, cap), deferred: sorted.slice(cap) };
+  }
+  function compareVersion(a, b) {
+    var pa = String(a).split(/[-.]/), pb = String(b).split(/[-.]/);
+    for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+      var x = pa[i] || "0", y = pb[i] || "0";
+      var nx = /^\d+$/.test(x) ? +x : x, ny = /^\d+$/.test(y) ? +y : y;
+      if (nx < ny) return -1;
+      if (nx > ny) return 1;
+    }
+    return 0;
+  }
+  function isNewer(remote, local) {
+    if (!remote) return false;
+    if (!local) return true;
+    return compareVersion(remote.contentVersion, local.contentVersion) > 0 ||
+           compareVersion(remote.appVersion, local.appVersion) > 0;
+  }
+  function shuffle(arr, rnd) {
+    var a = arr.slice(); rnd = rnd || Math.random;
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  /* Closed-book masking: hide lines that contain a due term. */
+  function maskContent(content, dueTerms) {
+    if (!dueTerms || !dueTerms.length) return content;
+    return content.split("\n").map(function (line) {
+      var low = line.toLowerCase();
+      var hit = dueTerms.some(function (t) { return t && low.indexOf(String(t).toLowerCase()) >= 0; });
+      return hit ? "🔒 今天到期抽测，测完再看这一行。" : line;
+    }).join("\n");
+  }
+  function validateNote(note) {
+    var words = (note.hardWords || []).map(function (w) { return String(w || "").trim(); });
+    if (words.length !== 3 || words.some(function (w) { return !/^[A-Za-z][A-Za-z' -]{1,}$/.test(w); }))
+      return "最难的 3 个词要填 3 个不同的英文词。";
+    if (new Set(words.map(function (w) { return w.toLowerCase(); })).size !== 3)
+      return "3 个词不能重复。";
+    if ((String(note.pattern || "").match(/[A-Za-z]+/g) || []).length < 3)
+      return "句型要写含至少 3 个英文单词的完整句型。";
+    var cause = String(note.cause || "").trim();
+    if (cause.length < 6 || /^(.)\1+$/.test(cause)) return "错题原因至少写 6 个字，说清为什么错。";
+    return null;
+  }
+  var api = { INTERVALS: INTERVALS, REVIEW_CAPS: REVIEW_CAPS, QUIZ_COUNTS: QUIZ_COUNTS,
+    todayStr: todayStr, addDays: addDays, reschedule: reschedule, normalize: normalize,
+    gradeAnswer: gradeAnswer, skeletonOk: skeletonOk, capForTier: capForTier,
+    quizCountForTier: quizCountForTier, estimateRange: estimateRange,
+    vocabCountFor: vocabCountFor, buildReviewQueue: buildReviewQueue,
+    compareVersion: compareVersion, isNewer: isNewer, shuffle: shuffle,
+    maskContent: maskContent, validateNote: validateNote };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.IeltsLogic = api;
+})(typeof window !== "undefined" ? window : globalThis);
