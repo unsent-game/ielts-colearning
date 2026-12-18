@@ -1631,6 +1631,7 @@ async function pushAll() {
   /* Edits made while the upload was in flight are not in the snapshot just
      sent: keep them pending (and queue a follow-up) instead of marking
      everything synced and stranding them on this device. */
+  delete meta.cloudDeleted; /* an explicit upload re-enables cloud sync */
   meta.pending = !!(S._meta && S._meta.updatedAt !== stampAtStart);
   if (meta.pending) syncQueued = true;
   meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
@@ -1671,6 +1672,7 @@ async function pullAll() {
   meta.lastSyncAt = new Date().toISOString();
   meta.lastSyncedCloudUpdatedAt = row ? row.updated_at : meta.lastSyncedCloudUpdatedAt;
   meta.pending = false;
+  delete meta.localDeleted; delete meta.cloudDeleted;
   meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
   setSyncMeta(meta);
   syncConflict = null;
@@ -1702,6 +1704,8 @@ async function syncNow(mode) {
         localHasProgress: Sync.hasProgress(S),
         cloudHasState: !!(row && row.state && Sync.hasProgress(row.state)),
         localPending: !!meta.pending,
+        cloudDeleted: !!meta.cloudDeleted,
+        localDeleted: !!meta.localDeleted,
         /* Compare after sanitizing the cloud copy the same way a download
            would, so identical progress is not mistaken for a conflict. */
         sameState: !!(row && row.state &&
@@ -1715,10 +1719,18 @@ async function syncNow(mode) {
       } else {
         const m2 = syncMeta(); m2.pending = false;
         m2.lastSyncAt = new Date().toISOString();
-        if (row) m2.lastSyncedCloudUpdatedAt = row.updated_at;
+        /* No baseline while a deletion hold is on: recording the cloud
+           timestamp would let later fresh local progress silently upload
+           over the cloud copy instead of asking the user to choose. */
+        if (row && decision.reason === "in-sync")
+          m2.lastSyncedCloudUpdatedAt = row.updated_at;
         if (uid) m2.userId = uid;
         setSyncMeta(m2);
-        syncStatus = "已是最新，无需同步。";
+        syncStatus = decision.reason === "cloud-deleted"
+          ? "云端数据已按你的要求删除，不会自动重新上传。想恢复云端同步，点「上传本机进度」。"
+          : decision.reason === "local-deleted"
+          ? "本机数据已删除，不会自动从云端拉回来。想恢复，点「从云端恢复」。"
+          : "已是最新，无需同步。";
       }
     }
     completed = true;
@@ -1879,16 +1891,33 @@ function act(name, b) {
         (async () => {
           try { await account.deleteCloudState();
             const meta = syncMeta(); delete meta.lastSyncedCloudUpdatedAt;
-            meta.pending = false; setSyncMeta(meta);
-            authMsg = "云端数据已删除。";
+            /* Without this flag the next auto-sync saw an empty cloud +
+               local progress and re-uploaded everything, undoing the
+               deletion. Only explicit 上传本机进度 clears it. */
+            meta.cloudDeleted = true; meta.pending = false;
+            meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
+            setSyncMeta(meta); syncConflict = null;
+            authMsg = "云端数据已删除，不会自动重新上传。这台手机上的记录还在；想恢复云端同步，点账号页的「上传本机进度」。";
           } catch (e) { authMsg = "删除没成功：" + e.message; }
           render();
         })(); break;
     case "delete-local":
-      if (confirm("确定删除这台手机上的全部学习记录吗？账号里云端存的进度不受影响。建议先存一份备份。")) {
-        S = freshState(); lsRemove(LS_SYNC);
-        try { localStorage.removeItem(LS_GUEST); } catch (e) {}
+      if (confirm("确定删除这台手机上的全部学习记录吗？账号里云端存的进度不受影响，也不会自动拉回来。建议先存一份备份。")) {
+        S = freshState();
+        /* localDeleted stops the next auto-sync (boot/online) from
+           downloading the cloud copy straight back onto this phone;
+           only explicit 从云端恢复 clears it. Saved email/guide state
+           are local data too and go with it. */
+        const user = account.currentUser();
+        if (user) setSyncMeta({ localDeleted: true, userId: user.id });
+        else lsRemove(LS_SYNC);
+        [LS_GUEST, "ielts7-auth-email", "ielts7-guide-dismissed",
+         "ielts7-update-dismissed"].forEach(lsRemove);
+        syncConflict = null; syncStatus = "";
         save(false);
+        authMsg = user
+          ? "本机记录已删除，云端进度还在、不会自动拉回来。想恢复去账号页点「从云端恢复」；这台手机不想留登录状态，记得退出登录。"
+          : "本机记录已删除。";
         navigate({ name: shouldWelcome() ? "welcome" : "mine" }, { tab: true });
       } break;
     case "profile-save":
@@ -2119,11 +2148,6 @@ function act(name, b) {
       } else downloadBackup();
     } break;
     case "import-file": document.getElementById("import-input").click(); break;
-    case "reset": if (confirm("确定要清空这台手机上的全部学习进度、从头开始吗？账号里云端存的进度不受影响。建议先存一份备份。")) {
-      S = freshState(); lsRemove(LS_SYNC);
-      try { localStorage.removeItem(LS_GUEST); } catch (e) {}
-      save(false);
-      navigate({ name: shouldWelcome() ? "welcome" : "home" }, { tab: true }); } break;
   }
 }
 const PRESERVE_INPUTS = ["auth-email", "auth-password", "review-input", "pattern-input",

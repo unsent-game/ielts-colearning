@@ -49,6 +49,22 @@
      whichever timestamp happens to be larger. */
   function decideSync(input) {
     input = input || {};
+    var decision = decideSyncInner(input);
+    /* Explicit deletion must stick: after 删除云端数据 the cloud is empty
+       and local progress remains, so plain auto-sync re-uploaded everything
+       on the next save/boot and silently undid the deletion. Likewise
+       删除本机数据 while logged in was undone by the next auto-download.
+       Auto-sync therefore never uploads after a cloud deletion nor
+       downloads after a local deletion; only the explicit 上传/恢复
+       buttons (which bypass decideSync) clear those flags. A genuine
+       both-sides conflict still surfaces for the user to choose. */
+    if (input.cloudDeleted && decision.action === "upload")
+      return { action: "none", reason: "cloud-deleted" };
+    if (input.localDeleted && decision.action === "download")
+      return { action: "none", reason: "local-deleted" };
+    return decision;
+  }
+  function decideSyncInner(input) {
     var local = ts(input.localUpdatedAt), cloud = ts(input.cloudUpdatedAt),
         synced = ts(input.lastSyncedCloudUpdatedAt);
     if (!input.cloudHasState || cloud === null) {
