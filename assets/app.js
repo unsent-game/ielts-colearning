@@ -318,6 +318,16 @@ function renderReview() {
     s.deferred = deferred.length; s.idx = 0; s.again = []; s.feedback = null; save();
   }
   const total = s.queue.length;
+  if (s.feedback && s.feedback.answer) {
+    /* Answered item is already rescheduled (no longer due); show the
+       snapshot feedback for THIS question, never the next item's answer. */
+    return flowShell(`<p class="muted">复习第 ${Math.min(s.idx + 1, total)}/${total} 项</p>
+      <h3>${esc(s.feedback.prompt || "")}</h3>
+      <div class="feedback ${s.feedback.ok ? "good" : "bad"}">${s.feedback.ok
+        ? "✅ 对了，记得很牢！" : "没关系，错一次记得更牢。"}正确答案是 <b>${esc(s.feedback.answer)}</b>，跟着读两遍。
+      ${s.feedback.ok ? "下次复习已经帮你排好了。" : "明天还会再测你一次，这轮最后也会再出现一遍。"}</div>
+      <button class="big-start primary sticky-cta" data-act="review-next">下一项 →</button>`, false);
+  }
   if (s.idx >= total) {
     if (s.again && s.again.length) { s.queue = s.again; s.again = []; s.idx = 0; s.secondRound = true; save(); }
     else return flowShell(`<p>${total ? "复习测完了，做得好 👏" : "今天没有要复习的，直接学新内容。"}</p>
@@ -346,7 +356,7 @@ function renderReview() {
       <div class="row"><button class="primary" data-act="review-submit">写好了，看对不对</button>
       <button data-act="review-giveup">想不起来，看答案</button></div>`;
   }
-  s.current = { kind: it.kind, id: it.id, answer: q.answer, skeleton: !!q.skeleton };
+  s.current = { kind: it.kind, id: it.id, answer: q.answer, prompt: q.prompt, skeleton: !!q.skeleton };
   save();
   flowShell(inner, false);
 }
@@ -362,7 +372,7 @@ function reviewAnswer(given) {
             L.normalize(given) === L.normalize(cur.answer).split("·")[0].trim();
   applyReviewResult(it, ok);
   if (!ok && !s.secondRound) s.again.push({ kind: cur.kind, id: cur.id });
-  s.feedback = { ok }; save(); render();
+  s.feedback = { ok, answer: cur.answer, prompt: cur.prompt }; save(); render();
 }
 
 /* ---------- step 2: phonemes ---------- */
