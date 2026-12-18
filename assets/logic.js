@@ -137,12 +137,35 @@
     }
     return a;
   }
+  /* Whole-word/phrase term match: substring matching made short due words
+     ("hi", "ten", "one") mask unrelated lines ("this", "thirteen",
+     "listen", "money") all over resources/logs and bedtime listening,
+     while a phrase split by punctuation ("Good morning. ...") must still
+     count. Token-sequence match handles both, and avoids regex lookbehind
+     (unsupported on older iOS Safari). */
+  function termTokens(s) {
+    return String(s == null ? "" : s).toLowerCase().replace(/[’‘]/g, "'")
+      .match(/[a-z]+(?:'[a-z]+)?/g) || [];
+  }
+  function containsTerm(text, term) {
+    var want = termTokens(term);
+    if (!want.length)
+      return !!term && String(text == null ? "" : text).toLowerCase()
+        .indexOf(String(term).toLowerCase()) >= 0;
+    var got = termTokens(text);
+    for (var i = 0; i + want.length <= got.length; i++) {
+      var hit = true;
+      for (var j = 0; j < want.length; j++)
+        if (got[i + j] !== want[j]) { hit = false; break; }
+      if (hit) return true;
+    }
+    return false;
+  }
   /* Closed-book masking: hide lines that contain a due term. */
   function maskContent(content, dueTerms) {
     if (!dueTerms || !dueTerms.length) return content;
     return content.split("\n").map(function (line) {
-      var low = line.toLowerCase();
-      var hit = dueTerms.some(function (t) { return t && low.indexOf(String(t).toLowerCase()) >= 0; });
+      var hit = dueTerms.some(function (t) { return t && containsTerm(line, t); });
       return hit ? "🔒 今天到期抽测，测完再看这一行。" : line;
     }).join("\n");
   }
@@ -164,7 +187,7 @@
     quizCountForTier: quizCountForTier, estimateRange: estimateRange,
     vocabCountFor: vocabCountFor, reviewAnswerFor: reviewAnswerFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,
     compareVersion: compareVersion, isNewer: isNewer, shuffle: shuffle,
-    maskContent: maskContent, validateNote: validateNote };
+    containsTerm: containsTerm, maskContent: maskContent, validateNote: validateNote };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.IeltsLogic = api;
 })(typeof window !== "undefined" ? window : globalThis);

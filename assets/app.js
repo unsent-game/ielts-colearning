@@ -1254,11 +1254,15 @@ function bedtimeList() {
   for (const lesson of CONTENT.lessons) {
     const done = lessonProgress(lesson.day).doneSteps;
     if (done.includes("vocab") || done.length >= STEPS.length)
-      for (const w of lesson.vocab) if (!masked.has(w.term.toLowerCase()))
-        items.push({ text: w.term + ". " + w.example, label: w.term });
+      for (const w of lesson.vocab)
+        /* The example can contain another due term ("hello. Hello! Good
+           morning." would speak the answer before its test), so the whole
+           spoken text must be due-free, matched as whole words/phrases. */
+        if (![...masked].some(t => L.containsTerm(w.term + ". " + w.example, t)))
+          items.push({ text: w.term + ". " + w.example, label: w.term });
     if (done.includes("listening"))
       for (const ln of lesson.listening.lines)
-        if (![...masked].some(t => ln.en.toLowerCase().includes(t)))
+        if (![...masked].some(t => L.containsTerm(ln.en, t)))
           items.push({ text: ln.en, label: ln.en });
   }
   /* No ledger fallback: bedtime plays only words from steps actually
