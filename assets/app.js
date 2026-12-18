@@ -459,10 +459,34 @@ function givenMeaning(given) {
     Object.values(S.weak).find(w => L.normalize(w.term) === g);
   return hit ? String(hit.meaning || "").replace(/[（(].*$/, "").trim() : "";
 }
+/* Hand-picked confusable groups (near form / near meaning in our ledger
+   and upcoming lessons). Only these earn the "这两个容易混" title; any
+   other wrong word is just shown as the correct answer. */
+const CONFUSABLE_GROUPS = [
+  ["good morning", "good afternoon", "good evening", "good night"],
+  ["hello", "hi", "goodbye"],
+  ["a", "an", "the"],
+  ["see", "sea"], ["sheep", "ship"], ["sit", "seat"], ["bed", "bad"],
+  ["full", "fool"], ["cat", "cut"], ["book", "look"],
+  ["two", "to", "too"], ["one", "won"], ["eight", "ate"], ["four", "for"],
+  ["thirteen", "thirty"], ["fourteen", "forty"], ["fifteen", "fifty"],
+  ["sixteen", "sixty"], ["seventeen", "seventy"], ["eighteen", "eighty"],
+  ["nineteen", "ninety"], ["six", "sixteen"], ["seven", "seventeen"],
+  ["please", "sorry", "excuse me"], ["thank you", "thanks"],
+  ["i am", "you are", "he is", "she is"]];
+function confusablePair(given, answer) {
+  const norm = v => L.normalize(String(v || "").split(/[·/]/)[0]).replace(/\.+$/g, "").trim();
+  const g = norm(given), a = norm(answer);
+  if (!g || !a || g === a) return false;
+  return CONFUSABLE_GROUPS.some(group => group.includes(g) && group.includes(a));
+}
 function feedbackTitle(fb) {
   if (fb.ok) return "答对了！";
   if (!fb.given) return "差一点点";
-  return editDistance(fb.given, fb.answer) <= 2 ? "差一点点" : "这两个容易混";
+  /* Exact other word from a confusable group beats spelling distance:
+     sea/see and a/an are mix-ups, not typos. */
+  if (confusablePair(fb.given, fb.answer)) return "这两个容易混";
+  return editDistance(fb.given, fb.answer) <= 2 ? "差一点点" : "正确答案是";
 }
 /* Bottom-sheet style feedback: big answer + speaker, your own input shown,
    no threatening wording. Snapshot fields only (never next item). */
@@ -474,8 +498,8 @@ function feedbackSheet(fb, nextAct, nextLabel) {
     <div class="fb-answer-row"><span class="fb-answer">${esc(fb.answer)}</span>
       <button class="fb-speak" data-act="speak" data-text="${esc(speakText)}"
         aria-label="听一听正确答案">${speakerIcon()}</button></div>
-    ${!fb.ok && fb.given != null && fb.given !== "" ? `<p class="fb-given">你写的：${esc(fb.given)}${contrast ? `（${esc(fb.given)}＝${esc(contrast)}）` : ""}</p>` : ""}
-    <p class="fb-note">${fb.ok ? "记得很牢。先点喇叭听一遍，跟着读两遍。" : "先点喇叭听一遍，跟着读两遍。这个词稍后再练一次，不用担心。"}</p>
+    ${!fb.ok && fb.given != null && fb.given !== "" ? `<p class="fb-given">你写的：${esc(fb.given)}${contrast ? `（${esc(contrast)}）` : ""}</p>` : ""}
+    <p class="fb-note">${fb.ok ? "记得很牢。先点喇叭，听一遍，跟着读两遍。" : "先点喇叭，听一遍，跟着读两遍。这个词稍后再练一次，不用担心。"}</p>
     <button class="big-start btn-teal" data-act="${nextAct}">${nextLabel}</button></div>`;
 }
 function renderReview() {
@@ -806,7 +830,7 @@ function renderQuiz() {
     inner += `<div class="feedback-sheet ${s.feedback.ok ? "good" : "bad"}" role="status">
       <div class="fb-title">${feedbackTitle({ ...s.feedback, answer: q.answer })}</div>
       ${s.feedback.ok ? "" : `<div class="fb-answer">${esc(q.answer)}</div>
-      ${s.feedback.given ? `<p class="fb-given">你写的：${esc(s.feedback.given)}</p>` : ""}`}
+      ${s.feedback.given ? `<p class="fb-given">你写的：${esc(s.feedback.given)}${givenMeaning(s.feedback.given) ? `（${esc(givenMeaning(s.feedback.given))}）` : ""}</p>` : ""}`}
       <p class="fb-note">${esc(q.explanation)}</p>
       <button class="big-start btn-teal" data-act="quiz-next">${s.idx + 1 >= s.ids.length ? "看结果" : "下一题 →"}</button></div>`;
   } else if (q.options && q.options.length) {
@@ -873,6 +897,7 @@ function renderGame() {
       <div class="fb-title">${feedbackTitle({ ...s.feedback, answer: w.term })}</div>
       <div class="fb-answer-row"><span class="fb-answer">${esc(w.term)}</span>
       <button class="fb-speak" data-act="speak" data-text="${esc(w.term)}" aria-label="听一听这个词">${speakerIcon()}</button></div>
+      ${!s.feedback.ok && s.feedback.given ? `<p class="fb-given">你写的：${esc(s.feedback.given)}${givenMeaning(s.feedback.given) ? `（${esc(givenMeaning(s.feedback.given))}）` : ""}</p>` : ""}
       <p class="fb-note">${esc(w.phonetic || "")} ${esc(w.meaning)}，跟着读一遍。${s.feedback.ok ? "" : "这个词稍后再练一次，不用担心。"}</p>
       <button class="big-start btn-teal" data-act="game-next">下一个 →</button></div>`;
     return flowShell(inner, false);
@@ -924,7 +949,7 @@ function gameAnswer(given) {
       const r = L.reschedule(weak.stage || 0, true); weak.stage = r.stage; weak.nextDate = r.nextDate; } }
   else { weak.streak = 0; weak.wrongCount++; weak.status = "active";
     weak.nextDate = L.addDays(L.todayStr(), 1); s.queue.push(w.term); }
-  touchActivity(); s.feedback = { ok }; save(); render();
+  touchActivity(); s.feedback = { ok, given: given == null ? "" : given }; save(); render();
 }
 
 /* ---------- step 9: notes ---------- */

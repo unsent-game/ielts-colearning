@@ -299,3 +299,20 @@ details.fold>summary{font-size:17px}
   opacity:0;pointer-events:none;animation:confetti-fall 1.2s var(--ease) both}
 @keyframes confetti-fall{0%{opacity:0;transform:translateY(0) rotate(0)}
   15%{opacity:1}100%{opacity:0;transform:translateY(340px) rotate(540deg)}}
+
+/* --- Claude final five (1.2.3) --- */
+/* Feedback sheet floats: 12px inset on all sides, never clipped by the
+   viewport edge or home indicator (方案A). */
+.feedback-sheet{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);
+  border-radius:20px;padding:24px;max-width:640px}
+.flow-card.has-sheet{padding-bottom:400px}
+/* Main word -> gloss/phonetic is one unit: exactly 6px, the flow-card
+   24px sibling rhythm must not pry them apart. */
+.flow-card>.term{margin-bottom:0;line-height:1.15}
+.flow-card>.term+.phonetic{margin-top:6px;line-height:1.3}
+.flow-card>.term+p{margin-top:6px}
+.flow-card>.q-main{margin-bottom:0;line-height:1.2}
+.flow-card>.q-main+.q-note{margin-top:6px;line-height:1.4}
+.feedback-sheet .fb-answer-row{margin-bottom:0}
+.feedback-sheet .fb-given{margin-top:6px}
+.feedback-sheet .fb-note{margin-top:6px}
