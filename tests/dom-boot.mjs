@@ -148,7 +148,7 @@ assert.ok((html().match(/<details class="fold">/g) || []).length >= 4,
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.31"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.32"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -374,5 +374,14 @@ assert.equal(run("S.resume.sub.letters.map(x => x.c).sort().join('')"), "ehllo",
   "stale spell tiles rebuilt for the current word");
 assert.deepEqual(run("S.resume.sub.picked"), [],
   "picked index with no tile cleared instead of crashing");
+
+// Resource-title masking (1.2.32): due example words in resource
+// titles/notes must not show before today's test, list or detail.
+run("S.reviewSchedule = {}; S.wrong = []; S.weak = {}; S.resume = null;" +
+    " navigate({ name: 'courses' }, { tab: true })");
+assert.ok(!html().includes("sheep"), "courses list masks due sheep in title");
+assert.ok(html().includes("\uD83D\uDD12"), "courses list shows lock for due title word");
+run("navigate({ name: 'resource', id: 4 })");
+assert.ok(!html().includes("sheep"), "resource detail masks due sheep in title");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

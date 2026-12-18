@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.31");
-assert.ok(sw.includes("shuo-yingyu-v1.2.31"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.32");
+assert.ok(sw.includes("shuo-yingyu-v1.2.32"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-41");
-  assert.ok(index.includes("?v=1.2.31") && sw.includes("?v=1.2.31"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-42");
+  assert.ok(index.includes("?v=1.2.32") && sw.includes("?v=1.2.32"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1678,8 +1678,8 @@ console.log("stale-options 1.2.29 regressions ok");
   assert.equal(lines[5], "普通一行", "unrelated line stays readable");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes("function dueMaskTerms()"), "app mask helper exists");
-  assert.equal(app.split("dueMaskTerms()").length - 1, 4,
-    "bedtime + records + resource masking all use dueMaskTerms");
+  assert.equal(app.split("dueMaskTerms()").length - 1, 5,
+    "bedtime + records + courses + resource masking all use dueMaskTerms");
   assert.ok(!app.includes("function dueTerms()"), "vocab-only masking removed");
 }
 console.log("due-masking 1.2.30 regressions ok");
@@ -1699,3 +1699,20 @@ console.log("due-masking 1.2.30 regressions ok");
     "fresh user learned count is zero");
 }
 console.log("learned-stats 1.2.31 regressions ok");
+
+/* resource-title-masking 1.2.32: resource bodies were masked, but the
+   courses list and resource header showed titles/notes naming due
+   example words (sheep/cat/bed) before today's test. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.equal(L.maskInline("第一批：sheep、cat 这类词", ["sheep", "cat"]),
+    "第一批：\uD83D\uDD12、\uD83D\uDD12 这类词", "due words locked in title");
+  assert.equal(L.maskInline("sheepish cat", ["sheep"]), "sheepish cat",
+    "whole-word only, no substring masking");
+  assert.equal(L.maskInline("Good morning!", ["good", "good morning"]),
+    "\uD83D\uDD12!", "longest phrase wins");
+  assert.ok(app.includes("L.maskInline(r.title, dueTerms)"),
+    "resource titles masked in list and detail");
+  assert.ok(!app.includes("${esc(r.title)}"), "raw resource title never rendered");
+}
+console.log("resource-title-masking 1.2.32 regressions ok");
