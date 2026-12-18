@@ -749,7 +749,7 @@ function renderReview() {
   } else if (q.options && q.options.length) {
     inner += q.options.map(o => `<button class="opt" data-act="review-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
   } else {
-    inner += `<input type="text" id="review-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="写下你的答案">
+    inner += `<input type="text" id="review-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="写下你的答案">
       <div class="kbd-row">${"əˈɪʊæɒɔʌɜːθðʃʒŋ".split("").map(c =>
         `<button data-act="kbd" data-c="${c}">${c}</button>`).join("")}</div>
       <p class="muted small">写英文就行，大小写不用管。需要音标符号时点上面一排。</p>
@@ -873,7 +873,7 @@ function renderVocab() {
       ${s.guess ? `<p class="muted">你猜的是：「${esc(s.guess)}」对一下，猜错很正常。</p>` : ""}
       <button class="big-start btn-teal" data-act="vocab-next">记住了，下一步</button>`
     : `<p>先自己想想：这个词是什么意思？把你猜的写下来，再看答案对一下。猜错很正常。</p>
-      <input type="text" id="recall-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="我猜是…">
+      <input type="text" id="recall-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="我猜是…">
       <div class="row"><button class="btn-teal" data-act="vocab-reveal">看答案对一下</button>
       <button data-act="vocab-reveal">想不起来，直接看</button></div>`}`;
   else if (phase === 4) {
@@ -887,7 +887,7 @@ function renderVocab() {
       ${s.quizWrong ? `<div class="feedback bad">差一点。想想刚才看到的意思，再选一次，选对就过。</div>` : ""}`;
   }
   else if (phase === 5) inner += `<p>把这个词拼出来：「${esc(w.meaning)}」 ${esc(w.phonetic)}，第一个字母是 ${esc(w.term[0])}。大小写不用管。</p>
-    <input type="text" id="spell-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="拼出这个词">
+    <input type="text" id="spell-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="拼出这个词">
     ${s.spellEmpty ? `<div class="feedback bad">先把词拼出来再提交，第一个字母是 ${esc(w.term[0])}。</div>` : ""}
     ${s.spellWrong ? `<div class="feedback bad">拼错了，没关系，再试一次。提示：拆开是 ${esc(w.syllables)}。</div>` : ""}
     <div class="row"><button class="btn-teal" data-act="vocab-spell">提交拼写</button></div>`;
@@ -941,14 +941,14 @@ function renderPattern() {
     <h3>${esc(p.pattern)}</h3><p>${esc(p.zh)}</p>${playBtns(p.pattern.replace(/\.\.\./g, ""))}`;
   if (s.stage === 0) {
     inner += `<h3>把这句翻成英文：${esc(p.backTranslation.zh)}</h3>
-      <input type="text" id="pattern-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="用上面的句型写出来">
+      <input type="text" id="pattern-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="用上面的句型写出来">
       ${s.emptyWarn ? `<div class="feedback bad">先写一句再提交，写错没关系，空着学不到。</div>` : ""}
       ${s.tries === 1 ? `<div class="feedback bad">差一点点。提示：句子开头用 ${esc(p.skeleton.join(" "))} …，再试一次。</div>` : ""}
       ${s.tries >= 2 ? `<div class="feedback">答案是：<b>${esc(p.backTranslation.answers[0])}</b>。照着打一遍，再点提交，就记住了。</div>` : ""}
       <div class="row"><button class="btn-teal" data-act="pattern-back">写好了，看对不对</button></div>`;
   } else {
     inner += `<h3>自己造一句新的</h3><p>${esc(p.substitutionHint)}</p>
-      <input type="text" id="pattern-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="换个词，造一句和刚才不一样的">
+      <input type="text" id="pattern-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="换个词，造一句和刚才不一样的">
       ${s.subWrong ? `<div class="feedback bad">还差一点：句子里要有 ${esc(p.skeleton.join(" "))}，而且不能和刚才那句一模一样。再试试。</div>` : ""}
       <div class="row"><button class="btn-teal" data-act="pattern-sub">写好了</button></div>`;
   }
@@ -983,7 +983,7 @@ function renderListening() {
       inner += `<button class="big-start btn-teal sticky-cta" data-act="listen-phase">跟读完了，听写一句</button>`;
   } else {
     inner += `<h3>听写一句</h3><p class="muted">点播放，把听到的整句写下来。可以反复听，大小写和标点不用管。</p>${playBtns(li.dictation)}
-      <input type="text" id="dict-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="听到的整句写下来">
+      <input type="text" id="dict-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="听到的整句写下来">
       ${s.dictEmpty ? `<div class="feedback bad">先听一遍，把听到的词写下来再提交。</div>` : ""}
       ${s.dictWrong ? `<div class="feedback bad">还差一点，再听一遍，一个词一个词写。</div>` : ""}
       ${noSound ? `<p class="muted">现在没声音，这句先跳过不算错，明天复习时会再出现补听。</p>
@@ -1094,7 +1094,7 @@ function renderQuiz() {
   } else if (q.options && q.options.length) {
     inner += q.options.map(o => `<button class="opt" data-act="quiz-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
   } else {
-    inner += `<input type="text" id="quiz-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="写下答案">
+    inner += `<input type="text" id="quiz-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="写下答案">
       <div class="kbd-row">${"əˈɪʊæɒɔʌɜːθðʃʒŋ".split("").map(c =>
         `<button data-act="kbd" data-c="${c}" data-target="quiz-input">${c}</button>`).join("")}</div>
       ${s.emptyWarn ? `<div class="feedback bad">先写下答案再提交，空着交不算错，但也学不到东西。</div>` : ""}
@@ -1260,9 +1260,9 @@ function renderNotes() {
   const d = s.draft;
   flowShell(`<p>照着填就行，写得简单没关系。填的时候会自动保存，关掉也不会丢。</p>
     <h3>1. 今天最难记的 3 个英文词</h3>
-    ${[0, 1, 2].map(i => `<input type="text" id="note-w${i}" value="${esc(d.hardWords[i])}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="比如 goodbye" style="margin:4px 0">`).join("")}
+    ${[0, 1, 2].map(i => `<input type="text" id="note-w${i}" value="${esc(d.hardWords[i])}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="比如 goodbye" style="margin:4px 0">`).join("")}
     <h3>2. 今天学的一句英文（整句）</h3>
-    <input type="text" id="note-pattern" value="${esc(d.pattern)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="比如 My name is Tom">
+    <input type="text" id="note-pattern" value="${esc(d.pattern)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="比如 My name is Tom">
     <h3>3. 今天错的一道题，为什么错？</h3>
     <textarea id="note-cause" rows="3" placeholder="比如：重音记错了，下次先听再读">${esc(d.cause)}</textarea>
     ${s.error ? `<div class="feedback bad">${esc(s.error)}</div>` : ""}
@@ -1503,7 +1503,7 @@ function renderAccount() {
   } else if (!user) {
     html += `<p class="muted">注册一个账号，进度就能存到云端，换手机也不丢。
       你的进度、错题、笔记只有你自己的账号能看，别人看不到。不想注册也没关系，不登录照样学，只是进度只存在这台手机里。</p>
-      <label class="field"><span>邮箱</span><input type="email" id="auth-email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="next" inputmode="email" placeholder="you@example.com" value="${esc(savedEmail)}"></label>
+      <label class="field"><span>邮箱</span><input type="email" id="auth-email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" inputmode="email" placeholder="you@example.com" value="${esc(savedEmail)}"></label>
       <label class="field"><span>密码（至少 6 位）</span><span class="auth-pass-wrap">
       <input type="password" id="auth-password" autocomplete="current-password">
       <button type="button" class="auth-pass-toggle" data-act="auth-toggle-password">显示</button></span></label>
@@ -1768,6 +1768,9 @@ function bind() {
   /* Phone keyboard "done/return" submits instead of doing nothing. */
   document.querySelectorAll("input").forEach(inp => {
     inp.onkeydown = e => {
+      /* Enter that merely confirms an IME composition (拼音选词/上屏英文)
+         must not submit the half-typed answer and grade it wrong. */
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key !== "Enter") return;
       e.preventDefault();
       if (inp.id === "auth-email") {
