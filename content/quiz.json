@@ -1,0 +1,461 @@
+{
+ "contentVersion": "2026.12.18-1",
+ "sets": [
+  {
+   "day": 1,
+   "date": "2026-12-17",
+   "questions": [
+    {
+     "id": 1,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "hello 是什么意思？",
+     "options": [
+      "你好",
+      "再见",
+      "谢谢",
+      "对不起"
+     ],
+     "audioText": "",
+     "answer": "你好",
+     "accept": [],
+     "explanation": "hello = 你好。"
+    },
+    {
+     "id": 2,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "“谢谢”用英语怎么说？",
+     "options": [
+      "sorry",
+      "thank you",
+      "goodbye",
+      "please"
+     ],
+     "audioText": "",
+     "answer": "thank you",
+     "accept": [],
+     "explanation": "谢谢 = thank you，th 舌尖放牙齿边。"
+    },
+    {
+     "id": 3,
+     "type": "fill",
+     "category": "语法",
+     "prompt": "填空：My name ___ Tom.（我叫 Tom）",
+     "options": [],
+     "audioText": "",
+     "answer": "is",
+     "accept": [
+      "is"
+     ],
+     "explanation": "My name 是单数，用 is。"
+    },
+    {
+     "id": 4,
+     "type": "choice",
+     "category": "拼写",
+     "prompt": "哪个拼写是对的？（早上好）",
+     "options": [
+      "Good mornig",
+      "Good morning",
+      "Good monring",
+      "God morning"
+     ],
+     "audioText": "",
+     "answer": "Good morning",
+     "accept": [],
+     "explanation": "morning = m-o-r-n-i-n-g。"
+    },
+    {
+     "id": 5,
+     "type": "translate",
+     "category": "语法",
+     "prompt": "翻译成英语：我叫小明。",
+     "options": [],
+     "audioText": "",
+     "answer": "My name is Xiaoming.",
+     "accept": [
+      "my name is xiaoming",
+      "my name is xiao ming"
+     ],
+     "explanation": "My name is + 名字。"
+    },
+    {
+     "id": 6,
+     "type": "reading",
+     "category": "阅读",
+     "prompt": "读短文选答案：Hello, my name is Tom. I am a student. —— Tom 是什么身份？",
+     "options": [
+      "老师",
+      "学生",
+      "医生",
+      "司机"
+     ],
+     "audioText": "",
+     "answer": "学生",
+     "accept": [],
+     "explanation": "I am a student. 学生。"
+    },
+    {
+     "id": 7,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "goodbye 是什么意思？",
+     "options": [
+      "你好",
+      "早上好",
+      "再见",
+      "晚安"
+     ],
+     "audioText": "",
+     "answer": "再见",
+     "accept": [],
+     "explanation": "goodbye = 再见。"
+    },
+    {
+     "id": 8,
+     "type": "fill",
+     "category": "拼写",
+     "prompt": "th_nk you（谢谢）中间缺哪个字母？",
+     "options": [],
+     "audioText": "",
+     "answer": "a",
+     "accept": [
+      "a"
+     ],
+     "explanation": "thank = t-h-a-n-k。"
+    },
+    {
+     "id": 9,
+     "type": "listening",
+     "category": "发音",
+     "prompt": "听音选词：点播放，听到的是哪个词？",
+     "options": [
+      "ship（船）",
+      "sheep（羊）"
+     ],
+     "audioText": "sheep",
+     "answer": "sheep（羊）",
+     "accept": [],
+     "explanation": "sheep /ʃiːp/ 元音拉长；ship /ʃɪp/ 短促。"
+    },
+    {
+     "id": 10,
+     "type": "listening",
+     "category": "发音",
+     "prompt": "听音选音标：点播放，hello 的正确音标是？",
+     "options": [
+      "/həˈləʊ/",
+      "/ˈheloʊ/",
+      "/həˈluː/"
+     ],
+     "audioText": "hello",
+     "answer": "/həˈləʊ/",
+     "accept": [],
+     "explanation": "重音在第二音节，第一音节弱读 /ə/。"
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "date": "2026-12-18",
+   "questions": [
+    {
+     "id": 11,
+     "type": "listening",
+     "category": "发音",
+     "prompt": "【到期重测】听音选音标：hello 的正确音标是？",
+     "options": [
+      "/həˈləʊ/",
+      "/ˈheloʊ/",
+      "/həˈluː/"
+     ],
+     "audioText": "hello",
+     "answer": "/həˈləʊ/",
+     "accept": [],
+     "explanation": "重音在第二音节，第一音节弱读 /ə/；美音 /həˈloʊ/ 也对，课上教英音。"
+    },
+    {
+     "id": 12,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "【薄弱词到期】goodbye 是什么意思？",
+     "options": [
+      "你好",
+      "再见",
+      "谢谢",
+      "晚安"
+     ],
+     "audioText": "",
+     "answer": "再见",
+     "accept": [],
+     "explanation": "goodbye = 再见。"
+    },
+    {
+     "id": 13,
+     "type": "fill",
+     "category": "拼写",
+     "prompt": "拼写填空：goodb__（再见）缺哪两个字母？",
+     "options": [],
+     "audioText": "",
+     "answer": "ye",
+     "accept": [
+      "ye"
+     ],
+     "explanation": "goodbye = g-o-o-d-b-y-e。"
+    },
+    {
+     "id": 14,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "晚上见面打招呼说哪个？",
+     "options": [
+      "good night",
+      "good evening",
+      "good morning"
+     ],
+     "audioText": "",
+     "answer": "good evening",
+     "accept": [],
+     "explanation": "晚上见面招呼 good evening；good night 是睡前/告别。"
+    },
+    {
+     "id": 15,
+     "type": "fill",
+     "category": "语法",
+     "prompt": "填空：I ___ a student. She ___ Anna.",
+     "options": [],
+     "audioText": "",
+     "answer": "am; is",
+     "accept": [
+      "am is",
+      "am; is",
+      "am,is",
+      "am / is"
+     ],
+     "explanation": "I am，She is。"
+    },
+    {
+     "id": 16,
+     "type": "translate",
+     "category": "语法",
+     "prompt": "回译：我叫小明。我是一名学生。",
+     "options": [],
+     "audioText": "",
+     "answer": "My name is Xiaoming. I am a student.",
+     "accept": [
+      "my name is xiaoming i am a student",
+      "my name is xiao ming i am a student"
+     ],
+     "explanation": "My name is ... / I am a student."
+    },
+    {
+     "id": 17,
+     "type": "listening",
+     "category": "发音",
+     "prompt": "听音选词：听到的是哪个？",
+     "options": [
+      "ship（船）",
+      "sheep（羊）"
+     ],
+     "audioText": "sheep",
+     "answer": "sheep（羊）",
+     "accept": [],
+     "explanation": "sheep 拉长，ship 短促。"
+    },
+    {
+     "id": 18,
+     "type": "listening",
+     "category": "发音",
+     "prompt": "听音选音标：day 的双元音是？",
+     "options": [
+      "/eɪ/",
+      "/aɪ/",
+      "/ɔɪ/"
+     ],
+     "audioText": "day",
+     "answer": "/eɪ/",
+     "accept": [],
+     "explanation": "day /deɪ/，从 /e/ 滑向 /ɪ/。"
+    },
+    {
+     "id": 19,
+     "type": "choice",
+     "category": "发音",
+     "prompt": "my /maɪ/ 读的时候口型怎么变？",
+     "options": [
+      "嘴由大张到微合",
+      "嘴唇一直收圆",
+      "舌尖抵牙齿"
+     ],
+     "audioText": "",
+     "answer": "嘴由大张到微合",
+     "accept": [],
+     "explanation": "my /maɪ/ 从 /a/ 滑向 /ɪ/。"
+    },
+    {
+     "id": 20,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "seven 是几？",
+     "options": [
+      "6",
+      "7",
+      "8",
+      "9"
+     ],
+     "audioText": "",
+     "answer": "7",
+     "accept": [],
+     "explanation": "seven = 7。"
+    },
+    {
+     "id": 21,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "zero 是几？",
+     "options": [
+      "0",
+      "6",
+      "10"
+     ],
+     "audioText": "",
+     "answer": "0",
+     "accept": [],
+     "explanation": "zero = 0。"
+    },
+    {
+     "id": 22,
+     "type": "fill",
+     "category": "拼写",
+     "prompt": "th_ee（三）中间缺哪个字母？",
+     "options": [],
+     "audioText": "",
+     "answer": "r",
+     "accept": [
+      "r"
+     ],
+     "explanation": "three = t-h-r-e-e。"
+    },
+    {
+     "id": 23,
+     "type": "listening",
+     "category": "听力",
+     "prompt": "听音选意思：老师让同学们做什么？",
+     "options": [
+      "请打开书",
+      "请合上书",
+      "请看第十页"
+     ],
+     "audioText": "Please open your books.",
+     "answer": "请打开书",
+     "accept": [],
+     "explanation": "Please open your books. = 请打开书。"
+    },
+    {
+     "id": 24,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "these 是什么意思？",
+     "options": [
+      "这些",
+      "这个",
+      "那些"
+     ],
+     "audioText": "",
+     "answer": "这些",
+     "accept": [],
+     "explanation": "these 这些（近，复数）；this 这个；those 那些。"
+    },
+    {
+     "id": 25,
+     "type": "fill",
+     "category": "语法",
+     "prompt": "填空：This ___ my book. That ___ your book.",
+     "options": [],
+     "audioText": "",
+     "answer": "is; is",
+     "accept": [
+      "is is",
+      "is; is",
+      "is,is",
+      "is / is"
+     ],
+     "explanation": "This/That 单数都用 is。"
+    },
+    {
+     "id": 26,
+     "type": "choice",
+     "category": "语法",
+     "prompt": "“这些是苹果”哪个对？",
+     "options": [
+      "These are apples.",
+      "These is apples.",
+      "This are apples."
+     ],
+     "audioText": "",
+     "answer": "These are apples.",
+     "accept": [],
+     "explanation": "these 复数用 are，apple 加 s。"
+    },
+    {
+     "id": 27,
+     "type": "reading",
+     "category": "阅读",
+     "prompt": "读：Hi, I am Anna. I am from England. —— Anna 来自哪里？",
+     "options": [
+      "China",
+      "England",
+      "America"
+     ],
+     "audioText": "",
+     "answer": "England",
+     "accept": [],
+     "explanation": "I am from England. 来自英国。"
+    },
+    {
+     "id": 28,
+     "type": "dictation",
+     "category": "听力",
+     "prompt": "听写：听语音，写下整句。",
+     "options": [],
+     "audioText": "Good morning. My name is Tom.",
+     "answer": "Good morning. My name is Tom.",
+     "accept": [
+      "good morning my name is tom"
+     ],
+     "explanation": "逐词听：Good morning. My name is Tom."
+    },
+    {
+     "id": 29,
+     "type": "chunk",
+     "category": "词汇",
+     "prompt": "词块：thank you 的正确回应是？",
+     "options": [
+      "You're welcome.",
+      "Goodbye.",
+      "Sorry."
+     ],
+     "audioText": "",
+     "answer": "You're welcome.",
+     "accept": [],
+     "explanation": "thank you 的回应是 You're welcome.（不客气）"
+    },
+    {
+     "id": 30,
+     "type": "pattern",
+     "category": "语法",
+     "prompt": "句型替换：把 My name is Tom. 换成“我叫 Anna”。",
+     "options": [],
+     "audioText": "",
+     "answer": "My name is Anna.",
+     "accept": [
+      "my name is anna"
+     ],
+     "explanation": "只换名字：My name is Anna."
+    }
+   ]
+  }
+ ],
+ "note": "答案键由老师按题面重建（导出为闭卷遮罩了答案）；题目原文来自空间题库。"
+}

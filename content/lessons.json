@@ -1,0 +1,1484 @@
+{
+ "contentVersion": "2026.12.18-1",
+ "exportedAt": "2026-12-18",
+ "source": "零基础冲雅思7.0共学空间只读导出（getstudydata/getstate/getbossquizrecords），未改动空间数据",
+ "lessons": [
+  {
+   "day": 1,
+   "date": "2026-12-17",
+   "title": "Day 1：12 个单元音 + 打招呼与自我介绍",
+   "goal": "打招呼词块、自我介绍语言岛、be 动词第一句。",
+   "phonemes": [
+    {
+     "symbol": "/iː/",
+     "example": "sheep",
+     "meaning": "羊",
+     "guide": "嘴角向两边拉像微笑，舌尖抵下齿，舌面抬高，拉长读。",
+     "confusable": "ship /ʃɪp/ 短促"
+    },
+    {
+     "symbol": "/ɪ/",
+     "example": "ship",
+     "meaning": "船",
+     "guide": "嘴微张放松，舌面稍低，短促轻读，不拉长。",
+     "confusable": "sheep /ʃiːp/ 拉长"
+    },
+    {
+     "symbol": "/e/",
+     "example": "bed",
+     "meaning": "床",
+     "guide": "嘴半张，舌尖抵下齿，短促，近似中文「哎」但更短。",
+     "confusable": "bad /bæd/ 嘴张更大"
+    },
+    {
+     "symbol": "/æ/",
+     "example": "cat",
+     "meaning": "猫",
+     "guide": "嘴张大，嘴角向两边拉，舌位低而前，介于「啊」和「哎」之间。",
+     "confusable": "bed /bed/ 嘴半张"
+    },
+    {
+     "symbol": "/ɑː/",
+     "example": "car",
+     "meaning": "汽车",
+     "guide": "嘴张大，舌身后缩下沉，喉咙深处拉长。",
+     "confusable": ""
+    },
+    {
+     "symbol": "/ɒ/",
+     "example": "hot",
+     "meaning": "热的",
+     "guide": "嘴张圆，舌身后缩，短促，喉咙发。",
+     "confusable": ""
+    },
+    {
+     "symbol": "/ɔː/",
+     "example": "door",
+     "meaning": "门",
+     "guide": "嘴唇收圆向前突出，舌身后缩，拉长。",
+     "confusable": ""
+    },
+    {
+     "symbol": "/ʊ/",
+     "example": "book",
+     "meaning": "书",
+     "guide": "嘴唇微圆，放松短促，舌身后部抬起。",
+     "confusable": "food /fuːd/ 拉长收圆"
+    },
+    {
+     "symbol": "/uː/",
+     "example": "food",
+     "meaning": "食物",
+     "guide": "嘴唇收小收圆向前突出，拉长。",
+     "confusable": "book /bʊk/ 短促放松"
+    },
+    {
+     "symbol": "/ʌ/",
+     "example": "cup",
+     "meaning": "杯子",
+     "guide": "嘴半张，舌身中部抬起，短促有力，近似轻读的「啊」。",
+     "confusable": ""
+    },
+    {
+     "symbol": "/ɜː/",
+     "example": "bird",
+     "meaning": "鸟",
+     "guide": "嘴微张，舌身中部抬起，拉长，不卷舌（和中文「耳」不同）。",
+     "confusable": ""
+    },
+    {
+     "symbol": "/ə/",
+     "example": "about",
+     "meaning": "关于",
+     "guide": "最放松的弱读元音，嘴微张轻轻带过；hello 第一音节就是它。",
+     "confusable": ""
+    }
+   ],
+   "vocab": [
+    {
+     "term": "hello",
+     "phonetic": "/həˈləʊ/",
+     "meaning": "你好",
+     "syllables": "hel-LO（重音在 LO）",
+     "example": "Hello! Good morning.",
+     "exampleZh": "你好！早上好。"
+    },
+    {
+     "term": "hi",
+     "phonetic": "/haɪ/",
+     "meaning": "嗨（熟人间随意招呼）",
+     "syllables": "hi（一个音节）",
+     "example": "Hi, Tom.",
+     "exampleZh": "嗨，Tom。"
+    },
+    {
+     "term": "good morning",
+     "phonetic": "/ɡʊd ˈmɔːnɪŋ/",
+     "meaning": "早上好（中午之前）",
+     "syllables": "good MOR-ning",
+     "example": "Good morning. My name is Tom.",
+     "exampleZh": "早上好。我叫 Tom。"
+    },
+    {
+     "term": "good afternoon",
+     "phonetic": "/ɡʊd ˌɑːftəˈnuːn/",
+     "meaning": "下午好",
+     "syllables": "good af-ter-NOON",
+     "example": "Good afternoon.",
+     "exampleZh": "下午好。"
+    },
+    {
+     "term": "good evening",
+     "phonetic": "/ɡʊd ˈiːvnɪŋ/",
+     "meaning": "晚上好（傍晚见面招呼）",
+     "syllables": "good EVE-ning",
+     "example": "Good evening.",
+     "exampleZh": "晚上好。"
+    },
+    {
+     "term": "good night",
+     "phonetic": "/ɡʊd naɪt/",
+     "meaning": "晚安（睡前/告别，不是见面招呼）",
+     "syllables": "good NIGHT",
+     "example": "Good night. Goodbye.",
+     "exampleZh": "晚安。再见。"
+    },
+    {
+     "term": "goodbye",
+     "phonetic": "/ɡʊdˈbaɪ/",
+     "meaning": "再见",
+     "syllables": "good-BYE",
+     "example": "Goodbye, Anna.",
+     "exampleZh": "再见，Anna。"
+    },
+    {
+     "term": "thank you",
+     "phonetic": "/ˈθæŋk juː/",
+     "meaning": "谢谢（th 舌尖放牙齿边）",
+     "syllables": "THANK you",
+     "example": "Thank you.",
+     "exampleZh": "谢谢。"
+    },
+    {
+     "term": "please",
+     "phonetic": "/pliːz/",
+     "meaning": "请",
+     "syllables": "please（一个音节，拉长 ee）",
+     "example": "Water, please.",
+     "exampleZh": "请给我水。"
+    },
+    {
+     "term": "sorry",
+     "phonetic": "/ˈsɒri/",
+     "meaning": "对不起",
+     "syllables": "SOR-ry",
+     "example": "Sorry.",
+     "exampleZh": "对不起。"
+    },
+    {
+     "term": "excuse me",
+     "phonetic": "/ɪkˈskjuːz miː/",
+     "meaning": "打扰一下（问路/借过先说）",
+     "syllables": "ex-CUSE me",
+     "example": "Excuse me.",
+     "exampleZh": "打扰一下。"
+    },
+    {
+     "term": "student",
+     "phonetic": "/ˈstjuːdnt/",
+     "meaning": "学生",
+     "syllables": "STU-dent",
+     "example": "I am a student.",
+     "exampleZh": "我是一名学生。"
+    }
+   ],
+   "vocabTierCounts": {
+    "30": 6,
+    "60": 11,
+    "120": 12
+   },
+   "patterns": [
+    {
+     "pattern": "My name is ...",
+     "zh": "我叫……",
+     "skeleton": [
+      "my",
+      "name",
+      "is"
+     ],
+     "backTranslation": {
+      "zh": "我叫小明。",
+      "answers": [
+       "my name is xiaoming",
+       "my name is xiao ming"
+      ]
+     },
+     "substitutionHint": "换个名字再造一句，如 My name is Anna。"
+    },
+    {
+     "pattern": "I am ... / You are ... / He-She is ...",
+     "zh": "be 动词搭配：am 只跟 I，are 跟 you，is 跟 he/she 单数",
+     "skeleton": [
+      "i",
+      "am"
+     ],
+     "backTranslation": {
+      "zh": "我是一名学生。",
+      "answers": [
+       "i am a student",
+       "i'm a student"
+      ]
+     },
+     "substitutionHint": "用 I am 造一句新的，如 I am happy。"
+    },
+    {
+     "pattern": "Nice to meet you.（回应加 too）",
+     "zh": "很高兴认识你",
+     "skeleton": [
+      "nice",
+      "to",
+      "meet",
+      "you"
+     ],
+     "backTranslation": {
+      "zh": "很高兴认识你。",
+      "answers": [
+       "nice to meet you"
+      ]
+     },
+     "substitutionHint": "造回应句：Nice to meet you too."
+    }
+   ],
+   "listening": {
+    "title": "第一次见面（对话）",
+    "lines": [
+     {
+      "en": "Hello! Good morning. My name is Tom.",
+      "zh": "你好！早上好。我叫 Tom。"
+     },
+     {
+      "en": "Hi, Tom. I am Anna. Nice to meet you.",
+      "zh": "嗨，Tom。我是 Anna。很高兴认识你。"
+     },
+     {
+      "en": "Nice to meet you too. Where are you from?",
+      "zh": "我也很高兴。你来自哪里？"
+     },
+     {
+      "en": "I am from China. And you?",
+      "zh": "我来自中国。你呢？"
+     },
+     {
+      "en": "I am from England. Goodbye, Anna.",
+      "zh": "我来自英国。再见，Anna。"
+     },
+     {
+      "en": "Goodbye, Tom. See you tomorrow.",
+      "zh": "再见，Tom。明天见。"
+     }
+    ],
+    "questions": [
+     {
+      "prompt": "Tom 来自哪里？",
+      "options": [
+       "China",
+       "England",
+       "America"
+      ],
+      "answer": "China",
+      "hint": "听 I am from ... 那句。"
+     },
+     {
+      "prompt": "Anna 来自哪里？",
+      "options": [
+       "China",
+       "England",
+       "America"
+      ],
+      "answer": "England",
+      "hint": "最后一轮对话里 Anna 说的。"
+     },
+     {
+      "prompt": "他们什么时候再见？",
+      "options": [
+       "tomorrow 明天",
+       "today 今天",
+       "tonight 今晚"
+      ],
+      "answer": "tomorrow 明天",
+      "hint": "See you ..."
+     }
+    ],
+    "dictation": "Hello! Good morning. My name is Tom."
+   },
+   "reading": {
+    "title": "A New Friend（新朋友）A1",
+    "segments": [
+     {
+      "en": "Li Ming is a student. He is twelve years old. He lives in a small city with his mother and father.",
+      "zh": "李明是一名学生。他十二岁。他和爸爸妈妈住在一个小城市。"
+     },
+     {
+      "en": "Today is Monday. Li Ming goes to school at seven thirty. He has a red bag and a blue book.",
+      "zh": "今天星期一。李明七点半去学校。他有一个红书包和一本蓝书。"
+     },
+     {
+      "en": "In class, he sees a new boy. The boy is tall. His name is Jack.",
+      "zh": "在教室里，他看见一个新来的男孩。男孩个子高。他叫 Jack。"
+     },
+     {
+      "en": "Hello, I am Li Ming. Nice to meet you. Hi, Li Ming. I am Jack. I am from England. I like football.",
+      "zh": "「你好，我是李明。很高兴认识你。」「嗨，李明。我是 Jack。我来自英国。我喜欢足球。」"
+     },
+     {
+      "en": "I like football too! Do you want to play after school? Yes! Thank you. You are my first friend here.",
+      "zh": "「我也喜欢足球！放学后你想一起踢吗？」「好！谢谢你。你是我在这里的第一个朋友。」"
+     },
+     {
+      "en": "Li Ming is happy. A new friend is a good gift.",
+      "zh": "李明很开心。一个新朋友是一份好礼物。"
+     }
+    ],
+    "questions": [
+     {
+      "prompt": "How old is Li Ming?",
+      "options": [
+       "ten",
+       "twelve",
+       "seven"
+      ],
+      "answer": "twelve",
+      "hint": "第一段第二句。"
+     },
+     {
+      "prompt": "Where is Jack from?",
+      "options": [
+       "China",
+       "England",
+       "America"
+      ],
+      "answer": "England",
+      "hint": "Jack 自我介绍那句。"
+     },
+     {
+      "prompt": "What do they like?",
+      "options": [
+       "football",
+       "books",
+       "school"
+      ],
+      "answer": "football",
+      "hint": "两人共同喜欢的东西。"
+     },
+     {
+      "prompt": "When do they play football?",
+      "options": [
+       "in class",
+       "after school",
+       "at seven thirty"
+      ],
+      "answer": "after school",
+      "hint": "Li Ming 邀请的那句。"
+     }
+    ]
+   },
+   "focusedMinutes": {
+    "30": 45,
+    "60": 75,
+    "120": 110
+   }
+  },
+  {
+   "day": 2,
+   "date": "2026-12-18",
+   "title": "Day 2：复习到期项 + 8个双元音 + 数字0–10（11–20 后续课续学）",
+   "goal": "先清到期错题/薄弱词，再学双元音和数字；this/that 句型。",
+   "phonemes": [
+    {
+     "symbol": "/eɪ/",
+     "example": "day",
+     "meaning": "天",
+     "guide": "从 /e/ 滑向 /ɪ/，口型由半张到微合，前重后轻。例词 name、cake。",
+     "confusable": ""
+    },
+    {
+     "symbol": "/aɪ/",
+     "example": "my",
+     "meaning": "我的",
+     "guide": "从 /a/ 滑向 /ɪ/，嘴由大张到微合。例词 time、five。",
+     "confusable": ""
+    },
+    {
+     "symbol": "/ɔɪ/",
+     "example": "boy",
+     "meaning": "男孩",
+     "guide": "从 /ɔ/ 滑向 /ɪ/，嘴唇由圆到扁。例词 coin、join。",
+     "confusable": ""
+    },
+    {
+     "symbol": "/əʊ/",
+     "example": "go",
+     "meaning": "去",
+     "guide": "从 /ə/ 滑向 /ʊ/，嘴唇逐渐收圆。例词 home、phone。",
+     "confusable": ""
+    },
+    {
+     "symbol": "/aʊ/",
+     "example": "now",
+     "meaning": "现在",
+     "guide": "从 /a/ 滑向 /ʊ/，嘴由大张到收圆。例词 house、how。",
+     "confusable": ""
+    },
+    {
+     "symbol": "/ɪə/",
+     "example": "here",
+     "meaning": "这里",
+     "guide": "从 /ɪ/ 滑向 /ə/，放松滑过。例词 ear、near。",
+     "confusable": "hair /heə/ 起点是 /e/"
+    },
+    {
+     "symbol": "/eə/",
+     "example": "hair",
+     "meaning": "头发",
+     "guide": "从 /e/ 滑向 /ə/，嘴半张放松。例词 chair、care。",
+     "confusable": "here /hɪə/ 起点是 /ɪ/"
+    },
+    {
+     "symbol": "/ʊə/",
+     "example": "tour",
+     "meaning": "旅行",
+     "guide": "从 /ʊ/ 滑向 /ə/，嘴唇由圆到放松。例词 sure、poor。",
+     "confusable": ""
+    }
+   ],
+   "vocab": [
+    {
+     "term": "zero",
+     "phonetic": "/ˈzɪərəʊ/",
+     "meaning": "零",
+     "syllables": "ZE-ro",
+     "example": "Number 0 is zero.",
+     "exampleZh": "零是 zero。"
+    },
+    {
+     "term": "one",
+     "phonetic": "/wʌn/",
+     "meaning": "一",
+     "syllables": "one",
+     "example": "Number 1 is one.",
+     "exampleZh": "一是 one。"
+    },
+    {
+     "term": "two",
+     "phonetic": "/tuː/",
+     "meaning": "二",
+     "syllables": "two",
+     "example": "Number 2 is two.",
+     "exampleZh": "二是 two。"
+    },
+    {
+     "term": "three",
+     "phonetic": "/θriː/",
+     "meaning": "三",
+     "syllables": "three（th 舌尖放牙齿边）",
+     "example": "Number 3 is three.",
+     "exampleZh": "三是 three。"
+    },
+    {
+     "term": "four",
+     "phonetic": "/fɔː/",
+     "meaning": "四",
+     "syllables": "four",
+     "example": "Number 4 is four.",
+     "exampleZh": "四是 four。"
+    },
+    {
+     "term": "five",
+     "phonetic": "/faɪv/",
+     "meaning": "五",
+     "syllables": "five",
+     "example": "Number 5 is five.",
+     "exampleZh": "五是 five。"
+    },
+    {
+     "term": "six",
+     "phonetic": "/sɪks/",
+     "meaning": "六",
+     "syllables": "six",
+     "example": "Number 6 is six.",
+     "exampleZh": "六是 six。"
+    },
+    {
+     "term": "seven",
+     "phonetic": "/ˈsevn/",
+     "meaning": "七",
+     "syllables": "SE-ven",
+     "example": "Number 7 is seven.",
+     "exampleZh": "七是 seven。"
+    },
+    {
+     "term": "eight",
+     "phonetic": "/eɪt/",
+     "meaning": "八",
+     "syllables": "eight",
+     "example": "Number 8 is eight.",
+     "exampleZh": "八是 eight。"
+    },
+    {
+     "term": "nine",
+     "phonetic": "/naɪn/",
+     "meaning": "九",
+     "syllables": "nine",
+     "example": "Number 9 is nine.",
+     "exampleZh": "九是 nine。"
+    },
+    {
+     "term": "ten",
+     "phonetic": "/ten/",
+     "meaning": "十",
+     "syllables": "ten",
+     "example": "Number 10 is ten.",
+     "exampleZh": "十是 ten。"
+    },
+    {
+     "term": "eleven",
+     "phonetic": "/ɪˈlevn/",
+     "meaning": "十一",
+     "syllables": "e-LEV-en",
+     "example": "Number 11 is eleven.",
+     "exampleZh": "十一是 eleven。"
+    },
+    {
+     "term": "twelve",
+     "phonetic": "/twelv/",
+     "meaning": "十二",
+     "syllables": "twelve",
+     "example": "Number 12 is twelve.",
+     "exampleZh": "十二是 twelve。"
+    },
+    {
+     "term": "thirteen",
+     "phonetic": "/ˌθɜːˈtiːn/",
+     "meaning": "十三",
+     "syllables": "thir-TEEN（重音在后）",
+     "example": "Number 13 is thirteen.",
+     "exampleZh": "十三是 thirteen。"
+    },
+    {
+     "term": "fourteen",
+     "phonetic": "/ˌfɔːˈtiːn/",
+     "meaning": "十四",
+     "syllables": "four-TEEN",
+     "example": "Number 14 is fourteen.",
+     "exampleZh": "十四是 fourteen。"
+    },
+    {
+     "term": "fifteen",
+     "phonetic": "/ˌfɪfˈtiːn/",
+     "meaning": "十五",
+     "syllables": "fif-TEEN",
+     "example": "Number 15 is fifteen.",
+     "exampleZh": "十五是 fifteen。"
+    },
+    {
+     "term": "sixteen",
+     "phonetic": "/ˌsɪksˈtiːn/",
+     "meaning": "十六",
+     "syllables": "six-TEEN",
+     "example": "Number 16 is sixteen.",
+     "exampleZh": "十六是 sixteen。"
+    },
+    {
+     "term": "seventeen",
+     "phonetic": "/ˌsevnˈtiːn/",
+     "meaning": "十七",
+     "syllables": "se-ven-TEEN",
+     "example": "Number 17 is seventeen.",
+     "exampleZh": "十七是 seventeen。"
+    },
+    {
+     "term": "eighteen",
+     "phonetic": "/ˌeɪˈtiːn/",
+     "meaning": "十八",
+     "syllables": "eight-EEN",
+     "example": "Number 18 is eighteen.",
+     "exampleZh": "十八是 eighteen。"
+    },
+    {
+     "term": "nineteen",
+     "phonetic": "/ˌnaɪnˈtiːn/",
+     "meaning": "十九",
+     "syllables": "nine-TEEN",
+     "example": "Number 19 is nineteen.",
+     "exampleZh": "十九是 nineteen。"
+    },
+    {
+     "term": "twenty",
+     "phonetic": "/ˈtwenti/",
+     "meaning": "二十",
+     "syllables": "TWEN-ty（重音在前）",
+     "example": "Number 20 is twenty.",
+     "exampleZh": "二十是 twenty。"
+    }
+   ],
+   "vocabTierCounts": {
+    "30": 6,
+    "60": 11,
+    "120": 12
+   },
+   "patterns": [
+    {
+     "pattern": "This is ... / That is ...",
+     "zh": "这是……（近）/ 那是……（远），单数用 is",
+     "skeleton": [
+      "this",
+      "is"
+     ],
+     "backTranslation": {
+      "zh": "这是我的书。",
+      "answers": [
+       "this is my book"
+      ]
+     },
+     "substitutionHint": "用 This is 造一句新的，如 This is my bag。"
+    },
+    {
+     "pattern": "These are ... / Those are ...",
+     "zh": "这些是……（近）/ 那些是……（远），复数用 are",
+     "skeleton": [
+      "these",
+      "are"
+     ],
+     "backTranslation": {
+      "zh": "这些是苹果。",
+      "answers": [
+       "these are apples"
+      ]
+     },
+     "substitutionHint": "用 These are 造一句新的，如 These are books。"
+    }
+   ],
+   "listening": {
+    "title": "场景一：在学校",
+    "lines": [
+     {
+      "en": "Good morning, class. My name is Mrs. Green. I am your English teacher.",
+      "zh": "早上好，同学们。我叫 Green 夫人。我是你们的英语老师。"
+     },
+     {
+      "en": "Please open your books. Look at page ten. Repeat after me: hello, thank you, goodbye.",
+      "zh": "请打开书。看第十页。跟我读：你好、谢谢、再见。"
+     },
+     {
+      "en": "Very good. Now close your books. See you tomorrow.",
+      "zh": "很好。现在合上书。明天见。"
+     }
+    ],
+    "questions": [
+     {
+      "prompt": "老师让同学们先做什么？",
+      "options": [
+       "请打开书",
+       "请合上书",
+       "请看第一页"
+      ],
+      "answer": "请打开书",
+      "hint": "Please open ..."
+     },
+     {
+      "prompt": "看第几页？",
+      "options": [
+       "page ten 第十页",
+       "page two 第二页",
+       "page seven 第七页"
+      ],
+      "answer": "page ten 第十页",
+      "hint": "Look at page ..."
+     },
+     {
+      "prompt": "最后老师说什么？",
+      "options": [
+       "See you tomorrow. 明天见",
+       "Good night. 晚安",
+       "Thank you. 谢谢"
+      ],
+      "answer": "See you tomorrow. 明天见",
+      "hint": "最后一句。"
+     }
+    ],
+    "dictation": "Please open your books."
+   },
+   "reading": {
+    "title": "A New Friend（新朋友）A1 · 复读精读",
+    "segments": [
+     {
+      "en": "Li Ming is a student. He is twelve years old. He lives in a small city with his mother and father.",
+      "zh": "李明是一名学生。他十二岁。他和爸爸妈妈住在一个小城市。"
+     },
+     {
+      "en": "Today is Monday. Li Ming goes to school at seven thirty. He has a red bag and a blue book.",
+      "zh": "今天星期一。李明七点半去学校。他有一个红书包和一本蓝书。"
+     },
+     {
+      "en": "In class, he sees a new boy. The boy is tall. His name is Jack.",
+      "zh": "在教室里，他看见一个新来的男孩。男孩个子高。他叫 Jack。"
+     },
+     {
+      "en": "Hello, I am Li Ming. Nice to meet you. Hi, Li Ming. I am Jack. I am from England. I like football.",
+      "zh": "「你好，我是李明。很高兴认识你。」「嗨，李明。我是 Jack。我来自英国。我喜欢足球。」"
+     },
+     {
+      "en": "I like football too! Do you want to play after school? Yes! Thank you. You are my first friend here.",
+      "zh": "「我也喜欢足球！放学后你想一起踢吗？」「好！谢谢你。你是我在这里的第一个朋友。」"
+     },
+     {
+      "en": "Li Ming is happy. A new friend is a good gift.",
+      "zh": "李明很开心。一个新朋友是一份好礼物。"
+     }
+    ],
+    "questions": [
+     {
+      "prompt": "How old is Li Ming?",
+      "options": [
+       "ten",
+       "twelve",
+       "seven"
+      ],
+      "answer": "twelve",
+      "hint": "第一段第二句。"
+     },
+     {
+      "prompt": "Where is Jack from?",
+      "options": [
+       "China",
+       "England",
+       "America"
+      ],
+      "answer": "England",
+      "hint": "Jack 自我介绍那句。"
+     },
+     {
+      "prompt": "What do they like?",
+      "options": [
+       "football",
+       "books",
+       "school"
+      ],
+      "answer": "football",
+      "hint": "两人共同喜欢的东西。"
+     },
+     {
+      "prompt": "When do they play football?",
+      "options": [
+       "in class",
+       "after school",
+       "at seven thirty"
+      ],
+      "answer": "after school",
+      "hint": "Li Ming 邀请的那句。"
+     }
+    ]
+   },
+   "focusedMinutes": {
+    "30": 45,
+    "60": 82,
+    "120": 115
+   }
+  }
+ ],
+ "resources": [
+  {
+   "id": 3,
+   "title": "学习路线与学习小时：从零到雅思 7.0",
+   "stage": "路线 · 全程参考",
+   "note": "原来那条 Cambridge 学习小时链接的全部要点，已整理进空间：每个阶段要多少小时、学到什么程度、怎么测。",
+   "freeNote": "空间内原创整理 · 依据 Cambridge English 学习小时参考",
+   "content": "## 先说结论\n雅思 7.0 大约对应欧洲语言标准 CEFR 的 C1 级。Cambridge English 的参考数据是：从零基础到 C1，大约需要 700–800 个学习小时。\n咱们每天学 2 小时，一年就是 730 小时，正落在这个区间里。所以计划是：约 350–400 天冲到雅思 7.0，最好一年内，一两年也可接受。这是普通人节奏的估计，不保证，慢了就如实说慢了。\n## 五个阶段\n- A1 入门：累计 90–100 小时，约第 45–50 天。能自我介绍、说日常简单句、认识基础词汇。\n- A2 初级：累计 180–200 小时，约第 90–100 天。能日常交流，会说过去和将来，能读简单文章、听懂慢速对话。\n- B1 中级：累计 350–400 小时，约第 175–200 天。旅行生活无障碍，能讲经历和观点。\n- B2 中高级：累计 500–600 小时，约第 250–300 天。能读文章、讨论话题，雅思大约 5.5–6.5 分水平。\n- C1 高级：累计 700–800 小时，约第 350–400 天。雅思 7.0 水平，再加考试技巧冲刺。\n## 每天 2 小时怎么分\n- 25 分钟：间隔复习抽测。按 1/3/7/14/30 天的间隔闭卷测到期内容，遗忘在这里现形。\n- 25 分钟：新词汇。只学当天的量，普通人速度，不贪多。\n- 25 分钟：语法和句型。规则加例句，学完闭卷小测。\n- 25 分钟：听力或阅读，隔天轮换，用资料库里的分级材料。\n- 20 分钟：口语造句或写作。只用台账里已经学过并测过的内容。\n## 怎么知道自己到了哪一级\n- 每 7 天一次周测，每 30 天一次阶段测，同一张卷咱俩闭卷做、公开对照。\n- B2 之后做雅思四项模拟；模拟总分连续两次达到 7.0，才算「考上」。\n- 真报名要花钱，零预算规矩下只模拟、不报名；资料也只用免费的。\n## 遗忘是正常的\n普通人学完新词，隔天忘掉大半是正常曲线，不是笨。办法不是硬背更多，而是按间隔反复抽测：忘了就记进遗忘本、降级重学，再测。资料库里的自测和答题库就是干这个的。"
+  },
+  {
+   "id": 4,
+   "title": "44 音素发音课 · 第一批：12 个单元音",
+   "stage": "发音 · A1 第一周",
+   "note": "音标地基第一批。每个音有例词、口型要领，点播放跟读；发音页还有可点的音标图。",
+   "freeNote": "空间内原创讲解 · 参考 BBC/British Council 发音教学顺序",
+   "content": "## 怎么学这一批\n元音是声音的「芯」，英语词听不清、说不准，多半是元音没分开。每个音先听例词，再看口型要领，慢速跟读 5 遍，最后闭眼自己读一遍。长元音带 ː，要拉长；短元音短促轻读。\n## 12 个单元音\nsee /siː/ | 看见 | 长元音：嘴角向两边拉像微笑，舌尖抵下齿，拉长读。例词 sheep 羊、tea 茶\nsit /sɪt/ | 坐 | 短元音：嘴微张、放松，短促轻读，别拉长。例词 ship 船、big 大\nbed /bed/ | 床 | 嘴半张，舌尖抵下齿，短促，近似中文「哎」但更短。例词 ten 十、pen 笔\ncat /kæt/ | 猫 | 嘴张大，舌尖抵下齿，嘴角向两边，介于「啊」和「哎」之间。例词 bad 坏、map 地图\ncar /kɑː/ | 汽车 | 长元音：嘴张大，舌身后缩下沉，从喉咙深处拉长。例词 father 父亲、park 公园\nhot /hɒt/ | 热 | 嘴张圆，短促，从喉咙发，近似短短的「奥」。例词 dog 狗、box 盒子\ndoor /dɔː/ | 门 | 长元音：嘴唇收圆向前突出，拉长读。例词 four 四、law 法律\nbook /bʊk/ | 书 | 短元音：嘴唇微圆，放松短促，近似轻读的「乌」。例词 good 好、put 放\nfood /fuːd/ | 食物 | 长元音：嘴唇收小收圆向前突出，拉长读。例词 blue 蓝、too 也\ncup /kʌp/ | 杯子 | 嘴半张，舌身中部抬起，短促有力，近似「啊」的短版。例词 love 爱、bus 公交\nbird /bɜːd/ | 鸟 | 长元音：嘴微张，舌身中部抬起，拉长，近似「饿」拉长不卷舌。例词 word 词、learn 学\nabout /əˈbaʊt/ | 关于 | 弱读元音 ə：最放松的音，轻轻带过，中文「呃」的轻声版。例词 teacher 老师、sofa 沙发\n## 最容易混的三对\nEN: sheep, ship. Sheep is long, ship is short.\n中文：sheep /ʃiːp/ 羊，元音拉长；ship /ʃɪp/ 船，元音短促。听的时候先抓长短。\nEN: bad, bed. A bad bed.\n中文：bad /bæd/ 坏，嘴张大；bed /bed/ 床，嘴半张。\nEN: full, fool.\n中文：full /fʊl/ 满的，短；fool /fuːl/ 傻瓜，长。\n## 小练习（先做再看答案）\n- 1. 听读这三个词，哪个元音最长：sit / see / set？\n- 2. cat 和 cut，哪个嘴张得更大？\n- 3. about 的第一个音是什么？为什么读得很轻？\n## 答案\n- 1. see，/iː/ 是长元音。\n- 2. cat，/æ/ 嘴张大；cut 是 /ʌ/，嘴半张。\n- 3. /ə/ 弱读元音，因为重音在第二个音节，非重读音节弱读。"
+  },
+  {
+   "id": 5,
+   "title": "44 音素发音课 · 第二批：8 个双元音",
+   "stage": "发音 · A1 第一周",
+   "note": "双元音是两个元音滑着读。每个音有例词和滑动方向，点播放跟读。",
+   "freeNote": "空间内原创讲解 · 参考 BBC/British Council 发音教学顺序",
+   "content": "## 怎么学这一批\n双元音不是两个音分开读，而是从第一个音滑到第二个音，口型跟着变，前重后轻、滑过去。读的时候慢速先把滑动做出来，再加速连起来。\n## 8 个双元音\nday /deɪ/ | 天 | 从 e 滑向 ɪ，口型由半张到微合。例词 name 名字、cake 蛋糕\nmy /maɪ/ | 我的 | 从 a 滑向 ɪ，嘴由大张到微合。例词 time 时间、five 五\nboy /bɔɪ/ | 男孩 | 从 ɔ 滑向 ɪ，嘴唇由圆到扁。例词 coin 硬币、join 加入\ngo /ɡəʊ/ | 去 | 从 ə 滑向 ʊ，嘴唇逐渐收圆。例词 home 家、phone 电话\nnow /naʊ/ | 现在 | 从 a 滑向 ʊ，嘴由大张到收圆。例词 house 房子、how 怎样\nhere /hɪə/ | 这里 | 从 ɪ 滑向 ə，放松滑过。例词 ear 耳朵、near 近\nhair /heə/ | 头发 | 从 e 滑向 ə，嘴半张放松。例词 chair 椅子、care 关心\ntour /tʊə/ | 旅行 | 从 ʊ 滑向 ə，嘴唇由圆到放松。例词 sure 当然、poor 穷\n## 连起来读\nEN: My name is Tom. I go home now.\n中文：我叫 Tom。我现在回家。注意 my、name、go、home、now 里的滑动。\nEN: Five boys play here every day.\n中文：五个男孩每天在这里玩。\n## 小练习（先做再看答案）\n- 1. name、time、boy 三个词，哪个的双元音不一样？\n- 2. go 和 now，读的时候嘴唇最后都变成什么样？\n- 3. here 和 hair，差别在滑动的起点还是终点？\n## 答案\n- 1. boy 是 /ɔɪ/；name 是 /eɪ/，time 是 /aɪ/，三个其实都不同——双元音要逐个认。\n- 2. 都收圆，因为都滑向 /ʊ/。\n- 3. 起点：here 从 /ɪ/ 出发，hair 从 /e/ 出发，终点都是 /ə/。"
+  },
+  {
+   "id": 6,
+   "title": "44 音素发音课 · 第三批：24 个辅音",
+   "stage": "发音 · A1 第一周",
+   "note": "辅音成对学：清音不震声带、浊音震。含中国人最容易错的 θ/ð、v/w、ŋ。",
+   "freeNote": "空间内原创讲解 · 参考 BBC/British Council 发音教学顺序",
+   "content": "## 怎么学这一批\n辅音大多成对：口型一样，一个清音（声带不震，送气）、一个浊音（声带震）。手摸喉咙读，震的就是浊音。先学爆破音和摩擦音，再学鼻音和半元音。\n## 爆破音（先堵住，再爆开）\npen /pen/ | 笔 | p 清音：双唇紧闭，憋气后爆破送气，手放嘴前能感到气流。例词 cup 杯子、happy 快乐\nbook /bʊk/ | 书 | b 浊音：双唇紧闭爆破，声带振动，不送气。例词 baby 宝宝、job 工作\ntea /tiː/ | 茶 | t 清音：舌尖抵上齿龈，爆破送气。例词 cat 猫、water 水\ndog /dɒɡ/ | 狗 | d 浊音：舌尖抵上齿龈爆破，声带振动。例词 day 天、red 红\ncat /kæt/ | 猫 | k 清音：舌根抵软腭，爆破送气。例词 book 书、school 学校\ngo /ɡəʊ/ | 去 | g 浊音：舌根抵软腭爆破，声带振动。例词 big 大、egg 鸡蛋\n## 摩擦音（气流挤过去）\nfish /fɪʃ/ | 鱼 | f 清音：上齿轻咬下唇，气流摩擦而出。例词 life 生活、coffee 咖啡\nvery /ˈveri/ | 很 | v 浊音：上齿轻咬下唇摩擦，声带振动，喉咙发麻。别读成 w。例词 love 爱、five 五\nthink /θɪŋk/ | 想 | θ 清音：舌尖轻触上齿边缘，气流从缝隙出，别读成 s。例词 three 三、mouth 嘴\nthis /ðɪs/ | 这个 | ð 浊音：舌尖轻触上齿，声带振动，别读成 z 或 d。例词 mother 母亲、the 这\nsee /siː/ | 看见 | s 清音：舌尖近上齿龈，气流摩擦，嘶嘶声。例词 bus 公交、class 班级\nzoo /zuː/ | 动物园 | z 浊音：同 s 位置，声带振动，嗡嗡声。例词 please 请、nose 鼻子\nshe /ʃiː/ | 她 | ʃ 清音：嘴唇微圆突出，舌身抬起摩擦，近似「嘘」但更靠后。例词 fish 鱼、ship 船\nmeasure /ˈmeʒə/ | 测量 | ʒ 浊音：同 ʃ 位置，声带振动。例词 vision 视力、usual 通常\nhello /həˈləʊ/ | 你好 | h 清音：喉咙送气，像轻轻哈气。例词 house 房子、he 他\n## 破擦音（先堵后摩擦）\nchair /tʃeə/ | 椅子 | tʃ 清音：舌尖抵上齿龈后部，先堵后摩擦放出。例词 teacher 老师、watch 手表\njob /dʒɒb/ | 工作 | dʒ 浊音：同 tʃ 位置，声带振动。例词 juice 果汁、age 年龄\n## 鼻音与半元音\nmy /maɪ/ | 我的 | m：双唇紧闭，气流从鼻子出。例词 name 名字、home 家\nno /nəʊ/ | 不 | n：舌尖抵上齿龈，气流从鼻子出。例词 ten 十、name 名字\nsing /sɪŋ/ | 唱 | ŋ：舌根抵软腭，气流从鼻子出，嘴巴张开别加 g。例词 king 国王、morning 早晨\nlove /lʌv/ | 爱 | l：舌尖抵上齿龈，气流从舌两侧出；词尾 l 舌尖不放下。例词 hello 你好、milk 牛奶\nred /red/ | 红 | r：舌尖上卷不碰上颚，嘴唇微圆，英音词尾 r 常不发音。例词 sorry 对不起、very 很\nwe /wiː/ | 我们 | w：双唇收小收圆，快速滑向元音。例词 water 水、window 窗户\nyes /jes/ | 是 | j：舌身前部抬起，快速滑向元音，近似「衣」的开头。例词 you 你、year 年\n## 中国人最容易错的四组\nEN: think, this. Three, the.\n中文：θ 和 ð 都要把舌尖放到牙齿边，think 不是 sink，this 不是 zis。\nEN: very, west. Five, wife.\n中文：v 是上齿咬下唇，w 是双唇收圆，very 不是 wery。\nEN: sing a song in the morning.\n中文：ŋ 词尾不要加 g，sing 不是 sing-g。\nEN: right, light. Read, lead.\n中文：r 舌尖上卷不碰上颚，l 舌尖抵齿龈，别混。\n## 小练习（先做再看答案）\n- 1. pen 和 book，哪一个的开头音震声带？\n- 2. think 的第一个音读成 s 会变成什么词？\n- 3. morning 结尾的音是什么？读的时候能不能加 g？\n## 答案\n- 1. book 的 b 是浊音，震；pen 的 p 是清音，不震。\n- 2. sink（下沉），意思完全变了。\n- 3. /ŋ/ 鼻音，不能加 g。"
+  },
+  {
+   "id": 7,
+   "title": "字母与拼读：26 个字母怎么读、怎么拼",
+   "stage": "发音 · A1 第一课",
+   "note": "字母名、字母音、拼读规则入门。学完能拼读 cat、bed 这类简单词。",
+   "freeNote": "空间内原创讲解",
+   "content": "## 字母名和字母音是两回事\n字母 A 的名字读 /eɪ/，但在 cat 里它发 /æ/。拼读靠的是字母音，不是字母名。先把 26 个字母名读顺，再学常见字母音。\n## 26 个字母（名字读音）\nA /eɪ/ | B /biː/ | C /siː/ | D /diː/ | E /iː/ | F /ef/ | G /dʒiː/\nH /eɪtʃ/ | I /aɪ/ | J /dʒeɪ/ | K /keɪ/ | L /el/ | M /em/ | N /en/\nO /əʊ/ | P /piː/ | Q /kjuː/ | R /ɑː/ | S /es/ | T /tiː/ | U /juː/\nV /viː/ | W /ˈdʌbljuː/ | X /eks/ | Y /waɪ/ | Z /zed/（英音）或 /ziː/（美音）\nEN: A, B, C, D, E, F, G. H, I, J, K, L, M, N. O, P, Q, R, S, T. U, V, W, X, Y, Z.\n中文：跟着慢速读一遍，再正常速读一遍，读到不用想。\n## 五个元音字母的短音（拼读地基）\na 在 cat 里发 /æ/ | e 在 bed 里发 /e/ | i 在 sit 里发 /ɪ/ | o 在 hot 里发 /ɒ/ | u 在 cup 里发 /ʌ/\n## 拼读三步：辅音 + 元音 + 辅音\ncat /kæt/ | 猫 | c 发 /k/，a 发 /æ/，t 发 /t/，连起来 k-æ-t\nbed /bed/ | 床 | b-e-d，元音 /e/ 短促\nsit /sɪt/ | 坐 | s-i-t，元音 /ɪ/ 放松\nhot /hɒt/ | 热 | h-o-t，元音 /ɒ/ 嘴张圆\ncup /kʌp/ | 杯子 | c-u-p，元音 /ʌ/ 短促有力\nEN: cat, bed, sit, hot, cup. A cat on a bed.\n中文：五个词轮流读，重点是中间的元音别混。\n## 常见字母组合\nsh 发 /ʃ/ | ship 船、fish 鱼\nch 发 /tʃ/ | chair 椅子、teacher 老师\nth 发 /θ/ 或 /ð/ | think 想、this 这个\nee 发 /iː/ | see 看见、three 三\nea 常发 /iː/ | tea 茶、read 读\noo 发 /uː/ 或 /ʊ/ | food 食物、book 书\n## 小练习（先做再看答案）\n- 1. 拼读：m-a-p、p-e-n、b-i-g、d-o-g、s-u-n，分别是什么词？\n- 2. fish 里的 sh 发什么音？\n- 3. 字母 H 的名字怎么读？\n## 答案\n- 1. map 地图、pen 笔、big 大、dog 狗、sun 太阳。\n- 2. /ʃ/。\n- 3. /eɪtʃ/。"
+  },
+  {
+   "id": 8,
+   "title": "A1 第一课：打招呼与自我介绍",
+   "stage": "课程 · A1",
+   "note": "Day 1 主课：问候词块、自我介绍语言岛、be 动词第一句。带对话、词表和练习。",
+   "freeNote": "空间内原创课文 · 按 A1 分级课程结构编写",
+   "content": "## 先整块记，不要逐词拆\nhello /həˈləʊ/ | 你好 | 重音在第二个音节，第一个音弱读成 ə\nhi /haɪ/ | 嗨 | 比 hello 随意，熟人之间用\ngood morning /ɡʊd ˈmɔːnɪŋ/ | 早上好 | 中午之前用\ngood afternoon /ɡʊd ˌɑːftəˈnuːn/ | 下午好 | 中午到傍晚用\ngood evening /ɡʊd ˈiːvnɪŋ/ | 晚上好 | 傍晚见面打招呼用\ngood night /ɡʊd naɪt/ | 晚安 | 睡前或告别时用，不是见面招呼\ngoodbye /ɡʊdˈbaɪ/ | 再见 | 也可以说 bye\nthank you /ˈθæŋk juː/ | 谢谢 | th 舌尖放牙齿边；回答用 you're welcome\nplease /pliːz/ | 请 | 放在请求句里更礼貌\nsorry /ˈsɒri/ | 对不起 | 回答常用 it's OK / never mind\nexcuse me /ɪkˈskjuːz miː/ | 打扰一下 | 问路、借过时先说这个\n## 对话：第一次见面\nEN: Hello! Good morning. My name is Tom.\n中文：你好！早上好。我叫 Tom。\nEN: Hi, Tom. I am Anna. Nice to meet you.\n中文：嗨，Tom。我是 Anna。很高兴认识你。\nEN: Nice to meet you too. Where are you from?\n中文：我也很高兴。你来自哪里？\nEN: I am from China. And you?\n中文：我来自中国。你呢？\nEN: I am from England. Goodbye, Anna.\n中文：我来自英国。再见，Anna。\nEN: Goodbye, Tom. See you tomorrow.\n中文：再见，Tom。明天见。\n## 句型：自我介绍语言岛\nEN: My name is ____. I am from ____. I am a student.\n中文：我叫____。我来自____。我是一名学生。把空格换成自己的信息，背到脱口而出，这就是你的第一个语言岛。\nEN: I am happy. I am fine, thank you.\n中文：我很开心。我很好，谢谢。回答 How are you? 用这两句。\n## 语法点：be 动词先记三句\n- I am ...（我是……）am 只跟 I。\n- You are ...（你是……）are 跟 you 和复数。\n- He/She is ...（他/她是……）is 跟单数第三人称。\n- My name is ... 里 name 是单数，所以用 is。\n## 小练习（先做再看答案）\n- 1. 填空：My name ___ Li Ming. I ___ from China.\n- 2. 晚上 9 点见面打招呼，说 good evening 还是 good night？\n- 3. 把「很高兴认识你」说成英语。\n- 4. 别人说 thank you，你怎么回答？\n## 答案\n- 1. is；am。\n- 2. good evening。good night 是睡前或告别时说的。\n- 3. Nice to meet you.\n- 4. You're welcome."
+  },
+  {
+   "id": 9,
+   "title": "数字与时间：数数、报时、星期月份",
+   "stage": "词汇 · A1",
+   "note": "0–100 数字、几点钟、星期和月份，全部带音标，点播放跟读。",
+   "freeNote": "空间内原创词表",
+   "content": "## 数字 0–20\nzero /ˈzɪərəʊ/ | 零 | one /wʌn/ 一 · two /tuː/ 二 · three /θriː/ 三\nfour /fɔː/ | 四 | five /faɪv/ 五 · six /sɪks/ 六 · seven /ˈsevn/ 七\neight /eɪt/ | 八 | nine /naɪn/ 九 · ten /ten/ 十\neleven /ɪˈlevn/ | 十一 | twelve /twelv/ 十二 · thirteen /ˌθɜːˈtiːn/ 十三\nfourteen /ˌfɔːˈtiːn/ | 十四 | fifteen /ˌfɪfˈtiːn/ 十五 · sixteen /ˌsɪksˈtiːn/ 十六\nseventeen /ˌsevnˈtiːn/ | 十七 | eighteen /ˌeɪˈtiːn/ 十八 · nineteen /ˌnaɪnˈtiːn/ 十九 · twenty /ˈtwenti/ 二十\n## 整十与大数\nthirty /ˈθɜːti/ | 三十 | forty /ˈfɔːti/ 四十（注意没有 u）· fifty /ˈfɪfti/ 五十\nsixty /ˈsɪksti/ | 六十 | seventy /ˈsevnti/ 七十 · eighty /ˈeɪti/ 八十 · ninety /ˈnaɪnti/ 九十\none hundred /wʌn ˈhʌndrəd/ | 一百 | 二十五读 twenty-five，九十九读 ninety-nine\nEN: One, two, three, four, five. Six, seven, eight, nine, ten.\n中文：先顺着数，再倒着数，数到不用想。\n## 注意 thirteen 和 thirty\nEN: thirteen, thirty. Fifteen, fifty.\n中文：-teen 结尾重音在后面、元音拉长；-ty 结尾重音在前面。听数字先抓重音位置。\n## 报时\nEN: What time is it? It is seven o'clock.\n中文：几点了？七点整。o'clock 只用于整点。\nEN: It is half past seven. It is a quarter past seven.\n中文：七点半。七点一刻（7:15）。\nEN: It is a quarter to eight.\n中文：差一刻八点（7:45）。to 表示「还差」。\nEN: I get up at six thirty. I go to bed at eleven.\n中文：我六点半起床。我十一点睡觉。时刻前面用 at。\n## 星期\nMonday /ˈmʌndeɪ/ | 星期一 | Tuesday /ˈtjuːzdeɪ/ 星期二 · Wednesday /ˈwenzdeɪ/ 星期三\nThursday /ˈθɜːzdeɪ/ | 星期四 | Friday /ˈfraɪdeɪ/ 星期五 · Saturday /ˈsætədeɪ/ 星期六 · Sunday /ˈsʌndeɪ/ 星期日\nEN: Today is Monday. Tomorrow is Tuesday.\n中文：今天星期一。明天星期二。星期前面用 on：on Monday。\n## 月份与日期\nJanuary /ˈdʒænjuəri/ | 一月 | February /ˈfebruəri/ 二月 · March /mɑːtʃ/ 三月 · April /ˈeɪprəl/ 四月\nMay /meɪ/ | 五月 | June /dʒuːn/ 六月 · July /dʒuˈlaɪ/ 七月 · August /ˈɔːɡəst/ 八月\nSeptember /sepˈtembə/ | 九月 | October /ɒkˈtəʊbə/ 十月 · November /nəʊˈvembə/ 十一月 · December /dɪˈsembə/ 十二月\nEN: My birthday is in May. It is on the third of May.\n中文：我的生日在五月。五月三号。月份用 in，具体日期用 on。\n## 小练习（先做再看答案）\n- 1. 45、68、100 用英语怎么说？\n- 2. 7:30 和 7:45 分别怎么报时？\n- 3. 填空：I get up ___ six. My birthday is ___ June.\n## 答案\n- 1. forty-five；sixty-eight；one hundred。\n- 2. half past seven；a quarter to eight。\n- 3. at；in。"
+  },
+  {
+   "id": 10,
+   "title": "日常词块：整块背、整块用",
+   "stage": "词汇 · A1",
+   "note": "不背孤立单词，背整块搭配：吃饭、购物、问路、日常动作的高频词块。",
+   "freeNote": "空间内原创词表",
+   "content": "## 为什么背词块\n英语母语者说话是一块一块往外蹦的。a cup of tea 整块记住，比单独记 cup、tea 再拼快得多，也不会拼错搭配。每块读 3 遍，再换一个词造一句。\n## 吃喝\na cup of tea /ə kʌp əv tiː/ | 一杯茶 | a glass of water 一杯水、a bottle of milk 一瓶牛奶\nhave breakfast /hæv ˈbrekfəst/ | 吃早饭 | have lunch 吃午饭、have dinner 吃晚饭\nI am hungry /aɪ æm ˈhʌŋɡri/ | 我饿了 | I am thirsty 我渴了\n## 日常动作\nget up /ɡet ʌp/ | 起床 | go to bed 上床睡觉、wake up 醒来\ngo to work /ɡəʊ tə wɜːk/ | 去上班 | go home 回家（home 前不加 to）\nbrush my teeth /brʌʃ maɪ tiːθ/ | 刷牙 | wash my face 洗脸、take a shower 洗澡\nwatch TV /wɒtʃ ˌtiːˈviː/ | 看电视 | listen to music 听音乐、read a book 读书\n## 购物与问路\nhow much is it /haʊ mʌtʃ ɪz ɪt/ | 多少钱 | It's ten yuan. 十块钱。\ncan I help you /kæn aɪ help juː/ | 需要帮忙吗 | 店员常说的话\nexcuse me, where is the station /ɪkˈskjuːz miː weər ɪz ðə ˈsteɪʃn/ | 打扰一下，车站在哪 | 换地点就能用：where is the bank / hospital / toilet\nturn left, turn right /tɜːn left tɜːn raɪt/ | 左转、右转 | go straight 直走\n## 感受与礼貌\nI don't understand /aɪ dəʊnt ˌʌndəˈstænd/ | 我听不懂 | 请对方慢点：Please speak slowly.\ncan you say it again /kæn juː seɪ ɪt əˈɡen/ | 能再说一遍吗 | 听不清时的救命句\nI don't know /aɪ dəʊnt nəʊ/ | 我不知道 | 知道是 I know\njust a moment /dʒʌst ə ˈməʊmənt/ | 稍等一下 | 等我一下、马上来\n## 连起来用\nEN: Excuse me. Where is the station? Turn left and go straight. Thank you very much.\n中文：打扰一下，车站在哪？左转直走。非常感谢。\nEN: I get up at six, have breakfast at seven, and go to work at eight.\n中文：我六点起床，七点吃早饭，八点去上班。\n## 小练习（先做再看答案）\n- 1. 「一杯水」整块怎么说？\n- 2. 填空：I ___ up at six and ___ to work at eight.\n- 3. 听不懂时说哪两句？\n## 答案\n- 1. a glass of water。\n- 2. get；go。\n- 3. I don't understand. Please speak slowly.（或 Can you say it again?）"
+  },
+  {
+   "id": 11,
+   "title": "A1 日常词汇包：家庭、食物、颜色、身体",
+   "stage": "词汇 · A1",
+   "note": "四个主题词表带音标例句。每天攻一个主题（窄输入），不要一天全背。",
+   "freeNote": "空间内原创词表",
+   "content": "## 家庭\nfather /ˈfɑːðə/ | 父亲 | mother /ˈmʌðə/ 母亲 · parents /ˈpeərənts/ 父母\nbrother /ˈbrʌðə/ | 兄弟 | sister /ˈsɪstə/ 姐妹 · son /sʌn/ 儿子 · daughter /ˈdɔːtə/ 女儿\nhusband /ˈhʌzbənd/ | 丈夫 | wife /waɪf/ 妻子 · friend /frend/ 朋友 · family /ˈfæməli/ 家庭\nEN: This is my mother. She is a teacher.\n中文：这是我妈妈。她是一名老师。\n## 食物\nrice /raɪs/ | 米饭 | bread /bred/ 面包 · noodles /ˈnuːdlz/ 面条 · egg /eɡ/ 鸡蛋\nmeat /miːt/ | 肉 | fish /fɪʃ/ 鱼 · chicken /ˈtʃɪkɪn/ 鸡肉 · vegetables /ˈvedʒtəblz/ 蔬菜\napple /ˈæpl/ | 苹果 | banana /bəˈnɑːnə/ 香蕉 · water /ˈwɔːtə/ 水 · tea /tiː/ 茶 · coffee /ˈkɒfi/ 咖啡 · milk /mɪlk/ 牛奶\nEN: I like rice and chicken. I drink tea every day.\n中文：我喜欢米饭和鸡肉。我每天喝茶。\n## 颜色\nred /red/ | 红色 | blue /bluː/ 蓝色 · green /ɡriːn/ 绿色 · yellow /ˈjeləʊ/ 黄色\nblack /blæk/ | 黑色 | white /waɪt/ 白色 · orange /ˈɒrɪndʒ/ 橙色 · pink /pɪŋk/ 粉色 · brown /braʊn/ 棕色 · grey /ɡreɪ/ 灰色\nEN: The apple is red. The sky is blue.\n中文：苹果是红色的。天空是蓝色的。\n## 身体\nhead /hed/ | 头 | eye /aɪ/ 眼睛 · ear /ɪə/ 耳朵 · nose /nəʊz/ 鼻子 · mouth /maʊθ/ 嘴\nhand /hænd/ | 手 | arm /ɑːm/ 胳膊 · leg /leɡ/ 腿 · foot /fʊt/ 脚（复数 feet）· hair /heə/ 头发\nEN: My head hurts. I have a toothache.\n中文：我头疼。我牙疼。看病时用得上。\n## 小练习（先做再看答案）\n- 1. 「我妈妈是老师」用英语说。\n- 2. apple、banana、orange 哪个既是水果又是颜色？\n- 3. foot 的复数是什么？\n## 答案\n- 1. My mother is a teacher.\n- 2. orange，橙子也是橙色。\n- 3. feet。"
+  },
+  {
+   "id": 12,
+   "title": "基础语法一：be 动词、代词、this/that",
+   "stage": "语法 · A1",
+   "note": "原创讲解带例句和练习：am/is/are 怎么配、主格代词、指示词和单复数入门。",
+   "freeNote": "空间内原创讲解",
+   "content": "## be 动词：am / is / are\n英语句子基本都要有动词。「是、在」这个意思由 be 动词承担，它随主语变样子：\n- I am ... 我是……（am 只跟 I）\n- He / She / It is ... 他/她/它是……（单数第三人称用 is）\n- You / We / They are ... 你/我们/他们是……（you 和复数用 are）\nEN: I am a student. She is my sister. They are friends.\n中文：我是一名学生。她是我姐妹。他们是朋友。\n## 缩写：口语里都这么说\n- I am → I'm；he is → he's；she is → she's；it is → it's\n- you are → you're；we are → we're；they are → they're\nEN: I'm Tom. She's Anna. We're students.\n中文：我是 Tom。她是 Anna。我们是学生。\n## 否定和疑问\n- 否定：be 动词后面加 not。I am not a teacher. 我不是老师。\n- 疑问：be 动词提到句首。Are you a student? 你是学生吗？回答 Yes, I am. / No, I'm not.\nEN: Is he your brother? No, he isn't. He is my friend.\n中文：他是你兄弟吗？不，他不是。他是我朋友。\n## 主格代词一览\nI /aɪ/ | 我 | you /juː/ 你 · he /hiː/ 他 · she /ʃiː/ 她 · it /ɪt/ 它\nwe /wiː/ | 我们 | they /ðeɪ/ 他们/她们/它们\n## this / that / these / those\n- this 这个（近，单数）；that 那个（远，单数）\n- these 这些（近，复数）；those 那些（远，复数）\nEN: This is my book. That is your book. These are apples.\n中文：这是我的书。那是你的书。这些是苹果。\n## 名词单复数入门\n- 多数加 s：book → books，apple → apples，student → students\n- 以 s/x/ch/sh 结尾加 es：box → boxes，watch → watches\n- 特殊变化先记三个：man → men，woman → women，foot → feet\nEN: One book, two books. One box, three boxes.\n中文：一本书，两本书。一个盒子，三个盒子。\n## 小练习（先做再看答案）\n- 1. 填空：She ___ my mother. We ___ friends. I ___ happy.\n- 2. 把 You are a teacher. 改成疑问句和否定句。\n- 3. watch、man、apple 的复数分别是什么？\n## 答案\n- 1. is；are；am。\n- 2. 疑问：Are you a teacher? 否定：You are not a teacher.（You aren't a teacher.）\n- 3. watches；men；apples。"
+  },
+  {
+   "id": 13,
+   "title": "基础语法二：一般现在时、疑问与否定",
+   "stage": "语法 · A1–A2",
+   "note": "原创讲解：日常习惯怎么说、第三人称单数加 s、do/does 提问、频率副词。",
+   "freeNote": "空间内原创讲解",
+   "content": "## 一般现在时：说习惯和事实\n每天做的事、一直成立的事实，用动词原形：\nEN: I get up at six every day. I like tea. They live in Beijing.\n中文：我每天六点起床。我喜欢茶。他们住在北京。\n## 第三人称单数：动词加 s\n主语是 he/she/it 或单数名字时，动词后面加 s，这是 A1 最容易漏的点：\n- He gets up at six. 他六点起床。\n- She likes tea. 她喜欢茶。\n- Tom lives in Beijing. Tom 住在北京。\n- 以 s/x/ch/sh/o 结尾加 es：watch → watches，go → goes，do → does\n- 辅音加 y 结尾，y 变 i 加 es：study → studies\nEN: My father works every day. My mother watches TV in the evening.\n中文：我父亲每天上班。我母亲晚上看电视。\n## 否定：don't / doesn't\n- I/you/we/they + don't + 动词原形：I don't like coffee. 我不喜欢咖啡。\n- he/she/it + doesn't + 动词原形（s 还给 doesn't，动词恢复原形）：She doesn't like coffee.\nEN: He doesn't get up early on Sunday.\n中文：他星期日不早起。\n## 疑问：Do / Does 开头\n- Do you like tea? 你喜欢茶吗？Yes, I do. / No, I don't.\n- Does she live here? 她住这里吗？Yes, she does. / No, she doesn't.\n- 特殊疑问：Where do you live? 你住哪？What time does he get up? 他几点起床？\nEN: Where do you work? I work in a school.\n中文：你在哪上班？我在学校上班。\n## 频率副词：总是、通常、经常、有时、从不\nalways /ˈɔːlweɪz/ | 总是 | usually /ˈjuːʒuəli/ 通常 · often /ˈɒfn/ 经常\nsometimes /ˈsʌmtaɪmz/ | 有时 | never /ˈnevə/ 从不\nEN: I always get up early. She sometimes drinks coffee. They never watch TV.\n中文：我总是早起。她有时喝咖啡。他们从不看电视。频率副词放在实义动词前面、be 动词后面：I am always happy.\n## 小练习（先做再看答案）\n- 1. 填空：He ___ (watch) TV every evening. She ___ (study) English.\n- 2. 把 Tom likes tea. 改成否定句和疑问句。\n- 3. 填空：___ you live in China? Yes, I ___.\n## 答案\n- 1. watches；studies。\n- 2. 否定：Tom doesn't like tea. 疑问：Does Tom like tea?\n- 3. Do；do。"
+  },
+  {
+   "id": 14,
+   "title": "分级小故事 A1：A New Friend（新朋友）",
+   "stage": "阅读 · A1",
+   "note": "原创 A1 故事：句子短、词简单。先自己读，再点播放听，读完做理解题。",
+   "freeNote": "空间内原创故事 · 分级阅读形式参考 ER Central / Story zone",
+   "content": "## 读法\n先自己默读一遍，猜生词；再逐句点播放跟读；最后合上书，用自己的话复述。生词表在故事后面。\n## 故事\nEN: Li Ming is a student. He is twelve years old. He lives in a small city with his mother and father.\n中文：李明是一名学生。他十二岁。他和爸爸妈妈住在一个小城市。\nEN: Today is Monday. Li Ming goes to school at seven thirty. He has a red bag and a blue book.\n中文：今天星期一。李明七点半去学校。他有一个红书包和一本蓝书。\nEN: In class, he sees a new boy. The boy is tall. His name is Jack.\n中文：在教室里，他看见一个新来的男孩。男孩个子高。他叫 Jack。\nEN: Hello, I am Li Ming. Nice to meet you.\n中文：「你好，我是李明。很高兴认识你。」\nEN: Hi, Li Ming. I am Jack. I am from England. I like football.\n中文：「嗨，李明。我是 Jack。我来自英国。我喜欢足球。」\nEN: I like football too! Do you want to play after school?\n中文：「我也喜欢足球！放学后你想一起踢吗？」\nEN: Yes! Thank you. You are my first friend here.\n中文：「好！谢谢你。你是我在这里的第一个朋友。」\nEN: Li Ming is happy. A new friend is a good gift.\n中文：李明很开心。一个新朋友是一份好礼物。\n## 生词表\nstudent /ˈstjuːdnt/ | 学生 | He is a student.\ncity /ˈsɪti/ | 城市 | a small city 一个小城市\ntall /tɔːl/ | 高的 | The boy is tall.\nfootball /ˈfʌtbɔːl/ | 足球 | I like football.\nafter school /ˈɑːftə skuːl/ | 放学后 | play after school 放学后玩\ngift /ɡɪft/ | 礼物 | a good gift 一份好礼物\n## 理解题（先做再看答案）\n- 1. How old is Li Ming?\n- 2. Where is Jack from?\n- 3. What do they like?\n- 4. When do they play football?\n## 答案\n- 1. He is twelve years old.\n- 2. He is from England.\n- 3. They like football.\n- 4. After school."
+  },
+  {
+   "id": 15,
+   "title": "分级小故事 A2：The Lost Key（丢了的钥匙）",
+   "stage": "阅读 · A2",
+   "note": "原创 A2 故事：过去时叙事。先读后听，生词表和理解题都在空间里。",
+   "freeNote": "空间内原创故事 · 分级阅读形式参考 ER Central / Story zone",
+   "content": "## 故事\nEN: Last Friday, Anna went to the market near her home. She bought some apples, bread and milk for dinner.\n中文：上周五，Anna 去了家附近的市场。她买了些苹果、面包和牛奶做晚饭。\nEN: When she got home, she looked in her bag for the key. It was not there. She looked again and again, but she could not find it.\n中文：到家时，她在包里找钥匙。不在里面。她找了一遍又一遍，就是找不到。\nEN: Oh no! My key is in the market, she said. She walked back quickly. The market was almost closed.\n中文：「糟了！我的钥匙在市场里。」她说。她快步走回去。市场快关门了。\nEN: Excuse me, did you see a key? she asked an old man at the fruit shop.\n中文：「打扰一下，您看见一把钥匙了吗？」她问水果店的一位老人。\nEN: The old man smiled and took a key from a small box. Is this your key? It has a red string on it.\n中文：老人笑了笑，从一个小盒子里拿出一把钥匙。「这是你的钥匙吗？上面有根红绳。」\nEN: Yes! That is mine. Thank you very much!\n中文：「是的！那是我的。非常感谢！」\nEN: Anna was very happy. That evening, she made an apple cake and took it to the old man.\n中文：Anna 非常高兴。那天晚上，她做了一个苹果蛋糕，送给了老人。\nEN: A small help can make a big friend.\n中文：一个小小的帮助，能交到一个大朋友。\n## 生词表\nmarket /ˈmɑːkɪt/ | 市场 | go to the market 去市场\nbought /bɔːt/ | 买（过去式） | buy 的过去式是 bought\nkey /kiː/ | 钥匙 | the key to my home 我家的钥匙\nalmost /ˈɔːlməʊst/ | 几乎、快要 | almost closed 快关门了\nstring /strɪŋ/ | 绳子 | a red string 一根红绳\nmine /maɪn/ | 我的（东西） | That is mine. 那是我的。\n## 语法观察\n- 故事用过去时讲昨天的事：go → went，buy → bought，look → looked，smile → smiled。\n- 不规则过去式要单独记：go-went、buy-bought、take-took、make-made、see-saw。\n## 理解题（先做再看答案）\n- 1. What did Anna buy at the market?\n- 2. Where was her key?\n- 3. How did Anna thank the old man?\n## 答案\n- 1. Apples, bread and milk.\n- 2. At the fruit shop in the market. The old man kept it in a small box.\n- 3. She made an apple cake and took it to him."
+  },
+  {
+   "id": 16,
+   "title": "分级阅读 B1：Why We Forget（我们为什么会忘）",
+   "stage": "阅读 · B1",
+   "note": "原创 B1 短文，讲遗忘曲线和间隔复习，正好解释咱们的学习方法。B1 阶段再细读。",
+   "freeNote": "空间内原创短文",
+   "content": "## 文章\nEN: Have you ever learned a new word in the morning and forgotten it by the evening? You are not alone. Forgetting is not a failure. It is the way a normal brain works.\n中文：你有没有早上学了个新词，晚上就忘了？你不是一个人。遗忘不是失败，它是正常大脑的工作方式。\nEN: More than a hundred years ago, a German scientist, Hermann Ebbinghaus, tested his own memory. He found that we forget very fast at first. After one day, we may remember only a small part of what we learned. After a week, even less.\n中文：一百多年前，德国科学家艾宾浩斯测试了自己的记忆。他发现我们一开始忘得非常快。一天后，可能只记得学过内容的一小部分。一周后，更少。\nEN: But there is good news. Every time we review something at the right moment, we forget it more slowly. Review after one day, then after three days, then after a week, and the memory becomes strong.\n中文：但好消息是：每在对的时机复习一次，遗忘就慢一分。一天后复习，再三天后，再一周后，记忆就变牢了。\nEN: This is why our study plan tests old words again and again. When you cannot remember a word, write it down, learn it again, and test it later. The forgetting itself tells you what to study next.\n中文：这就是我们的学习计划反复抽测旧词的原因。想不起一个词时，把它记下来、重学、之后再测。遗忘本身就在告诉你下一步该学什么。\nEN: So do not be angry with your memory. Use it the smart way: learn a little, test often, and sleep well. Sleep helps the brain keep what you learned during the day.\n中文：所以别跟自己的记忆生气。聪明地用它：少学一点，常测，睡好。睡眠帮助大脑留住白天学的东西。\n## 生词表\nforget /fəˈɡet/ | 忘记 | forget-forgot-forgotten\nfailure /ˈfeɪljə/ | 失败 | Forgetting is not a failure.\nscientist /ˈsaɪəntɪst/ | 科学家 | a German scientist 一位德国科学家\nmemory /ˈmeməri/ | 记忆 | test his own memory 测试自己的记忆\nreview /rɪˈvjuː/ | 复习 | review after one day 一天后复习\n## 理解题（先做再看答案）\n- 1. What did Ebbinghaus find?\n- 2. How can we forget more slowly?\n- 3. Why is sleep important for learning?\n## 答案\n- 1. We forget very fast at first; after a day we remember only a small part.\n- 2. Review at the right moments: after one day, three days, then a week.\n- 3. Sleep helps the brain keep what we learned during the day."
+  },
+  {
+   "id": 17,
+   "title": "慢速听力课 A1：三个生活场景",
+   "stage": "听力 · A1",
+   "note": "VOA 慢速英语式的入门听力：短句、重复、生活场景。文稿全在空间里，点播放慢速听。",
+   "freeNote": "空间内原创听力稿 · 形式参考 VOA Learning English（美国政府公共领域节目）",
+   "content": "## 听法\n第一遍只听不看文稿；第二遍看文稿听；第三遍跟读。睡前可以循环听学过的场景，定时 20–30 分钟关。\n## 场景一：在学校\nEN: Good morning, class. My name is Mrs. Green. I am your English teacher.\n中文：早上好，同学们。我叫 Green 夫人。我是你们的英语老师。\nEN: Please open your books. Look at page ten. Repeat after me: hello, thank you, goodbye.\n中文：请打开书。看第十页。跟我读：你好、谢谢、再见。\nEN: Very good. Now close your books. See you tomorrow.\n中文：很好。现在合上书。明天见。\n## 场景二：买东西\nEN: Excuse me. How much is this apple?\n中文：打扰一下。这个苹果多少钱？\nEN: It is three yuan. The bananas are five yuan.\n中文：三块钱。香蕉五块钱。\nEN: I want two apples and one banana, please.\n中文：我要两个苹果和一根香蕉，谢谢。\nEN: Here you are. Thank you. Goodbye!\n中文：给你。谢谢。再见！\n## 场景三：我的一天\nEN: I get up at six thirty every day. I wash my face and brush my teeth.\n中文：我每天六点半起床。我洗脸刷牙。\nEN: I have breakfast at seven. I eat bread and drink milk.\n中文：我七点吃早饭。我吃面包、喝牛奶。\nEN: I go to work at eight. I come home at six in the evening.\n中文：我八点去上班。晚上六点回家。\nEN: I read a book before bed. I go to sleep at eleven.\n中文：睡前我读一会儿书。我十一点睡觉。\n## 生词表\nrepeat /rɪˈpiːt/ | 跟读、重复 | Repeat after me. 跟我读。\npage /peɪdʒ/ | 页 | page ten 第十页\nbefore bed /bɪˈfɔː bed/ | 睡前 | read before bed 睡前读书\n## 听写练习（先听写再看答案）\n- 听场景二，写下苹果和香蕉的价格。\n- 听场景三，写下起床、早饭、上班、回家、睡觉五个时间。\n## 答案\n- 苹果 three yuan，香蕉 five yuan。\n- 起床 six thirty，早饭 seven，上班 eight，回家 six in the evening，睡觉 eleven。"
+  },
+  {
+   "id": 18,
+   "title": "日常话题听力 A2–B1：市场与雨天",
+   "stage": "听力 · A2–B1",
+   "note": "日常话题对话听力，带文稿和生词。A2 后白天看稿、晚上纯听复习。",
+   "freeNote": "空间内原创听力稿 · 形式参考 British Council 日常话题播客",
+   "content": "## 对话一：在市场\nEN: Good morning! These tomatoes look fresh. How much are they?\n中文：早上好！这些西红柿看起来很新鲜。多少钱？\nEN: Six yuan a kilo. The cucumbers are four yuan today.\n中文：一公斤六块。今天黄瓜四块。\nEN: I will take half a kilo of tomatoes and two cucumbers, please.\n中文：我要半公斤西红柿和两根黄瓜。\nEN: Here you are. That is five yuan in total.\n中文：给你。一共五块钱。\nEN: Thank you. Your vegetables are always fresh.\n中文：谢谢。你的菜总是很新鲜。\n## 对话二：下雨天\nEN: Look outside. It is raining again. Do not forget your umbrella.\n中文：看外面。又下雨了。别忘了带伞。\nEN: I know. The weather this week is terrible. It rained on Monday and Tuesday too.\n中文：我知道。这周天气糟透了。周一和周二也下雨。\nEN: The radio says it will be sunny on Saturday. We can go to the park then.\n中文：广播说周六会放晴。到时候我们可以去公园。\nEN: Great! I want to fly a kite with my daughter.\n中文：太好了！我想和女儿一起放风筝。\n## 生词表\nfresh /freʃ/ | 新鲜的 | fresh vegetables 新鲜蔬菜\nkilo /ˈkiːləʊ/ | 公斤 | six yuan a kilo 一公斤六块\nin total /ɪn ˈtəʊtl/ | 一共 | five yuan in total 一共五块\numbrella /ʌmˈbrelə/ | 伞 | Do not forget your umbrella.\nterrible /ˈterəbl/ | 糟糕的 | terrible weather 糟糕的天气\nsunny /ˈsʌni/ | 晴朗的 | It will be sunny. 会放晴。\n## 理解题（先做再看答案）\n- 1. How much are the tomatoes?\n- 2. What will the weather be like on Saturday?\n- 3. What does the man want to do in the park?\n## 答案\n- 1. Six yuan a kilo.\n- 2. Sunny.\n- 3. Fly a kite with his daughter."
+  },
+  {
+   "id": 19,
+   "title": "6 分钟话题课 B1–B2：Sleep and Memory（睡眠与记忆）",
+   "stage": "听力 · B1–B2",
+   "note": "一个话题讲透：生词、地道表达、讨论问题。B1 后再学，现在听不懂很正常。",
+   "freeNote": "空间内原创话题课 · 形式参考 BBC 6 Minute English",
+   "content": "## 本期话题\nEN: Hello and welcome. Today we are talking about sleep and memory. Here is a question for you: how many hours do you sleep every night?\n中文：大家好，欢迎收听。今天我们聊睡眠与记忆。先问你一个问题：你每晚睡几个小时？\nEN: Many people sleep only six hours. They think sleep is a waste of time. But scientists say sleep is when the brain does its most important work.\n中文：很多人只睡六小时，觉得睡觉是浪费时间。但科学家说，睡眠时大脑在做它最重要的工作。\nEN: During the day, you learn new words and ideas. At night, while you sleep, your brain moves them into long-term memory. Without enough sleep, you forget faster.\n中文：白天你学新词和新想法。夜里睡觉时，大脑把它们搬进长期记忆。睡不够，忘得更快。\nEN: So if you study English in the evening and then sleep well, you remember more the next day. Learning before bed is a smart idea, not a waste of time.\n中文：所以晚上学英语、然后睡个好觉，第二天记得更多。睡前学习是聪明的办法，不是浪费时间。\n## 地道表达\na waste of time /ə weɪst əv taɪm/ | 浪费时间 | Sleep is not a waste of time.\nlong-term memory /ˌlɒŋ tɜːm ˈmeməri/ | 长期记忆 | move into long-term memory 搬进长期记忆\nenough sleep /ɪˈnʌf sliːp/ | 足够的睡眠 | Without enough sleep, you forget faster.\n## 讨论问题（口头回答，录下来听）\n- 1. How many hours do you sleep every night?\n- 2. Do you study before bed? Does it help you remember?\n- 3. What do you do when you cannot sleep?\n## 小练习（先做再看答案）\n- 1. 「浪费时间」用英语怎么说？\n- 2. 大脑在什么时候把新知识搬进长期记忆？\n## 答案\n- 1. a waste of time。\n- 2. At night, while you sleep."
+  },
+  {
+   "id": 20,
+   "title": "雅思考试全貌与备考要点（B2 后用）",
+   "stage": "雅思 · B2 后",
+   "note": "考试结构、评分、备考顺序全整理在空间里。B2 之前不用看，先打地基。",
+   "freeNote": "空间内原创整理 · 依据 IELTS 官方公开考试说明",
+   "content": "## 雅思是什么\n雅思（IELTS）分听力、阅读、写作、口语四项，每项 0–9 分，总分是四项平均。7.0 分是「良好使用者」：能有效运用英语，偶尔出错，复杂情况下理解细节有困难。留学和移民常用 6.5–7.0 作门槛。\n## 四项结构\n- 听力：约 30 分钟，40 题，四段录音由易到难：日常对话、独白、学术讨论、学术讲座。\n- 阅读：60 分钟，40 题，三篇文章。学术类是学术文章，培训类更偏生活和工作。\n- 写作：60 分钟，两篇。小作文描述图表（学术类）或写信（培训类），大作文议论文。\n- 口语：11–14 分钟真人对话：自我介绍、个人陈述（准备 1 分钟说 2 分钟）、深入讨论。\n## 评分看什么\n- 写作和口语按四项打分：任务完成、连贯衔接、词汇丰富度、语法多样性与准确性。\n- 7.0 的词汇要求：能用不常见词和搭配，偶尔选词不准；语法：能用复杂句，多数句子无误。\n- 听力和阅读按答对题数换算：40 题对约 30 题 ≈ 7.0（各卷略有浮动）。\n## 备考顺序（咱们的打法）\n- B2 之前：不碰雅思题型，全力打词汇、语法、听读地基。地基没到，刷题是浪费题。\n- B2 之后：开始四项模拟，摸清题型；错题进错题本，按类别补弱项。\n- 冲刺期：限时整卷模拟，写作口语按评分标准自查；模拟总分连续两次 ≥7.0 算达成。\n- 零预算规矩：只模拟、不真报名；备考材料用空间内整理的和免费官方样题要点。\n## 写作大作文骨架（先认识，B2 后练）\nEN: Some people think learning a language as an adult is too difficult. Others believe adults can learn well with the right method. Discuss both views and give your opinion.\n中文：有人认为成年后学语言太难，另一些人认为方法对了成年人也能学好。讨论双方观点并给出你的看法。这类题要写四段：开头改述、观点一、观点二、结论表态。\n## 口语 Part 1 常见话题\n- 居住地、工作或学习、日常作息、爱好、天气、食物、交通。\n- 回答别只说一个词：答案 + 原因 + 例子，三句撑起来。\nEN: I live in a small city in Hebei. It is quiet and the food is good. I like walking in the park near my home in the evening.\n中文：我住在河北一个小城市。那里安静，吃的也好。我喜欢晚上在家附近的公园散步。"
+  },
+  {
+   "id": 21,
+   "title": "水平自测：20 题测出你在哪一级",
+   "stage": "自测 · 全程",
+   "note": "阶段测参考卷：从 A1 到 B1 难度递增。闭卷做完对答案，按得分看阶段。",
+   "freeNote": "空间内原创自测 · 形式参考 Cambridge 免费水平测试",
+   "content": "## 做法\n闭卷、限时 15 分钟做完，再对答案。每题 1 分。不要查词典，猜也要选一个。\n## A1 题（1–7）\n- 1. Hello, my name ___ Tom.（A. am B. is C. are）\n- 2. I ___ from China.（A. am B. is C. are）\n- 3. ___ you a student?（A. Is B. Are C. Am）\n- 4. She ___ TV every evening.（A. watch B. watches C. watching）\n- 5. I get up ___ six o'clock.（A. in B. on C. at）\n- 6. These ___ my books.（A. is B. am C. are）\n- 7. Thank you. — ___（A. Goodbye B. You're welcome C. Sorry）\n## A2 题（8–14）\n- 8. Yesterday I ___ to the market.（A. go B. went C. goes）\n- 9. She doesn't ___ coffee.（A. likes B. like C. liked）\n- 10. There ___ some milk in the fridge.（A. is B. are C. be）\n- 11. He is taller ___ his brother.（A. then B. than C. that）\n- 12. I will call you ___ I get home.（A. when B. what C. who）\n- 13. Have you ever ___ to Beijing?（A. be B. been C. being）\n- 14. The book is ___ the table.（A. on B. in C. at）——书放在桌面上。\n## B1 题（15–20）\n- 15. If it rains tomorrow, we ___ at home.（A. stay B. will stay C. stayed）\n- 16. The letter ___ yesterday.（A. sent B. was sent C. sends）\n- 17. I have lived here ___ 2020.（A. for B. since C. from）\n- 18. She asked me where I ___.（A. live B. lived C. lives）\n- 19. He is interested ___ learning English.（A. in B. on C. at）\n- 20. ___ the rain, we went out.（A. Because B. Despite C. So）\n## 答案\n- 1 B · 2 A · 3 B · 4 B · 5 C · 6 C · 7 B\n- 8 B · 9 B · 10 A · 11 B · 12 A · 13 B · 14 A\n- 15 B · 16 B · 17 B · 18 B · 19 A · 20 B\n## 得分看阶段\n- 0–6 分：A1 入门期，正在打地基，正常。\n- 7–12 分：A1 完成到 A2 初级。\n- 13–17 分：A2 完成到 B1 中级。\n- 18–20 分：B1 以上，可以开始 B2 材料和雅思题型入门。\n错题记进错题本：哪一题错、错在哪个语法点，下次阶段测重点看它。"
+  }
+ ],
+ "ledger": [
+  {
+   "bossRelated": true,
+   "dueDate": "2026-12-19",
+   "example": "Hello! Good morning.",
+   "exampleZh": "你好！早上好。",
+   "id": 1,
+   "kind": "vocab",
+   "learnedDay": 1,
+   "locked": false,
+   "meaning": "你好（重音在第二音节）",
+   "nextReviewDate": "2026-12-18",
+   "overlap": true,
+   "overlapTerm": "hello",
+   "phonetic": "/həˈləʊ/",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "hello"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-21",
+   "example": "Hi, Tom.",
+   "exampleZh": "嗨，Tom。",
+   "id": 2,
+   "kind": "vocab",
+   "learnedDay": 1,
+   "locked": false,
+   "meaning": "嗨（熟人间随意招呼）",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "/haɪ/",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "hi"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "Good morning. My name is Tom.",
+   "exampleZh": "早上好。我叫 Tom。",
+   "id": 3,
+   "kind": "vocab",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "早上好（中午之前）",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "/ɡʊd ˈmɔːnɪŋ/",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "good morning"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "Good afternoon.",
+   "exampleZh": "下午好。",
+   "id": 4,
+   "kind": "vocab",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "下午好",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "/ɡʊd ˌɑːftəˈnuːn/",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "good afternoon"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "Good evening.",
+   "exampleZh": "晚上好。",
+   "id": 5,
+   "kind": "vocab",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "晚上好（傍晚见面招呼）",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "/ɡʊd ˈiːvnɪŋ/",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "good evening"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "Good night. Goodbye.",
+   "exampleZh": "晚安。再见。",
+   "id": 6,
+   "kind": "vocab",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "晚安（睡前/告别，不是见面招呼）",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "/ɡʊd naɪt/",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "good night"
+  },
+  {
+   "bossRelated": true,
+   "dueDate": "2026-12-18",
+   "example": "Goodbye, Anna.",
+   "exampleZh": "再见，Anna。",
+   "id": 7,
+   "kind": "vocab",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "再见",
+   "nextReviewDate": "2026-12-18",
+   "overlap": true,
+   "overlapTerm": "goodbye",
+   "phonetic": "/ɡʊdˈbaɪ/",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "goodbye"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "Thank you.",
+   "exampleZh": "谢谢。",
+   "id": 8,
+   "kind": "vocab",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "谢谢（th 舌尖放牙齿边）",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "/ˈθæŋk juː/",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "thank you"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "Please.",
+   "exampleZh": "请。",
+   "id": 9,
+   "kind": "vocab",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "请",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "/pliːz/",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "please"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "Sorry.",
+   "exampleZh": "对不起。",
+   "id": 10,
+   "kind": "vocab",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "对不起",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "/ˈsɒri/",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "sorry"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "Excuse me.",
+   "exampleZh": "打扰一下。",
+   "id": 11,
+   "kind": "vocab",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "打扰一下（问路/借过先说）",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "/ɪkˈskjuːz miː/",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "excuse me"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "I am a student.",
+   "exampleZh": "我是一名学生。",
+   "id": 12,
+   "kind": "vocab",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "学生",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "/ˈstjuːdnt/",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "student"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "My name is Tom.",
+   "exampleZh": "我叫 Tom。",
+   "id": 13,
+   "kind": "grammar",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "我叫……（name 单数用 is）",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "/maɪ neɪm ɪz/",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "My name is ..."
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "I am a student. You are Anna. She is a student.",
+   "exampleZh": "我是学生。你是 Anna。她是学生。",
+   "id": 14,
+   "kind": "grammar",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "be 动词搭配：am 只跟 I，are 跟 you，is 跟 he/she 单数",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "I am ... / You are ... / He-She is ..."
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "Nice to meet you too.",
+   "exampleZh": "我也很高兴认识你。",
+   "id": 15,
+   "kind": "grammar",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "很高兴认识你（回应加 too）",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "/naɪs tə miːt juː/",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "Nice to meet you."
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "",
+   "exampleZh": "",
+   "id": 16,
+   "kind": "pronunciation",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "长元音：嘴角拉开像微笑，舌尖抵下齿，拉长",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "/iː/ see · sheep"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "",
+   "exampleZh": "",
+   "id": 17,
+   "kind": "pronunciation",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "短元音：嘴微张放松，短促轻读，不拉长",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "/ɪ/ sit · ship"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "",
+   "exampleZh": "",
+   "id": 18,
+   "kind": "pronunciation",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "嘴半张，舌尖抵下齿，短促",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "/e/ bed"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "",
+   "exampleZh": "",
+   "id": 19,
+   "kind": "pronunciation",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "嘴张大，嘴角向两边，介于啊和哎之间",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "/æ/ cat"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "",
+   "exampleZh": "",
+   "id": 20,
+   "kind": "pronunciation",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "长元音：嘴张大，舌身后缩下沉，喉咙深处拉长",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "/ɑː/ car"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "",
+   "exampleZh": "",
+   "id": 21,
+   "kind": "pronunciation",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "嘴张圆，短促，喉咙发",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "/ɒ/ hot"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "",
+   "exampleZh": "",
+   "id": 22,
+   "kind": "pronunciation",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "长元音：嘴唇收圆向前突出，拉长",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "/ɔː/ door"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "",
+   "exampleZh": "",
+   "id": 23,
+   "kind": "pronunciation",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "短元音：嘴唇微圆，放松短促",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "/ʊ/ book · good"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "",
+   "exampleZh": "",
+   "id": 24,
+   "kind": "pronunciation",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "长元音：嘴唇收小收圆向前突出，拉长",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "/uː/ food"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "",
+   "exampleZh": "",
+   "id": 25,
+   "kind": "pronunciation",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "嘴半张，舌身中部抬起，短促有力",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "/ʌ/ cup"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "",
+   "exampleZh": "",
+   "id": 26,
+   "kind": "pronunciation",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "长元音：嘴微张，舌身中部抬起，拉长不卷舌",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "/ɜː/ bird"
+  },
+  {
+   "bossRelated": false,
+   "dueDate": "2026-12-18",
+   "example": "",
+   "exampleZh": "",
+   "id": 27,
+   "kind": "pronunciation",
+   "learnedDay": 1,
+   "locked": true,
+   "meaning": "弱读元音：最放松，轻轻带过；非重读音节常见",
+   "nextReviewDate": "2026-12-18",
+   "overlap": false,
+   "overlapTerm": "",
+   "phonetic": "",
+   "reviewCount": 0,
+   "status": "learning",
+   "term": "/ə/ about · hello 第一音节"
+  }
+ ],
+ "logs": [
+  {
+   "date": "2026-12-17",
+   "dayNumber": 1,
+   "exercises": [
+    {
+     "answer": "good evening；good night 是睡前/告别。",
+     "question": "晚上 9 点见面打招呼：good evening 还是 good night？"
+    },
+    {
+     "answer": "is；am",
+     "question": "填空：My name ___ Li Ming. I ___ a student."
+    },
+    {
+     "answer": "sheep /ʃiːp/ 拉长；ship /ʃɪp/ 短促。",
+     "question": "听辨自测：sheep 和 ship 哪个元音拉长？"
+    },
+    {
+     "answer": "Nice to meet you. / Nice to meet you too.",
+     "question": "回译：很高兴认识你。/ 我也很高兴认识你。"
+    },
+    {
+     "answer": "第二音节；第一音节弱读 /ə/，全词 /həˈləʊ/。",
+     "question": "hello 的重音在第几音节？第一音节读什么？"
+    }
+   ],
+   "hours": 2,
+   "id": 2,
+   "learnerWriting": "学习者造句（只用台账，错误保留）：Hello. Good evening. My name is Muse. I is a student. Thank you. Goodbye.\n老师批改：I is 错，I 只能配 am → I am a student。其余正确。改后整段朗读 3 遍（语言岛）。",
+   "methods": "词块学习、最小对立对（sheep/ship）、语言岛（自我介绍）、句型替换、影子跟读、交错练习、回译。依据：提取练习+反馈优于重读；输入略高于水平且基本能懂，同时开口输出；发音明确教口型+听辨+跟读。",
+   "newContent": "【词块 12】hello /həˈləʊ/ 你好；hi /haɪ/ 嗨；good morning /ɡʊd ˈmɔːnɪŋ/ 早上好；good afternoon /ɡʊd ˌɑːftəˈnuːn/ 下午好；good evening /ɡʊd ˈiːvnɪŋ/ 晚上好（见面招呼）；good night /ɡʊd naɪt/ 晚安（睡前/告别）；goodbye /ɡʊdˈbaɪ/ 再见；thank you /ˈθæŋk juː/ 谢谢；please /pliːz/ 请；sorry /ˈsɒri/ 对不起；excuse me /ɪkˈskjuːz miː/ 打扰一下；student /ˈstjuːdnt/ 学生。例句：Hello! Good morning. My name is Tom.（你好！早上好。我叫 Tom。）\n【句型】My name is ... 我叫……；I am ... / You are ... / He/She is ...（am 只跟 I，are 跟 you，is 跟单数第三人称）；Nice to meet you. 很高兴认识你，回应加 too。\n【听力】第一次见面对话：Hello! Good morning. My name is Tom. / Hi, Tom. I am Anna. Nice to meet you. 先听不看稿，再看稿听，再影子跟读 10 分钟。\n【完整 2 小时排法】复习 30（今日无到期，改为字母/招呼预热提取）+新词块 30+句型 20+听力 20（含影子跟读 10）+造句输出 20+音标听辨穿插（12 单元音，重点 sheep/ship、bad/bed、full/fool）。老板在空间按开始学习走引导流程即可，已做步不重复。",
+   "phonemes": "已学 12/44：iː ɪ e æ ɑː ɒ ɔː ʊ uː ʌ ɜː ə（12 个单元音）。长元音带 ː 拉长，短元音短促；ə 是弱读元音，hello 第一音节就是它。去空间点语音慢速+正常速跟读（手机是否真发声尚未确认，如实说明）。",
+   "reviewSummary": "Day 1 台账此前为空，无到期复习、无遗忘。老板白天已在空间完成复习步和音标步，正在新词步（断点已保存），不重复布置。老板今日答题库 10 题对 9 题，唯一错题 hello 重音（选了 /ˈheloʊ/，正确 /həˈləʊ/），2026-12-18 重测；薄弱词 goodbye 仍待攻克，2026-12-18 到期；sorry/thank you/good morning/please 已攻克，2026-12-20 维护重测。Muse 学习者同套题 9/10，错 sheep/ship 听辨。",
+   "stage": "A1 入门",
+   "title": "Day 1：12 个单元音 + 打招呼与自我介绍",
+   "tomorrow": "Day 2（2026-12-18）：先复习 Day 1 到期项 + 老板错题 hello 重音重测 + 薄弱词 goodbye，再学 8 个双元音、数字 0–20 与报时入门、this/that 句型。"
+  },
+  {
+   "date": "2026-12-16",
+   "dayNumber": 0,
+   "exercises": [],
+   "hours": 0,
+   "id": 1,
+   "learnerWriting": "",
+   "methods": "",
+   "newContent": "老板定题：零基础小白，每天学 2 小时，目标雅思 7.0，要像普通人一样会遗忘。\n查了依据：雅思 7.0 ≈ CEFR C1；Cambridge 参考从零到 C1 约 700–800 学习小时；每天 2 小时约 350–400 天。\n定下台账规矩：学习者只能用台账里学过并测过的内容，没学过的不许偷用；按 1/3/7/14/30 天间隔闭卷抽测，忘了如实记进遗忘本、降级重学。",
+   "phonemes": "",
+   "reviewSummary": "还没开始学，也还没开始忘——台账和遗忘本都是空的。",
+   "stage": "A1 入门（未开始）",
+   "title": "准备日：定规矩、查依据",
+   "tomorrow": "Day 1（2026-12-17）正式开始：字母与发音、打招呼、自我介绍最基础句型。"
+  }
+ ]
+}
