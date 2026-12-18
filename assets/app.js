@@ -18,7 +18,8 @@ function freshState() {
 }
 let S = loadState();
 function loadState() {
-  try { const raw = localStorage.getItem(LS_KEY); if (raw) return Object.assign(freshState(), JSON.parse(raw)); }
+  try { const raw = localStorage.getItem(LS_KEY);
+    if (raw) return Sync.sanitizeState(JSON.parse(raw), freshState()) || freshState(); }
   catch (e) { /* corrupted storage -> fresh */ }
   return freshState();
 }
@@ -78,8 +79,10 @@ function speak(text, slow, onDone) {
     if (v) u.voice = v;
     let done = false, started = false;
     const finish = ok => { if (!done) { done = true;
+      const wasNoSound = noSound;
       noSound = !ok; /* a successful play clears the no-sound banner */
-      if (onDone) onDone(ok); } };
+      if (onDone) onDone(ok);
+      else if (!ok && !wasNoSound && CONTENT && !bedtimeState.playing) render(); } };
     u.onstart = () => { started = true; };
     u.onend = () => finish(true);
     u.onerror = e => finish(e && e.error === "interrupted" ? started : false);
@@ -125,20 +128,30 @@ const STEP_GUIDE = {
   pattern: "学能直接用的句子。先把中文翻成英文，再自己换个词造一句新的。",
   listening: "先只听不看字，听懂大概，再看文字跟读，最后听写一句。",
   reading: "慢慢读一小段短文，不认识的词先猜意思，读完回答几个问题。",
-  quiz: "做几道题检查今天学得怎么样。错了没关系，会有讲解，还会记下来以后再测。",
+  quiz: "做几道题检查今天学得怎么样。错了没关系，会有讲解，稍后再练一次就好。",
   game: "用游戏把词再记一遍。答错的词会反复出现，直到你记住。",
   notes: "最后花一分钟记下今天最难的词和错的原因，明天复习就靠它。" };
-/* One soft-colour badge per step (pure emoji + CSS, no external assets). */
-const STEP_META = {
-  review:    { icon: "🔁", bg: "#E4F5F1" },
-  phoneme:   { icon: "🔊", bg: "#E8F0FE" },
-  vocab:     { icon: "🃏", bg: "#FFF1E5" },
-  pattern:   { icon: "🧩", bg: "#F0EAFB" },
-  listening: { icon: "🎧", bg: "#E3F6EA" },
-  reading:   { icon: "📚", bg: "#FFF6DB" },
-  quiz:      { icon: "✏️", bg: "#FDECE9" },
-  game:      { icon: "🎮", bg: "#E6F7F3" },
-  notes:     { icon: "📝", bg: "#FDF0E2" } };
+/* One inline-SVG line icon per step (no emoji, no external assets):
+   24px, stroke 2, round caps; colour identity comes from the circle. */
+const STEP_ICONS = {
+  review: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/>',
+  phoneme: '<path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5"/><path d="M18 7a7.5 7.5 0 0 1 0 10"/>',
+  vocab: '<rect x="4" y="5" width="13" height="15" rx="2"/><path d="M8 5v15M17 8l3 1-3 11"/>',
+  pattern: '<path d="M5 5h9v6h5v8h-9v-6H5z"/><path d="M9 9h.01M15 15h.01"/>',
+  listening: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/>',
+  reading: '<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/>',
+  quiz: '<path d="M5 12.5l4.5 4.5L19 7.5"/><path d="M4 20h16"/>',
+  game: '<rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4"/><path d="M15.5 11.5h.01M18 14h.01"/>',
+  notes: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/>' };
+function stepIcon(key, done) {
+  const inner = done ? '<path d="M5.5 12.5l4.5 4.5L18.5 7.5"/>' : STEP_ICONS[key];
+  return `<svg class="step-svg" viewBox="0 0 24 24" width="24" height="24" fill="none"
+    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+    aria-hidden="true">${inner}</svg>`;
+}
+/* Rough minutes per step, shown on the timeline. */
+const STEP_MINUTES = { review: 5, phoneme: 8, vocab: 15, pattern: 8,
+  listening: 8, reading: 8, quiz: 8, game: 8, notes: 3 };
 /* Completion encouragement, rotated so it does not go stale. */
 const PRAISE = ["太棒了，今天又往前走了一步！", "坚持得真好，积少成多就是这样。",
   "你比昨天的自己多会了一点点。", "慢慢来、不断线，这就是最快的路。",
@@ -217,8 +230,6 @@ function renderHome() {
     <p class="greeting-sub">每天学一点，慢慢冲雅思 7.0。不用一次学完，累了随时停。</p>
     <div class="hero-stats">
       <span class="chip streak">🔥 ${streak ? `连续学了 ${streak} 天` : "今天开始第一天"}</span>
-      <span class="chip">📅 一共学了 ${S.activityDates.length} 天</span>
-      <span class="chip">✅ 学完 ${doneDays}/${CONTENT.lessons.length} 课</span>
     </div></section>`;
   if (!lesson) {
     html += `<div class="card celebrate"><h1>🎉 已学课程全部完成</h1>
@@ -226,18 +237,19 @@ function renderHome() {
       <p>新课好了会自动更新到这里，不用重新安装。今天还有 ${due.length} 项要复习，点下面先复习。</p>
       <button class="big-start primary" data-act="start">开始复习</button></div>`;
   } else {
-    const idx = nextStepIdx(lesson), est = estimate(lesson);
+    const idx = nextStepIdx(lesson);
     const queued = CONTENT.lessons.filter(l => l.day > lesson.day &&
       lessonProgress(l.day).doneSteps.length < STEPS.length);
     const tierLabel = t => ({ "30": "少学一点", "60": "正常学", "120": "多学一点" })[t] +
       " · 约" + ((lesson.focusedMinutes && lesson.focusedMinutes[t]) || "") + "分钟";
     const doneSteps = lessonProgress(lesson.day).doneSteps;
-    const ringDeg = Math.round(doneSteps.length / STEPS.length * 360);
+    /* 0 steps still gets a 6% starter arc so the ring never looks broken. */
+    const ringDeg = Math.max(22, Math.round(doneSteps.length / STEPS.length * 360));
     const timeline = STEPS.map(([key, label], i) => {
       const state = doneSteps.includes(key) ? "done" : i === idx ? "now" : "todo";
-      const dot = state === "done" ? "✓" : STEP_META[key].icon;
-      const stateText = state === "done" ? "学完了"
-        : state === "now" ? (idx ? "接着学这里" : "今天从这里开始") : "还没到";
+      const dot = stepIcon(key, state === "done");
+      const stateText = state === "done" ? "✓"
+        : `约 ${STEP_MINUTES[key]} 分钟`;
       return `<li class="tl-item ${state}"><span class="tl-dot">${dot}</span>
         <span class="tl-name">${label.replace(/^第\d步 /, "")}</span>
         <span class="tl-state">${stateText}</span></li>`;
@@ -245,15 +257,13 @@ function renderHome() {
     html += `<div class="card">
       <div class="today-head">
         <div class="ring" role="img" aria-label="今天已完成 ${doneSteps.length}/9 步"
-          style="background:conic-gradient(var(--accent) ${ringDeg}deg, var(--line) 0deg)">
+          style="background:conic-gradient(var(--accent-bright) ${ringDeg}deg, var(--accent-soft) 0deg)">
           <b>${doneSteps.length}/9<small>步</small></b></div>
         <div class="today-text">
-          <div class="muted">今天学这一课（Day ${lesson.day}）</div>
+          <div class="muted">今天学这一课（第 ${lesson.day} 天）</div>
           <h1>${esc(lesson.title)}</h1><p class="muted">${esc(lesson.goal)}</p>
         </div>
       </div>
-      <p class="muted">已经学了 ${doneSteps.length}/9 步，还剩 ${STEPS.length - doneSteps.length} 步。大概还要 ${est.focused} 分钟，
-      中途累了直接关掉就行，下次打开接着学，不会丢。</p>
       <button class="big-start primary" data-act="start">${idx ? "▶ 继续学习" : "▶ 开始学习"} · ${STEPS[idx][1]}</button>
       <ol class="timeline">${timeline}</ol>
       <p class="muted tier-note">今天想学多少？你说了算，学不完没关系：</p>
@@ -261,7 +271,7 @@ function renderHome() {
         `<button data-act="tier" data-tier="${t}" class="${S.tier === t ? "on" : ""}">${tierLabel(t)}</button>`).join("")}</div>
       <details class="fold"><summary>复习安排、声音设置和我的成绩</summary>
       <p>今天要复习之前学过的 ${due.length} 项${deferred.length ? `，这次先测 ${queue.length} 项，剩下 ${deferred.length} 项下次再测，不会删` : ""}。</p>
-      ${queued.length ? `<p class="muted">后面还有 ${queued.map(l => "Day " + l.day).join("、")} 排队。哪天没学也没关系，课程只往后排，不跳课、知识不删。</p>` : ""}
+      ${queued.length ? `<p class="muted">后面还有 ${queued.map(l => "第 " + l.day + " 天").join("、")} 排队。哪天没学也没关系，课程只往后排，不跳课、知识不删。</p>` : ""}
       <div class="row"><button data-act="voice">${S.voice === "en-GB" ? "🇬🇧 现在是英音（点一下换美音）" : "🇺🇸 现在是美音（点一下换英音）"}</button>
       <button data-act="test-sound">🔊 试一下有没有声音</button></div>
       <p class="muted small">已学 ${S.activityDates.length} 天 · 做题 ${S.stats.quizAttempts} 道对 ${S.stats.quizCorrect} 道 ·
@@ -311,7 +321,7 @@ function completeStep() {
   const next = nextStepIdx(lesson);
   if (next >= STEPS.length) {
     S.resume = null; save();
-    $app.innerHTML = `<div class="card celebrate"><h1>🎉 Day ${lesson.day} 完成</h1>
+    $app.innerHTML = `<div class="card celebrate"><h1>🎉 第 ${lesson.day} 天完成</h1>
       <p class="praise">${praiseFor(lesson.day + S.activityDates.length)}</p>
       <p>今天的九步全部学完了，辛苦啦 👏 ${currentLesson() ? "下一课已经排好，休息一下再学、或者明天再来都行。哪天没学也没关系，课程只往后排，学过的不会删。" : "新课好了会自动更新到这里。"}</p>
       <button class="big-start primary" data-act="nav" data-view="home">回首页</button></div>`;
@@ -321,19 +331,29 @@ function completeStep() {
   S.resume = { day: view.day, stepIdx: next, sub: {} };
   save(); render();
 }
-function flowShell(inner, canComplete, completeLabel) {
+function guideDismissed(key) {
+  try { return (JSON.parse(localStorage.getItem("ielts7-guide-dismissed") || "[]")).includes(key); }
+  catch (e) { return false; }
+}
+function flowShell(inner, canComplete, completeLabel, prog) {
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
   const [key, title] = STEPS[view.stepIdx];
   const doneCount = lessonProgress(lesson.day).doneSteps.length;
-  $app.innerHTML = soundBanner() + `<div class="card">
-    <div class="step-head"><span class="step-count">Day ${lesson.day} · 第 ${view.stepIdx + 1}/9 步${view.stepIdx < 8 ? `，后面还有 ${8 - view.stepIdx} 步` : "，最后一步了"}</span>
-    <button class="ghost" data-act="nav" data-view="home">← 先休息</button></div>
-    <div class="progress"><i style="width:${doneCount / STEPS.length * 100}%"></i></div>
-    <div class="step-title"><span class="step-badge" style="background:${STEP_META[key].bg}">${STEP_META[key].icon}</span>
+  const pct = prog && prog.pct != null ? prog.pct : doneCount / STEPS.length * 100;
+  const progText = (prog && prog.text) || `${view.stepIdx + 1}/9`;
+  const guide = guideDismissed(key) ? "" :
+    `<div class="guide">💡 ${STEP_GUIDE[key]}
+      <button class="guide-close" data-act="guide-dismiss" aria-label="知道了，关掉提示">✕</button></div>`;
+  $app.innerHTML = soundBanner() + `<div class="card flow-card">
+    <div class="step-head"><span class="step-count">第 ${lesson.day} 天 · 第 ${view.stepIdx + 1}/9 步${view.stepIdx < 8 ? `，后面还有 ${8 - view.stepIdx} 步` : "，最后一步了"}</span>
+    <button class="ghost" data-act="nav" data-view="home" aria-label="先休息，回首页">× 先休息</button></div>
+    <div class="progress-row"><div class="progress"><i style="width:${pct}%"></i></div>
+    <span class="progress-count">${progText}</span></div>
+    <div class="step-title"><span class="step-badge">${stepIcon(key, false)}</span>
     <h2>${title}</h2></div>
-    <div class="guide">💡 ${STEP_GUIDE[key]}<br><span class="muted">学到一半想停，点右上角「先休息」就行，下次打开接着这里学。</span></div>
+    ${guide}
     ${inner}
-    ${canComplete ? `<button class="big-start primary sticky-cta" data-act="complete-step">${completeLabel || "✅ 这一步学完了，下一步"}</button>` : ""}
+    ${canComplete ? `<button class="big-start btn-teal sticky-cta" data-act="complete-step">${completeLabel || "✅ 这一步学完了，下一步"}</button>` : ""}
     </div>`;
   bind();
   if (typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, 0);
@@ -369,23 +389,35 @@ function applyReviewResult(it, correct) {
   }
   touchActivity(); save();
 }
+
+/* Bottom-sheet style feedback: big answer + speaker, your own input shown,
+   no threatening wording. Snapshot fields only (never next item). */
+function feedbackSheet(fb, nextAct, nextLabel) {
+  const speakText = String(fb.answer || "").replace(/\.\.\./g, "").trim();
+  return `<div class="feedback-sheet ${fb.ok ? "good" : "bad"}" role="status">
+    <div class="fb-title">${fb.ok ? "答对了！" : "差一点点"}</div>
+    <div class="fb-answer-row"><span class="fb-answer">${esc(fb.answer)}</span>
+      <button class="fb-speak" data-act="speak" data-text="${esc(speakText)}"
+        aria-label="听一听正确答案">🔊</button></div>
+    ${!fb.ok && fb.given != null && fb.given !== "" ? `<p class="fb-given">你写的：${esc(fb.given)}</p>` : ""}
+    <p class="fb-note">${fb.ok ? "记得很牢，跟着读两遍。" : "这个词稍后再练一次，不用担心。跟着读两遍。"}</p>
+    <button class="big-start btn-teal" data-act="${nextAct}">${nextLabel}</button></div>`;
+}
 function renderReview() {
   const s = sub();
   if (!s.queue) {
     const { queue, deferred } = L.buildReviewQueue(dueItems(), S.tier);
-    s.queue = queue.map(it => ({ kind: it.kind, id: it.id }));
+    s.queue = queue.map(it => ({ kind: it.kind, id: it.id, data: it.data }));
     s.deferred = deferred.length; s.idx = 0; s.again = []; s.feedback = null; save();
   }
   const total = s.queue.length;
   if (s.feedback && s.feedback.answer) {
     /* Answered item is already rescheduled (no longer due); show the
        snapshot feedback for THIS question, never the next item's answer. */
-    return flowShell(`<p class="muted">复习第 ${Math.min(s.idx + 1, total)}/${total} 项</p>
-      <h3>${esc(s.feedback.prompt || "")}</h3>
-      <div class="feedback ${s.feedback.ok ? "good" : "bad"}">${s.feedback.ok
-        ? "✅ 对了，记得很牢！" : "没关系，错一次记得更牢。"}正确答案是 <b>${esc(s.feedback.answer)}</b>，跟着读两遍。
-      ${s.feedback.ok ? "下次复习已经帮你排好了。" : "明天还会再测你一次，这轮最后也会再出现一遍。"}</div>
-      <button class="big-start primary sticky-cta" data-act="review-next">下一项 →</button>`, false);
+    return flowShell(`<h3 class="question">${esc(s.feedback.prompt || "")}</h3>
+      ${feedbackSheet(s.feedback, "review-next", "下一项 →")}`, false, null,
+      { text: `${Math.min(s.idx + 1, total)}/${total}`,
+        pct: total ? (s.idx + 1) / total * 100 : 100 });
   }
   if (s.idx >= total) {
     if (s.again && s.again.length) { s.queue = s.again; s.again = []; s.idx = 0; s.secondRound = true; save(); }
@@ -397,14 +429,11 @@ function renderReview() {
     { kind: ref.kind, id: ref.id, data: ref.data || {} };
   if (!it.data || !Object.keys(it.data).length) { s.idx++; save(); return renderReview(); }
   const q = reviewPrompt(it);
-  let inner = `<p class="muted">复习第 ${s.idx + 1}/${total} 项${s.secondRound ? "（刚才答错的，再来一遍）" : ""} · 先自己想，想不起来也没关系</p>
-    <h3>${esc(q.prompt)}</h3>`;
+  let inner = `${s.secondRound ? `<p class="muted">刚才答错的，再来一遍 · 先自己想，想不起来也没关系</p>` : ""}
+    <h3 class="question">${esc(q.prompt)}</h3>`;
   if (q.audio) inner += playBtns(q.audio);
   if (s.feedback) {
-    inner += `<div class="feedback ${s.feedback.ok ? "good" : "bad"}">${s.feedback.ok
-        ? "✅ 对了，记得很牢！" : "没关系，错一次记得更牢。"}正确答案是 <b>${esc(q.answer)}</b>，跟着读两遍。
-      ${s.feedback.ok ? "下次复习已经帮你排好了。" : "明天还会再测你一次，这轮最后也会再出现一遍。"}</div>
-      <button class="big-start primary sticky-cta" data-act="review-next">下一项 →</button>`;
+    inner += feedbackSheet({ ...s.feedback, answer: q.answer }, "review-next", "下一项 →");
   } else if (q.options && q.options.length) {
     inner += q.options.map(o => `<button class="opt" data-act="review-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
   } else {
@@ -412,12 +441,13 @@ function renderReview() {
       <div class="kbd-row">${"əˈɪʊæɒɔʌɜːθðʃʒŋ".split("").map(c =>
         `<button data-act="kbd" data-c="${c}">${c}</button>`).join("")}</div>
       <p class="muted small">写英文就行，大小写不用管。需要音标符号时点上面一排。</p>
-      <div class="row"><button class="primary" data-act="review-submit">写好了，看对不对</button>
+      <div class="row"><button class="btn-teal" data-act="review-submit">写好了，看对不对</button>
       <button data-act="review-giveup">想不起来，看答案</button></div>`;
   }
   s.current = { kind: it.kind, id: it.id, answer: q.answer, prompt: q.prompt, skeleton: !!q.skeleton };
   save();
-  flowShell(inner, false);
+  flowShell(inner, false, null,
+    { text: `${s.idx + 1}/${total}`, pct: total ? s.idx / total * 100 : 0 });
 }
 function reviewAnswer(given) {
   const s = sub(), cur = s.current;
@@ -430,8 +460,8 @@ function reviewAnswer(given) {
   else ok = L.gradeAnswer({ answer: cur.answer, accept: [] }, given) ||
             L.normalize(given) === L.normalize(cur.answer).split("·")[0].trim();
   applyReviewResult(it, ok);
-  if (!ok && !s.secondRound) s.again.push({ kind: cur.kind, id: cur.id });
-  s.feedback = { ok, answer: cur.answer, prompt: cur.prompt }; save(); render();
+  if (!ok && !s.secondRound) s.again.push({ kind: cur.kind, id: cur.id, data: it.data });
+  s.feedback = { ok, answer: cur.answer, prompt: cur.prompt, given: given == null ? "" : given }; save(); render();
 }
 
 /* ---------- step 2: phonemes ---------- */
@@ -459,7 +489,7 @@ function renderPhoneme() {
     <div class="row"><button data-act="phoneme-shadow" ${perceptOk ? "" : "disabled"}>我读了 1 遍（${s.shadow}/3）</button>
     <button data-act="record">🎙 录我的发音</button></div>
     <audio id="rec-play" controls hidden style="width:100%"></audio>
-    ${s.shadow >= 3 && perceptOk ? `<button class="big-start primary" data-act="phoneme-next">下一个音素</button>` : ""}`;
+    ${s.shadow >= 3 && perceptOk ? `<button class="big-start btn-teal" data-act="phoneme-next">下一个音</button>` : ""}`;
   flowShell(inner, false);
 }
 
@@ -485,7 +515,7 @@ function renderVocab() {
     if (rest.length) { S.carryVocab = rest; save(); }
   }
   const words = s.words.map(t => CONTENT.lessons.flatMap(l => l.vocab).find(w => w.term === t)).filter(Boolean);
-  if (s.retest) return renderVocabRetest(words);
+  if (s.retest) return renderVocabRetest(words, lesson);
   if (s.idx >= words.length) {
     s.retest = { order: L.shuffle(words.map((_, i) => i)), pos: 0, wrong: [] }; save();
     return renderVocab();
@@ -493,30 +523,31 @@ function renderVocab() {
   const w = words[s.idx], phase = s.phase;
   const phaseNames = ["听一听", "拆开看", "跟着读", "想意思", "选意思", "拼一拼", "读例句"];
   let inner = `<p class="muted">新词 ${s.idx + 1}/${words.length} 个 · 这个词的第 ${phase + 1}/7 小步：${phaseNames[phase]}${s.backlog >= 10 ? ` · 要复习的比较多，今天新词少学几个，学扎实` : ""}</p>
-    <div class="progress"><i style="width:${(phase + 1) / 7 * 100}%"></i></div>`;
+`;
   if (phase === 0) inner += `<div class="term">${esc(w.term)}</div><div class="phonetic">${esc(w.phonetic)}</div>
     <p>先点播放听几遍，中文意思等会儿再揭晓。</p>${playBtns(w.term)}
-    <button class="big-start primary sticky-cta" data-act="vocab-next">听好了，下一步</button>`;
+    <button class="big-start btn-teal sticky-cta" data-act="vocab-next">听好了，下一步</button>`;
   else if (phase === 1) inner += `<div class="term">${esc(w.term)}</div><div class="phonetic">${esc(w.phonetic)}</div>
     <p class="syll">拆开读：${esc(w.syllables)}（大写的部分读重一点）</p>${playBtns(w.term)}
-    <button class="big-start primary sticky-cta" data-act="vocab-next">看懂了，下一步</button>`;
+    <button class="big-start btn-teal sticky-cta" data-act="vocab-next">看懂了，下一步</button>`;
   else if (phase === 2) inner += `<div class="term">${esc(w.term)}</div>
     <p>跟着声音一起读：慢速读 3 遍，再正常速度读 1 遍。要出声，读错没关系。</p>
     <div class="row"><button data-act="vocab-shadow-slow">🐢 慢速跟读（${s.shadowSlow}/3）</button>
     <button data-act="vocab-shadow-normal">▶ 正常速跟读（${s.shadowNormal}/1）</button></div>
     <div class="row"><button data-act="record">🎙 录我的发音</button></div>
     <audio id="rec-play" controls hidden style="width:100%"></audio>
-    ${s.shadowSlow >= 3 && s.shadowNormal >= 1 ? `<button class="big-start primary" data-act="vocab-next">跟读完成，下一步</button>` : ""}`;
+    ${s.shadowSlow >= 3 && s.shadowNormal >= 1 ? `<button class="big-start btn-teal" data-act="vocab-next">跟读完成，下一步</button>` : ""}`;
   else if (phase === 3) inner += `<div class="term">${esc(w.term)}</div>
     ${s.revealed ? `<p>意思：<b>${esc(w.meaning)}</b></p>
-      <button class="big-start primary" data-act="vocab-next">记住了，下一步</button>`
+      <button class="big-start btn-teal" data-act="vocab-next">记住了，下一步</button>`
     : `<p>先自己想想：这个词是什么意思？把你猜的写下来，再看答案对一下。猜错很正常。</p>
       <input type="text" id="recall-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="我猜是…">
-      <div class="row"><button class="primary" data-act="vocab-reveal">看答案对一下</button>
+      <div class="row"><button class="btn-teal" data-act="vocab-reveal">看答案对一下</button>
       <button data-act="vocab-reveal">想不起来，直接看</button></div>`}`;
   else if (phase === 4) {
     if (!s.quizOpts || s.quizFor !== s.idx) {
-      const others = L.shuffle(words.filter(x => x.term !== w.term)).slice(0, 3);
+      const pool = words.length >= 4 ? words : lesson.vocab;
+      const others = L.shuffle(pool.filter(x => x.term !== w.term)).slice(0, 3);
       s.quizOpts = L.shuffle([w.meaning, ...others.map(x => x.meaning)]); s.quizFor = s.idx; s.quizWrong = false; save();
     }
     inner += `<div class="term">${esc(w.term)}</div><h3>${esc(w.term)} 是什么意思？</h3>
@@ -526,14 +557,15 @@ function renderVocab() {
   else if (phase === 5) inner += `<p>把这个词拼出来：「${esc(w.meaning)}」 ${esc(w.phonetic)}，第一个字母是 ${esc(w.term[0])}。大小写不用管。</p>
     <input type="text" id="spell-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="拼出这个词">
     ${s.spellWrong ? `<div class="feedback bad">拼错了，没关系，再试一次。提示：拆开是 ${esc(w.syllables)}。</div>` : ""}
-    <div class="row"><button class="primary" data-act="vocab-spell">提交拼写</button></div>`;
+    <div class="row"><button class="btn-teal" data-act="vocab-spell">提交拼写</button></div>`;
   else inner += `<div class="term" style="font-size:24px">${esc(w.example)}</div>
     <p class="muted">${esc(w.exampleZh)}</p><p>最后把这句例句跟着读 2 遍，这个词就学完了。</p>${playBtns(w.example)}
     <div class="row"><button data-act="vocab-example-shadow">我跟读了 1 遍（${s.exShadow || 0}/2）</button></div>
-    ${(s.exShadow || 0) >= 2 ? `<button class="big-start primary" data-act="vocab-word-done">这个词学完，下一个</button>` : ""}`;
-  flowShell(inner, false);
+    ${(s.exShadow || 0) >= 2 ? `<button class="big-start btn-teal" data-act="vocab-word-done">这个词学完，下一个</button>` : ""}`;
+  flowShell(inner, false, null,
+    { text: `${s.idx + 1}/${words.length}`, pct: (s.idx + (phase + 1) / 7) / words.length * 100 });
 }
-function renderVocabRetest(words) {
+function renderVocabRetest(words, lesson) {
   const s = sub(), r = s.retest;
   if (r.pos >= r.order.length) {
     if (r.wrong.length) {
@@ -547,14 +579,15 @@ function renderVocabRetest(words) {
       s.words = missed; s.idx = 0; s.phase = 0; s.shadowSlow = 0; s.shadowNormal = 0; s.retest = null;
       s.relearn = true; save();
       return flowShell(`<p>抽测里有 ${missed.length} 个没记住：${missed.map(esc).join("、")}。
-        很正常，已经帮你记下来了，现在再学一遍，明天还会再测。</p>
-        <button class="big-start primary sticky-cta" data-act="rerender">再学一遍这几个</button>`, false);
+        很正常，已经帮你记下来了，现在再学一遍，稍后再练一次，不用担心。</p>
+        <button class="big-start btn-teal sticky-cta" data-act="rerender">再学一遍这几个</button>`, false);
     }
     return flowShell(`<p>抽测全对，新词都记住了 🎉</p>`, true);
   }
   const w = words[r.order[r.pos]];
   if (!r.opts || r.optsFor !== r.pos) {
-    const others = L.shuffle(words.filter(x => x.term !== w.term)).slice(0, 3);
+    const pool = words.length >= 4 ? words : (lesson ? lesson.vocab : words);
+    const others = L.shuffle(pool.filter(x => x.term !== w.term)).slice(0, 3);
     r.opts = L.shuffle([w.meaning, ...others.map(x => x.meaning)]); r.optsFor = r.pos; save();
   }
   flowShell(`<p class="muted">最后抽测一下刚学的词 ${r.pos + 1}/${r.order.length}（顺序打乱了，凭记忆选）</p>
@@ -575,12 +608,12 @@ function renderPattern() {
       <input type="text" id="pattern-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="用上面的句型写出来">
       ${s.tries === 1 ? `<div class="feedback bad">差一点点。提示：句子开头用 ${esc(p.skeleton.join(" "))} …，再试一次。</div>` : ""}
       ${s.tries >= 2 ? `<div class="feedback">答案是：<b>${esc(p.backTranslation.answers[0])}</b>。照着打一遍，再点提交，就记住了。</div>` : ""}
-      <div class="row"><button class="primary" data-act="pattern-back">写好了，看对不对</button></div>`;
+      <div class="row"><button class="btn-teal" data-act="pattern-back">写好了，看对不对</button></div>`;
   } else {
     inner += `<h3>自己造一句新的</h3><p>${esc(p.substitutionHint)}</p>
       <input type="text" id="pattern-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="换个词，造一句和刚才不一样的">
       ${s.subWrong ? `<div class="feedback bad">还差一点：句子里要有 ${esc(p.skeleton.join(" "))}，而且不能和刚才那句一模一样。再试试。</div>` : ""}
-      <div class="row"><button class="primary" data-act="pattern-sub">写好了</button></div>`;
+      <div class="row"><button class="btn-teal" data-act="pattern-sub">写好了</button></div>`;
   }
   flowShell(inner, false);
 }
@@ -591,12 +624,12 @@ function renderListening() {
   const li = lesson.listening, s = sub();
   s.phase = s.phase || 0; s.played = s.played || {}; s.qIdx = s.qIdx || 0; s.shadowed = s.shadowed || {};
   let inner = `<p class="muted">${esc(li.title)} · 第 ${s.phase + 1}/4 小步：${["只听不看字", "回答问题", "看文字跟读", "听写一句"][s.phase]}</p>
-    <div class="progress"><i style="width:${(s.phase + 1) / 4 * 100}%"></i></div>`;
+`;
   if (s.phase === 0) {
     inner += `<h3>先只听，不看文字</h3><p class="muted">一句一句点播放，听不懂的可以多听几遍，能听出几个词算几个。</p>` + li.lines.map((ln, i) =>
       `<div class="row"><button data-act="listen-play" data-i="${i}">▶ 听第 ${i + 1} 句 ${s.played[i] ? "✓" : ""}</button></div>`).join("");
     if (li.lines.every((_, i) => s.played[i]))
-      inner += `<button class="big-start primary sticky-cta" data-act="listen-phase">都听过了，回答问题</button>`;
+      inner += `<button class="big-start btn-teal sticky-cta" data-act="listen-phase">都听过了，回答问题</button>`;
   } else if (s.phase === 1) {
     if (s.qIdx >= li.questions.length) { s.phase = 2; save(); return renderListening(); }
     const q = li.questions[s.qIdx];
@@ -610,16 +643,17 @@ function renderListening() {
        <div class="row"><button data-act="speak" data-text="${esc(ln.en)}" data-slow="1">🐢 慢速</button>
        <button data-act="listen-shadow" data-i="${i}">我跟读了 ${s.shadowed[i] ? "✓" : ""}</button></div></div>`).join("");
     if (li.lines.every((_, i) => s.shadowed[i]))
-      inner += `<button class="big-start primary sticky-cta" data-act="listen-phase">跟读完了，听写一句</button>`;
+      inner += `<button class="big-start btn-teal sticky-cta" data-act="listen-phase">跟读完了，听写一句</button>`;
   } else {
     inner += `<h3>听写一句</h3><p class="muted">点播放，把听到的整句写下来。可以反复听，大小写和标点不用管。</p>${playBtns(li.dictation)}
       <input type="text" id="dict-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="听到的整句写下来">
       ${s.dictWrong ? `<div class="feedback bad">还差一点，再听一遍，一个词一个词写。</div>` : ""}
       ${noSound ? `<p class="muted">现在没声音，这句先跳过不算错，下次有声音了再补听。</p>
-        <button class="big-start" data-act="complete-step">先跳过，完成这一步</button>` : ""}
-      <div class="row"><button class="primary" data-act="listen-dict">写好了，看对不对</button></div>`;
+        <button class="big-start btn-teal" data-act="complete-step">先跳过，完成这一步</button>` : ""}
+      <div class="row"><button class="btn-teal" data-act="listen-dict">写好了，看对不对</button></div>`;
   }
-  flowShell(inner, false);
+  flowShell(inner, false, null,
+    { text: `${s.phase + 1}/4`, pct: (s.phase + 1) / 4 * 100 });
 }
 
 /* ---------- step 6: reading ---------- */
@@ -631,7 +665,7 @@ function renderReading() {
   if (s.seg < rd.segments.length) {
     const seg = rd.segments[s.seg];
     const needSec = Math.max(8, Math.round(seg.en.split(/\s+/).length / 2.5));
-    if (!s.readAt) { s.readAt = Date.now(); save(); }
+    if (!s.readAt || Date.now() - s.readAt > (needSec + 30) * 1000) { s.readAt = Date.now(); save(); }
     const left = Math.max(0, needSec - Math.floor((Date.now() - s.readAt) / 1000));
     inner += rd.segments.slice(0, s.seg + 1).map((g, i) =>
       `<div class="seg ${i === s.seg ? "on" : ""}"><b>${esc(g.en)}</b>
@@ -642,14 +676,14 @@ function renderReading() {
     }, left * 1000 + 300);
     inner += left > 0
       ? `<p class="muted">慢慢读这一段，约 ${left} 秒后「下一段」按钮会自动出现。也可以点上面的播放听一遍。</p>`
-      : `<button class="big-start primary sticky-cta" data-act="read-next">${s.seg + 1 >= rd.segments.length ? "读完了，回答问题" : "下一段 →"}</button>`;
+      : `<button class="big-start btn-teal sticky-cta" data-act="read-next">${s.seg + 1 >= rd.segments.length ? "读完了，回答问题" : "下一段 →"}</button>`;
   } else {
     if (s.qIdx >= rd.questions.length) return flowShell(`<p>短文读完了，问题也答完了 👏</p>`, true);
     const q = rd.questions[s.qIdx];
     inner += `<h3>问题 ${s.qIdx + 1}/${rd.questions.length}：${esc(q.prompt)}</h3>
       ${q.options.map(o => `<button class="opt" data-act="read-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
       ${s.qWrong === 1 ? `<div class="feedback bad">差一点。提示：${esc(q.hint)} 回去看看那一段，再选一次。</div>` : ""}
-      ${s.qWrong >= 2 ? `<div class="feedback">答案是 <b>${esc(q.answer)}</b>，已经帮你记下来以后再测。点这个正确答案继续就行。</div>` : ""}`;
+      ${s.qWrong >= 2 ? `<div class="feedback">答案是 <b>${esc(q.answer)}</b>，稍后再练一次，不用担心。点这个正确答案继续就行。</div>` : ""}`;
   }
   flowShell(inner, false);
 }
@@ -679,7 +713,7 @@ function renderQuiz() {
   const done = S.quizDone[lesson.day];
   if (done && !s.retaking) {
     return flowShell(`<p>这套题你已经答完了：<b>${done.score}/${done.total}</b>（${esc(done.date)}）${done.note ? " · " + esc(done.note) : ""}。
-      不用重答，错题已经记下来，会在之后几天再测你。</p>
+      不用重答，错题已经记下来，之后会再练几次，不用担心。</p>
       <div class="row"><button data-act="quiz-review">看题目与讲解</button></div>
       ${s.reviewing ? set.questions.map(q => `<div class="seg"><b>${esc(q.prompt)}</b><br>
         答案：${esc(q.answer)}<br><span class="muted">${esc(q.explanation)}</span></div>`).join("") : ""}`, true);
@@ -688,22 +722,25 @@ function renderQuiz() {
   if (s.idx >= s.ids.length) {
     S.quizDone[lesson.day] = { score: s.score, total: s.ids.length, date: L.todayStr() };
     touchActivity(); save();
-    return flowShell(`<p>答完了：<b>${s.score}/${s.ids.length}</b> ${s.score === s.ids.length ? "全对，太棒了 🎉" : "错的题已经记下来，明天起会再测你，测几次就记住了。"} </p>`, true);
+    return flowShell(`<p>答完了：<b>${s.score}/${s.ids.length}</b> ${s.score === s.ids.length ? "全对，太棒了 🎉" : "错的题已经记下来，稍后再练几次就记住了，不用担心。"} </p>`, true);
   }
   const q = set.questions.find(x => x.id === s.ids[s.idx]);
-  let inner = `<p class="muted">第 ${s.idx + 1}/${s.ids.length} 题 · ${esc(q.category)} · 凭记忆答，错了有讲解</p><h3>${esc(q.prompt)}</h3>`;
+  let inner = `<p class="muted">第 ${s.idx + 1}/${s.ids.length} 题 · ${esc(q.category)} · 凭记忆答，错了有讲解</p><h3 class="question">${esc(q.prompt)}</h3>`;
   if (q.audioText) inner += playBtns(q.audioText);
   if (s.feedback) {
-    inner += `<div class="feedback ${s.feedback.ok ? "good" : "bad"}">${s.feedback.ok ? "✅ 对了！" : "没关系，记住正确答案就行：<b>" + esc(q.answer) + "</b>"}
-      <br>${esc(q.explanation)}</div>
-      <button class="big-start primary sticky-cta" data-act="quiz-next">${s.idx + 1 >= s.ids.length ? "看结果" : "下一题 →"}</button>`;
+    inner += `<div class="feedback-sheet ${s.feedback.ok ? "good" : "bad"}" role="status">
+      <div class="fb-title">${s.feedback.ok ? "答对了！" : "差一点点"}</div>
+      ${s.feedback.ok ? "" : `<div class="fb-answer">${esc(q.answer)}</div>
+      ${s.feedback.given ? `<p class="fb-given">你写的：${esc(s.feedback.given)}</p>` : ""}`}
+      <p class="fb-note">${esc(q.explanation)}</p>
+      <button class="big-start btn-teal" data-act="quiz-next">${s.idx + 1 >= s.ids.length ? "看结果" : "下一题 →"}</button></div>`;
   } else if (q.options && q.options.length) {
     inner += q.options.map(o => `<button class="opt" data-act="quiz-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
   } else {
     inner += `<input type="text" id="quiz-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="写下答案">
       <div class="kbd-row">${"əˈɪʊæɒɔʌɜːθðʃʒŋ".split("").map(c =>
         `<button data-act="kbd" data-c="${c}" data-target="quiz-input">${c}</button>`).join("")}</div>
-      <div class="row"><button class="primary" data-act="quiz-submit">提交</button></div>`;
+      <div class="row"><button class="btn-teal" data-act="quiz-submit">提交</button></div>`;
   }
   s.currentQ = q.id; save();
   flowShell(inner, false);
@@ -724,7 +761,7 @@ function quizAnswer(given) {
       explanation: q.explanation, stage: 0, nextDate: L.addDays(L.todayStr(), 1),
       wrongCount: 1, status: "active" });
   }
-  touchActivity(); s.feedback = { ok }; save(); render();
+  touchActivity(); s.feedback = { ok, given: given == null ? "" : given }; save(); render();
 }
 
 /* ---------- step 8: game ---------- */
@@ -755,11 +792,14 @@ function renderGame() {
   const w = pool.find(x => x.term === s.queue[s.pos]);
   s.currentTerm = w.term; save();
   let inner = `<p class="muted">已答对 ${s.done}/${target} 次 · ${{ listen: "听声音选词", spell: "点字母拼词", recall: "15 秒内选词" }[s.mode]}</p>
-    <div class="progress"><i style="width:${s.done / target * 100}%"></i></div>`;
+`;
   if (s.feedback) {
-    inner += `<div class="feedback ${s.feedback.ok ? "good" : "bad"}">${s.feedback.ok ? "✅ 对了！" : "没关系，这个词还会再出现。"} <b>${esc(w.term)}</b>
-      ${esc(w.phonetic || "")} ${esc(w.meaning)}，跟着读一遍。</div>
-      <button class="big-start primary sticky-cta" data-act="game-next">下一个 →</button>`;
+    inner += `<div class="feedback-sheet ${s.feedback.ok ? "good" : "bad"}" role="status">
+      <div class="fb-title">${s.feedback.ok ? "答对了！" : "差一点点"}</div>
+      <div class="fb-answer-row"><span class="fb-answer">${esc(w.term)}</span>
+      <button class="fb-speak" data-act="speak" data-text="${esc(w.term)}" aria-label="听一听这个词">🔊</button></div>
+      <p class="fb-note">${esc(w.phonetic || "")} ${esc(w.meaning)}，跟着读一遍。${s.feedback.ok ? "" : "这个词稍后再练一次，不用担心。"}</p>
+      <button class="big-start btn-teal" data-act="game-next">下一个 →</button></div>`;
     return flowShell(inner, false);
   }
   if (s.mode === "listen") {
@@ -791,7 +831,7 @@ function renderGame() {
       <div class="letters">${s.letters.map(x =>
         `<button data-act="game-letter" data-i="${x.i}" class="${s.picked.includes(x.i) ? "used" : ""}" ${s.picked.includes(x.i) ? "disabled" : ""}>${esc(x.c)}</button>`).join("")}</div>
       <div class="row"><button data-act="game-undo">← 退一格</button>
-      <button class="primary" data-act="game-spell-submit">拼好了</button></div>`;
+      <button class="btn-teal" data-act="game-spell-submit">拼好了</button></div>`;
   }
   flowShell(inner, false);
 }
@@ -815,7 +855,9 @@ function gameAnswer(given) {
 /* ---------- step 9: notes ---------- */
 function renderNotes() {
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
-  const s = sub(); s.draft = s.draft || { hardWords: ["", "", ""], pattern: "", cause: "" };
+  const s = sub();
+  if (!s.draft || !Array.isArray(s.draft.hardWords)) s.draft = { hardWords: ["", "", ""], pattern: "", cause: "" };
+  while (s.draft.hardWords.length < 3) s.draft.hardWords.push("");
   const d = s.draft;
   flowShell(`<p>照着填就行，写得简单没关系。填的时候会自动保存，关掉也不会丢。</p>
     <h3>1. 今天最难记的 3 个英文词</h3>
@@ -865,7 +907,7 @@ function renderBedtime() {
       <div class="tier-row">${[10, 20, 30].map(m =>
         `<button data-act="bedtime-min" data-min="${m}" class="${bedtimeState.minutes === m ? "on" : ""}">${m} 分钟</button>`).join("")}</div>
       <div class="timer" id="bedtime-clock">${bedtimeState.playing ? "播放中…" : bedtimeState.minutes + ":00"}</div>
-      <div class="row"><button class="primary" data-act="bedtime-toggle">${bedtimeState.playing ? "停止" : "开始循环播放"}</button></div>
+      <div class="row"><button class="btn-teal" data-act="bedtime-toggle">${bedtimeState.playing ? "停止" : "开始循环播放"}</button></div>
       <details><summary>今晚清单（${items.length} 条）</summary>
       ${items.map(i => `<div class="seg">${esc(i.label)}</div>`).join("")}</details>`
     : `<p>今晚还没有能听的——先学完今天的新词，这里就会有你学过的词句可以循环听。</p>
@@ -902,7 +944,7 @@ function renderRecords() {
   const weakRows = Object.values(S.weak).map(w => {
     const locked = w.nextDate && w.nextDate <= today;
     return `<tr><td>${locked ? "🔒" : esc(w.term)}</td><td>${locked ? "今天要再测，测完再看" :
-      esc(w.phonetic || "") + " " + esc(w.meaning) + " · " + esc(w.status)}</td><td>${esc(w.nextDate || "")}</td></tr>`;
+      esc(w.phonetic || "") + " " + esc(w.meaning) + " · " + ({ active: "还没记住", conquered: "已经记住", retired: "已退役" }[w.status] || w.status)}</td><td>${esc(w.nextDate || "")}</td></tr>`;
   }).join("") || `<tr><td colspan="3" class="muted">还没有，游戏和抽测里没记住的词会记到这里。</td></tr>`;
   const cats = (S.stats.byCategory || []).map(c =>
     `<tr><td>${esc(c.category)}</td><td>${c.correct}/${c.attempts}</td>
@@ -925,9 +967,9 @@ function renderRecords() {
     <details class="fold"><summary>🔁 还没记住的词</summary>
     <table><tr><th>词</th><th>音标/意思/状态</th><th>再测日期</th></tr>${weakRows}</table></details>
     <details class="fold"><summary>📝 每日笔记</summary>
-    ${CONTENT.logs.map(l => `<details><summary>Day ${l.dayNumber} · ${esc(l.title)}</summary>
+    ${CONTENT.logs.map(l => `<details><summary>第 ${l.dayNumber} 天 · ${esc(l.title)}</summary>
       <pre class="content">${esc(L.maskContent([l.phonemes, l.reviewSummary, l.newContent, l.learnerWriting, l.tomorrow].filter(Boolean).join("\n"), [...due]))}</pre></details>`).join("")}
-    ${Object.keys(S.notes).map(d => `<details><summary>我的笔记 Day ${d}</summary>
+    ${Object.keys(S.notes).map(d => `<details><summary>我的笔记 · 第 ${d} 天</summary>
       <pre class="content">最难的3个词：${esc(S.notes[d].hardWords.join("、"))}\n句型：${esc(S.notes[d].pattern)}\n为什么错：${esc(S.notes[d].cause)}</pre></details>`).join("")}</details>
     <h3>备份进度</h3>
     <p class="muted">${account.currentUser()
@@ -952,15 +994,19 @@ function bindImportInput() {
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
-      S = Object.assign(freshState(), data.state || data);
-      S.profile = Sync.normalizeProfile(S.profile);
+      /* Wrong file must never wipe progress: parseBackup returns null for
+         anything that is not recognizably our backup, S stays untouched. */
+      const restored = Sync.parseBackup(data, freshState());
+      if (!restored) throw new Error("not a shuo-yingyu backup");
+      S = restored;
       S.started = true; save(); render();
       alert("进度恢复好了，接着学吧。");
-    } catch (e) { alert("这个文件读不了。请选择之前从这个软件里导出的备份文件（文件名以 shuo-yingyu-backup 开头）。"); }
+    } catch (e) { alert("这个文件不是「说英语」的备份，你现在的进度没有动。请选择之前从这个软件里导出的备份文件（文件名以 shuo-yingyu-backup 开头）。"); }
   });
 }
 function renderResource(id) {
   const r = CONTENT.resources.find(x => x.id === id);
+  if (!r) { view = { name: "records" }; return renderRecords(); }
   const masked = L.maskContent(r.content, dueTerms());
   const html = masked.split("\n").map(line => {
     if (line.startsWith("## ")) return `<h3>${esc(line.slice(3))}</h3>`;
@@ -1025,7 +1071,7 @@ function renderAccount() {
       你的进度、错题、笔记只有你自己的账号能看，别人看不到。不想注册也没关系，不登录照样学，只是进度只存在这台手机里。</p>
       <label class="field"><span>邮箱</span><input type="email" id="auth-email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="next" inputmode="email" placeholder="you@example.com"></label>
       <label class="field"><span>密码（至少 6 位）</span><input type="password" id="auth-password" autocomplete="current-password"></label>
-      <div class="row"><button class="primary" data-act="auth-login">登录</button>
+      <div class="row"><button class="btn-teal" data-act="auth-login">登录</button>
       <button data-act="auth-register">第一次用，注册账号</button></div>
       <div class="row"><button class="ghost" data-act="auth-forgot">忘记密码？点这里发重置邮件</button></div>
       <p class="muted small">注册后会收到一封确认邮件，点邮件里的链接确认，再回来登录。没收到就看一下垃圾邮件箱。</p>`;
@@ -1038,13 +1084,14 @@ function renderAccount() {
       ${syncConflict ? `<div class="feedback bad">⚠️ 本机和云端都有新进度，请选一份保留，另一份会被覆盖：
         <div class="row"><button data-act="sync-use-cloud">用云端进度</button>
         <button data-act="sync-use-local">用本机进度</button></div></div>` : ""}
-      <div class="row"><button class="primary" data-act="sync-now">立即同步</button>
+      <div class="row"><button class="btn-teal" data-act="sync-now">立即同步</button>
       <button data-act="sync-pull">从云端恢复</button>
       <button data-act="sync-push">上传本机进度</button></div>
       <div class="row"><button data-act="nav" data-view="profile">个人主页</button>
       <button data-act="auth-logout">退出登录</button></div>`;
   }
-  html += `</div>` + privacyCard(user);
+  html += `</div>` + privacyCard(user) +
+    `<p class="version-small">版本 ${VERSION ? esc(VERSION.appVersion) : ""}</p>`;
   $app.innerHTML = html; bind();
 }
 function privacyCard(user) {
@@ -1092,7 +1139,7 @@ function renderProfile() {
     <div class="row"><button data-act="avatar-pick">换一张头像照片</button>
     ${pr.avatar ? `<button data-act="avatar-remove">移除头像</button>` : ""}
     <input type="file" id="avatar-input" accept="image/*" hidden></div>
-    <div class="row"><button class="primary" data-act="profile-save">保存主页</button>
+    <div class="row"><button class="btn-teal" data-act="profile-save">保存主页</button>
     <button data-act="nav" data-view="account">隐私设置</button></div>
     </div>`;
   bind();
@@ -1135,7 +1182,7 @@ async function pushAll() {
 async function pullAll() {
   const row = await account.pullState();
   if (row && row.state) {
-    S = Object.assign(freshState(), row.state);
+    S = Sync.sanitizeState(row.state, freshState()) || S;
     S.profile = Sync.normalizeProfile(S.profile);
     S._meta = { updatedAt: row.updated_at };
     save(false);
@@ -1194,8 +1241,15 @@ async function syncNow(mode) {
 const ENTER_ACT = { "review-input": "review-submit", "spell-input": "vocab-spell",
   "pattern-input": null, "dict-input": "listen-dict", "quiz-input": "quiz-submit",
   "recall-input": "vocab-reveal", "auth-password": "auth-login" };
+function stopBedtime() {
+  if (!bedtimeState.playing) return;
+  bedtimeState.playing = false; clearTimeout(bedtimeTimer);
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
 function bind() {
-  document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => { view = { name: b.dataset.nav }; render(); });
+  document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => {
+    if (b.dataset.nav !== "bedtime") stopBedtime();
+    view = { name: b.dataset.nav }; render(); });
   document.querySelectorAll("[data-act]").forEach(b => b.onclick = () => act(b.dataset.act, b));
   /* Phone keyboard "done/return" submits instead of doing nothing. */
   document.querySelectorAll("input").forEach(inp => {
@@ -1215,7 +1269,8 @@ function act(name, b) {
   const s = S.resume ? S.resume.sub : {};
   const lesson = view.day ? CONTENT.lessons.find(l => l.day === view.day) : null;
   switch (name) {
-    case "nav": view = { name: b.dataset.view }; render(); break;
+    case "nav": if (b.dataset.view !== "bedtime") stopBedtime();
+      view = { name: b.dataset.view }; render(); break;
     case "rerender": render(); break;
     case "start": S.started = true; save(); startFlow(); break;
     case "start-fresh": S.started = true; save(); render(); break;
@@ -1298,12 +1353,26 @@ function act(name, b) {
       render(); break;
     case "avatar-pick": document.getElementById("avatar-input").click(); break;
     case "avatar-remove": profile().avatar = ""; save(); authMsg = "头像已移除。"; render(); break;
-    case "tier": S.tier = b.dataset.tier; save(); render(); break;
+    case "tier": S.tier = b.dataset.tier;
+      /* Quantity switch must take effect: drop selections not yet started
+         (review queue / vocab list / quiz set at position 0), keep breakpoints. */
+      if (S.resume && S.resume.sub) { const rs = S.resume.sub;
+        if (rs.queue && !rs.idx && !rs.feedback) { rs.queue = null; rs.again = []; }
+        if (rs.words && !rs.idx && !rs.phase) rs.words = null;
+        if (rs.ids && !rs.idx && !rs.feedback) rs.ids = null; }
+      save(); render(); break;
     case "voice": S.voice = S.voice === "en-GB" ? "en-US" : "en-GB"; save(); render(); break;
     case "test-sound": speak("Hello. Good morning.", false, ok => { if (ok) { noSound = false; render(); } }); break;
     case "speak": speak(b.dataset.text, b.dataset.slow === "1", ok => { if (ok && noSound) { noSound = false; render(); } }); break;
     case "record": toggleRecord(b); break;
     case "complete-step": completeStep(); break;
+    case "guide-dismiss": {
+      let arr = [];
+      try { arr = JSON.parse(localStorage.getItem("ielts7-guide-dismissed") || "[]"); } catch (e) {}
+      const k = STEPS[view.stepIdx][0];
+      if (!arr.includes(k)) arr.push(k);
+      try { localStorage.setItem("ielts7-guide-dismissed", JSON.stringify(arr)); } catch (e) {}
+      render(); break; }
     case "kbd": { const inp = document.getElementById(b.dataset.target || "review-input");
       if (inp) { inp.value += b.dataset.c; inp.focus(); } } break;
     case "review-opt": reviewAnswer(b.dataset.val); break;
@@ -1346,7 +1415,8 @@ function act(name, b) {
       s.retest.pos++; s.retest.opts = null; save(); render(); } break;
     case "pattern-back": {
       const p = lesson.patterns[s.idx], v = document.getElementById("pattern-input").value;
-      if (p.backTranslation.answers.some(a => L.normalize(a) === L.normalize(v)) || s.tries >= 2) {
+      if (p.backTranslation.answers.some(a => L.normalize(a) === L.normalize(v)) ||
+          (s.tries >= 2 && L.skeletonOk(v, p.skeleton))) {
         s.backAnswer = v; s.stage = 1; s.tries = 0;
       } else s.tries++;
       save(); render(); } break;
@@ -1397,7 +1467,7 @@ function act(name, b) {
     case "game-undo": s.picked.pop(); save(); render(); break;
     case "game-spell-submit": {
       const built = s.picked.map(i => s.letters.find(x => x.i === i).c).join("");
-      gameAnswer(built); } break;
+      if (built) gameAnswer(built); } break;
     case "game-next": s.pos++; s.feedback = null; s.opts = null; s.letters = null; save(); render(); break;
     case "notes-save": {
       const note = { hardWords: [0, 1, 2].map(i => document.getElementById("note-w" + i).value.trim()),
@@ -1409,7 +1479,8 @@ function act(name, b) {
     case "bedtime-min": bedtimeState.minutes = +b.dataset.min; render(); break;
     case "bedtime-toggle": {
       const { items } = bedtimeList();
-      if (bedtimeState.playing) { bedtimeState.playing = false; clearTimeout(bedtimeTimer); speechSynthesis.cancel(); }
+      if (bedtimeState.playing) { bedtimeState.playing = false; clearTimeout(bedtimeTimer);
+        if ("speechSynthesis" in window) speechSynthesis.cancel(); }
       else { bedtimeState.playing = true; bedtimeState.idx = 0;
         bedtimeState.endsAt = Date.now() + bedtimeState.minutes * 60000; bedtimeLoop(items); }
       render(); } break;
@@ -1419,13 +1490,15 @@ function act(name, b) {
       const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), state: S }, null, 1)],
         { type: "application/json" });
       const file = typeof File !== "undefined" ? new File([blob], name, { type: "application/json" }) : null;
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: "说英语进度备份" }).catch(() => {});
-      } else {
+      const downloadBackup = () => {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob); a.download = name; a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      }
+      };
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: "说英语进度备份" })
+          .catch(e => { if (!e || e.name !== "AbortError") downloadBackup(); });
+      } else downloadBackup();
     } break;
     case "import-file": document.getElementById("import-input").click(); break;
     case "reset": if (confirm("确定要清空这台手机上的全部学习进度、从头开始吗？账号里云端存的进度不受影响。建议先存一份备份。")) {
@@ -1436,6 +1509,9 @@ function act(name, b) {
 function render() {
   clearTimeout(gameTimer);
   if (!CONTENT) return;
+  /* Focus mode: learning flow hides top account/bedtime/records entries. */
+  if (document.body && document.body.classList)
+    document.body.classList.toggle("flow-focus", view.name === "flow");
   if (view.name === "home") renderHome();
   else if (view.name === "bedtime") renderBedtime();
   else if (view.name === "records") renderRecords();
@@ -1569,10 +1645,7 @@ async function boot() {
       fetchContent("quiz.json"),
       fetchContent("version.json")]);
     CONTENT = lessons; QUIZ = quiz; VERSION = version;
-    document.getElementById("version-line").textContent =
-      `应用 ${version.appVersion} · 内容 ${version.contentVersion}（${version.updatedAt}）· ` +
-      (account.currentUser() ? "已登录，进度同步到个人账号"
-        : account.configured ? "未登录，数据只存本机" : "云端账号未开通，本机模式");
+    /* Version lives in account page small print, not on the home footer. */
     /* Marker always tracks the version that actually loaded. */
     localStorage.setItem(LS_VER, JSON.stringify(version));
     render(); checkUpdate();

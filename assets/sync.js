@@ -99,9 +99,89 @@
       conquered: conquered
     };
   }
+  /* State coming from a backup file, localStorage or the cloud is untrusted
+     shape-wise: a wrong JSON file used to wipe progress (merged over a fresh
+     state and reported as restored), and mistyped fields (notes:null,
+     activityDates:"x") were saved verbatim and crashed rendering on every
+     later open. sanitizeState keeps only known fields with the right type,
+     falling back to defaults per field; parseBackup additionally requires
+     enough recognizable backup fields, else returns null so the caller can
+     reject the file and leave current progress untouched. */
+  function isPlainObject(v) {
+    return !!v && typeof v === "object" && !Array.isArray(v);
+  }
+  function strArray(v) {
+    return Array.isArray(v) ? v.filter(function (x) { return typeof x === "string"; }) : null;
+  }
+  function objMap(v) {
+    if (!isPlainObject(v)) return null;
+    var out = {};
+    Object.keys(v).forEach(function (k) { if (isPlainObject(v[k])) out[k] = v[k]; });
+    return out;
+  }
+  var STATE_FIELDS = ["tier", "voice", "lessonsProgress", "reviewSchedule",
+    "wrong", "weak", "stats", "quizDone", "notes", "activityDates",
+    "carryVocab", "resume", "seeded", "started", "profile", "lastReviewDate"];
+  function sanitizeState(state, defaults) {
+    if (!isPlainObject(state)) return null;
+    var out = JSON.parse(JSON.stringify(defaults || {}));
+    if (["30", "60", "120"].indexOf(String(state.tier)) >= 0) out.tier = String(state.tier);
+    if (state.voice === "en-GB" || state.voice === "en-US") out.voice = state.voice;
+    ["lessonsProgress", "reviewSchedule", "weak", "quizDone"].forEach(function (k) {
+      var m = objMap(state[k]); if (m) out[k] = m;
+    });
+    if (isPlainObject(out.lessonsProgress)) {
+      Object.keys(out.lessonsProgress).forEach(function (d) {
+        var done = strArray(out.lessonsProgress[d].doneSteps);
+        out.lessonsProgress[d].doneSteps = done || [];
+      });
+    }
+    if (Array.isArray(state.wrong))
+      out.wrong = state.wrong.filter(isPlainObject);
+    if (isPlainObject(state.stats)) {
+      var st = out.stats || {};
+      ["quizAttempts", "quizCorrect", "gameAttempts", "gameCorrect"].forEach(function (k) {
+        var n = Number(state.stats[k]);
+        if (isFinite(n) && n >= 0) st[k] = Math.floor(n);
+      });
+      if (Array.isArray(state.stats.byCategory))
+        st.byCategory = state.stats.byCategory.filter(isPlainObject);
+      out.stats = st;
+    }
+    var notes = objMap(state.notes);
+    if (notes) {
+      Object.keys(notes).forEach(function (d) {
+        notes[d] = {
+          hardWords: strArray(notes[d].hardWords) || [],
+          pattern: typeof notes[d].pattern === "string" ? notes[d].pattern : "",
+          cause: typeof notes[d].cause === "string" ? notes[d].cause : ""
+        };
+      });
+      out.notes = notes;
+    }
+    var dates = strArray(state.activityDates); if (dates) out.activityDates = dates;
+    var carry = strArray(state.carryVocab); if (carry) out.carryVocab = carry;
+    if (state.resume === null || isPlainObject(state.resume)) out.resume = state.resume;
+    if (typeof state.seeded === "boolean") out.seeded = state.seeded;
+    if (typeof state.started === "boolean") out.started = state.started;
+    if (typeof state.lastReviewDate === "string") out.lastReviewDate = state.lastReviewDate;
+    out.profile = normalizeProfile(isPlainObject(state.profile) ? state.profile : out.profile);
+    out._meta = isPlainObject(state._meta) ? state._meta : (out._meta || { updatedAt: null });
+    return out;
+  }
+  function parseBackup(data, defaults) {
+    if (!isPlainObject(data)) return null;
+    var state = isPlainObject(data.state) ? data.state
+      : ("state" in data ? null : data);
+    if (!state) return null;
+    var known = STATE_FIELDS.filter(function (k) { return k in state; }).length;
+    if (known < 3) return null; /* not one of our backups: refuse, keep progress */
+    return sanitizeState(state, defaults);
+  }
   var api = { isConfigured: isConfigured, normalizeConfig: normalizeConfig,
     defaultProfile: defaultProfile, normalizeProfile: normalizeProfile,
-    computeStats: computeStats,
+    computeStats: computeStats, sanitizeState: sanitizeState,
+    parseBackup: parseBackup,
     hasProgress: hasProgress, decideSync: decideSync,
     cleanState: cleanState, sameState: sameState };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
