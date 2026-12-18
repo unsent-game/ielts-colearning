@@ -259,3 +259,43 @@ details.fold>summary{font-size:17px}
 .fb-note{font-size:16px;margin:8px 0 16px}
 .feedback-sheet .big-start{margin-top:0}
 .version-small{text-align:center;color:var(--muted);font-size:14px;padding:16px 0 4px}
+
+/* --- Claude pre-launch checklist (1.2.2) --- */
+/* Home details */
+.today-kicker{font-size:14px;font-weight:600}
+.today-head h1.today-title{font-size:22px;text-wrap:balance}
+.ring b{font-size:20px;white-space:nowrap}
+/* Progress semantics + rest tap target */
+.step-count{font-size:14px;font-weight:600;color:#0B6E5E}
+@media (prefers-color-scheme:dark){.step-count{color:var(--accent-bright)}}
+.rest-btn{min-height:44px;padding:10px 14px}
+.progress-count{white-space:nowrap}
+/* Guide bulb */
+.guide{display:flex;gap:10px;align-items:flex-start}
+.guide-bulb{flex:none;margin-top:2px}
+/* Review question split: label / big word / gloss */
+.q-label{font-size:13px;font-weight:600;color:#5B6B6A;margin-top:8px}
+.q-main{font-size:32px;font-weight:700;line-height:1.3;color:var(--ink);margin:4px 0}
+.q-note{font-size:15px;color:#5B6B6A;margin-bottom:8px}
+@media (prefers-color-scheme:dark){.q-label,.q-note{color:var(--muted)}}
+/* Feedback sheet pinned to viewport bottom */
+.feedback-sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;
+  max-width:640px;margin:0 auto;text-align:left;
+  border-radius:24px 24px 0 0;
+  padding:24px 24px calc(env(safe-area-inset-bottom) + 20px);
+  box-shadow:0 -8px 32px rgba(20,60,55,.18)}
+.flow-card.has-sheet{padding-bottom:380px}
+.feedback-sheet .big-start{min-height:56px}
+.fb-answer-row{justify-content:flex-start}
+.fb-speak{background:#FFFFFF;border:1.5px solid #CFE8E2;display:flex;
+  align-items:center;justify-content:center}
+.fb-speak:active{transform:scale(.94)}
+@media (prefers-color-scheme:dark){.fb-speak{background:var(--card)}}
+/* Mid-lesson rest point + CSS confetti (1.2s) */
+.rest-point{position:relative;overflow:hidden;text-align:center}
+.rest-ring{margin:8px auto 4px}
+.rest-point .big-start{margin-top:12px}
+.confetti{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;
+  opacity:0;pointer-events:none;animation:confetti-fall 1.2s var(--ease) both}
+@keyframes confetti-fall{0%{opacity:0;transform:translateY(0) rotate(0)}
+  15%{opacity:1}100%{opacity:0;transform:translateY(340px) rotate(540deg)}}

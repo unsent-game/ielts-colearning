@@ -136,8 +136,8 @@ const STEP_GUIDE = {
 const STEP_ICONS = {
   review: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/>',
   phoneme: '<path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5"/><path d="M18 7a7.5 7.5 0 0 1 0 10"/>',
-  vocab: '<rect x="4" y="5" width="13" height="15" rx="2"/><path d="M8 5v15M17 8l3 1-3 11"/>',
-  pattern: '<path d="M5 5h9v6h5v8h-9v-6H5z"/><path d="M9 9h.01M15 15h.01"/>',
+  vocab: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="m9.5 14.5 2.5-6 2.5 6M10.4 12.3h3.2"/>',
+  pattern: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 8h8M8 12h5"/>',
   listening: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/>',
   reading: '<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/>',
   quiz: '<path d="M5 12.5l4.5 4.5L19 7.5"/><path d="M4 20h16"/>',
@@ -148,6 +148,18 @@ function stepIcon(key, done) {
   return `<svg class="step-svg" viewBox="0 0 24 24" width="24" height="24" fill="none"
     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
     aria-hidden="true">${inner}</svg>`;
+}
+/* Hand-drawn Lucide-style line icons (volume-2 / lightbulb), 24px stroke 2. */
+function speakerIcon() {
+  return `<svg class="icon-svg" viewBox="0 0 24 24" width="24" height="24" fill="none"
+    stroke="#0B7F6E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+    <path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></svg>`;
+}
+function bulbIcon() {
+  return `<svg class="icon-svg guide-bulb" viewBox="0 0 24 24" width="22" height="22" fill="none"
+    stroke="#0B7F6E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>`;
 }
 /* Rough minutes per step, shown on the timeline. */
 const STEP_MINUTES = { review: 5, phoneme: 8, vocab: 15, pattern: 8,
@@ -258,10 +270,10 @@ function renderHome() {
       <div class="today-head">
         <div class="ring" role="img" aria-label="今天已完成 ${doneSteps.length}/9 步"
           style="background:conic-gradient(var(--accent-bright) ${ringDeg}deg, var(--accent-soft) 0deg)">
-          <b>${doneSteps.length}/9<small>步</small></b></div>
+          <b>${doneSteps.length}/9步</b></div>
         <div class="today-text">
-          <div class="muted">今天学这一课（第 ${lesson.day} 天）</div>
-          <h1>${esc(lesson.title)}</h1><p class="muted">${esc(lesson.goal)}</p>
+          <div class="muted today-kicker">今天这一课</div>
+          <h1 class="today-title">${esc(lesson.title.replace(/^第\s*\d+\s*天[:：]\s*/, ""))}</h1><p class="muted">${esc(lesson.goal)}</p>
         </div>
       </div>
       <button class="big-start primary" data-act="start">${idx ? "▶ 继续学习" : "▶ 开始学习"} · ${STEPS[idx][1]}</button>
@@ -329,7 +341,29 @@ function completeStep() {
   }
   view.stepIdx = next;
   S.resume = { day: view.day, stepIdx: next, sub: {} };
-  save(); render();
+  save();
+  /* Mid-lesson rest points after step 3 / step 6: celebrate, offer a break.
+     Resume already points at the next step, so resting never loses place. */
+  if (key === "vocab" || key === "reading") return renderRestPoint(lesson);
+  render();
+}
+function renderRestPoint(lesson) {
+  const doneCount = lessonProgress(lesson.day).doneSteps.length;
+  const deg = Math.max(22, Math.round(doneCount / STEPS.length * 360));
+  const colors = ["#FF8A3D", "#14A38B", "#F5B93A", "#F26B5B", "#2FB36D"];
+  const confetti = Array.from({ length: 28 }, (_, i) =>
+    `<span class="confetti" style="left:${(i * 37) % 100}%;background:${colors[i % colors.length]};
+      animation-delay:${(i % 10) * 90}ms"></span>`).join("");
+  $app.innerHTML = `<div class="card celebrate rest-point">${confetti}
+    <div class="ring rest-ring" role="img" aria-label="已完成 ${doneCount}/9 步"
+      style="background:conic-gradient(var(--accent-bright) ${deg}deg, var(--accent-soft) 0deg)">
+      <b>${doneCount}/9步</b></div>
+    <h1>🎉 已经学完 ${doneCount} 步啦</h1>
+    <p class="praise">${praiseFor(lesson.day + doneCount)}</p>
+    <p>到这里可以歇一歇，喝口水。进度已经保存，关掉下次接着学，不会丢。</p>
+    <button class="big-start primary" data-act="rest-continue">继续学下一步</button>
+    <button class="big-start" data-act="nav" data-view="home">先休息，回首页</button></div>`;
+  bind();
 }
 function guideDismissed(key) {
   try { return (JSON.parse(localStorage.getItem("ielts7-guide-dismissed") || "[]")).includes(key); }
@@ -342,11 +376,11 @@ function flowShell(inner, canComplete, completeLabel, prog) {
   const pct = prog && prog.pct != null ? prog.pct : doneCount / STEPS.length * 100;
   const progText = (prog && prog.text) || `${view.stepIdx + 1}/9`;
   const guide = guideDismissed(key) ? "" :
-    `<div class="guide">💡 ${STEP_GUIDE[key]}
+    `<div class="guide">${bulbIcon()}<span>${STEP_GUIDE[key]}</span>
       <button class="guide-close" data-act="guide-dismiss" aria-label="知道了，关掉提示">✕</button></div>`;
-  $app.innerHTML = soundBanner() + `<div class="card flow-card">
-    <div class="step-head"><span class="step-count">第 ${lesson.day} 天 · 第 ${view.stepIdx + 1}/9 步${view.stepIdx < 8 ? `，后面还有 ${8 - view.stepIdx} 步` : "，最后一步了"}</span>
-    <button class="ghost" data-act="nav" data-view="home" aria-label="先休息，回首页">× 先休息</button></div>
+  $app.innerHTML = soundBanner() + `<div class="card flow-card${inner.includes("feedback-sheet") ? " has-sheet" : ""}">
+    <div class="step-head"><span class="step-count">第${view.stepIdx + 1}/9步${view.stepIdx < 8 ? ` · 后面还有 ${8 - view.stepIdx} 步` : " · 最后一步了"}</span>
+    <button class="ghost rest-btn" data-act="nav" data-view="home" aria-label="先休息，回首页">× 先休息</button></div>
     <div class="progress-row"><div class="progress"><i style="width:${pct}%"></i></div>
     <span class="progress-count">${progText}</span></div>
     <div class="step-title"><span class="step-badge">${stepIcon(key, false)}</span>
@@ -390,17 +424,58 @@ function applyReviewResult(it, correct) {
   touchActivity(); save();
 }
 
+/* Split a review prompt into small label / big word / gloss, e.g.
+   不看答案，写出英文：「早上好（中午之前）」. Falls back to plain question. */
+function reviewQuestionHtml(prompt) {
+  const text = String(prompt || "");
+  const m = text.match(/^(.+?)[:：]「(.+?)」\s*$/);
+  if (m) {
+    const inner = m[2].match(/^([^（(]+)(?:[（(](.+)[）)])?$/);
+    if (inner) return `<div class="q-label">${esc(m[1])}</div>
+      <div class="q-main">${esc(inner[1].trim())}</div>
+      ${inner[2] ? `<div class="q-note">${esc(inner[2].trim())}</div>` : ""}`;
+  }
+  const ph = text.match(/^这个音\s+(\S+)\s+是哪个词里面的？写出那个词$/);
+  if (ph) return `<div class="q-label">这个音是哪个词里面的？写出那个词</div>
+    <div class="q-main">${esc(ph[1])}</div>`;
+  return `<h3 class="question">${esc(text)}</h3>`;
+}
+function editDistance(a, b) {
+  a = L.normalize(a).replace(/\s+/g, ""); b = L.normalize(b).replace(/\s+/g, "");
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1,
+      dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return dp[a.length][b.length];
+}
+/* Meaning of the word the user actually wrote, only if really in our
+   ledger / lesson vocab / weak list — never invent a gloss. */
+function givenMeaning(given) {
+  const g = L.normalize(given || "");
+  if (!g || !CONTENT) return "";
+  const hit = CONTENT.ledger.find(x => x.kind === "vocab" && L.normalize(x.term) === g) ||
+    CONTENT.lessons.flatMap(l => l.vocab).find(w => L.normalize(w.term) === g) ||
+    Object.values(S.weak).find(w => L.normalize(w.term) === g);
+  return hit ? String(hit.meaning || "").replace(/[（(].*$/, "").trim() : "";
+}
+function feedbackTitle(fb) {
+  if (fb.ok) return "答对了！";
+  if (!fb.given) return "差一点点";
+  return editDistance(fb.given, fb.answer) <= 2 ? "差一点点" : "这两个容易混";
+}
 /* Bottom-sheet style feedback: big answer + speaker, your own input shown,
    no threatening wording. Snapshot fields only (never next item). */
 function feedbackSheet(fb, nextAct, nextLabel) {
   const speakText = String(fb.answer || "").replace(/\.\.\./g, "").trim();
+  const contrast = !fb.ok && fb.given ? givenMeaning(fb.given) : "";
   return `<div class="feedback-sheet ${fb.ok ? "good" : "bad"}" role="status">
-    <div class="fb-title">${fb.ok ? "答对了！" : "差一点点"}</div>
+    <div class="fb-title">${feedbackTitle(fb)}</div>
     <div class="fb-answer-row"><span class="fb-answer">${esc(fb.answer)}</span>
       <button class="fb-speak" data-act="speak" data-text="${esc(speakText)}"
-        aria-label="听一听正确答案">🔊</button></div>
-    ${!fb.ok && fb.given != null && fb.given !== "" ? `<p class="fb-given">你写的：${esc(fb.given)}</p>` : ""}
-    <p class="fb-note">${fb.ok ? "记得很牢，跟着读两遍。" : "这个词稍后再练一次，不用担心。跟着读两遍。"}</p>
+        aria-label="听一听正确答案">${speakerIcon()}</button></div>
+    ${!fb.ok && fb.given != null && fb.given !== "" ? `<p class="fb-given">你写的：${esc(fb.given)}${contrast ? `（${esc(fb.given)}＝${esc(contrast)}）` : ""}</p>` : ""}
+    <p class="fb-note">${fb.ok ? "记得很牢。先点喇叭听一遍，跟着读两遍。" : "先点喇叭听一遍，跟着读两遍。这个词稍后再练一次，不用担心。"}</p>
     <button class="big-start btn-teal" data-act="${nextAct}">${nextLabel}</button></div>`;
 }
 function renderReview() {
@@ -414,9 +489,9 @@ function renderReview() {
   if (s.feedback && s.feedback.answer) {
     /* Answered item is already rescheduled (no longer due); show the
        snapshot feedback for THIS question, never the next item's answer. */
-    return flowShell(`<h3 class="question">${esc(s.feedback.prompt || "")}</h3>
+    return flowShell(`${reviewQuestionHtml(s.feedback.prompt || "")}
       ${feedbackSheet(s.feedback, "review-next", "下一项 →")}`, false, null,
-      { text: `${Math.min(s.idx + 1, total)}/${total}`,
+      { text: `本步 ${Math.min(s.idx + 1, total)}/${total}`,
         pct: total ? (s.idx + 1) / total * 100 : 100 });
   }
   if (s.idx >= total) {
@@ -430,7 +505,7 @@ function renderReview() {
   if (!it.data || !Object.keys(it.data).length) { s.idx++; save(); return renderReview(); }
   const q = reviewPrompt(it);
   let inner = `${s.secondRound ? `<p class="muted">刚才答错的，再来一遍 · 先自己想，想不起来也没关系</p>` : ""}
-    <h3 class="question">${esc(q.prompt)}</h3>`;
+    ${reviewQuestionHtml(q.prompt)}`;
   if (q.audio) inner += playBtns(q.audio);
   if (s.feedback) {
     inner += feedbackSheet({ ...s.feedback, answer: q.answer }, "review-next", "下一项 →");
@@ -447,7 +522,7 @@ function renderReview() {
   s.current = { kind: it.kind, id: it.id, answer: q.answer, prompt: q.prompt, skeleton: !!q.skeleton };
   save();
   flowShell(inner, false, null,
-    { text: `${s.idx + 1}/${total}`, pct: total ? s.idx / total * 100 : 0 });
+    { text: `本步 ${s.idx + 1}/${total}`, pct: total ? s.idx / total * 100 : 0 });
 }
 function reviewAnswer(given) {
   const s = sub(), cur = s.current;
@@ -563,7 +638,7 @@ function renderVocab() {
     <div class="row"><button data-act="vocab-example-shadow">我跟读了 1 遍（${s.exShadow || 0}/2）</button></div>
     ${(s.exShadow || 0) >= 2 ? `<button class="big-start btn-teal" data-act="vocab-word-done">这个词学完，下一个</button>` : ""}`;
   flowShell(inner, false, null,
-    { text: `${s.idx + 1}/${words.length}`, pct: (s.idx + (phase + 1) / 7) / words.length * 100 });
+    { text: `本步 ${s.idx + 1}/${words.length}`, pct: (s.idx + (phase + 1) / 7) / words.length * 100 });
 }
 function renderVocabRetest(words, lesson) {
   const s = sub(), r = s.retest;
@@ -653,7 +728,7 @@ function renderListening() {
       <div class="row"><button class="btn-teal" data-act="listen-dict">写好了，看对不对</button></div>`;
   }
   flowShell(inner, false, null,
-    { text: `${s.phase + 1}/4`, pct: (s.phase + 1) / 4 * 100 });
+    { text: `本步 ${s.phase + 1}/4`, pct: (s.phase + 1) / 4 * 100 });
 }
 
 /* ---------- step 6: reading ---------- */
@@ -729,7 +804,7 @@ function renderQuiz() {
   if (q.audioText) inner += playBtns(q.audioText);
   if (s.feedback) {
     inner += `<div class="feedback-sheet ${s.feedback.ok ? "good" : "bad"}" role="status">
-      <div class="fb-title">${s.feedback.ok ? "答对了！" : "差一点点"}</div>
+      <div class="fb-title">${feedbackTitle({ ...s.feedback, answer: q.answer })}</div>
       ${s.feedback.ok ? "" : `<div class="fb-answer">${esc(q.answer)}</div>
       ${s.feedback.given ? `<p class="fb-given">你写的：${esc(s.feedback.given)}</p>` : ""}`}
       <p class="fb-note">${esc(q.explanation)}</p>
@@ -795,9 +870,9 @@ function renderGame() {
 `;
   if (s.feedback) {
     inner += `<div class="feedback-sheet ${s.feedback.ok ? "good" : "bad"}" role="status">
-      <div class="fb-title">${s.feedback.ok ? "答对了！" : "差一点点"}</div>
+      <div class="fb-title">${feedbackTitle({ ...s.feedback, answer: w.term })}</div>
       <div class="fb-answer-row"><span class="fb-answer">${esc(w.term)}</span>
-      <button class="fb-speak" data-act="speak" data-text="${esc(w.term)}" aria-label="听一听这个词">🔊</button></div>
+      <button class="fb-speak" data-act="speak" data-text="${esc(w.term)}" aria-label="听一听这个词">${speakerIcon()}</button></div>
       <p class="fb-note">${esc(w.phonetic || "")} ${esc(w.meaning)}，跟着读一遍。${s.feedback.ok ? "" : "这个词稍后再练一次，不用担心。"}</p>
       <button class="big-start btn-teal" data-act="game-next">下一个 →</button></div>`;
     return flowShell(inner, false);
@@ -1366,6 +1441,7 @@ function act(name, b) {
     case "speak": speak(b.dataset.text, b.dataset.slow === "1", ok => { if (ok && noSound) { noSound = false; render(); } }); break;
     case "record": toggleRecord(b); break;
     case "complete-step": completeStep(); break;
+    case "rest-continue": render(); break;
     case "guide-dismiss": {
       let arr = [];
       try { arr = JSON.parse(localStorage.getItem("ielts7-guide-dismissed") || "[]"); } catch (e) {}
