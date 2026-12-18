@@ -116,7 +116,7 @@
     };
   }
   /* Public-safe stats summary: counts only, never answers/notes/email. */
-  function computeStats(state, ledgerCount) {
+  function computeStats(state, learnedCount) {
     state = state || {};
     var weak = state.weak || {};
     var conquered = Object.keys(weak).filter(function (t) {
@@ -124,7 +124,7 @@
     }).length;
     return {
       days: (state.activityDates || []).length,
-      ledger: ledgerCount || 0,
+      ledger: learnedCount || 0,
       conquered: conquered
     };
   }

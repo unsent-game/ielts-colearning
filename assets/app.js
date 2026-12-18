@@ -1612,8 +1612,30 @@ function renderResource(id) {
 
 /* ---------- account / profile / privacy / sync ---------- */
 function profile() { S.profile = Sync.normalizeProfile(S.profile); return S.profile; }
+/* "学过的内容" must count what THIS user actually finished — vocab from
+   lessons whose 新词 step is done (minus carry words still queued),
+   sound symbols past the learned offset, patterns from finished 句型
+   steps. It used to pass CONTENT.ledger.length, so a brand-new user
+   already showed 27 learned items and the number grew every time new
+   course content shipped, learned or not (also in the public profile
+   summary pushed to the cloud). */
+function learnedContentCount() {
+  if (!CONTENT) return 0;
+  const unlearned = unlearnedVocabTerms();
+  const terms = new Set();
+  let patterns = 0;
+  for (const l of CONTENT.lessons) {
+    const done = (S.lessonsProgress[l.day] || {}).doneSteps || [];
+    if (done.includes("vocab"))
+      for (const w of l.vocab) if (!unlearned.has(w.term)) terms.add(w.term);
+    if (done.includes("pattern")) patterns += (l.patterns || []).length;
+  }
+  const symbols = Math.min(S.phonemeOffset || 0,
+    L.phonemeQueue(CONTENT.lessons).length);
+  return terms.size + patterns + symbols;
+}
 function statsSummary() {
-  return Sync.computeStats(S, CONTENT ? CONTENT.ledger.length : 0);
+  return Sync.computeStats(S, learnedContentCount());
 }
 function avatarHtml(size) {
   const pr = profile();
