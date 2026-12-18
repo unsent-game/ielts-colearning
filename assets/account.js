@@ -10,17 +10,30 @@
 
   function createAccount(config, deps) {
     deps = deps || {};
-    var storage = deps.storage || root.localStorage;
+    /* Accessing localStorage itself can throw (sandboxed frame); a
+       missing/throwing store must not kill account creation. */
+    var storage = deps.storage || null;
+    if (!storage) { try { storage = root.localStorage; } catch (e) { storage = null; } }
+    /* iOS Safari private mode / full storage: setItem throws even though
+       login just succeeded server-side. Keep the session in memory for
+       this visit instead of reporting a fake login failure. */
+    var memorySession = null;
     var fetchFn = deps.fetch || root.fetch.bind(root);
     var cfg = Sync.normalizeConfig(config);
     var configured = Sync.isConfigured(config);
 
     function session() {
-      try { return JSON.parse(storage.getItem(SESSION_KEY) || "null"); }
-      catch (e) { return null; }
+      try {
+        var stored = storage ? JSON.parse(storage.getItem(SESSION_KEY) || "null") : null;
+        return stored || memorySession;
+      } catch (e) { return memorySession; }
     }
     function setSession(s) {
-      if (!s) { storage.removeItem(SESSION_KEY); return null; }
+      if (!s) {
+        memorySession = null;
+        try { if (storage) storage.removeItem(SESSION_KEY); } catch (e) {}
+        return null;
+      }
       var norm = {
         access_token: s.access_token,
         refresh_token: s.refresh_token,
@@ -28,7 +41,9 @@
           Math.floor(Date.now() / 1000) + (s.expires_in || 3600),
         user: s.user ? { id: s.user.id, email: s.user.email } : null
       };
-      storage.setItem(SESSION_KEY, JSON.stringify(norm));
+      memorySession = norm;
+      try { if (storage) storage.setItem(SESSION_KEY, JSON.stringify(norm)); }
+      catch (e) { /* private mode / quota: memorySession covers this visit */ }
       return norm;
     }
     /* Where confirmation / reset emails should land: the deployed site,

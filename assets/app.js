@@ -5,6 +5,15 @@ const account = window.IeltsAccount.createAccount(window.IELTS_CONFIG || {});
 const $app = document.getElementById("app");
 const LS_KEY = "ielts7-state-v1";
 const LS_VER = "ielts7-version-v1";
+/* iOS Safari private mode / full storage: localStorage.setItem throws
+   QuotaExceededError. Bookkeeping writes (version marker, sync meta,
+   update-dismissed) must never break boot, the update button, or an
+   action that already succeeded — the unguarded boot write used to land
+   in the content-load catch and show a false 课本没打开 retry loop, and
+   the unguarded update-button write left it stuck on 更新中… forever. */
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
 let CONTENT = null, QUIZ = null, VERSION = null;
 let syncConflict = null, syncStatus = "", authMsg = "";
 let view = { name: "home" };
@@ -134,9 +143,11 @@ function loadState() {
 }
 const LS_SYNC = "ielts7-sync-v1";
 function syncMeta() {
-  try { return JSON.parse(localStorage.getItem(LS_SYNC) || "{}"); } catch (e) { return {}; }
+  try { const m = JSON.parse(localStorage.getItem(LS_SYNC) || "{}");
+    return m && typeof m === "object" && !Array.isArray(m) ? m : {}; }
+  catch (e) { return {}; }
 }
-function setSyncMeta(m) { localStorage.setItem(LS_SYNC, JSON.stringify(m)); }
+function setSyncMeta(m) { lsSet(LS_SYNC, JSON.stringify(m)); }
 /* save() stamps the local change time used by sync merge; save(false) is for
    applying cloud state / bookkeeping that must not look like a local edit. */
 function save(stamp) {
@@ -1819,7 +1830,7 @@ function act(name, b) {
         })(); break;
     case "delete-local":
       if (confirm("确定删除这台手机上的全部学习记录吗？账号里云端存的进度不受影响。建议先存一份备份。")) {
-        S = freshState(); localStorage.removeItem(LS_SYNC);
+        S = freshState(); lsRemove(LS_SYNC);
         try { localStorage.removeItem(LS_GUEST); } catch (e) {}
         save(false);
         navigate({ name: shouldWelcome() ? "welcome" : "mine" }, { tab: true });
@@ -1857,10 +1868,11 @@ function act(name, b) {
     case "rest-continue": render(); break;
     case "guide-dismiss": {
       let arr = [];
-      try { arr = JSON.parse(localStorage.getItem("ielts7-guide-dismissed") || "[]"); } catch (e) {}
+      try { arr = JSON.parse(lsGet("ielts7-guide-dismissed") || "[]"); } catch (e) {}
+      if (!Array.isArray(arr)) arr = [];
       const k = STEPS[view.stepIdx][0];
       if (!arr.includes(k)) arr.push(k);
-      try { localStorage.setItem("ielts7-guide-dismissed", JSON.stringify(arr)); } catch (e) {}
+      lsSet("ielts7-guide-dismissed", JSON.stringify(arr));
       render(); break; }
     case "kbd": { const inp = document.getElementById(b.dataset.target || "review-input");
       if (inp) { inp.value += b.dataset.c; inp.focus(); } } break;
@@ -2004,7 +2016,7 @@ function act(name, b) {
     } break;
     case "import-file": document.getElementById("import-input").click(); break;
     case "reset": if (confirm("确定要清空这台手机上的全部学习进度、从头开始吗？账号里云端存的进度不受影响。建议先存一份备份。")) {
-      S = freshState(); localStorage.removeItem(LS_SYNC);
+      S = freshState(); lsRemove(LS_SYNC);
       try { localStorage.removeItem(LS_GUEST); } catch (e) {}
       save(false);
       navigate({ name: shouldWelcome() ? "welcome" : "home" }, { tab: true }); } break;
@@ -2113,10 +2125,10 @@ async function checkUpdate() {
     /* Compare against the version actually loaded (VERSION), not only the
        stored marker: the marker used to stay at the first-seen version, so
        the banner kept showing "有新版本" even after updating. */
-    const local = VERSION || JSON.parse(localStorage.getItem(LS_VER) || "null");
-    const dismissed = localStorage.getItem("ielts7-update-dismissed");
+    const local = VERSION || JSON.parse(lsGet(LS_VER) || "null");
+    const dismissed = lsGet("ielts7-update-dismissed");
     if (!L.isNewer(remote, local)) {
-      localStorage.setItem(LS_VER, JSON.stringify(remote));
+      lsSet(LS_VER, JSON.stringify(remote));
       document.getElementById("update-banner").hidden = true;
       bindUpdateFallback(); /* even if somehow shown, click hides + reloads */
     } else if (dismissed === remote.contentVersion) {
@@ -2159,13 +2171,13 @@ async function checkUpdate() {
             }
           }
         } catch (e) { /* still reload below */ }
-        localStorage.setItem(LS_VER, JSON.stringify(remote));
+        lsSet(LS_VER, JSON.stringify(remote));
         /* Cache-busting reload so iOS cannot serve the old shell again. */
         location.replace(location.pathname + "?v=" +
           encodeURIComponent(remote.contentVersion));
       };
       document.getElementById("update-dismiss").onclick = () => {
-        localStorage.setItem("ielts7-update-dismissed", remote.contentVersion);
+        lsSet("ielts7-update-dismissed", remote.contentVersion);
         document.getElementById("update-banner").hidden = true;
       };
     }
@@ -2200,7 +2212,7 @@ async function boot() {
     writeHistory(false);
     /* Version lives in account page small print, not on the home footer. */
     /* Marker always tracks the version that actually loaded. */
-    localStorage.setItem(LS_VER, JSON.stringify(version));
+    lsSet(LS_VER, JSON.stringify(version));
     render(); checkUpdate();
     if (account.currentUser()) syncNow("auto").then(() => render()).catch(() => {});
     window.addEventListener("online", () => { syncNow("auto").then(() => render()).catch(() => {}); });

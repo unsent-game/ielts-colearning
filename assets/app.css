@@ -33,9 +33,11 @@
   --hero:linear-gradient(135deg,#0B5A4E 0%,#0B7F6E 100%);
 }}
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:#FBF9F4;min-height:100dvh}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* 100vh first: dvh needs iOS 15.4+, older Safari drops the declaration */
+html,body{margin:0;padding:0;background:#FBF9F4;min-height:100vh;min-height:100dvh}
 html{background:var(--bg)}
-body{background:var(--bg);color:var(--body);min-height:100dvh;
+body{background:var(--bg);color:var(--body);min-height:100vh;min-height:100dvh;
   font:17px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased;
   padding-bottom:calc(env(safe-area-inset-bottom) + 8px);
@@ -44,6 +46,7 @@ h1,h2,h3{color:var(--ink)}
 p{margin:.5em 0}
 .topbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;
   padding:calc(env(safe-area-inset-top) + 10px) 20px 10px;
+  background:var(--bg);
   background:color-mix(in srgb,var(--bg) 88%,transparent);
   -webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);
   border-bottom:1px solid var(--line)}
@@ -322,6 +325,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
 body.flow-focus,body.welcome-focus{padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}
 body.flow-focus .topbar,body.welcome-focus .topbar{display:none}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;
+  background:var(--card);
   background:color-mix(in srgb,var(--card) 94%,transparent);
   -webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);
   border-top:1px solid var(--line);
@@ -339,7 +343,7 @@ body.flow-focus .topbar,body.welcome-focus .topbar{display:none}
   border:1.5px solid var(--line);flex:none}
 .back-row h2{margin:0}
 .flow-card .back-row{margin-top:0}
-.welcome{min-height:calc(100dvh - 60px);display:flex;flex-direction:column;
+.welcome{min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px);display:flex;flex-direction:column;
   justify-content:center;text-align:center;padding:28px 4px}
 .welcome-icon{width:96px;height:96px;margin:0 auto 18px;border-radius:28px;
   background:var(--hero);color:#fff;display:flex;align-items:center;justify-content:center;
