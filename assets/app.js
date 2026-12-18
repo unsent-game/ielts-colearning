@@ -372,7 +372,9 @@ function dueItems() {
   for (const w of S.wrong) if (w.status === "active" && w.nextDate && w.nextDate <= today)
     items.push({ kind: "wrong", id: w.id, nextDate: w.nextDate, data: w });
   for (const t in S.weak) { const w = S.weak[t];
-    if (w.nextDate && w.nextDate <= today) items.push({ kind: "weak", id: "weak:" + t, nextDate: w.nextDate, data: w }); }
+    /* Retired words stay retired even if a stale date rides along. */
+    if (w.status !== "retired" && w.nextDate && w.nextDate <= today)
+      items.push({ kind: "weak", id: "weak:" + t, nextDate: w.nextDate, data: w }); }
   for (const item of CONTENT.ledger) {
     const sch = S.reviewSchedule[item.id];
     const next = sch ? sch.nextDate : item.dueDate;
@@ -1319,7 +1321,7 @@ function renderRecords() {
       "答案 " + esc(w.answer) + "；" + esc(w.explanation || "")}</td><td>${esc(w.nextDate || "")}</td></tr>`;
   }).join("") || `<tr><td colspan="3" class="muted">还没有错题，做题错了会自动记到这里。</td></tr>`;
   const weakRows = Object.values(S.weak).map(w => {
-    const locked = w.nextDate && w.nextDate <= today;
+    const locked = w.status !== "retired" && w.nextDate && w.nextDate <= today;
     return `<tr><td>${locked ? "🔒" : esc(w.term)}</td><td>${locked ? "今天要再测，测完再看" :
       esc(w.phonetic || "") + " " + esc(w.meaning) + " · " + ({ active: "还没记住", conquered: "已经记住", retired: "已退役" }[w.status] || w.status)}</td><td>${esc(w.nextDate || "")}</td></tr>`;
   }).join("") || `<tr><td colspan="3" class="muted">还没有，游戏和抽测里没记住的词会记到这里。</td></tr>`;
