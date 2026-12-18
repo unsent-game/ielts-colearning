@@ -527,6 +527,16 @@ function startFlow() {
   view = entry; navigate(target);
 }
 function sub() { if (!S.resume) S.resume = { day: view.day, stepIdx: view.stepIdx, sub: {} }; return S.resume.sub; }
+/* Cached options in a breakpoint are keyed only by position (idx/pos), so
+   after a content update corrects/removes a word — or an old backup is
+   imported — the saved options can belong to a different question and not
+   contain the correct answer at all: every pick is graded wrong and the
+   step can never be finished. Regenerate whenever the answer is missing
+   (or options repeat). */
+function optsStale(opts, answer) {
+  return !Array.isArray(opts) || !opts.includes(answer) ||
+    new Set(opts).size !== opts.length;
+}
 function completeStep() {
   stopRecording();
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
@@ -886,7 +896,7 @@ function renderPhoneme() {
   const p = batch.items[s.idx];
   const queue = L.phonemeQueue(CONTENT.lessons);
   const qi = queue.findIndex(x => x.symbol === p.symbol);
-  if (!s.opts || s.optsFor !== s.batchOffset + s.idx) {
+  if (optsStale(s.opts, p.symbol) || s.optsFor !== s.batchOffset + s.idx) {
     const others = [queue[(qi + 3) % queue.length], queue[(qi + 7) % queue.length]]
       .filter(x => x && x.symbol !== p.symbol).map(x => x.symbol);
     s.opts = L.shuffle([p.symbol, ...others]);
@@ -986,7 +996,7 @@ function renderVocab() {
       <div class="row"><button class="btn-teal" data-act="vocab-reveal">看答案对一下</button>
       <button data-act="vocab-reveal">想不起来，直接看</button></div>`}`;
   else if (phase === 4) {
-    if (!s.quizOpts || s.quizFor !== s.idx) {
+    if (optsStale(s.quizOpts, w.meaning) || s.quizFor !== s.idx) {
       const pool = words.length >= 4 ? words : lesson.vocab;
       const others = L.shuffle(pool.filter(x => x.term !== w.term)).slice(0, 3);
       s.quizOpts = L.shuffle([w.meaning, ...others.map(x => x.meaning)]); s.quizFor = s.idx; s.quizWrong = false; save();
@@ -1030,7 +1040,7 @@ function renderVocabRetest(words, lesson) {
     return flowShell(`<p>抽测全对，新词都记住了 🎉</p>`, true);
   }
   const w = words[r.order[r.pos]];
-  if (!r.opts || r.optsFor !== r.pos) {
+  if (optsStale(r.opts, w.meaning) || r.optsFor !== r.pos) {
     const pool = words.length >= 4 ? words : (lesson ? lesson.vocab : words);
     const others = L.shuffle(pool.filter(x => x.term !== w.term)).slice(0, 3);
     r.opts = L.shuffle([w.meaning, ...others.map(x => x.meaning)]); r.optsFor = r.pos; save();
@@ -1325,7 +1335,7 @@ function renderGame() {
     return flowShell(inner, false);
   }
   if (s.mode === "listen") {
-    if (!s.opts || s.optsFor !== s.pos) {
+    if (optsStale(s.opts, w.term) || s.optsFor !== s.pos) {
       s.opts = L.shuffle([w.term, ...L.shuffle(pool.filter(x => x.term !== w.term)).slice(0, 3).map(x => x.term)]);
       s.optsFor = s.pos; save();
     }
@@ -1334,7 +1344,7 @@ function renderGame() {
     if (noSound) inner += `<p class="muted">现在没声音，听声音选词没法玩、瞎猜还会被记成没记住。换成点字母拼词吧，已答对的次数保留。</p>
       <button class="big-start btn-teal" data-act="game-switch" data-mode="spell">换成点字母拼词</button>`;
   } else if (s.mode === "recall") {
-    if (!s.opts || s.optsFor !== s.pos) {
+    if (optsStale(s.opts, w.term) || s.optsFor !== s.pos) {
       s.opts = L.shuffle([w.term, ...L.shuffle(pool.filter(x => x.term !== w.term)).slice(0, 3).map(x => x.term)]);
       s.optsFor = s.pos; s.deadline = Date.now() + 15000; save();
     }
@@ -1359,7 +1369,15 @@ function renderGame() {
     }, Math.max(0, s.deadline - Date.now()));
   } else {
     const letters = w.term.replace(/[^a-z]/gi, "").split("");
-    if (!s.letters || s.lettersFor !== s.pos) {
+    /* Stale tiles from an older breakpoint (content update / imported
+       backup) may not spell this word, and a picked index with no tile
+       crashed the render on every open. Rebuild unless the tiles are
+       exactly this word's letters and every pick points at a real tile. */
+    const lettersOk = Array.isArray(s.letters) && s.lettersFor === s.pos &&
+      s.letters.map(x => x.c).sort().join("") === letters.slice().sort().join("") &&
+      Array.isArray(s.picked) && new Set(s.picked).size === s.picked.length &&
+      s.picked.every(i => s.letters.some(x => x.i === i));
+    if (!lettersOk) {
       s.letters = L.shuffle(letters.map((c, i) => ({ c, i }))); s.picked = []; s.lettersFor = s.pos; save();
     }
     const built = s.picked.map(i => s.letters.find(x => x.i === i).c).join("");
