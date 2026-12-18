@@ -47,10 +47,10 @@ main{max-width:720px;margin:0 auto;padding:16px 16px 8px}
   animation:rise .25s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.card{animation:none}button{transition:none}}
-.hero{background:var(--hero);color:#fff;border-radius:24px;padding:26px 22px;margin:6px 0 14px;
+.hero{background:var(--hero);color:#fff;border-radius:24px;padding:18px 20px;margin:2px 0 12px;
   box-shadow:0 14px 34px rgba(15,118,110,.32)}
-.hero-brand{font-size:40px;font-weight:900;letter-spacing:2px;line-height:1.15}
-.hero-sub{font-size:17px;opacity:.94;margin:6px 0 16px}
+.hero-brand{font-size:30px;font-weight:900;letter-spacing:2px;line-height:1.15}
+.hero-sub{font-size:16px;opacity:.94;margin:4px 0 10px}
 .hero-stats{display:flex;gap:8px;flex-wrap:wrap}
 .chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
   color:#fff;border-radius:999px;padding:6px 13px;font-size:15px;font-weight:600}
@@ -97,13 +97,13 @@ td,th{border-bottom:1px solid var(--line);padding:8px 4px;text-align:left;vertic
 [hidden]{display:none!important}
 .update-banner{position:sticky;top:0;z-index:9;display:flex;gap:10px;align-items:center;justify-content:center;
   background:#f59e0b;color:#23180a;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;font-weight:700}
-.update-banner button{background:#23180a;color:#fff;border:none;min-height:40px}
+.update-banner button{background:#23180a;color:#fff;border:none;min-height:48px;min-width:48px}
 .foot{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 .loading{text-align:center;color:var(--muted);padding:60px 0}
 pre.content{white-space:pre-wrap;font:inherit;margin:0}
-details{margin:10px 0}summary{cursor:pointer;font-weight:600;padding:10px 0}
+details{margin:10px 0}summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:48px;display:flex;align-items:center}
 .kbd-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.kbd-row button{padding:9px 13px;font-size:17px;min-height:44px}
+.kbd-row button{padding:9px 13px;font-size:17px;min-height:48px;min-width:48px}
 .timer{font-size:44px;font-weight:800;text-align:center}
 .seg{border-left:4px solid var(--line);padding:8px 14px;margin:12px 0}
 .seg.on{border-color:var(--accent)}
@@ -117,3 +117,16 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;padding:10px 0}
 .stat b{display:block;font-size:26px;color:var(--accent)}
 label.field{display:block;margin:12px 0}
 label.field span{display:block;font-weight:700;margin-bottom:5px}
+
+/* --- human-friendly pass (1.1.5) --- */
+.guide{background:var(--accent-soft);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:16px}
+.slim{padding:14px 18px}
+.slim .row{margin:8px 0 2px}
+.big-start.sticky-cta{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:4;
+  box-shadow:0 10px 26px rgba(15,118,110,.38)}
+.opt{min-height:56px}
+input,textarea{scroll-margin-bottom:120px}
+details.fold{border:1px solid var(--line);border-radius:16px;padding:4px 16px 12px;margin:12px 0;background:var(--bg)}
+details.fold>summary{font-size:17px}
+.tier-note{margin:6px 0 0}
+.step-count{font-weight:700;color:var(--accent)}

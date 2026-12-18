@@ -111,13 +111,13 @@
   function validateNote(note) {
     var words = (note.hardWords || []).map(function (w) { return String(w || "").trim(); });
     if (words.length !== 3 || words.some(function (w) { return !/^[A-Za-z][A-Za-z' -]{1,}$/.test(w); }))
-      return "最难的 3 个词要填 3 个不同的英文词。";
+      return "第 1 项：填 3 个英文词，每个词至少 2 个字母。";
     if (new Set(words.map(function (w) { return w.toLowerCase(); })).size !== 3)
-      return "3 个词不能重复。";
+      return "第 1 项：3 个词不能填一样的。";
     if ((String(note.pattern || "").match(/[A-Za-z]+/g) || []).length < 3)
-      return "句型要写含至少 3 个英文单词的完整句型。";
+      return "第 2 项：写一整句英文，至少 3 个单词，比如 My name is Tom。";
     var cause = String(note.cause || "").trim();
-    if (cause.length < 6 || /^(.)\1+$/.test(cause)) return "错题原因至少写 6 个字，说清为什么错。";
+    if (cause.length < 6 || /^(.)\1+$/.test(cause)) return "第 3 项：至少写 6 个字，说说为什么错，比如「重音记错了」。";
     return null;
   }
   var api = { INTERVALS: INTERVALS, REVIEW_CAPS: REVIEW_CAPS, QUIZ_COUNTS: QUIZ_COUNTS,
