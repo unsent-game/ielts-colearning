@@ -977,7 +977,32 @@ function renderVocab() {
        just learned stay queued and repeat in every later lesson. */
     S.carryVocab = carry; save();
   }
-  const words = s.words.map(t => CONTENT.lessons.flatMap(l => l.vocab).find(w => w.term === t)).filter(Boolean);
+  /* A content update (or an old backup) can leave a word in the breakpoint
+     that no lesson contains any more. Render used to filter it out while
+     the tap actions still indexed the unfiltered s.words, so shadow/quiz/
+     spell taps crashed on the missing word — or graded a different word
+     than the one on screen. Prune the breakpoint itself so render,
+     actions and retest indices all agree; keep idx on the same surviving
+     word, and if the current word is the one that vanished, the next
+     surviving word starts from its first micro-step. A retest in flight
+     indexed the old list, so it is rebuilt over the survivors. */
+  const allVocab = CONTENT.lessons.flatMap(l => l.vocab);
+  const knownWords = s.words.filter(t => allVocab.some(w => w.term === t));
+  if (knownWords.length !== s.words.length) {
+    const curTerm = s.words[s.idx];
+    s.words = knownWords;
+    if (s.retest) { s.retest = null; s.idx = knownWords.length; }
+    else if (knownWords.includes(curTerm)) s.idx = knownWords.indexOf(curTerm);
+    else {
+      s.idx = Math.min(s.idx || 0, knownWords.length);
+      s.phase = 0; s.shadowSlow = 0; s.shadowNormal = 0; s.exShadow = 0;
+      s.revealed = false; s.guess = ""; s.showHow = false;
+      s.quizOpts = null; s.quizFor = null; s.quizWrong = false;
+      s.spellWrong = false; s.spellEmpty = false;
+    }
+    save();
+  }
+  const words = s.words.map(t => allVocab.find(w => w.term === t)).filter(Boolean);
   if (s.retest) return renderVocabRetest(words, lesson);
   if (s.idx >= words.length) {
     s.retest = { order: L.shuffle(words.map((_, i) => i)), pos: 0, wrong: [] }; save();
