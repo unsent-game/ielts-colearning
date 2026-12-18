@@ -1169,6 +1169,18 @@ function quizSelection(set) {
   }
   return picked;
 }
+/* 「看题目与讲解」 must not give away today's test: a question whose
+   wrong-item is due today (or whose prompt/answer/explanation contains
+   any due term) stays locked until it has been retested. Prompts often
+   quote the answer verbatim ("姐妹用英语怎么说？（sister）"), so locking
+   only the answer line would still leak it. */
+function quizReviewLocked(q) {
+  const today = L.todayStr();
+  if ((S.wrong || []).some(w => w.status === "active" && w.nextDate &&
+      w.nextDate <= today && w.prompt === q.prompt)) return true;
+  const text = q.prompt + " " + q.answer + " " + (q.explanation || "");
+  return dueMaskTerms().some(t => t && L.containsTerm(text, t));
+}
 function renderQuiz() {
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
   const set = QUIZ.sets.find(x => x.day === lesson.day);
@@ -1179,7 +1191,9 @@ function renderQuiz() {
     return flowShell(`<p>这套题你已经答完了：<b>${done.score}/${done.total}</b>（${esc(done.date)}）${done.note ? " · " + esc(done.note) : ""}。
       不用重答，错题已经记下来，之后会再练几次，不用担心。</p>
       <div class="row"><button data-act="quiz-review">看题目与讲解</button></div>
-      ${s.reviewing ? set.questions.map(q => `<div class="seg"><b>${esc(q.prompt)}</b><br>
+      ${s.reviewing ? set.questions.map(q => quizReviewLocked(q)
+        ? `<div class="seg">🔒 这道题今天要先测，测完再看讲解。</div>`
+        : `<div class="seg"><b>${esc(q.prompt)}</b><br>
         答案：${esc(q.answer)}<br><span class="muted">${esc(q.explanation)}</span></div>`).join("") : ""}`, true);
   }
   if (!s.ids) { s.ids = quizSelection(set).map(q => q.id); s.idx = 0; s.score = 0; s.skipped = 0; s.feedback = null; save(); }
@@ -1521,9 +1535,13 @@ function renderRecords() {
       (S.hidePhonetic || !x.phonetic ? "" : `<span class="phonetic-small">${esc(x.phonetic)}</span> `) + esc(x.meaning)}</td><td>${esc(next || "不用再测了")}</td></tr>`;
   }).join("");
   const wrongRows = S.wrong.map(w => {
-    const locked = w.status === "active" && w.nextDate <= today;
-    return `<tr><td>${esc(w.prompt)}</td><td>${locked ? "🔒 今天要再测，测完再看答案" :
-      "答案 " + esc(w.answer) + "；" + esc(w.explanation || "")}</td><td>${esc(w.nextDate || "")}</td></tr>`;
+    const locked = w.status === "active" && w.nextDate && w.nextDate <= today;
+    /* The prompt itself often quotes the answer ("姐妹…（sister）",
+       "moth__（妈妈 mother）"), so a due row locks the prompt too, not
+       just the answer column; non-due rows still mask other due terms
+       that happen to appear in their text. */
+    return `<tr><td>${locked ? "🔒" : esc(L.maskInline(w.prompt, [...due]))}</td><td>${locked ? "🔒 今天要再测，测完再看答案" :
+      "答案 " + esc(L.maskInline(w.answer, [...due])) + "；" + esc(L.maskInline(w.explanation || "", [...due]))}</td><td>${esc(w.nextDate || "")}</td></tr>`;
   }).join("") || `<tr><td colspan="3" class="muted">还没有错题，做题错了会自动记到这里。</td></tr>`;
   const weakRows = Object.values(S.weak).map(w => {
     const locked = w.status !== "retired" && w.nextDate && w.nextDate <= today;
