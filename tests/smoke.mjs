@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.29");
-assert.ok(sw.includes("shuo-yingyu-v1.2.29"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.30");
+assert.ok(sw.includes("shuo-yingyu-v1.2.30"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-39");
-  assert.ok(index.includes("?v=1.2.29") && sw.includes("?v=1.2.29"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-40");
+  assert.ok(index.includes("?v=1.2.30") && sw.includes("?v=1.2.30"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1647,3 +1647,39 @@ console.log("spell-tiles-sync-time 1.2.28 regressions ok");
     "spell tiles + picked indices validated before render");
 }
 console.log("stale-options 1.2.29 regressions ok");
+
+/* due-masking 1.2.30: closed-book masking only collected vocab/weak
+   words, so due grammar patterns, pronunciation examples and wrong
+   answers stayed readable/hearable in resources, daily notes and
+   bedtime listening before today's test. */
+{
+  const terms = L.maskTermsForDue([
+    { kind: "ledger", data: { kind: "grammar",
+      term: "I am ... / You are ... / He-She is ..." } },
+    { kind: "ledger", data: { kind: "grammar", term: "My name is ..." } },
+    { kind: "ledger", data: { kind: "pronunciation", term: "/iː/ see · sheep" } },
+    { kind: "ledger", data: { kind: "vocab", term: "hello" } },
+    { kind: "weak", data: { term: "goodbye" } },
+    { kind: "wrong", data: { answer: "am; is", accept: ["am is"] } },
+    { kind: "wrong", data: { answer: "a", accept: ["a"] } },
+    { kind: "wrong", data: { answer: "你好", audioText: "hello" } },
+  ]);
+  for (const t of ["i am", "you are", "he is", "she is", "my name is",
+                   "see", "sheep", "hello", "goodbye", "am", "is", "你好"])
+    assert.ok(terms.includes(t), "mask term " + t);
+  assert.ok(!terms.includes("a"), "single-letter answer does not mask everything");
+  const masked = L.maskContent(
+    ["EN: My name is Tom.", "EN: She is Anna.", "sheep 拉长 ship 短促",
+     "中文：你好", "a cat and a dog", "普通一行"].join("\n"), terms);
+  const lines = masked.split("\n");
+  assert.ok(lines.slice(0, 4).every(l => l.startsWith("🔒")),
+    "grammar/pronunciation/wrong answers locked before test");
+  assert.equal(lines[4], "a cat and a dog", "single letter does not over-mask");
+  assert.equal(lines[5], "普通一行", "unrelated line stays readable");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("function dueMaskTerms()"), "app mask helper exists");
+  assert.equal(app.split("dueMaskTerms()").length - 1, 4,
+    "bedtime + records + resource masking all use dueMaskTerms");
+  assert.ok(!app.includes("function dueTerms()"), "vocab-only masking removed");
+}
+console.log("due-masking 1.2.30 regressions ok");
