@@ -1543,13 +1543,14 @@ function renderRecords() {
      them — they were rendered raw while ledger/weak/wrong rows locked. */
   const due = new Set(dueMaskTerms());
   const today = L.todayStr();
-  const ledgerRows = CONTENT.ledger.map(x => {
+  const learnedLedger = learnedLedgerItems();
+  const ledgerRows = learnedLedger.map(x => {
     const sch = S.reviewSchedule[x.id];
     const next = sch ? sch.nextDate : x.dueDate;
     const locked = next && next <= today && !(sch && sch.retired);
     return `<tr><td>${locked ? "🔒" : esc(x.term)}</td><td>${locked ? "今天要先测，测完再看" :
       (S.hidePhonetic || !x.phonetic ? "" : `<span class="phonetic-small">${esc(x.phonetic)}</span> `) + esc(x.meaning)}</td><td>${esc(next || "不用再测了")}</td></tr>`;
-  }).join("");
+  }).join("") || `<tr><td colspan="3" class="muted">还没学过的内容，学完新词这里就会出现。</td></tr>`;
   const wrongRows = S.wrong.map(w => {
     const locked = w.status === "active" && w.nextDate && w.nextDate <= today;
     /* The prompt itself often quotes the answer ("姐妹…（sister）",
@@ -1578,7 +1579,7 @@ function renderRecords() {
     <p>${streak ? `连续学了 ${streak} 天 · ` : ""}一共学了 ${S.activityDates.length} 天 · 做题 ${S.stats.quizAttempts} 道对 ${S.stats.quizCorrect} 道 ·
     游戏答对 ${S.stats.gameCorrect}/${S.stats.gameAttempts} 次</p>
     ${cats ? `<table><tr><th>类别</th><th>对/总</th><th>答对</th></tr>${cats}</table>` : "<p class='muted'>还没做过题，学完一课这里就有成绩了。</p>"}</details>
-    <details class="fold"><summary>📖 学过的内容（${CONTENT.ledger.length} 条）</summary>
+    <details class="fold"><summary>📖 学过的内容（${learnedLedger.length} 条）</summary>
     <p class="muted">带 🔒 的今天要先测，测完就能看。</p>
     <table><tr><th>内容</th><th>意思</th><th>下次测</th></tr>${ledgerRows}</table></details>
     <details class="fold"><summary>📝 每日笔记</summary>
@@ -1660,15 +1661,48 @@ function profile() { S.profile = Sync.normalizeProfile(S.profile); return S.prof
    already showed 27 learned items and the number grew every time new
    course content shipped, learned or not (also in the public profile
    summary pushed to the cloud). */
-function learnedContentCount() {
-  if (!CONTENT) return 0;
+function learnedVocabTerms() {
   const unlearned = unlearnedVocabTerms();
   const terms = new Set();
-  let patterns = 0;
   for (const l of CONTENT.lessons) {
     const done = (S.lessonsProgress[l.day] || {}).doneSteps || [];
     if (done.includes("vocab"))
       for (const w of l.vocab) if (!unlearned.has(w.term)) terms.add(w.term);
+  }
+  return terms;
+}
+/* Records used to list the WHOLE ledger under 学过的内容（27 条） even for
+   a brand-new user — the same fake count 1.2.31 removed from the profile,
+   plus every unlearned term/meaning readable before it was taught. Only
+   ledger items this user actually reached belong there: vocab from a
+   finished 新词 step (minus carry), grammar from a finished 句型 step,
+   symbols past the learned offset, or anything already review-tested
+   (a schedule entry exists). Due items stay locked by the row renderer. */
+function learnedLedgerItems() {
+  if (!CONTENT) return [];
+  const terms = learnedVocabTerms();
+  const symbols = new Set(L.phonemeQueue(CONTENT.lessons)
+    .slice(0, S.phonemeOffset || 0).map(p => p.symbol));
+  return CONTENT.ledger.filter(x => {
+    if (S.reviewSchedule[x.id]) return true;
+    if (x.kind === "vocab") return terms.has(x.term);
+    if (x.kind === "grammar") {
+      const done = (S.lessonsProgress[x.learnedDay] || {}).doneSteps || [];
+      return done.includes("pattern");
+    }
+    if (x.kind === "pronunciation") {
+      const m = String(x.term || "").match(/^\/[^/]+\//);
+      return !!(m && symbols.has(m[0]));
+    }
+    return false;
+  });
+}
+function learnedContentCount() {
+  if (!CONTENT) return 0;
+  const terms = learnedVocabTerms();
+  let patterns = 0;
+  for (const l of CONTENT.lessons) {
+    const done = (S.lessonsProgress[l.day] || {}).doneSteps || [];
     if (done.includes("pattern")) patterns += (l.patterns || []).length;
   }
   const symbols = Math.min(S.phonemeOffset || 0,
