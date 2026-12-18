@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="说英语">
 <style>[hidden]{display:none!important}</style>
-<link rel="stylesheet" href="assets/app.css?v=1.2.3">
+<link rel="stylesheet" href="assets/app.css?v=1.2.4">
 </head>
 <body>
 <div id="update-banner" class="update-banner" hidden>
@@ -29,19 +29,18 @@ u=document.getElementById("update-btn"),d=document.getElementById("update-dismis
 if(u)u.onclick=function(){b.hidden=true;location.replace(location.pathname+"?v="+Date.now());};
 if(d)d.onclick=function(){b.hidden=true;};})();
 </script>
-<header class="topbar">
-  <div class="brand">说英语</div>
-  <div class="top-actions">
-    <button type="button" data-nav="account">我的账号</button>
-    <button type="button" data-nav="bedtime">睡前听</button>
-    <button type="button" data-nav="records">资料</button>
-  </div>
-</header>
+<header class="topbar"><div class="brand">说英语</div></header>
 <main id="app" aria-live="polite"><p class="loading">正在打开课本…</p></main>
-<script src="assets/logic.js?v=1.2.3"></script>
-<script src="assets/sync.js?v=1.2.3"></script>
-<script src="assets/config.js?v=1.2.3"></script>
-<script src="assets/account.js?v=1.2.3"></script>
-<script src="assets/app.js?v=1.2.3"></script>
+<nav id="tabbar" class="tabbar" aria-label="主导航" hidden>
+  <button type="button" data-nav="home"><span aria-hidden="true">📖</span>学习</button>
+  <button type="button" data-nav="courses"><span aria-hidden="true">🗂️</span>课程</button>
+  <button type="button" data-nav="records"><span aria-hidden="true">📊</span>记录</button>
+  <button type="button" data-nav="mine"><span aria-hidden="true">👤</span>我的</button>
+</nav>
+<script src="assets/logic.js?v=1.2.4"></script>
+<script src="assets/sync.js?v=1.2.4"></script>
+<script src="assets/config.js?v=1.2.4"></script>
+<script src="assets/account.js?v=1.2.4"></script>
+<script src="assets/app.js?v=1.2.4"></script>
 </body>
 </html>
