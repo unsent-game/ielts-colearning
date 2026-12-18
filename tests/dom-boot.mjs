@@ -148,7 +148,7 @@ assert.ok((html().match(/<details class="fold">/g) || []).length >= 4,
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.35"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.36"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -411,5 +411,24 @@ assert.ok(!html().includes("sister"), "quiz review locks due question whole");
 assert.ok(html().includes("这道题今天要先测"), "quiz review lock explained");
 run("S.wrong[0].nextDate = L.addDays(L.todayStr(), 1); render();");
 assert.ok(html().includes("sister"), "quiz review readable again after due date passes");
+
+// Bedtime listening lines + unlearned words (1.2.36): vocab items were
+// filtered against the carry queue but listening lines only against due
+// terms, so Day2's "Look at page ten." played at bedtime while
+// ten..twenty were still queued untaught.
+run("S.lessonsProgress = { 1: { doneSteps: ['vocab','listening'] }," +
+    " 2: { doneSteps: ['vocab','listening'] } };" +
+    "S.carryVocab = ['ten','eleven','twelve','thirteen','fourteen'," +
+    " 'fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];" +
+    "S.wrong = []; S.weak = {}; S.resume = null;" +
+    "S.reviewSchedule = Object.fromEntries(CONTENT.ledger.map(x =>" +
+    " [x.id, { stage: 5, nextDate: null, retired: true }]));");
+const bedTexts = run("bedtimeList().items.map(i => i.text)");
+assert.ok(!bedTexts.some(t => t.includes("page ten")),
+  "bedtime listening excludes line with untaught carry word ten");
+assert.ok(bedTexts.some(t => t.includes("close your books")),
+  "bedtime listening keeps line with only learned words");
+assert.ok(!run("bedtimeList().items.map(i => i.label)").includes("ten"),
+  "bedtime vocab still excludes untaught ten");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
