@@ -34,7 +34,8 @@ function save(stamp) {
     S._meta = S._meta || {};
     S._meta.updatedAt = new Date().toISOString();
   }
-  localStorage.setItem(LS_KEY, JSON.stringify(S));
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+  catch (e) { syncStatus = "⚠️ 本机存储写不进去了（空间满或隐私模式），进度可能存不住，先导出备份。"; }
   if (stamp !== false) scheduleSync();
 }
 function touchActivity() {
@@ -45,20 +46,47 @@ function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g,
   c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
 /* ---------- speech ---------- */
+let cachedVoices = [];
+function refreshVoices() {
+  try { cachedVoices = speechSynthesis.getVoices() || []; } catch (e) { cachedVoices = []; }
+}
+if ("speechSynthesis" in window) {
+  refreshVoices(); /* iOS loads voices async; warm the cache early */
+  speechSynthesis.onvoiceschanged = refreshVoices;
+  /* iOS only unlocks speech inside a user gesture: resume on first tap. */
+  document.addEventListener("pointerdown", function unlock() {
+    try { speechSynthesis.resume(); refreshVoices(); } catch (e) {}
+    document.removeEventListener("pointerdown", unlock);
+  });
+}
+function pickVoice() {
+  if (!cachedVoices.length) refreshVoices();
+  const norm = v => (v.lang || "").replace("_", "-").toLowerCase();
+  return cachedVoices.find(v => norm(v) === S.voice.toLowerCase()) ||
+         cachedVoices.find(v => norm(v).startsWith(S.voice.toLowerCase())) ||
+         cachedVoices.find(v => norm(v).startsWith("en")) || null;
+}
 function speak(text, slow, onDone) {
   if (!("speechSynthesis" in window)) { noSound = true; if (onDone) onDone(false); render(); return; }
   try {
+    const wasSpeaking = speechSynthesis.speaking || speechSynthesis.pending;
     speechSynthesis.cancel();
+    speechSynthesis.resume(); /* iOS leaves the queue paused after calls */
     const u = new SpeechSynthesisUtterance(text);
     u.lang = S.voice; u.rate = slow ? 0.6 : 0.92;
-    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.replace("_", "-").startsWith(S.voice));
+    const v = pickVoice();
     if (v) u.voice = v;
-    let done = false;
-    const finish = ok => { if (!done) { done = true; if (!ok) noSound = true; if (onDone) onDone(ok); } };
+    let done = false, started = false;
+    const finish = ok => { if (!done) { done = true;
+      noSound = !ok; /* a successful play clears the no-sound banner */
+      if (onDone) onDone(ok); } };
+    u.onstart = () => { started = true; };
     u.onend = () => finish(true);
-    u.onerror = () => finish(false);
-    setTimeout(() => { if (!done && !speechSynthesis.speaking) finish(false); }, 3500);
-    speechSynthesis.speak(u);
+    u.onerror = e => finish(e && e.error === "interrupted" ? started : false);
+    setTimeout(() => { if (!done && !started && !speechSynthesis.speaking) finish(false); }, 4000);
+    /* iOS drops an utterance spoken in the same tick as cancel(). */
+    if (wasSpeaking) setTimeout(() => speechSynthesis.speak(u), 60);
+    else speechSynthesis.speak(u);
   } catch (e) { noSound = true; if (onDone) onDone(false); }
 }
 function playBtns(text) {
@@ -133,7 +161,16 @@ function renderHome() {
   const lesson = currentLesson();
   const due = dueItems();
   const { queue, deferred } = L.buildReviewQueue(due, S.tier);
-  let html = soundBanner();
+  const doneDays = CONTENT.lessons.filter(l =>
+    lessonProgress(l.day).doneSteps.length >= STEPS.length).length;
+  let html = soundBanner() + `<section class="hero">
+    <div class="hero-brand">说英语</div>
+    <div class="hero-sub">每天开口说一点，冲雅思 7.0</div>
+    <div class="hero-stats">
+      <span class="chip">🔥 累计 ${S.activityDates.length} 天</span>
+      <span class="chip">✅ 完成 ${doneDays}/${CONTENT.lessons.length} 课</span>
+      <span class="chip">🔁 到期复习 ${due.length} 项</span>
+    </div></section>`;
   if (!S.started) {
     html += `<div class="card"><h2>接着之前的进度学？</h2>
       <p class="muted">个人进度不在软件安装包里（隐私）。登录你的账号可从云端恢复；
@@ -141,7 +178,7 @@ function renderHome() {
       <div class="row"><button class="primary" data-act="nav" data-view="account">登录账号恢复进度</button>
       <button data-act="import-file">从文件导入进度</button>
       <button data-act="start-fresh">从零开始</button>
-      <input type="file" id="import-input" accept="application/json" hidden></div></div>`;
+      <input type="file" id="import-input" accept=".json,application/json" hidden></div></div>`;
   }
   html += accountStatusCard();
   if (!lesson) {
@@ -217,6 +254,8 @@ function flowShell(inner, canComplete, completeLabel) {
     <div class="step-head"><span class="muted">Day ${lesson.day} · ${view.stepIdx + 1}/9</span>
     <button class="ghost" data-act="nav" data-view="home">先停一下（断点已存）</button></div>
     <div class="progress"><i style="width:${view.stepIdx / STEPS.length * 100}%"></i></div>
+    <div class="step-dots">${STEPS.map((st, i) =>
+      `<span class="dot${i < view.stepIdx ? " done" : i === view.stepIdx ? " now" : ""}" title="${st[1]}"></span>`).join("")}</div>
     <h2>${title}</h2>${inner}
     ${canComplete ? `<button class="big-start primary" data-act="complete-step">${completeLabel || "完成这一步，下一步"}</button>` : ""}
     </div>`;
@@ -796,7 +835,7 @@ function renderRecords() {
       : "云端账号未开通，当前为本机模式：数据只存在这台设备浏览器里。"}换手机/清缓存前也可先导出备份。</p>
     <div class="row"><button data-act="export">导出备份 JSON</button>
     <button data-act="import-file">导入备份 JSON</button>
-    <input type="file" id="import-input" accept="application/json" hidden></div>
+    <input type="file" id="import-input" accept=".json,application/json" hidden></div>
     <div class="row"><button data-act="nav" data-view="account">账号与隐私设置</button>
     <button data-act="reset">清空本机数据</button></div>
     </div>`;
@@ -807,8 +846,11 @@ function bindImportInput() {
   if (!fi || fi.dataset.bound) return;
   fi.dataset.bound = "1";
   fi.addEventListener("change", async () => {
+    const file = fi.files && fi.files[0];
+    fi.value = ""; /* allow picking the same file again after a failure */
+    if (!file) return;
     try {
-      const data = JSON.parse(await fi.files[0].text());
+      const data = JSON.parse(await file.text());
       S = Object.assign(freshState(), data.state || data);
       S.profile = Sync.normalizeProfile(S.profile);
       S.started = true; save(); render();
@@ -917,7 +959,7 @@ function privacyCard(user) {
     <h3>我的数据</h3>
     <div class="row"><button data-act="export">导出我的数据 JSON</button>
     <button data-act="import-file">导入数据 JSON</button>
-    <input type="file" id="import-input" accept="application/json" hidden></div>
+    <input type="file" id="import-input" accept=".json,application/json" hidden></div>
     ${user ? `<div class="row"><button data-act="delete-cloud">删除云端数据</button>
     <button data-act="delete-local">删除本机数据</button></div>
     <label class="field"><span>修改密码（新密码至少 6 位）</span>
@@ -1257,10 +1299,17 @@ function act(name, b) {
       render(); } break;
     case "resource": view = { name: "resource", id: +b.dataset.id }; render(); break;
     case "export": {
+      const name = "shuo-yingyu-backup-" + L.todayStr() + ".json";
       const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), state: S }, null, 1)],
         { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = "ielts7-backup-" + L.todayStr() + ".json"; a.click();
+      const file = typeof File !== "undefined" ? new File([blob], name, { type: "application/json" }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: "说英语进度备份" }).catch(() => {});
+      } else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = name; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }
     } break;
     case "import-file": document.getElementById("import-input").click(); break;
     case "reset": if (confirm("清空这台设备上的全部学习进度重来？云端账号数据不受影响。建议先导出备份。")) {
@@ -1315,7 +1364,8 @@ async function checkUpdate() {
     if (!res.ok) return;
     const remote = await res.json();
     const local = JSON.parse(localStorage.getItem(LS_VER) || "null");
-    if (L.isNewer(remote, local)) {
+    const dismissed = localStorage.getItem("ielts7-update-dismissed");
+    if (L.isNewer(remote, local) && dismissed !== remote.contentVersion) {
       document.getElementById("update-text").textContent =
         `有新版本（内容 ${remote.contentVersion}）：${remote.notes || ""}`;
       document.getElementById("update-banner").hidden = false;
@@ -1329,14 +1379,30 @@ async function checkUpdate() {
         }
         location.reload();
       };
-      document.getElementById("update-dismiss").onclick = () =>
+      document.getElementById("update-dismiss").onclick = () => {
+        localStorage.setItem("ielts7-update-dismissed", remote.contentVersion);
         document.getElementById("update-banner").hidden = true;
+      };
     } else if (!local) localStorage.setItem(LS_VER, JSON.stringify(remote));
   } catch (e) { /* offline: keep cached content */ }
 }
 
 /* ---------- boot ---------- */
 async function boot() {
+  /* Returning from a confirmation / password-reset email link. */
+  if (location.hash && /access_token=|error_description=/.test(location.hash)) {
+    try {
+      const cb = await account.handleAuthCallback(location.hash);
+      if (cb) {
+        authMsg = cb.type === "recovery"
+          ? "已通过邮件链接登录，请在下面设置新密码。"
+          : "邮箱确认成功，已登录，正在同步进度…";
+        view = { name: "account" };
+      }
+    } catch (e) { authMsg = e.message; view = { name: "account" }; }
+    try { history.replaceState(null, "", location.pathname + location.search); }
+    catch (e) { location.hash = ""; }
+  }
   try {
     const [lessons, quiz, version] = await Promise.all([
       fetchContent("lessons.json"),
@@ -1366,9 +1432,12 @@ async function boot() {
         });
       });
     }).catch(() => { /* file:// or unsupported: app still works online */ });
+    /* Reload only when an updated SW replaces an old one; the first
+       install's clients.claim() must not reload the page under the user. */
+    const hadController = !!navigator.serviceWorker.controller;
     let refreshing = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (!refreshing) { refreshing = true; location.reload(); }
+      if (hadController && !refreshing) { refreshing = true; location.reload(); }
     });
   }
 }

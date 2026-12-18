@@ -8,10 +8,10 @@
 window.IELTS_CONFIG = {
   // Cloud content host for the native APK/IPA shell: lessons/quiz/version
   // JSON are fetched from <CONTENT_BASE_URL>content/*.json network-first,
-  // so new lessons update without reinstalling. Fill with the deployed
-  // site root (e.g. GitHub Pages URL) once hosting is live, then rebuild
-  // the native packages once. Empty = bundled content only.
-  CONTENT_BASE_URL: "",
+  // so new lessons update without reinstalling. Web/PWA mode ignores this
+  // (same-origin relative fetch, no double-fetch). Also used as the auth
+  // email-confirmation / password-reset redirect target.
+  CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/",
   SUPABASE_URL: "https://grnvbizmealinqskuplg.supabase.co",
   SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdybnZiaXptZWFsaW5xc2t1cGxnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NjA2NzksImV4cCI6MjExMzEzNjY3OX0.M-nx_1BG--D793jlcCkIH6NEPaD15Bxxhz74rh2p_4Q"
 };

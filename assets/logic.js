@@ -5,15 +5,25 @@
   var REVIEW_CAPS = { "30": 8, "60": 15, "120": 25 };
   var QUIZ_COUNTS = { "30": 5, "60": 10, "120": 20 };
 
+  /* Study dates are Asia/Shanghai dates regardless of device timezone,
+     so travelling / a mis-set phone clock cannot shift due reviews. */
   function todayStr(d) {
     d = d || new Date();
-    var p = function (n) { return String(n).padStart(2, "0"); };
-    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+    try {
+      var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai",
+        year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d);
+      var get = function (t) { return parts.find(function (x) { return x.type === t; }).value; };
+      return get("year") + "-" + get("month") + "-" + get("day");
+    } catch (e) {
+      var p = function (n) { return String(n).padStart(2, "0"); };
+      return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+    }
   }
   function addDays(dateStr, days) {
-    var d = new Date(dateStr + "T12:00:00");
-    d.setDate(d.getDate() + days);
-    return todayStr(d);
+    var p = String(dateStr).split("-").map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + days));
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
   }
   /* stage = index into INTERVALS for the NEXT gap. Correct -> advance, wrong -> tomorrow. */
   function reschedule(stage, correct, today) {

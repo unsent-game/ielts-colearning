@@ -31,9 +31,49 @@
       storage.setItem(SESSION_KEY, JSON.stringify(norm));
       return norm;
     }
+    /* Where confirmation / reset emails should land: the deployed site,
+       never Supabase's default (localhost) Site URL. Native shells have a
+       capacitor:// origin, so prefer the configured https content host. */
+    function redirectTo() {
+      if (deps.redirectTo) return deps.redirectTo;
+      var base = String((config && config.CONTENT_BASE_URL) || "").trim();
+      if (/^https:\/\//.test(base)) return base.replace(/\/?$/, "/");
+      var loc = deps.location || root.location;
+      if (loc && /^https?:$/.test(loc.protocol || ""))
+        return loc.origin + String(loc.pathname || "/").replace(/index\.html$/, "");
+      return base || undefined;
+    }
+    /* Accurate Chinese messages for the common Supabase auth errors;
+       unknown errors keep the server text so nothing is hidden. */
     function errMsg(data, status) {
-      return (data && (data.msg || data.message || data.error_description ||
-        data.error)) || ("请求失败（" + status + "）");
+      var raw = String((data && (data.msg || data.message ||
+        data.error_description || data.error)) || "");
+      var code = String((data && (data.error_code || data.code)) || "");
+      if (/invalid login credentials/i.test(raw) || code === "invalid_credentials")
+        return "邮箱或密码不对，请检查后重试（还没账号就先点注册）。";
+      if (/email not confirmed/i.test(raw) || code === "email_not_confirmed")
+        return "邮箱还没确认：去邮箱点确认链接（看看垃圾邮件），确认后再登录。";
+      if (/already registered|already exists|user_already_exists/i.test(raw + code))
+        return "这个邮箱已经注册过了，直接登录；忘了密码点「忘记密码」。";
+      if (/password should be at least|weak.password/i.test(raw + code))
+        return "密码太短，至少 6 位。";
+      if (/unable to validate email|invalid email|email.*invalid/i.test(raw))
+        return "邮箱格式不对，请检查。";
+      if (/rate limit|too many/i.test(raw) || status === 429)
+        return "操作太频繁了，等一分钟再试。";
+      if (/signups not allowed/i.test(raw)) return "云端暂时不接受新注册，稍后再试。";
+      return raw || ("请求失败（" + status + "）");
+    }
+    function parseAuthHash(hash) {
+      var out = {};
+      String(hash || "").replace(/^#/, "").split("&").forEach(function (kv) {
+        if (!kv) return;
+        var i = kv.indexOf("=");
+        var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i));
+        var v = i < 0 ? "" : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, " "));
+        out[k] = v;
+      });
+      return out;
     }
     async function call(path, opts) {
       if (!configured) throw new Error("云端账号未开通");
@@ -41,10 +81,15 @@
       var headers = { apikey: cfg.anonKey, "Content-Type": "application/json" };
       if (opts.token) headers.Authorization = "Bearer " + opts.token;
       if (opts.prefer) headers.Prefer = opts.prefer;
-      var res = await fetchFn(cfg.url + path, {
-        method: opts.method || "GET", headers: headers,
-        body: opts.body ? JSON.stringify(opts.body) : undefined
-      });
+      var res;
+      try {
+        res = await fetchFn(cfg.url + path, {
+          method: opts.method || "GET", headers: headers,
+          body: opts.body ? JSON.stringify(opts.body) : undefined
+        });
+      } catch (e) {
+        throw new Error("网络连接失败，检查网络后再试（本机进度不受影响）。");
+      }
       var text = await res.text();
       var data = null;
       try { data = text ? JSON.parse(text) : null; } catch (e) { /* non-JSON */ }
@@ -71,12 +116,41 @@
 
     return {
       configured: configured,
+      redirectTo: redirectTo,
+      parseAuthHash: parseAuthHash,
+      /* Email confirmation / password-reset links land back here with
+         #access_token=... in the hash. Consume it into a stored session;
+         returns { type } ("signup"/"recovery"/...) or null. Hash errors
+         (expired link) throw with a readable message. */
+      async handleAuthCallback(hash) {
+        var h = parseAuthHash(hash);
+        if (h.error || h.error_description)
+          throw new Error(/expired|invalid/i.test(h.error_description || h.error || "")
+            ? "邮件链接已过期或已用过，请重新注册确认或重新发送重置邮件。"
+            : (h.error_description || h.error));
+        if (!h.access_token) return null;
+        var user = null;
+        try { user = await call("/auth/v1/user", { token: h.access_token }); }
+        catch (e) { /* session still stored; email filled on next login */ }
+        setSession({ access_token: h.access_token,
+          refresh_token: h.refresh_token,
+          expires_in: parseInt(h.expires_in, 10) || 3600,
+          user: user ? { id: user.id, email: user.email } : null });
+        return { type: h.type || "signup" };
+      },
       session: session,
       currentUser: function () { var s = session(); return s ? s.user : null; },
       async register(email, password) {
-        var data = await call("/auth/v1/signup", {
+        var rt = redirectTo();
+        var data = await call("/auth/v1/signup" +
+          (rt ? "?redirect_to=" + encodeURIComponent(rt) : ""), {
           method: "POST", body: { email: email, password: password } });
-        /* With email confirmation on, signup returns a user but no session. */
+        /* With email confirmation on, signup returns a user but no session.
+           An already-registered email returns a fake user with no
+           identities (anti-enumeration) — surface it honestly. */
+        var u = data && (data.user || data);
+        if (u && Array.isArray(u.identities) && u.identities.length === 0)
+          throw new Error("这个邮箱已经注册过了，直接登录；忘了密码点「忘记密码」。");
         if (data && data.access_token) return { session: setSession(data), needsConfirm: false };
         return { session: null, needsConfirm: true };
       },
@@ -93,7 +167,10 @@
         } finally { setSession(null); }
       },
       async forgotPassword(email) {
-        await call("/auth/v1/recover", { method: "POST", body: { email: email } });
+        var rt = redirectTo();
+        await call("/auth/v1/recover" +
+          (rt ? "?redirect_to=" + encodeURIComponent(rt) : ""),
+          { method: "POST", body: { email: email } });
       },
       async changePassword(password) {
         await authed("/auth/v1/user", { method: "PUT", body: { password: password } });
