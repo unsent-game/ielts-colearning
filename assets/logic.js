@@ -254,6 +254,23 @@
     }).join("\n");
   }
 
+  /* Inline version for short labels (resource titles/notes): replace
+     just the due term with a lock so the rest of the title stays
+     readable. Whole-word/phrase, case-insensitive, longest first so
+     "good morning" wins over "good"; no lookbehind (old iOS). */
+  function maskInline(text, dueTerms) {
+    var out = String(text == null ? "" : text);
+    if (!dueTerms || !dueTerms.length) return out;
+    dueTerms.filter(Boolean).slice()
+      .sort(function (a, b) { return b.length - a.length; })
+      .forEach(function (t) {
+        var esc = String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        out = out.replace(new RegExp("(^|[^A-Za-z])" + esc + "(?![A-Za-z])", "gi"),
+          "$1\uD83D\uDD12");
+      });
+    return out;
+  }
+
   /* Closed-book mask terms for everything due today. Masking used to
      collect only vocab/weak words, so a due grammar pattern
      ("My name is ...", "I am ... / You are ..."), a due pronunciation
@@ -320,7 +337,7 @@
     compareVersion: compareVersion, isNewer: isNewer, shuffle: shuffle,
     PHONEME_PER_DAY: PHONEME_PER_DAY, phonemeQueue: phonemeQueue,
     phonemeBatch: phonemeBatch, inferPhonemeOffset: inferPhonemeOffset,
-    containsTerm: containsTerm, maskContent: maskContent, maskTermsForDue: maskTermsForDue,
+    containsTerm: containsTerm, maskContent: maskContent, maskInline: maskInline, maskTermsForDue: maskTermsForDue,
     validateNote: validateNote,
     recallDeadlineState: recallDeadlineState };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

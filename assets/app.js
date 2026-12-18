@@ -465,6 +465,9 @@ function renderHome() {
 /* ---------- 课程 (courses tab): simple step list + bedtime entry +
    resources folded into one entry, never tiled out. --- */
 function renderCourses() {
+  /* Resource titles/notes name due example words (sheep/cat/bed), so
+     they get the same closed-book masking as resource bodies. */
+  const dueTerms = dueMaskTerms();
   const lesson = currentLesson() || CONTENT.lessons[CONTENT.lessons.length - 1];
   const idx = nextStepIdx(lesson);
   const doneSteps = lessonProgress(lesson.day).doneSteps;
@@ -485,7 +488,7 @@ function renderCourses() {
       <small>只听学过的，定好时间自动关</small><span class="menu-arrow">›</span></button>
     <details class="fold"><summary>📚 资料（${CONTENT.resources.length} 份）</summary>
       ${CONTENT.resources.map(r => `<button class="opt" data-act="resource" data-id="${r.id}">
-        ${esc(r.title)}<br><span class="muted small">${esc(r.stage)} · ${esc(r.note)}</span></button>`).join("")}
+        ${esc(L.maskInline(r.title, dueTerms))}<br><span class="muted small">${esc(L.maskInline(r.stage, dueTerms))} · ${esc(L.maskInline(r.note, dueTerms))}</span></button>`).join("")}
     </details>`;
   bind();
 }
@@ -1590,7 +1593,8 @@ function bindImportInput() {
 function renderResource(id) {
   const r = CONTENT.resources.find(x => x.id === id);
   if (!r) { view = { name: "courses" }; navStack = []; writeHistory(false); renderCourses(); scrollPageTo(0); return; }
-  const masked = L.maskContent(r.content, dueMaskTerms());
+  const dueTerms = dueMaskTerms();
+  const masked = L.maskContent(r.content, dueTerms);
   const html = masked.split("\n").map(line => {
     if (line.startsWith("## ")) return `<h3>${esc(line.slice(3))}</h3>`;
     if (line.startsWith("EN: ")) {
@@ -1604,8 +1608,8 @@ function renderResource(id) {
   }).join("");
   $app.innerHTML = `<div class="card">
     ${backHeader("课程详情")}
-    <p class="muted">${esc(r.stage)}</p>
-    <h2>${esc(r.title)}</h2><p class="muted">${esc(r.note)}<br>${esc(r.freeNote || "")}</p>${html}</div>`;
+    <p class="muted">${esc(L.maskInline(r.stage, dueTerms))}</p>
+    <h2>${esc(L.maskInline(r.title, dueTerms))}</h2><p class="muted">${esc(L.maskInline(r.note, dueTerms))}<br>${esc(L.maskInline(r.freeNote || "", dueTerms))}</p>${html}</div>`;
   bind();
 }
 
