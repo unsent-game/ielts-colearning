@@ -65,6 +65,7 @@ function restoreScroll(v) {
 }
 function navigate(next, opts) {
   opts = opts || {};
+  stopRecording(); /* leaving the page must never leave the mic running */
   if (view.name === "bedtime" && next.name !== "bedtime") stopBedtime();
   rememberScroll();
   if (opts.tab || (isTab(next.name) && !opts.push)) {
@@ -79,6 +80,7 @@ function navigate(next, opts) {
   scrollPageTo(0);
 }
 function goBack() {
+  stopRecording();
   if (view.name === "bedtime") stopBedtime();
   rememberScroll();
   if (navStack.length) {
@@ -174,7 +176,12 @@ function pickVoice() {
          cachedVoices.find(v => norm(v).startsWith(S.voice.toLowerCase())) ||
          cachedVoices.find(v => norm(v).startsWith("en")) || null;
 }
+/* Only the latest speak() may report success/failure: tapping another play
+   button cancels the previous utterance, and its "interrupted" error used
+   to raise a false 没听到声音 banner that stayed up while the new one played. */
+let speakSeq = 0;
 function speak(text, slow, onDone) {
+  const seq = ++speakSeq;
   if (!("speechSynthesis" in window)) { noSound = true; if (onDone) onDone(false); render(); return; }
   try {
     const wasSpeaking = speechSynthesis.speaking || speechSynthesis.pending;
@@ -185,19 +192,21 @@ function speak(text, slow, onDone) {
     const v = pickVoice();
     if (v) u.voice = v;
     let done = false, started = false;
-    const finish = ok => { if (!done) { done = true;
+    const finish = ok => { if (!done && seq === speakSeq) { done = true;
       const wasNoSound = noSound;
       noSound = !ok; /* a successful play clears the no-sound banner */
       if (onDone) onDone(ok);
-      else if (!ok && !wasNoSound && CONTENT && !bedtimeState.playing) render(); } };
+      if (CONTENT && !bedtimeState.playing &&
+          ((ok && wasNoSound) || (!ok && !wasNoSound && !onDone))) render(); } };
     u.onstart = () => { started = true; };
     u.onend = () => finish(true);
     u.onerror = e => finish(e && e.error === "interrupted" ? started : false);
     setTimeout(() => { if (!done && !started && !speechSynthesis.speaking) finish(false); }, 4000);
-    /* iOS drops an utterance spoken in the same tick as cancel(). */
-    if (wasSpeaking) setTimeout(() => speechSynthesis.speak(u), 60);
+    /* iOS drops an utterance spoken in the same tick as cancel(); the seq
+       guard stops a superseded delayed utterance speaking out of turn. */
+    if (wasSpeaking) setTimeout(() => { if (seq === speakSeq) speechSynthesis.speak(u); }, 60);
     else speechSynthesis.speak(u);
-  } catch (e) { noSound = true; if (onDone) onDone(false); }
+  } catch (e) { if (seq === speakSeq) { noSound = true; if (onDone) onDone(false); } }
 }
 function playBtns(text) {
   return `<div class="row"><button data-act="speak" data-text="${esc(text)}" data-slow="1">🐢 慢速听</button>
@@ -207,19 +216,47 @@ function soundBanner() {
   return noSound ? `<div class="feedback bad">🔇 没听到声音？先检查：手机是不是静音、音量开大一点。
     然后点任意一个播放按钮再试。实在没声音也不耽误学：先看文字自己读，听力题会留到下次补听，答案不会提前露出来。</div>` : "";
 }
+/* Recording state lives outside the DOM: render() rebuilds the page on many
+   taps, so the button/playback are re-derived from recorder/recUrl each time
+   instead of resetting to 录我的发音 while the mic is still running.
+   recSeq invalidates a permission prompt answered after leaving the page;
+   recStarting stops a double-tap opening two mic streams, one orphaned. */
+let recStarting = false, recSeq = 0;
+function isRecording() { return !!(recorder && recorder.state === "recording"); }
+function recordUi() {
+  return `<button data-act="record">${isRecording() ? "⏹ 停止录音" : "🎙 录我的发音"}</button>
+    <audio id="rec-play" controls ${recUrl ? `src="${recUrl}"` : "hidden"} style="width:100%"></audio>`;
+}
+function stopRecording() {
+  recSeq++;
+  if (isRecording()) { try { recorder.stop(); } catch (e) {} }
+}
 async function toggleRecord(btn) {
-  if (recorder && recorder.state === "recording") { recorder.stop(); btn.textContent = "🎙 录我的发音"; return; }
+  if (isRecording()) { recorder.stop(); btn.textContent = "🎙 录我的发音"; return; }
+  if (recStarting) return;
+  recStarting = true;
+  const seq = ++recSeq;
   try {
+    if (!navigator.mediaDevices || typeof MediaRecorder === "undefined")
+      throw new Error("recording unsupported");
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    recChunks = []; recorder = new MediaRecorder(stream);
-    recorder.ondataavailable = e => recChunks.push(e.data);
-    recorder.onstop = () => {
+    if (seq !== recSeq) { stream.getTracks().forEach(t => t.stop()); return; }
+    const chunks = [], rec = new MediaRecorder(stream);
+    recorder = rec; recChunks = chunks;
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = () => {
       stream.getTracks().forEach(t => t.stop());
-      recUrl = URL.createObjectURL(new Blob(recChunks, { type: recorder.mimeType }));
+      if (recorder === rec) recorder = null;
+      if (recUrl) URL.revokeObjectURL(recUrl);
+      recUrl = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType }));
       const a = document.getElementById("rec-play"); if (a) { a.src = recUrl; a.hidden = false; }
+      const b = document.querySelector('[data-act="record"]');
+      if (b) b.textContent = "🎙 录我的发音";
     };
-    recorder.start(); btn.textContent = "⏹ 停止录音";
+    rec.onerror = () => { try { rec.stop(); } catch (e) {} };
+    rec.start(); btn.textContent = "⏹ 停止录音";
   } catch (e) { alert("没拿到麦克风权限，没关系——录音只是帮你对比发音，跳过它照常跟读就行。想用的话去手机设置里允许麦克风。"); }
+  finally { recStarting = false; }
 }
 
 /* ---------- lesson / queue ---------- */
@@ -449,6 +486,7 @@ function startFlow() {
 }
 function sub() { if (!S.resume) S.resume = { day: view.day, stepIdx: view.stepIdx, sub: {} }; return S.resume.sub; }
 function completeStep() {
+  stopRecording();
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
   const key = STEPS[view.stepIdx][0];
   const done = lessonProgress(lesson.day).doneSteps;
@@ -725,9 +763,8 @@ function renderPhoneme() {
     ${perceptOk ? `<div class="feedback good">✅ 选对了！下面跟着出声读 3 遍。</div>` : ""}
     <h3>跟着读（要出声）</h3>
     ${perceptOk ? "" : `<p class="muted">先把上面的音选对，这里才能打卡。</p>`}
-    <div class="row"><button data-act="phoneme-shadow" ${perceptOk ? "" : "disabled"}>我读了 1 遍（${s.shadow}/3）</button>
-    <button data-act="record">🎙 录我的发音</button></div>
-    <audio id="rec-play" controls hidden style="width:100%"></audio>
+    <div class="row"><button data-act="phoneme-shadow" ${perceptOk ? "" : "disabled"}>我读了 1 遍（${s.shadow}/3）</button></div>
+    <div class="row">${recordUi()}</div>
     ${s.shadow >= 3 && perceptOk ? `<button class="big-start btn-teal" data-act="phoneme-next">下一个音</button>` : ""}`;
   flowShell(inner, false);
 }
@@ -778,8 +815,7 @@ function renderVocab() {
     <p>跟着声音一起读：慢速读 3 遍，再正常速度读 1 遍。要出声，读错没关系。</p>
     <div class="row"><button data-act="vocab-shadow-slow">🐢 慢速跟读（${s.shadowSlow}/3）</button>
     <button data-act="vocab-shadow-normal">▶ 正常速跟读（${s.shadowNormal}/1）</button></div>
-    <div class="row"><button data-act="record">🎙 录我的发音</button></div>
-    <audio id="rec-play" controls hidden style="width:100%"></audio>
+    <div class="row">${recordUi()}</div>
     ${s.shadowSlow >= 3 && s.shadowNormal >= 1 ? `<button class="big-start btn-teal" data-act="vocab-next">跟读完成，下一步</button>` : ""}`;
   else if (phase === 3) inner += `<div class="term">${esc(w.term)}</div>
     ${s.revealed ? `<p>意思：<b>${esc(w.meaning)}</b></p>
@@ -1549,6 +1585,7 @@ const ENTER_ACT = { "review-input": "review-submit", "spell-input": "vocab-spell
 function stopBedtime() {
   if (!bedtimeState.playing) return;
   bedtimeState.playing = false; clearTimeout(bedtimeTimer);
+  speakSeq++; /* the cancelled utterance must not report 没声音 afterwards */
   if ("speechSynthesis" in window) speechSynthesis.cancel();
 }
 function bind() {
@@ -1830,8 +1867,7 @@ function act(name, b) {
       render(); break;
     case "bedtime-toggle": {
       const { items } = bedtimeList();
-      if (bedtimeState.playing) { bedtimeState.playing = false; clearTimeout(bedtimeTimer);
-        if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+      if (bedtimeState.playing) stopBedtime();
       else { bedtimeState.playing = true; bedtimeState.idx = 0;
         bedtimeState.endsAt = Date.now() + bedtimeState.minutes * 60000; bedtimeLoop(items); }
       render(); } break;
@@ -2041,6 +2077,7 @@ async function boot() {
     /* Phone/browser back gesture walks the same stack as ← 返回. */
     window.addEventListener("popstate", e => {
       if (suppressPop) { suppressPop = false; return; }
+      stopRecording();
       const st = e && e.state;
       if (st && st.ielts && st.view) {
         view = st.view; navStack = st.stack || []; historyDepth = st.depth || 0;
