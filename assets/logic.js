@@ -155,6 +155,16 @@
     });
     return Math.min(total, offset);
   }
+  /* 15-second recall game deadline: a timer that fires on time means the
+     player really ran out of time, but a timer that fires seconds late
+     was suspended by the phone (app backgrounded, call came in, screen
+     locked) — grading that as a wrong answer punishes an interruption,
+     so the round restarts instead. */
+  function recallDeadlineState(deadline, now) {
+    var d = Number(deadline), n = Number(now);
+    if (!isFinite(d) || !d || !isFinite(n) || n < d) return "waiting";
+    return n - d <= 2500 ? "timeout" : "restart";
+  }
   function capForTier() { return REVIEW_CAP; }
   function quizCountForTier() { return QUIZ_COUNT; }
   /* Backlog shrinks new words: each 10 overdue items cuts ~1/3, floor 3 (space Day3 backlog preview). */
@@ -264,7 +274,8 @@
     compareVersion: compareVersion, isNewer: isNewer, shuffle: shuffle,
     PHONEME_PER_DAY: PHONEME_PER_DAY, phonemeQueue: phonemeQueue,
     phonemeBatch: phonemeBatch, inferPhonemeOffset: inferPhonemeOffset,
-    containsTerm: containsTerm, maskContent: maskContent, validateNote: validateNote };
+    containsTerm: containsTerm, maskContent: maskContent, validateNote: validateNote,
+    recallDeadlineState: recallDeadlineState };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.IeltsLogic = api;
 })(typeof window !== "undefined" ? window : globalThis);
