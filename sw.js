@@ -1,24 +1,39 @@
 /* Service worker: versioned shell cache + network-first content (cloud updates).
    Bump CACHE_VERSION whenever the app shell changes; content updates only need
    content/version.json + the changed content JSON on the host. */
-const CACHE_VERSION = "shuo-yingyu-v1.2.10";
-const SHELL = [
+const CACHE_VERSION = "shuo-yingyu-v1.2.11";
+const CACHE_PREFIX = "shuo-yingyu-";
+const CORE = [
   ".", "index.html", "manifest.json",
-  "assets/app.css?v=1.2.10", "assets/logic.js?v=1.2.10", "assets/sync.js?v=1.2.10",
-  "assets/config.js?v=1.2.10", "assets/account.js?v=1.2.10", "assets/app.js?v=1.2.10",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
-  "icons/apple-touch-icon.png",
+  "assets/app.css?v=1.2.11", "assets/logic.js?v=1.2.11", "assets/sync.js?v=1.2.11",
+  "assets/config.js?v=1.2.11", "assets/account.js?v=1.2.11", "assets/app.js?v=1.2.11",
   "content/lessons.json", "content/quiz.json", "content/version.json"
 ];
+/* Icons are nice-to-have offline; one missing icon must not kill the whole
+   install (cache.addAll is atomic), so they are cached best-effort. */
+const ICONS = [
+  "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
+  "icons/apple-touch-icon.png"
+];
+/* Slow-network guard: network-first must not hang the boot screen forever
+   when a cached copy exists (flaky signal on the phone). */
+const NETWORK_TIMEOUT_MS = 4000;
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.addAll(SHELL)));
+  event.waitUntil(caches.open(CACHE_VERSION).then(async cache => {
+    await cache.addAll(CORE);
+    await Promise.all(ICONS.map(icon => cache.add(icon).catch(() => {})));
+  }));
 });
 
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE_VERSION).map(k => caches.delete(k))))
+      /* Cache Storage is per-origin: only ever delete our own caches,
+         never another app's on the same github.io origin. */
+      .then(keys => Promise.all(keys
+        .filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE_VERSION)
+        .map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -27,29 +42,68 @@ self.addEventListener("message", event => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
+/* Network-first with a cached fallback that also covers HTTP errors and
+   slow networks, not just outright network failure: a transient 5xx from
+   the host used to kill the boot ("课本没打开") even though the lessons
+   were already cached on the phone. */
+async function networkFirst(request, fallback, cacheKey, makeError) {
+  const network = fetch(request).then(res => {
+    if (res.ok && cacheKey) {
+      const copy = res.clone();
+      caches.open(CACHE_VERSION)
+        .then(cache => cache.put(cacheKey, copy))
+        .catch(() => { /* quota etc.: serving the response matters more */ });
+    }
+    return res;
+  });
+  let timer = null;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error("network timeout")), NETWORK_TIMEOUT_MS);
+    if (timer && timer.unref) timer.unref();
+  });
+  try {
+    const res = await Promise.race([network, timeout]);
+    if (res.ok) return res;
+    return (await fallback()) || res;
+  } catch (e) {
+    const cached = await fallback();
+    if (cached) {
+      network.catch(() => {}); /* may still refresh the cache in background */
+      return cached;
+    }
+    /* Nothing cached: a slow network is still better than an error. */
+    try {
+      return await network;
+    } catch (e2) {
+      if (makeError) return makeError();
+      throw e2;
+    }
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
 
-  /* Content + version: network-first so cloud updates land without reinstall. */
+  /* Content + version: network-first so cloud updates land without reinstall.
+     Cache key drops the query string so a cache-busting fetch still refreshes
+     the entry the app later reads offline. */
   if (url.pathname.includes("/content/")) {
-    event.respondWith(
-      fetch(event.request)
-        .then(res => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_VERSION).then(cache => cache.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(async () => (await caches.match(event.request)) ||
-          new Response("{}", { headers: { "Content-Type": "application/json" } }))
-    );
+    const key = url.origin + url.pathname;
+    event.respondWith(networkFirst(event.request,
+      () => caches.match(key), key,
+      /* No cache and no network: a real error status so the app shows its
+         retry card instead of booting on empty "{}" content and crashing. */
+      () => new Response("{}", { status: 503,
+        headers: { "Content-Type": "application/json" } })));
     return;
   }
-  /* Navigations: network-first, fall back to cached shell offline. */
+  /* Navigations: network-first, fall back to cached shell offline / on 5xx. */
   if (event.request.mode === "navigate") {
-    event.respondWith(fetch(event.request).catch(() => caches.match("index.html")));
+    event.respondWith(networkFirst(event.request,
+      () => caches.match("index.html"), null, null));
     return;
   }
   /* Shell assets: cache-first. */
@@ -57,7 +111,9 @@ self.addEventListener("fetch", event => {
     caches.match(event.request).then(hit => hit || fetch(event.request).then(res => {
       if (res.ok) {
         const copy = res.clone();
-        caches.open(CACHE_VERSION).then(cache => cache.put(event.request, copy));
+        caches.open(CACHE_VERSION)
+          .then(cache => cache.put(event.request, copy))
+          .catch(() => {});
       }
       return res;
     }))
