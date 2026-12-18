@@ -364,3 +364,51 @@ body.flow-focus .topbar,body.welcome-focus .topbar{display:none}
 .auth-pass-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);
   min-height:44px;padding:8px 12px;border:none;background:transparent;
   color:var(--accent);font-weight:700;font-size:15px}
+
+/* --- readability pass (1.2.13) ---
+   Small coloured text must clear 4.5:1 on its soft background in light
+   mode: the old orange-deep on orange-soft was 3.24:1, good on card
+   2.70:1, accent on accent-soft 4.36:1 — hard to read outdoors / for
+   older eyes. Text shades are separate vars so buttons keep their
+   brighter fills; dark mode keeps its already-passing bright shades. */
+:root{--accent-text:#0B6E5E;--orange-text:#A84305;--good-text:#14663D;
+  --hero:linear-gradient(135deg,#0B7F6E 0%,#0B6E5E 100%)}
+@media (prefers-color-scheme:dark){:root{
+  --accent-text:#2FBFA5;--orange-text:#FF8A3D;--good-text:#7FE3AC;
+  --hero:linear-gradient(135deg,#0B5A4E 0%,#0B7F6E 100%)}}
+.chip{color:var(--accent-text)}
+.chip.streak{color:var(--orange-text)}
+.praise{color:var(--orange-text)}
+.tl-item.done .tl-state{color:var(--good-text)}
+.tl-item.now .tl-state{color:var(--orange-text)}
+.tl-item.now .tl-dot{color:var(--orange-text)}
+.step-badge{color:var(--orange-text)}
+.tier-row button.on{color:var(--accent-text)}
+.tabbar button.on{color:var(--accent-text)}
+.back-btn{color:var(--accent-text)}
+.feedback-sheet.good .fb-title{color:var(--good-text)}
+.q-label{font-size:14px}
+.ring b small{font-size:13px}
+.foot{font-size:13px}
+/* Long English words / user text must wrap inside the card instead of
+   pushing the page sideways on a narrow phone (later lessons have
+   much longer words than Day 1-2). */
+body{overflow-wrap:break-word}
+.term,.q-main,.question,.slots,.opt,.fb-answer,td,th,.seg,.menu-item{
+  overflow-wrap:anywhere}
+/* Feedback sheet: cap to the viewport and scroll inside, so a long
+   explanation on a small phone cannot push the next button off-screen. */
+.feedback-sheet{max-height:calc(100vh - env(safe-area-inset-bottom) - 24px);
+  max-height:calc(100dvh - env(safe-area-inset-bottom) - 24px);
+  overflow-y:auto}
+/* Update banner: the release note is long; let it wrap to its own line
+   instead of squeezing the update/dismiss buttons off the edge. */
+.update-banner{flex-wrap:wrap}
+#update-text{flex:1 1 220px;min-width:0}
+.update-banner button{flex:none}
+/* Keyboard / switch-control focus must be visible on every button. */
+button:focus-visible,summary:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px}
+/* Two tap targets were 44px, below the app's own 48px rule. */
+.rest-btn{min-height:48px}
+.auth-pass-toggle{min-height:48px}
