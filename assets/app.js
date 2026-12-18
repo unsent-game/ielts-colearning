@@ -442,7 +442,14 @@ function dueItems() {
     /* Retired words stay retired even if a stale date rides along. */
     if (w.status !== "retired" && w.nextDate && w.nextDate <= today)
       items.push({ kind: "weak", id: "weak:" + t, nextDate: w.nextDate, data: w }); }
-  for (const item of CONTENT.ledger) {
+  /* The ledger is the shared co-learning ledger and grows every day,
+     but a learner who is behind (missed a day, still on Day1) has not
+     been taught its newer entries: due review used to test the whole
+     ledger by dueDate alone, so a fresh/behind user was graded on
+     words, grammar and symbols never taught to them (and the masking
+     locked content they had no test for). Only entries this user
+     actually reached come due. */
+  for (const item of learnedLedgerItems()) {
     const sch = S.reviewSchedule[item.id];
     const next = sch ? sch.nextDate : item.dueDate;
     if (next && next <= today && !(sch && sch.retired))
@@ -1345,7 +1352,10 @@ function gamePool() {
     if (!done.includes("vocab") && done.length < STEPS.length) continue;
     for (const w of l.vocab) if (!unlearned.has(w.term)) pool.set(w.term, w);
   }
-  for (const x of CONTENT.ledger) if (x.kind === "vocab" && !unlearned.has(x.term))
+  /* Same ledger rule as due review: only vocab this user actually
+     learned, or a behind learner's game tests tomorrow's ledger words
+     and marks them weak. */
+  for (const x of learnedLedgerItems()) if (x.kind === "vocab" && !unlearned.has(x.term))
     pool.set(x.term, { term: x.term, phonetic: x.phonetic, meaning: x.meaning });
   for (const t in S.weak) { const w = S.weak[t];
     if (!unlearned.has(t))
@@ -1752,11 +1762,19 @@ function learnedVocabTerms() {
 function learnedLedgerItems() {
   if (!CONTENT) return [];
   const terms = learnedVocabTerms();
+  const unlearned = unlearnedVocabTerms();
   const symbols = new Set(L.phonemeQueue(CONTENT.lessons)
     .slice(0, S.phonemeOffset || 0).map(p => p.symbol));
   return CONTENT.ledger.filter(x => {
     if (S.reviewSchedule[x.id]) return true;
-    if (x.kind === "vocab") return terms.has(x.term);
+    if (x.kind === "vocab") {
+      if (terms.has(x.term)) return true;
+      /* Ledger words from a finished 新词 step that are not in that
+         lesson's vocab list still count as learned that day, unless
+         they are still queued untaught in the carry queue. */
+      const done = (S.lessonsProgress[x.learnedDay] || {}).doneSteps || [];
+      return done.includes("vocab") && !unlearned.has(x.term);
+    }
     if (x.kind === "grammar") {
       const done = (S.lessonsProgress[x.learnedDay] || {}).doneSteps || [];
       return done.includes("pattern");
