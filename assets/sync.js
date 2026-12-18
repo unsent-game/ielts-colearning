@@ -207,6 +207,7 @@
         audioText: typeof w.audioText === "string" ? w.audioText : "",
         options: Array.isArray(w.options) ? w.options.filter(function (x) { return typeof x === "string"; }) : [],
         answer: typeof w.answer === "string" ? w.answer : "",
+        accept: Array.isArray(w.accept) ? w.accept.filter(function (x) { return typeof x === "string"; }) : [],
         myAnswer: typeof w.myAnswer === "string" ? w.myAnswer : "",
         category: typeof w.category === "string" ? w.category : "",
         explanation: typeof w.explanation === "string" ? w.explanation : "",

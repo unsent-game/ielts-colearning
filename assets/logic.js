@@ -52,6 +52,31 @@
     }
     return i === skeleton.length;
   }
+
+  /* What counts as a correct closed-book answer for a ledger entry.
+     Pronunciation terms look like "/iː/ see · sheep" (example is empty):
+     any example word after the symbol counts. Grammar terms may list
+     alternatives "I am ... / You are ...": the skeleton is the first
+     alternative's words, never the "/" separator itself. */
+  function reviewAnswerFor(entry) {
+    entry = entry || {};
+    var term = String(entry.term || "");
+    if (entry.kind === "pronunciation") {
+      var rest = term.replace(/^\/[^/]*\/\s*/, "");
+      var words = rest.split("·").map(function (w) {
+        var m = w.trim().match(/^[A-Za-z][A-Za-z' -]*/);
+        return m ? m[0].trim() : "";
+      }).filter(Boolean);
+      if (!words.length && entry.example) words = [String(entry.example).trim()];
+      return { answer: words[0] || term, accept: words.slice(1), skeletonWords: null };
+    }
+    if (entry.kind === "grammar") {
+      var first = term.split("/")[0].replace(/\.\.\./g, " ");
+      var skel = normalize(first).split(" ").filter(Boolean).slice(0, 3);
+      return { answer: term, accept: [], skeletonWords: skel.length ? skel : null };
+    }
+    return { answer: term, accept: [], skeletonWords: null };
+  }
   function capForTier(tier) { return REVIEW_CAPS[String(tier)] || 15; }
   function quizCountForTier(tier) { return QUIZ_COUNTS[String(tier)] || 10; }
   /* Focused minutes + 30-50% lazy/distracted buffer. */
@@ -137,7 +162,7 @@
     todayStr: todayStr, addDays: addDays, reschedule: reschedule, normalize: normalize,
     gradeAnswer: gradeAnswer, skeletonOk: skeletonOk, capForTier: capForTier,
     quizCountForTier: quizCountForTier, estimateRange: estimateRange,
-    vocabCountFor: vocabCountFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,
+    vocabCountFor: vocabCountFor, reviewAnswerFor: reviewAnswerFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,
     compareVersion: compareVersion, isNewer: isNewer, shuffle: shuffle,
     maskContent: maskContent, validateNote: validateNote };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

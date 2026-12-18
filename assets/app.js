@@ -568,11 +568,15 @@ function flowShell(inner, canComplete, completeLabel, prog) {
 /* ---------- step 1: review ---------- */
 function reviewPrompt(it) {
   const d = it.data;
-  if (it.kind === "wrong") return { prompt: d.prompt, audio: d.audioText, options: d.options, answer: d.answer };
+  if (it.kind === "wrong") return { prompt: d.prompt, audio: d.audioText, options: d.options,
+    answer: d.answer, accept: d.accept || [] };
   if (it.kind === "weak") return { prompt: `再试一次，写出英文：「${d.meaning}」`, answer: d.term };
-  if (d.kind === "vocab") return { prompt: `不看答案，写出英文：「${d.meaning}」`, answer: d.term };
-  if (d.kind === "grammar") return { prompt: `不看答案，用这个句型造一句：「${d.meaning}」`, answer: d.term, skeleton: true };
-  return { prompt: `这个音 ${d.term} 是哪个词里面的？写出那个词`, answer: d.example.split("·")[0].trim() };
+  const r = L.reviewAnswerFor(d);
+  if (d.kind === "vocab") return { prompt: `不看答案，写出英文：「${d.meaning}」`, answer: r.answer };
+  if (d.kind === "grammar") return { prompt: `不看答案，用这个句型造一句：「${d.meaning}」`,
+    answer: r.answer, skeletonWords: r.skeletonWords };
+  return { prompt: `这个音 ${d.term} 是哪个词里面的？写出那个词`,
+    answer: r.answer, accept: r.accept };
 }
 function applyReviewResult(it, correct) {
   const today = L.todayStr();
@@ -679,7 +683,21 @@ function renderReview() {
   if (!s.queue) {
     const { queue, deferred } = L.buildReviewQueue(dueItems(), S.tier);
     s.queue = queue.map(it => ({ kind: it.kind, id: it.id, data: it.data }));
-    s.deferred = deferred.length; s.idx = 0; s.again = []; s.feedback = null; save();
+    s.deferred = deferred.length; s.idx = 0; s.again = []; s.feedback = null;
+    s.queueDate = L.todayStr(); save();
+  } else if (s.queueDate !== L.todayStr() && !s.secondRound) {
+    /* Queue built on an earlier day (left mid-review, came back tomorrow):
+       merge in items that became due since, still capped, so today's new
+       due items are not skipped a whole extra day. */
+    const inQueue = new Set([...s.queue, ...(s.again || [])]
+      .map(x => x.kind + ":" + x.id));
+    const fresh = dueItems().filter(it => !inQueue.has(it.kind + ":" + it.id));
+    const room = Math.max(0, L.capForTier(S.tier) - (s.queue.length - (s.idx || 0)));
+    const { queue: add } = L.buildReviewQueue(fresh, S.tier);
+    s.queue = s.queue.concat(add.slice(0, room)
+      .map(it => ({ kind: it.kind, id: it.id, data: it.data })));
+    s.deferred = fresh.length - Math.min(room, add.length);
+    s.queueDate = L.todayStr(); save();
   }
   const total = s.queue.length;
   if (s.feedback && s.feedback.answer) {
@@ -716,7 +734,8 @@ function renderReview() {
       <div class="row"><button class="btn-teal" data-act="review-submit">写好了，看对不对</button>
       <button data-act="review-giveup">想不起来，看答案</button></div>`;
   }
-  s.current = { kind: it.kind, id: it.id, answer: q.answer, prompt: q.prompt, skeleton: !!q.skeleton };
+  s.current = { kind: it.kind, id: it.id, answer: q.answer, prompt: q.prompt,
+    accept: q.accept || [], skeletonWords: q.skeletonWords || null };
   save();
   flowShell(inner, false, null,
     { text: `本步 ${s.idx + 1}/${total}`, pct: total ? s.idx / total * 100 : 0 });
@@ -733,10 +752,11 @@ function reviewAnswer(given) {
         : cur.kind === "weak" ? S.weak[cur.id.slice(5)] : S.wrong.find(x => x.id === cur.id) };
   let ok;
   if (given === null) ok = false;
-  else if (cur.skeleton) ok = L.skeletonOk(given, L.normalize(cur.answer).replace(/\.\.\./g, "").split(" ").filter(Boolean).slice(0, 3));
-  else ok = L.gradeAnswer({ answer: cur.answer, accept: [] }, given) ||
-            L.normalize(given) === L.normalize(cur.answer).split("·")[0].trim();
-  applyReviewResult(it, ok);
+  else if (cur.skeletonWords) ok = L.skeletonOk(given, cur.skeletonWords);
+  else ok = L.gradeAnswer({ answer: cur.answer, accept: cur.accept || [] }, given);
+  /* Second round is practice only: the answer was just shown, so a correct
+     re-answer must not cancel the first round's "wrong -> tomorrow". */
+  if (!s.secondRound) applyReviewResult(it, ok);
   if (!ok && !s.secondRound) s.again.push({ kind: cur.kind, id: cur.id, data: it.data });
   s.feedback = { ok, answer: cur.answer, prompt: cur.prompt, given: given == null ? "" : given }; save(); render();
 }
@@ -819,6 +839,7 @@ function renderVocab() {
     ${s.shadowSlow >= 3 && s.shadowNormal >= 1 ? `<button class="big-start btn-teal" data-act="vocab-next">跟读完成，下一步</button>` : ""}`;
   else if (phase === 3) inner += `<div class="term">${esc(w.term)}</div>
     ${s.revealed ? `<p>意思：<b>${esc(w.meaning)}</b></p>
+      ${s.guess ? `<p class="muted">你猜的是：「${esc(s.guess)}」对一下，猜错很正常。</p>` : ""}
       <button class="big-start btn-teal" data-act="vocab-next">记住了，下一步</button>`
     : `<p>先自己想想：这个词是什么意思？把你猜的写下来，再看答案对一下。猜错很正常。</p>
       <input type="text" id="recall-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="我猜是…">
@@ -848,6 +869,9 @@ function renderVocab() {
 }
 function renderVocabRetest(words, lesson) {
   const s = sub(), r = s.retest;
+  r.order = r.order.filter(i => words[i]);
+  r.wrong = (r.wrong || []).filter(i => words[i]);
+  r.pos = Math.min(r.pos || 0, r.order.length);
   if (r.pos >= r.order.length) {
     if (r.wrong.length) {
       const missed = r.wrong.map(i => words[i].term);
@@ -1002,6 +1026,9 @@ function renderQuiz() {
         答案：${esc(q.answer)}<br><span class="muted">${esc(q.explanation)}</span></div>`).join("") : ""}`, true);
   }
   if (!s.ids) { s.ids = quizSelection(set).map(q => q.id); s.idx = 0; s.score = 0; s.feedback = null; save(); }
+  /* Content update may have removed a question the breakpoint points at. */
+  const liveIds = s.ids.filter(id => set.questions.some(q => q.id === id));
+  if (liveIds.length !== s.ids.length) { s.ids = liveIds; s.idx = Math.min(s.idx || 0, s.ids.length); save(); }
   if (s.idx >= s.ids.length) {
     S.quizDone[lesson.day] = { score: s.score, total: s.ids.length, date: L.todayStr() };
     touchActivity(); save();
@@ -1047,7 +1074,8 @@ function quizAnswer(given) {
   cat.attempts++; if (ok) cat.correct++;
   if (!ok && !S.wrong.some(w => w.prompt === q.prompt && w.status === "active")) {
     S.wrong.push({ id: "w" + Date.now(), prompt: q.prompt, audioText: q.audioText || "",
-      options: q.options || [], answer: q.answer, myAnswer: given, category: q.category,
+      options: q.options || [], answer: q.answer, accept: q.accept || [],
+      myAnswer: given, category: q.category,
       explanation: q.explanation, stage: 0, nextDate: L.addDays(L.todayStr(), 1),
       wrongCount: 1, status: "active" });
   }
@@ -1078,6 +1106,8 @@ function renderGame() {
   if (s.done >= target) return flowShell(`<p>游戏过关，答对了 ${s.done} 次 🎉</p>`, true);
   const pool = gamePool();
   if (!s.queue) { s.queue = L.shuffle(pool.map(w => w.term)); s.pos = 0; save(); }
+  s.queue = s.queue.filter(t => pool.some(w => w.term === t));
+  if (!s.queue.length) { s.queue = L.shuffle(pool.map(w => w.term)); s.pos = 0; save(); }
   if (s.pos >= s.queue.length) {
     s.queue = L.shuffle(pool.map(w => w.term)); s.pos = 0;
     s.opts = null; s.optsFor = null; s.letters = null; s.lettersFor = null;
@@ -1141,12 +1171,15 @@ function gameAnswer(given) {
   const ok = given !== null &&
     L.normalize(given).replace(/ /g, "") === L.normalize(w.term).replace(/ /g, "");
   S.stats.gameAttempts++; if (ok) { S.stats.gameCorrect++; s.done = (s.done || 0) + 1; }
-  const weak = S.weak[w.term] || (S.weak[w.term] = { term: w.term, phonetic: w.phonetic, meaning: w.meaning,
-    status: "active", streak: 0, stage: 0, wrongCount: 0, correctCount: 0, nextDate: L.addDays(L.todayStr(), 1) });
-  if (ok) { weak.streak = (weak.streak || 0) + 1; weak.correctCount++;
+  /* A correct game answer must not invent a "not learned yet" weak entry
+     due tomorrow; only wrong answers create/revive one, stage reset. */
+  let weak = S.weak[w.term];
+  if (ok) { if (weak) { weak.streak = (weak.streak || 0) + 1; weak.correctCount++;
     if (weak.streak >= 3 && weak.status === "active") { weak.status = "conquered";
-      const r = L.reschedule(weak.stage || 0, true); weak.stage = r.stage; weak.nextDate = r.nextDate; } }
-  else { weak.streak = 0; weak.wrongCount++; weak.status = "active";
+      const r = L.reschedule(weak.stage || 0, true); weak.stage = r.stage; weak.nextDate = r.nextDate; } } }
+  else { weak = weak || (S.weak[w.term] = { term: w.term, phonetic: w.phonetic, meaning: w.meaning,
+      status: "active", streak: 0, stage: 0, wrongCount: 0, correctCount: 0 });
+    weak.streak = 0; weak.wrongCount++; weak.status = "active"; weak.stage = 0;
     weak.nextDate = L.addDays(L.todayStr(), 1); s.queue.push(w.term); }
   touchActivity(); s.feedback = { ok, given: given == null ? "" : given }; save(); render();
 }
@@ -1155,7 +1188,11 @@ function gameAnswer(given) {
 function renderNotes() {
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
   const s = sub();
-  if (!s.draft || !Array.isArray(s.draft.hardWords)) s.draft = { hardWords: ["", "", ""], pattern: "", cause: "" };
+  if (!s.draft || !Array.isArray(s.draft.hardWords)) {
+    const saved = S.notes[lesson.day];
+    s.draft = saved ? { hardWords: [...saved.hardWords], pattern: saved.pattern, cause: saved.cause }
+      : { hardWords: ["", "", ""], pattern: "", cause: "" };
+  }
   while (s.draft.hardWords.length < 3) s.draft.hardWords.push("");
   const d = s.draft;
   flowShell(`<p>照着填就行，写得简单没关系。填的时候会自动保存，关掉也不会丢。</p>
@@ -1270,7 +1307,7 @@ function renderRecords() {
     <details class="fold"><summary>📝 每日笔记</summary>
     ${CONTENT.logs.map(l => `<details><summary>第 ${l.dayNumber} 天 · ${esc(l.title)}</summary>
       <pre class="content">${esc(L.maskContent([l.phonemes, l.reviewSummary, l.newContent, l.learnerWriting, l.tomorrow].filter(Boolean).join("\n"), [...due]))}</pre></details>`).join("")}
-    ${Object.keys(S.notes).map(d => `<details><summary>我的笔记 · 第 ${d} 天</summary>
+    ${Object.keys(S.notes).map(d => `<details><summary>我的笔记 · 第 ${esc(d)} 天</summary>
       <pre class="content">最难的3个词：${esc(S.notes[d].hardWords.join("、"))}\n句型：${esc(S.notes[d].pattern)}\n为什么错：${esc(S.notes[d].cause)}</pre></details>`).join("")}</details>
     <h3>备份进度</h3>
     <p class="muted">${account.currentUser()
@@ -1668,8 +1705,27 @@ function bind() {
   });
   bindImportInput();
 }
+let lastTap = { key: "", at: 0 };
 function act(name, b) {
   const s = S.resume ? S.resume.sub : {};
+  /* Options without a feedback sheet re-render instantly, so a double-tap
+     used to grade twice / blind-answer the next question; sticky CTAs in
+     the same spot could skip a sub-step. Ignore the identical tap <450ms. */
+  const TAP_LOCKED = ["read-opt", "listen-opt", "vocab-retest", "vocab-quiz",
+    "phoneme-opt", "complete-step", "vocab-next", "phoneme-next",
+    "vocab-word-done", "review-next", "quiz-next", "game-next"];
+  if (TAP_LOCKED.includes(name)) {
+    const key = name + "|" + (b.dataset.val || "") + "|" +
+      [s.idx, s.qIdx, s.pos, s.phase, s.retest && s.retest.pos].join(",");
+    const now = Date.now();
+    if (lastTap.key === key && now - lastTap.at < 450) return;
+    lastTap = { key, at: now };
+  }
+  /* Real partial progress counts as a study day (half a step still counts);
+     merely opening a page does not. */
+  if (["phoneme-next", "vocab-next", "vocab-word-done", "vocab-retest",
+       "pattern-back", "pattern-sub", "listen-opt", "listen-phase",
+       "read-next", "read-opt"].includes(name)) touchActivity();
   const lesson = view.day ? CONTENT.lessons.find(l => l.day === view.day) : null;
   switch (name) {
     case "nav": {
@@ -1825,7 +1881,8 @@ function act(name, b) {
       s.shadowSlow++; save(); render(); break;
     case "vocab-shadow-normal": speak(CONTENT.lessons.flatMap(l => l.vocab).find(w => w.term === s.words[s.idx]).term, false);
       s.shadowNormal++; save(); render(); break;
-    case "vocab-reveal": s.revealed = true; save(); render(); break;
+    case "vocab-reveal": { const gi = document.getElementById("recall-input");
+      s.guess = gi ? gi.value.trim() : ""; s.revealed = true; save(); render(); } break;
     case "vocab-quiz": {
       const w = CONTENT.lessons.flatMap(l => l.vocab).find(x => x.term === s.words[s.idx]);
       if (b.dataset.val === w.meaning) { s.phase = 5; s.quizOpts = null; }
@@ -1953,7 +2010,7 @@ function act(name, b) {
       navigate({ name: shouldWelcome() ? "welcome" : "home" }, { tab: true }); } break;
   }
 }
-const PRESERVE_INPUTS = ["auth-email", "auth-password", "review-input",
+const PRESERVE_INPUTS = ["auth-email", "auth-password", "review-input", "pattern-input",
   "quiz-input", "dict-input", "spell-input", "recall-input",
   "profile-nickname", "profile-bio", "note-w0", "note-w1", "note-w2",
   "note-pattern", "note-cause", "new-password"];
@@ -2139,6 +2196,16 @@ async function boot() {
       const st = e && e.state;
       if (st && st.ielts && st.view) {
         view = st.view; navStack = st.stack || []; historyDepth = st.depth || 0;
+        /* Browser forward can resurrect the flow snapshot from when the
+           step was entered; if the breakpoint has moved on, re-entering it
+           would re-grade answers and overwrite notes. Land on the real
+           current step instead (or home when the lesson is finished). */
+        if (view.name === "flow") {
+          const r = S.resume;
+          if (r && (r.day !== view.day || r.stepIdx !== view.stepIdx))
+            view = { name: "flow", day: r.day, stepIdx: r.stepIdx };
+          else if (!r) view = { name: "home" };
+        }
         if (view.name === "welcome" && !shouldWelcome()) view = { name: "home" };
         if (view.name !== "bedtime") stopBedtime();
         render();
