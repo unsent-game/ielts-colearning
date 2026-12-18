@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.30");
-assert.ok(sw.includes("shuo-yingyu-v1.2.30"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.31");
+assert.ok(sw.includes("shuo-yingyu-v1.2.31"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-40");
-  assert.ok(index.includes("?v=1.2.30") && sw.includes("?v=1.2.30"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-41");
+  assert.ok(index.includes("?v=1.2.31") && sw.includes("?v=1.2.31"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1683,3 +1683,19 @@ console.log("stale-options 1.2.29 regressions ok");
   assert.ok(!app.includes("function dueTerms()"), "vocab-only masking removed");
 }
 console.log("due-masking 1.2.30 regressions ok");
+
+/* learned-stats 1.2.31: profile "学过的内容" passed CONTENT.ledger.length,
+   so a fresh user showed 27 learned items and the count grew with every
+   content update. It must count only finished vocab/pattern steps and
+   learned sound symbols. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("function learnedContentCount()"), "learned count helper");
+  assert.ok(app.includes("Sync.computeStats(S, learnedContentCount())"),
+    "stats use learned count");
+  assert.ok(!app.includes("CONTENT.ledger.length : 0"),
+    "ledger total no longer reported as learned");
+  assert.equal(Sync.computeStats({ activityDates: [], weak: {} }, 0).ledger, 0,
+    "fresh user learned count is zero");
+}
+console.log("learned-stats 1.2.31 regressions ok");

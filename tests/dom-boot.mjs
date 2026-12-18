@@ -148,7 +148,7 @@ assert.ok((html().match(/<details class="fold">/g) || []).length >= 4,
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.30"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.31"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -159,6 +159,24 @@ for (const sub of ["profile", "account", "privacy"]) {
 }
 run("navigate({ name: 'privacy' })");
 assert.ok(html().includes("私密（仅自己可见，默认）"), "privacy default private");
+run("goBack()");
+
+// learned-stats 1.2.31: fresh profile shows 0 learned, not the whole
+// ledger; finishing vocab+pattern steps and 3 symbols counts exactly
+// those (minus a carry word still queued).
+run("navigate({ name: 'profile' })");
+assert.ok(html().includes("<b>0</b>学过的内容"), "fresh profile learned = 0");
+{
+  const expected = run("(() => { const l = CONTENT.lessons[0];" +
+    " S.lessonsProgress[l.day] = { doneSteps: ['vocab', 'pattern'] };" +
+    " S.carryVocab = [l.vocab[0].term]; S.phonemeOffset = 3;" +
+    " return new Set(l.vocab.map(w => w.term)).size - 1 + l.patterns.length + 3; })()");
+  run("render()");
+  assert.ok(html().includes("<b>" + expected + "</b>学过的内容"),
+    "learned count = finished vocab (minus carry) + patterns + symbols");
+  run("S.lessonsProgress = {}; S.carryVocab = []; S.phonemeOffset = null; render()");
+  assert.ok(html().includes("<b>0</b>学过的内容"), "learned count resets with progress");
+}
 run("goBack()");
 
 // Auth validation: bad email / empty password never reach the network.
