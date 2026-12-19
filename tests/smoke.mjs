@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.52");
-assert.ok(sw.includes("shuo-yingyu-v1.2.52"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.53");
+assert.ok(sw.includes("shuo-yingyu-v1.2.53"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-62");
-  assert.ok(index.includes("?v=1.2.52") && sw.includes("?v=1.2.52"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-63");
+  assert.ok(index.includes("?v=1.2.53") && sw.includes("?v=1.2.53"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2129,3 +2129,19 @@ console.log("shadow-double-tap 1.2.51 regressions ok");
       name + " double-tap locked");
 }
 console.log("nav-double-tap 1.2.52 regressions ok");
+
+/* records-cross-row-masking 1.2.53: a word due in one records row
+   (ledger hello due today) still showed in rows whose own date is
+   later (weak hello due tomorrow, pronunciation row naming hello),
+   leaking the answer before today's test. Cross-row due terms lock
+   the whole row; other due terms in meaning/category are masked. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("L.containsTerm(x.term, t)"),
+    "ledger row locks when its term contains a due term");
+  assert.ok(app.includes("L.containsTerm(w.term, t)"),
+    "weak row locks when its term is due in another row");
+  assert.ok(app.includes("L.maskInline(c.category, [...due])"),
+    "category row masks due terms");
+}
+console.log("records-cross-row-masking 1.2.53 regressions ok");
