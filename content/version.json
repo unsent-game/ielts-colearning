@@ -1,1 +1,1 @@
-{"appVersion": "1.3.7", "contentVersion": "2026.12.20-108", "notes": "修英美拼写误判：课程里 globalisation、urbanisation、standardised、practising 这些英式拼写的词，你打美式拼写（globalization、urbanization、standardized、practicing）会被判错，现在两种拼写都算对。另外 40% 写成 40 percent 也算对。课程内容和你的进度不变。", "updatedAt": "2026-12-20"}
+{"appVersion": "1.3.8", "contentVersion": "2026.12.20-109", "notes": "继续修英美拼写误判：favour、summarise、penalise、subsidise 这几个英式拼写的词，你打美式拼写（favor、summarize、penalize、subsidize）会被判错，现在两种拼写都算对。课程内容和你的进度不变。", "updatedAt": "2026-12-20"}
