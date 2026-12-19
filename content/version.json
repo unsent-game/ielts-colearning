@@ -1,1 +1,1 @@
-{"appVersion": "1.3.9", "contentVersion": "2026.12.20-110", "notes": "修数字写法误判：答案里带数字的题（500名学生、2010到2020年、450英镑、40%），你写英文数字词（five hundred、twenty ten、forty percent）或 £450 会被判错，现在都算对。课程内容和你的进度不变。", "updatedAt": "2026-12-20"}
+{"appVersion": "1.3.10", "contentVersion": "2026.12.20-111", "notes": "修斜杠和粘连写法误判：答案 am; is 你写 am/is、存的 task2 你写 task 2 或 task two，以前会被判错，现在都算对。课程内容和你的进度不变。", "updatedAt": "2026-12-20"}
