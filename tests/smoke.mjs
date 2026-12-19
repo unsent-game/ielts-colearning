@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.18");
-assert.ok(sw.includes("shuo-yingyu-v1.3.18"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.19");
+assert.ok(sw.includes("shuo-yingyu-v1.3.19"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-119");
-  assert.ok(index.includes("?v=1.3.18") && sw.includes("?v=1.3.18"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-120");
+  assert.ok(index.includes("?v=1.3.19") && sw.includes("?v=1.3.19"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3645,3 +3645,27 @@ console.log("review-synonym-accept 1.3.17 regressions ok");
     .includes("address"), "exact full-meaning match still accepted");
 }
 console.log("review-contrast-note 1.3.18 regressions ok");
+
+/* pattern-wrong-book 1.3.19: pattern back-translation was a scored
+   step whose failures never reached the wrong book — two misses
+   revealed the answer, copying it passed, and of 527 patterns only
+   3 grammar ledger entries are ever scheduled for review, so a
+   pattern the learner could not produce left no trace and was never
+   retested. Mirror listening/dictation: second miss records the
+   back-translation (accept = the other accepted answers) due
+   tomorrow; post-reveal misses must not inflate wrongCount. */
+{
+  const patCase = app.slice(app.indexOf('case "pattern-back"'),
+    app.indexOf('case "pattern-sub"'));
+  assert.ok(patCase.includes("S.wrong.push"),
+    "second pattern miss records a wrong-book entry");
+  assert.ok(patCase.includes('category: "句型"'),
+    "pattern wrong entry is categorised 句型");
+  assert.ok(patCase.includes("sameWrongQuestion"),
+    "pattern wrong entry dedupes by prompt+answer+audio");
+  assert.ok(patCase.includes("s.tries === 2"),
+    "only the revealing second miss records, later misses do not inflate");
+  assert.ok(patCase.includes("answers.slice(1)"),
+    "other accepted answers ride along as review accepts");
+}
+console.log("pattern-wrong-book 1.3.19 regressions ok");
