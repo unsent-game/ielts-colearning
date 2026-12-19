@@ -310,10 +310,11 @@ async function toggleRecord(btn) {
   if (recStarting) return;
   recStarting = true;
   const seq = ++recSeq;
+  let stream = null, started = false;
   try {
     if (!navigator.mediaDevices || typeof MediaRecorder === "undefined")
       throw new Error("recording unsupported");
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     if (seq !== recSeq) { stream.getTracks().forEach(t => t.stop()); return; }
     const chunks = [], rec = new MediaRecorder(stream);
     recorder = rec; recChunks = chunks;
@@ -332,14 +333,35 @@ async function toggleRecord(btn) {
       const b = document.querySelector('[data-act="record"]');
       if (b) b.textContent = "🎙 录我的发音";
     };
-    rec.onerror = () => { try { rec.stop(); } catch (e) {} };
-    rec.start(); btn.textContent = "⏹ 停止录音";
+    rec.onerror = () => { try { rec.stop(); } catch (e) {
+      /* stop() itself failed: never leave the mic tracks open. */
+      stream.getTracks().forEach(t => t.stop());
+      if (recorder === rec) recorder = null; } };
+    rec.start(); started = true; btn.textContent = "⏹ 停止录音";
+    /* A re-render while permission was pending replaced the button:
+       update the visible one too, or it still says 录我的发音 while
+       the mic is live and the next tap stops instead of starts. */
+    const liveBtn = document.querySelector('[data-act="record"]');
+    if (liveBtn) liveBtn.textContent = "⏹ 停止录音";
     /* Forgotten recording = mic left open, chunks growing in memory.
        One minute is plenty to compare a word or symbol. */
     clearTimeout(recTimer);
     recTimer = setTimeout(() => { if (recorder === rec) stopRecording(); },
       REC_MAX_MS);
-  } catch (e) { alert("没拿到麦克风权限，没关系——录音只是帮你对比发音，跳过它照常跟读就行。想用的话去手机设置里允许麦克风。"); }
+  } catch (e) {
+    /* The stream is acquired before the recorder exists: if creating
+       or starting it throws, the mic tracks must be stopped here or
+       the microphone stays open with no UI to close it. A failure
+       landing after leaving the page (seq superseded) stays silent
+       instead of alerting on whatever page is now showing. */
+    if (!started) {
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      if (recorder && !isRecording()) recorder = null;
+      clearTimeout(recTimer); recTimer = null;
+    }
+    if (seq === recSeq && !started)
+      alert("没拿到麦克风权限，没关系——录音只是帮你对比发音，跳过它照常跟读就行。想用的话去手机设置里允许麦克风。");
+  }
   finally { recStarting = false; }
 }
 
