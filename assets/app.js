@@ -1886,6 +1886,14 @@ function applyImportedBackup(restored) {
     alert("进度恢复好了。云端还有一份旧进度，去「我的」里选保留哪一份，我不会悄悄覆盖任何一边。");
   } else { save(); render(); alert("进度恢复好了，接着学吧。"); }
 }
+/* Reading a picked backup is async (a file still downloading from
+   iCloud/Files can take a while): a slow older pick landing after a
+   newer import overwrote it, landing after 删除本机数据 silently
+   resurrected the deleted progress (nothing left to confirm against),
+   and landing after an account switch applied it under the new
+   account. Only the latest pick, on the state and account it was
+   picked under, may apply — same guard as the avatar decode. */
+let importSeq = 0;
 function bindImportInput() {
   const fi = document.getElementById("import-input");
   if (!fi || fi.dataset.bound) return;
@@ -1894,6 +1902,15 @@ function bindImportInput() {
     const file = fi.files && fi.files[0];
     fi.value = ""; /* allow picking the same file again after a failure */
     if (!file) return;
+    const seq = ++importSeq;
+    const stateAtPick = S;
+    const userAtPick = account.currentUser();
+    const userIdAtPick = userAtPick ? userAtPick.id : "";
+    const stale = () => {
+      if (seq !== importSeq || S !== stateAtPick) return true;
+      const u = account.currentUser();
+      return (u ? u.id : "") !== userIdAtPick;
+    };
     /* A real backup is well under this (avatar is capped at 200k chars);
        reading a huge wrong file whole could freeze/OOM the tab. */
     if (file.size > 20 * 1024 * 1024) {
@@ -1908,6 +1925,13 @@ function bindImportInput() {
             r.onerror = () => reject(r.error);
             r.readAsText(file);
           });
+      if (stale()) {
+        /* A newer pick superseding this one needs no explanation; a
+           state/account change does, or the pick just vanishes. */
+        if (seq === importSeq)
+          alert("刚才这台手机上的进度或登录账号变了，这份备份没有恢复，你现在的进度没有动。想恢复的话，再选一次这个文件。");
+        return;
+      }
       const data = JSON.parse(text);
       /* Wrong file must never wipe progress: parseBackup returns null for
          anything that is not recognizably our backup, S stays untouched. */
@@ -1923,7 +1947,10 @@ function bindImportInput() {
         }
       }
       applyImportedBackup(restored);
-    } catch (e) { alert("这个文件不是「说英语」的备份，你现在的进度没有动。请选择之前从这个软件里导出的备份文件（文件名以 shuo-yingyu-backup 开头）。"); }
+    } catch (e) {
+      if (stale()) return; /* a superseded pick's error is not news */
+      alert("这个文件不是「说英语」的备份，你现在的进度没有动。请选择之前从这个软件里导出的备份文件（文件名以 shuo-yingyu-backup 开头）。");
+    }
   });
 }
 function renderResource(id) {
