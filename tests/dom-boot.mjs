@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.80"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.81"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -1372,5 +1372,31 @@ assert.equal(run("S.resume.sub.idx"), 0, "negative vocab idx restarts at first w
 run("S.resume = { day: 1, stepIdx: 2, sub: { idx: 9999 } }; render();");
 assert.equal(run("S.resume.sub.idx"), 0, "past-the-end vocab idx does not skip to retest");
 assert.equal(run("S.resume.sub.retest"), null, "no retest before words are taught");
+
+// Breakpoint sub missing fields (1.2.81): sanitizeSub drops a junk idx
+// (negative / non-numeric) but keeps the queue/ids/words it belonged to,
+// so an imported/cloud review or quiz breakpoint rendered queue[undefined]
+// / ids[undefined] and crashed that step on every open; a vocab breakpoint
+// with words but no phase landed on the last micro-step with a NaN bar.
+run("S = freshState(); S.started = true; S.phonemeOffset = 0;" +
+    "S.weak = { hello: { term: 'hello', meaning: '你好', phonetic: ''," +
+    " status: 'active', streak: 0, stage: 0, wrongCount: 1, correctCount: 0," +
+    " nextDate: L.todayStr() } };" +
+    "S.resume = { day: 1, stepIdx: 0, sub: { queueDate: L.todayStr()," +
+    " queue: [{ kind: 'weak', id: 'weak:hello'," +
+    " data: { term: 'hello', meaning: '你好' } }] } };" +
+    "view = { name: 'flow', day: 1, stepIdx: 0 };" +
+    "navStack = [{ name: 'home' }]; render();");
+assert.equal(run("S.resume.sub.idx"), 0, "review breakpoint without idx starts at first item");
+assert.ok(html().includes("你好"), "review question renders instead of crashing");
+run("S.resume = { day: 1, stepIdx: 6, sub: { ids: [1, 2, 3] } };" +
+    "view = { name: 'flow', day: 1, stepIdx: 6 }; render();");
+assert.equal(run("S.resume.sub.idx"), 0, "quiz breakpoint without idx starts at first question");
+assert.equal(run("S.resume.sub.score"), 0, "quiz breakpoint without score defaults to 0");
+assert.ok(html().includes("第 1/3 题"), "quiz question renders instead of crashing");
+run("S.resume = { day: 1, stepIdx: 2, sub: { words: ['hello'], idx: 0 } };" +
+    "view = { name: 'flow', day: 1, stepIdx: 2 }; render();");
+assert.equal(run("S.resume.sub.phase"), 0, "vocab breakpoint without phase starts at listen");
+assert.ok(!html().includes("NaN"), "vocab progress bar is not NaN");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

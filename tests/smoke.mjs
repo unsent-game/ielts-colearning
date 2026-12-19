@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.80");
-assert.ok(sw.includes("shuo-yingyu-v1.2.80"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.81");
+assert.ok(sw.includes("shuo-yingyu-v1.2.81"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-90");
-  assert.ok(index.includes("?v=1.2.80") && sw.includes("?v=1.2.80"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-91");
+  assert.ok(index.includes("?v=1.2.81") && sw.includes("?v=1.2.81"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2824,3 +2824,22 @@ console.log("weak-key-term 1.2.79 regressions ok");
     "a real breakpoint index survives");
 }
 console.log("lesson-resume-vocab-index 1.2.80 regressions ok");
+
+/* breakpoint-sub-missing-fields 1.2.81: sanitizeSub drops a junk idx/phase
+   but keeps the queue/ids/words it belonged to; renderReview/renderQuiz/
+   renderVocab must default those counters instead of indexing undefined
+   (dom-boot covers the renders). Lock the sanitized shape here. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {},
+    wrong: [], weak: {}, stats: {}, quizDone: {}, notes: {}, activityDates: [],
+    carryVocab: [], resume: null, seeded: false, started: false, profile: {}, _meta: {} };
+  const quiz = Sync.sanitizeState({ resume: { day: 1, stepIdx: 6,
+    sub: { ids: [1, 2, 3], idx: -1, score: "x" } } }, defaults);
+  assert.deepEqual(quiz.resume.sub, { ids: [1, 2, 3] },
+    "junk quiz idx/score dropped, ids kept for render defaults");
+  const vocab = Sync.sanitizeState({ resume: { day: 1, stepIdx: 2,
+    sub: { words: ["hello"], idx: 0, phase: "x" } } }, defaults);
+  assert.deepEqual(vocab.resume.sub, { idx: 0, words: ["hello"] },
+    "junk vocab phase dropped, words kept for render defaults");
+}
+console.log("breakpoint-sub-missing-fields 1.2.81 regressions ok");
