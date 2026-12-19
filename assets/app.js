@@ -2150,8 +2150,22 @@ function captureProfileInputs() {
   if (bio) profile().bio = bio.value.trim();
 }
 /* Crop center square + compress to 256px JPEG on-device; the small data URL
-   is stored in the profiles table (no Storage bucket needed). */
+   is stored in the profiles table (no Storage bucket needed).
+   Decoding is async: removing the avatar, picking another photo, or
+   replacing state (import/delete/other-window adopt) or switching account
+   before the decode lands must not let the stale photo resurrect a removed
+   avatar, overwrite the newer pick, or land on the wrong profile. */
+let avatarSeq = 0;
 function processAvatar(file) {
+  const seq = ++avatarSeq;
+  const stateAtPick = S;
+  const userAtPick = account.currentUser();
+  const userIdAtPick = userAtPick ? userAtPick.id : "";
+  const stale = () => {
+    if (seq !== avatarSeq || S !== stateAtPick) return true;
+    const u = account.currentUser();
+    return (u ? u.id : "") !== userIdAtPick;
+  };
   /* A real phone photo is a few MB; decoding a huge wrong file whole
      can freeze/OOM the tab (same guard as backup import). */
   if (file.size > 20 * 1024 * 1024) {
@@ -2161,6 +2175,7 @@ function processAvatar(file) {
   }
   const img = new Image();
   img.onload = () => {
+    if (stale()) { URL.revokeObjectURL(img.src); return; }
     try {
       const side = Math.min(img.width, img.height);
       const canvas = document.createElement("canvas");
@@ -2177,14 +2192,21 @@ function processAvatar(file) {
       captureProfileInputs();
       profile().avatar = canvas.toDataURL("image/jpeg", 0.82);
       URL.revokeObjectURL(img.src);
-      save(); authMsg = "头像已更新。"; render();
+      save();
+      /* Finished after the user left the profile page: keep the avatar,
+         but do not yank them with a re-render of wherever they are now. */
+      if (view.name === "profile") { authMsg = "头像已更新。"; render(); }
     } catch (e) {
       URL.revokeObjectURL(img.src);
-      captureProfileInputs();
-      authMsg = "这张图片读不了，换一张试试。"; render();
+      if (view.name === "profile") {
+        captureProfileInputs();
+        authMsg = "这张图片读不了，换一张试试。"; render();
+      }
     }
   };
   img.onerror = () => {
+    URL.revokeObjectURL(img.src);
+    if (stale() || view.name !== "profile") return;
     captureProfileInputs();
     authMsg = "这张图片读不了，换一张试试。"; render();
   };
@@ -2758,6 +2780,7 @@ function act(name, b, e) {
         : "主页已设为私密，仅自己可见。";
       render(); break;
     case "avatar-remove":
+      avatarSeq++; /* a decode still in flight must not resurrect it */
       captureProfileInputs();
       profile().avatar = ""; save(); authMsg = "头像已移除。"; render(); break;
     case "voice": S.voice = S.voice === "en-GB" ? "en-US" : "en-GB"; save(); render(); break;
