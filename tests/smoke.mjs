@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.12");
-assert.ok(sw.includes("shuo-yingyu-v1.3.12"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.13");
+assert.ok(sw.includes("shuo-yingyu-v1.3.13"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-113");
-  assert.ok(index.includes("?v=1.3.12") && sw.includes("?v=1.3.12"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-114");
+  assert.ok(index.includes("?v=1.3.13") && sw.includes("?v=1.3.13"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3494,3 +3494,28 @@ console.log("compound-spacing-grading 1.3.11 regressions ok");
     "candidate without colon is a real word, not a label");
 }
 console.log("spell-step-canon 1.3.12 regressions ok");
+
+/* wrong-identity 1.3.13: wrong-book dedup matched prompt only, but
+   generic prompts are reused across lessons with different audio/
+   answers ("听音选意思：点播放，听到的话是什么意思？" x81, 283 quiz
+   questions share a prompt with a different answer/audio; reading
+   "哪句适合做总览？" x3). Failing lesson B's listening question then
+   merged into lesson A's entry: B never entered the wrong book, and
+   A's entry was reset to tomorrow with B's myAnswer. Identity must
+   be prompt + answer + audioText (quiz, reading, review-lock). */
+{
+  const byPrompt = new Map();
+  for (const s of quiz.sets) for (const q of s.questions) {
+    if (!byPrompt.has(q.prompt)) byPrompt.set(q.prompt, new Set());
+    byPrompt.get(q.prompt).add(q.answer + "|" + (q.audioText || ""));
+  }
+  const reused = [...byPrompt.values()].filter(v => v.size > 1);
+  assert.ok(reused.length >= 20, "generic quiz prompts reused with different answers");
+  assert.ok(app.includes("function sameWrongQuestion(w, q)"),
+    "wrong identity helper compares prompt+answer+audio");
+  assert.equal((app.match(/w\.prompt === q\.prompt/g) || []).length, 1,
+    "prompt comparison only inside sameWrongQuestion");
+  assert.equal((app.match(/sameWrongQuestion\(w, q\)/g) || []).length, 4,
+    "quiz + reading + review-lock all use full identity");
+}
+console.log("wrong-identity 1.3.13 regressions ok");
