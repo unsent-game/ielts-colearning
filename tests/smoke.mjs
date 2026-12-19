@@ -14,10 +14,10 @@ const read = p => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"));
 const lessons = read("content/lessons.json"), quiz = read("content/quiz.json"),
       version = read("content/version.json"), initial = read("private/initial-data.json"),
       manifest = read("manifest.json");
-assert.equal(lessons.lessons.length, 3);
+assert.equal(lessons.lessons.length, 4);
 assert.equal(lessons.resources.length, 19, "19 in-Space lessons exported");
 assert.equal(lessons.ledger.length, 27);
-assert.deepEqual(quiz.sets.map(s => s.questions.length), [10, 20, 20]);
+assert.deepEqual(quiz.sets.map(s => s.questions.length), [10, 20, 20, 20]);
 for (const s of quiz.sets) for (const q of s.questions) {
   assert.ok(q.answer, `q${q.id} has answer key`);
   assert.ok(q.explanation, `q${q.id} has explanation`);
@@ -30,6 +30,21 @@ assert.deepEqual(day3.phonemes.map(p => p.symbol), ["/p/","/b/","/t/","/d/","/k/
 assert.deepEqual(day3.vocab.slice(0, 6).map(w => w.term), ["father","mother","parents","brother","sister","son"]);
 assert.equal(L.vocabCountFor(day3, 29), 3, "backlog 29 cuts Day3 new words to 3");
 assert.ok(day3.patterns.some(p => p.pattern.includes("This is my mother")));
+// Day 4 synced from co-learning space (2026-12-20 quest + 20-question set ids 51-70)
+const day4 = lessons.lessons.find(l => l.day === 4);
+assert.ok(day4 && day4.date === "2026-12-20", "Day4 lesson present");
+assert.deepEqual(day4.vocab.map(w => w.term),
+  ["eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty","hundred"],
+  "Day4 vocab eleven-twenty + hundred");
+assert.equal(L.vocabCountFor(day4, 0), 11, "Day4 normal amount 11");
+assert.equal(L.vocabCountFor(day4, 29), 3, "backlog 29 cuts Day4 new words to 3");
+assert.deepEqual(day4.phonemes.map(p => p.symbol),
+  ["/ʃ/","/ʒ/","/tʃ/","/dʒ/","/m/","/n/","/ŋ/","/l/","/r/","/w/","/j/","/h/"],
+  "Day4 remaining 12 consonants queue 3 a day");
+assert.ok(day4.patterns.some(p => p.pattern.includes("These are my parents")));
+const day4quiz = quiz.sets.find(x => x.day === 4);
+assert.deepEqual(day4quiz.questions.map(q => q.id),
+  Array.from({ length: 20 }, (_, i) => 51 + i), "Day4 quiz ids 51-70");
 assert.equal(manifest.name, "说英语");
 assert.ok(manifest.icons.length >= 3);
 for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(root, icon.src)), icon.src);
@@ -163,8 +178,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.83");
-assert.ok(sw.includes("shuo-yingyu-v1.2.83"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.85");
+assert.ok(sw.includes("shuo-yingyu-v1.2.85"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +462,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-93");
-  assert.ok(index.includes("?v=1.2.83") && sw.includes("?v=1.2.83"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-95");
+  assert.ok(index.includes("?v=1.2.85") && sw.includes("?v=1.2.85"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1284,7 +1299,7 @@ console.log("ime-typing 1.2.20 regressions ok");
 // --- sound symbols 3-a-day + correspondence (1.2.21) ---
 {
   const queue = L.phonemeQueue(lessons.lessons);
-  assert.equal(queue.length, 32, "12+8+12 symbols all queued, none deleted");
+  assert.equal(queue.length, 44, "12+8+12+12 symbols all queued, none deleted");
   assert.ok(queue.every(p => p.symbol && p.example && p.letters),
     "every symbol card names its example word and corresponding letters");
   const ae = queue.find(p => p.symbol === "/æ/");
@@ -1297,8 +1312,9 @@ console.log("ime-typing 1.2.20 regressions ok");
     ["/ʌ/", "/ɜː/", "/ə/"], "fourth batch finishes Day1's 12");
   assert.deepEqual(L.phonemeBatch(lessons.lessons, 12).items.map(p => p.symbol),
     ["/eɪ/", "/aɪ/", "/ɔɪ/"], "then Day2 symbols queue on");
-  assert.equal(L.phonemeBatch(lessons.lessons, 30).items.length, 2);
-  assert.equal(L.phonemeBatch(lessons.lessons, 32).items.length, 0,
+  assert.deepEqual(L.phonemeBatch(lessons.lessons, 32).items.map(p => p.symbol),
+    ["/ʃ/", "/ʒ/", "/tʃ/"], "Day4 consonants queue after Day3's");
+  assert.equal(L.phonemeBatch(lessons.lessons, 44).items.length, 0,
     "queue exhausts cleanly");
   // Migration: boss finished Day1 学发音, breakpoint in vocab -> offset 12,
   // nothing repeated; fresh -> 0; mid-old-step -> its 3-symbol batch.
@@ -1326,7 +1342,7 @@ console.log("ime-typing 1.2.20 regressions ok");
   assert.equal(Sync.sanitizeState({}, defaults).phonemeOffset, null);
   assert.equal(Sync.sanitizeState({ hidePhonetic: true }, defaults).hidePhonetic, true);
   // Quiz: same ids/counts, no pure-IPA options or answers anywhere.
-  assert.deepEqual(quiz.sets.map(x => x.questions.length), [10, 20, 20]);
+  assert.deepEqual(quiz.sets.map(x => x.questions.length), [10, 20, 20, 20]);
   for (const set of quiz.sets) for (const q of set.questions) {
     assert.ok(!q.options.some(o => /^\/[^/]+\/$/.test(o)),
       `q${q.id} has no IPA options`);
@@ -2880,3 +2896,41 @@ console.log("vocab-retest-missing-order 1.2.82 regressions ok");
     "empty quiz selection reselects instead of completing");
 }
 console.log("quiz-empty-ids 1.2.83 regressions ok");
+
+/* junk-number-coercion 1.2.85: Number("")/Number(false)/Number([]) are 0
+   and Number(true) is 1, so junk numeric fields became real values: a
+   phonemeOffset of "" sanitized to 0 (blocking inference, relearn
+   finished symbols), resume day "" became day 0, sub idx true became 1.
+   Only numbers and numeric strings count now. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {},
+    wrong: [], weak: {}, stats: {}, quizDone: {}, notes: {}, activityDates: [],
+    carryVocab: [], resume: null, seeded: false, started: false, profile: {}, _meta: {} };
+  for (const junk of ["", "  ", false, true, [], {}]) {
+    const cleaned = Sync.sanitizeState({ phonemeOffset: junk,
+      lessonsProgress: { 1: { doneSteps: ["phoneme"] } } }, defaults);
+    assert.equal(cleaned.phonemeOffset, null,
+      "junk phonemeOffset " + JSON.stringify(junk) + " stays null for inference");
+    assert.equal(L.inferPhonemeOffset({ phonemeOffset: junk,
+      lessonsProgress: { 1: { doneSteps: ["phoneme"] } } }, lessons.lessons),
+      lessons.lessons[0].phonemes.length,
+      "junk phonemeOffset infers finished symbols, no relearn");
+  }
+  assert.equal(Sync.sanitizeState({ phonemeOffset: "6" }, defaults).phonemeOffset, 6,
+    "numeric-string offset still counts");
+  assert.equal(Sync.sanitizeState({ phonemeOffset: 6 }, defaults).phonemeOffset, 6,
+    "real offset still counts");
+  const badResume = Sync.sanitizeState(
+    { resume: { day: "", stepIdx: "", sub: { idx: 0 } } }, defaults);
+  assert.equal(badResume.resume, null, "empty-string resume day/step dropped");
+  const sub = Sync.sanitizeState({ resume: { day: 1, stepIdx: 2,
+    sub: { idx: true, batchOffset: "", currentQ: false, words: ["hello"] } } },
+    defaults);
+  assert.deepEqual(sub.resume.sub, { words: ["hello"] },
+    "junk sub counters dropped, words kept");
+  const realSub = Sync.sanitizeState({ resume: { day: 1, stepIdx: 2,
+    sub: { idx: 1, batchOffset: "3", currentQ: 2 } } }, defaults);
+  assert.deepEqual(realSub.resume.sub, { idx: 1, batchOffset: 3, currentQ: 2 },
+    "real sub counters survive");
+}
+console.log("junk-number-coercion 1.2.85 regressions ok");
