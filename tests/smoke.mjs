@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.14");
-assert.ok(sw.includes("shuo-yingyu-v1.3.14"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.15");
+assert.ok(sw.includes("shuo-yingyu-v1.3.15"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-115");
-  assert.ok(index.includes("?v=1.3.14") && sw.includes("?v=1.3.14"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-116");
+  assert.ok(index.includes("?v=1.3.15") && sw.includes("?v=1.3.15"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3545,3 +3545,25 @@ console.log("wrong-identity 1.3.13 regressions ok");
     "no choice step renders stored option order directly");
 }
 console.log("option-position-bias 1.3.14 regressions ok");
+
+/* listening-wrong-book 1.3.15: listening questions were the only
+   scored step whose failures never reached the wrong book — qWrong
+   was a boolean, the hint showed after one miss, and with 3 options
+   elimination always reached the answer, so a passage the learner
+   could not understand left no trace and was never retested.
+   Mirror reading: first miss = hint + replay, second miss records
+   the question (with the passage as review audio) due tomorrow and
+   reveals the answer; further wrong taps must not inflate it. */
+{
+  const listenCase = app.slice(app.indexOf('case "listen-opt"'),
+    app.indexOf('case "listen-shadow"'));
+  assert.ok(listenCase.includes("S.wrong.push"),
+    "second listening miss records a wrong-book entry");
+  assert.ok(listenCase.includes('category: "听力"'),
+    "listening wrong entry is categorised 听力");
+  assert.ok(listenCase.includes("sameWrongQuestion"),
+    "listening wrong entry dedupes by prompt+answer+audio");
+  assert.ok(!app.includes("s.qWrong = true"),
+    "listening qWrong is a counter, not a boolean");
+}
+console.log("listening-wrong-book 1.3.15 regressions ok");
