@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.2");
-assert.ok(sw.includes("shuo-yingyu-v1.3.2"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.3");
+assert.ok(sw.includes("shuo-yingyu-v1.3.3"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-103");
-  assert.ok(index.includes("?v=1.3.2") && sw.includes("?v=1.3.2"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-104");
+  assert.ok(index.includes("?v=1.3.3") && sw.includes("?v=1.3.3"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3197,3 +3197,29 @@ console.log("home-title-masking 1.3.1 regressions ok");
     "right/write are homophones in the pool");
 }
 console.log("game-synonym-distractor 1.3.2 regressions ok");
+
+/* quiz-synonym-distractor 1.3.3: four vocab choice questions shipped a
+   distractor whose gloss overlaps the prompt (11003 influence=影响 vs
+   effect 影响；效果， 14502 scarcely identical to hardly, 14702
+   in addition=此外 vs moreover, 15310 heading=标题 vs title), so the
+   other right answer was graded wrong and filed in the wrong book.
+   Distractors replaced with distinct same-lesson words; the general
+   rule is enforced in tests/content-integrity.mjs. */
+{
+  const byId = new Map(quiz.sets.flatMap(x => x.questions).map(q => [q.id, q]));
+  assert.deepEqual(byId.get(11003).options, ["trigger", "due to", "link", "effect"]);
+  assert.deepEqual(byId.get(14502).options, ["rarely", "no sooner", "only then", "hardly"]);
+  assert.deepEqual(byId.get(14702).options, ["however", "moreover", "in contrast", "on the other hand"]);
+  assert.deepEqual(byId.get(15310).options, ["summary", "paragraph", "main idea", "title"]);
+  for (const id of [11003, 14502, 14702, 15310]) {
+    const q = byId.get(id);
+    assert.ok(q.options.includes(q.answer), id + " answer still selectable");
+    assert.equal(new Set(q.options).size, q.options.length, id + " no duplicate options");
+  }
+  // Data proof the collision was real in the shipped lessons.
+  const d145 = lessons.lessons.find(l => l.day === 145);
+  assert.equal(d145.vocab.find(w => w.term === "hardly").meaning,
+    d145.vocab.find(w => w.term === "scarcely").meaning,
+    "Day 145 hardly/scarcely share one meaning");
+}
+console.log("quiz-synonym-distractor 1.3.3 regressions ok");

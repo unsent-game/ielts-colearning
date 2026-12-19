@@ -81,6 +81,12 @@ function checkChoiceQuestions(questions, where) {
     if (!options.includes(q?.answer)) {
       fail(`${tag}：answer ${JSON.stringify(q?.answer)} 不在 options ${JSON.stringify(options)} 内`);
     }
+    // quiz-synonym-distractor 1.3.3: duplicate options make two buttons
+    // both "the" answer (or both wrong) — never fair.
+    const normOpts = options.map((o) => String(o).trim().toLowerCase());
+    if (new Set(normOpts).size !== normOpts.length) {
+      fail(`${tag}：options 有重复 ${JSON.stringify(options)}`);
+    }
   });
 }
 
@@ -210,6 +216,49 @@ for (const s of sets) {
       }
     } else if (!isNonEmptyStr(q?.answer)) {
       fail(`${tag}：answer 为空`);
+    }
+  }
+}
+
+// quiz-synonym-distractor 1.3.3: a vocab meaning question must have
+// exactly one defensible option. Day 145 asked 几乎不；刚……就 with both
+// hardly and scarcely (identical gloss in the same lesson) as options;
+// Day 110/147/153 had distractors sharing a gloss component with the
+// prompt (influence=影响， in addition=此外， heading=标题）, so picking
+// the other right answer was graded wrong and filed in the wrong book.
+// A parenthetical qualifier in the prompt （一些（疑问/否定）=any,
+// 必须（说话人强调）=must) is the taught distinction and stays fair,
+// unless another option carries that exact qualified gloss too.
+{
+  const glossParts = (g) => String(g).split(/[；;、，,]/)
+    .map((x) => x.trim().replace(/（[^）]*）/g, "").trim()).filter(Boolean);
+  const termGlosses = new Map(); // term -> {full:Set, parts:Set}
+  for (const l of lessons) for (const w of asArray(l?.vocab)) {
+    if (!isNonEmptyStr(w?.term) || !isNonEmptyStr(w?.meaning)) continue;
+    const t = w.term.trim().toLowerCase();
+    if (!termGlosses.has(t)) termGlosses.set(t, { full: new Set(), parts: new Set() });
+    const e = termGlosses.get(t);
+    e.full.add(w.meaning.trim());
+    glossParts(w.meaning).forEach((x) => e.parts.add(x));
+  }
+  for (const s of sets) for (const q of asArray(s?.questions)) {
+    const options = asArray(q?.options);
+    if (!options.length) continue;
+    const m = String(q?.prompt ?? "").match(/[“「](.+?)[”」]用英语怎么说/)
+      || String(q?.prompt ?? "").match(/哪个词的意思是[「“](.+?)[」”]/);
+    if (!m) continue;
+    const gloss = m[1].trim();
+    const qualified = /[（(]/.test(gloss);
+    const parts = glossParts(gloss);
+    for (const o of options) {
+      if (o === q.answer) continue;
+      const e = termGlosses.get(String(o).trim().toLowerCase());
+      if (!e) continue;
+      const exact = e.full.has(gloss);
+      const shared = parts.filter((x) => e.parts.has(x));
+      if (exact || (!qualified && shared.length)) {
+        fail(`quiz 第 ${s.day} 套 题 id=${q.id}：干扰项 ${JSON.stringify(o)} 与题面意思「${gloss}」重叠（${shared.join("/")}），两个选项都对`);
+      }
     }
   }
 }
