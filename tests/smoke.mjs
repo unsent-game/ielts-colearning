@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.3");
-assert.ok(sw.includes("shuo-yingyu-v1.3.3"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.4");
+assert.ok(sw.includes("shuo-yingyu-v1.3.4"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-104");
-  assert.ok(index.includes("?v=1.3.3") && sw.includes("?v=1.3.3"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-105");
+  assert.ok(index.includes("?v=1.3.4") && sw.includes("?v=1.3.4"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3223,3 +3223,46 @@ console.log("game-synonym-distractor 1.3.2 regressions ok");
     "Day 145 hardly/scarcely share one meaning");
 }
 console.log("quiz-synonym-distractor 1.3.3 regressions ok");
+
+/* contraction-spelling-grading 1.3.4: typed answers were compared
+   literally, so "I'm a student" against the stored "I am a student"
+   (33 quiz fill/translate items), "do not" against "don't", 133
+   pattern back-translations with the other form, and American
+   spellings against British stored answers (color/colour) all graded
+   wrong and landed in the wrong book. gradeAnswer/sameAnswer/
+   skeletonOk now canonicalize contractions and UK/US spellings on
+   both sides; pattern-back, pattern-sub and dictation use sameAnswer. */
+{
+  const appSrc = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(L.gradeAnswer({ answer: "My name is Xiaoming. I am a student." },
+    "My name is Xiaoming. I'm a student."), "I'm counts for I am");
+  assert.ok(L.gradeAnswer({ answer: "Don't throw rubbish on the ground." },
+    "Do not throw rubbish on the ground"), "do not counts for don't");
+  assert.ok(L.gradeAnswer({ answer: "can't" }, "cannot"), "cannot counts for can't");
+  assert.ok(L.gradeAnswer({ answer: "We cannot afford a new car." },
+    "We can't afford a new car"), "can't counts for cannot");
+  assert.ok(L.gradeAnswer({ answer: "what colour is your bag" },
+    "What color is your bag?"), "color counts for colour");
+  assert.ok(L.gradeAnswer({ answer: "neighbour" }, "neighbor"),
+    "neighbor counts for neighbour");
+  assert.ok(L.sameAnswer("he's my father", "he is my father"),
+    "pattern back-translation contraction");
+  assert.ok(L.skeletonOk("I'm hungry", ["i", "am"]),
+    "skeleton matches contracted sentence");
+  assert.ok(!L.gradeAnswer({ answer: "don't" }, "dont"),
+    "missing apostrophe is still a spelling slip");
+  assert.ok(!L.sameAnswer("four", "for"), "four/for stay distinct");
+  assert.ok(!L.sameAnswer("the student's book", "the student is book"),
+    "possessive 's is not expanded");
+  assert.ok(appSrc.includes("L.sameAnswer(a, v)"), "pattern-back uses sameAnswer");
+  assert.ok(appSrc.includes("!L.sameAnswer(v, s.backAnswer"), "pattern-sub uses sameAnswer");
+  assert.ok(appSrc.includes("lesson.listening.dictation))") &&
+            appSrc.includes("L.sameAnswer(document.getElementById(\"dict-input\")"),
+    "dictation uses sameAnswer");
+  // Data proof the gap was real in the shipped quiz (id 16, Day 1).
+  const q16 = quiz.sets.flatMap(x => x.questions).find(q => q.id === 16);
+  assert.ok(/I am a student/.test(q16.answer) &&
+            !(q16.accept || []).some(a => /I'm/.test(a)),
+    "Day 1 translate stored only the full form");
+}
+console.log("contraction-spelling-grading 1.3.4 regressions ok");
