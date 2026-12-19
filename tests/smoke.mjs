@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.66");
-assert.ok(sw.includes("shuo-yingyu-v1.2.66"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.67");
+assert.ok(sw.includes("shuo-yingyu-v1.2.67"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-76");
-  assert.ok(index.includes("?v=1.2.66") && sw.includes("?v=1.2.66"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-77");
+  assert.ok(index.includes("?v=1.2.67") && sw.includes("?v=1.2.67"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2492,3 +2492,25 @@ console.log("delete-vs-sync 1.2.65 regressions ok");
     "in-flight upload landing keeps import hold/conflict/profile");
 }
 console.log("import-vs-sync 1.2.66 regressions ok");
+
+/* multi-tab 1.2.67: two windows share localStorage; an idle window
+   holding stale state used to save it over progress made in the other
+   window (and upload it). Windows now adopt a newer copy written on
+   top of the exact base they last saw, ignore stale-base overwrites,
+   and re-read on visibility resume in case events were missed. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("function adoptExternalState(raw, oldRaw)") &&
+            app.includes("oldRaw !== lastStateRaw"),
+    "adoption requires the writer's base to match our last copy");
+  assert.ok(app.includes('window.addEventListener("storage"') &&
+            app.includes("e.key === LS_KEY"),
+    "storage events from other windows are handled");
+  assert.ok(app.includes("adoptExternalState(lsGet(LS_KEY))"),
+    "visibility resume re-reads stored progress");
+  const seg = app.slice(app.indexOf("function adoptExternalState"),
+    app.indexOf("function touchActivity"));
+  assert.ok(seg.includes("stateGen++") && seg.includes("syncQueued = false"),
+    "adoption is a state replacement: in-flight/queued sync superseded");
+}
+console.log("multi-tab 1.2.67 regressions ok");
