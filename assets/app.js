@@ -1622,9 +1622,9 @@ function renderNotes() {
   const d = s.draft;
   flowShell(`<p>照着填就行，写得简单没关系。填的时候会自动保存，关掉也不会丢。</p>
     <h3>1. 今天最难记的 3 个英文词</h3>
-    ${[0, 1, 2].map(i => `<input type="text" id="note-w${i}" value="${esc(d.hardWords[i])}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="比如 goodbye" style="margin:4px 0">`).join("")}
+    ${[0, 1, 2].map(i => `<input type="text" id="note-w${i}" value="${esc(d.hardWords[i])}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="比如 goodbye" enterkeyhint="next" style="margin:4px 0">`).join("")}
     <h3>2. 今天学的一句英文（整句）</h3>
-    <input type="text" id="note-pattern" value="${esc(d.pattern)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="比如 My name is Tom">
+    <input type="text" id="note-pattern" value="${esc(d.pattern)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="比如 My name is Tom" enterkeyhint="next">
     <h3>3. 今天错的一道题，为什么错？</h3>
     <textarea id="note-cause" rows="3" placeholder="比如：重音记错了，下次先听再读">${esc(d.cause)}</textarea>
     ${s.error ? `<div class="feedback bad">${esc(s.error)}</div>` : ""}
@@ -2033,7 +2033,7 @@ function privacyCard(user) {
     ${user ? `<div class="row"><button data-act="delete-cloud">删除云端存的进度</button>
     <button data-act="delete-local">删除本机数据</button></div>
     <label class="field"><span>修改密码（新密码至少 6 位）</span>
-    <input type="password" id="new-password" autocomplete="new-password"></label>
+    <input type="password" id="new-password" autocomplete="new-password" enterkeyhint="done"></label>
     <div class="row"><button data-act="auth-change-password">修改密码</button>
     <button data-act="auth-logout-all">退出所有设备登录</button></div>`
     : `<div class="row"><button data-act="delete-local">删除本机数据</button></div>`}
@@ -2055,8 +2055,8 @@ function renderProfile() {
       <div class="stat"><b>${st.conquered}</b>已经记住的难词</div>
     </div>
     <h3>编辑主页</h3>
-    <label class="field"><span>昵称</span><input type="text" id="profile-nickname" maxlength="30" value="${esc(pr.nickname)}" placeholder="给自己起个昵称"></label>
-    <label class="field"><span>简介</span><input type="text" id="profile-bio" maxlength="120" value="${esc(pr.bio)}" placeholder="一句话介绍自己"></label>
+    <label class="field"><span>昵称</span><input type="text" id="profile-nickname" maxlength="30" enterkeyhint="next" value="${esc(pr.nickname)}" placeholder="给自己起个昵称"></label>
+    <label class="field"><span>简介</span><input type="text" id="profile-bio" maxlength="120" enterkeyhint="done" value="${esc(pr.bio)}" placeholder="一句话介绍自己"></label>
     <div class="row"><button data-act="avatar-pick">换一张头像照片</button>
     ${pr.avatar ? `<button data-act="avatar-remove">移除头像</button>` : ""}
     <input type="file" id="avatar-input" accept="image/*" hidden></div>
@@ -2309,7 +2309,15 @@ async function syncNow(mode) {
 /* ---------- actions ---------- */
 const ENTER_ACT = { "review-input": "review-submit", "spell-input": "vocab-spell",
   "pattern-input": null, "dict-input": "listen-dict", "quiz-input": "quiz-submit",
-  "recall-input": "vocab-reveal", "auth-password": "auth-login" };
+  "recall-input": "vocab-reveal", "auth-password": "auth-login",
+  "new-password": "auth-change-password", "profile-bio": "profile-save" };
+/* Form fields where return means "next field", not submit: without these
+   the phone keyboard's return only blurred the field, so a typed new
+   password / nickname / note word looked like it did nothing. */
+const ENTER_NEXT = { "auth-email": "auth-password",
+  "profile-nickname": "profile-bio",
+  "note-w0": "note-w1", "note-w1": "note-w2", "note-w2": "note-pattern",
+  "note-pattern": "note-cause" };
 function stopBedtime() {
   if (!bedtimeState.playing) return;
   bedtimeState.playing = false; clearTimeout(bedtimeTimer);
@@ -2329,9 +2337,10 @@ function bind() {
       if (e.isComposing || e.keyCode === 229) return;
       if (e.key !== "Enter") return;
       e.preventDefault();
-      if (inp.id === "auth-email") {
-        const pw = document.getElementById("auth-password");
-        if (pw && pw.focus) pw.focus();
+      const nextId = ENTER_NEXT[inp.id];
+      if (nextId) {
+        const next = document.getElementById(nextId);
+        if (next && next.focus) next.focus();
         return;
       }
       let actName = ENTER_ACT[inp.id];
