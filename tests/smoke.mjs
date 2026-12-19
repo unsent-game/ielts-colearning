@@ -178,8 +178,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.85");
-assert.ok(sw.includes("shuo-yingyu-v1.2.85"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.86");
+assert.ok(sw.includes("shuo-yingyu-v1.2.86"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -462,8 +462,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-95");
-  assert.ok(index.includes("?v=1.2.85") && sw.includes("?v=1.2.85"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-96");
+  assert.ok(index.includes("?v=1.2.86") && sw.includes("?v=1.2.86"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2934,3 +2934,23 @@ console.log("quiz-empty-ids 1.2.83 regressions ok");
     "real sub counters survive");
 }
 console.log("junk-number-coercion 1.2.85 regressions ok");
+
+/* profile-pull-failure 1.2.86: pullAll swallowed a failed profile fetch
+   (pullProfile().catch(() => null)), applied the cloud state and cleared
+   pending, leaving the local profile — including public-vs-private —
+   diverged from the cloud with nothing queued to retry it; a later
+   upload could push a stale "public" back over a private setting made
+   on another device. A missing profile row resolves null, so a
+   rejection must fail the pull before anything is applied. */
+{
+  const seg = app.slice(app.indexOf("async function pullAll()"),
+    app.indexOf("async function deleteCloudNow()"));
+  assert.ok(seg.includes("const pr = await account.pullProfile();"),
+    "profile pull failure propagates instead of being swallowed");
+  assert.ok(!seg.includes("pullProfile().catch"),
+    "no catch turning a failed profile pull into 'no profile'");
+  assert.ok(seg.indexOf("account.pullProfile()") <
+            seg.indexOf("S = Sync.sanitizeState(row.state"),
+    "profile is fetched before cloud state is applied");
+}
+console.log("profile-pull-failure 1.2.86 regressions ok");
