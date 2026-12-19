@@ -1394,7 +1394,7 @@ function renderPattern() {
     inner += `<h3>把这句翻成英文：${esc(p.backTranslation.zh)}</h3>
       <input type="text" id="pattern-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="用上面的句型写出来">
       ${s.emptyWarn ? `<div class="feedback bad">先写一句再提交，写错没关系，空着学不到。</div>` : ""}
-      ${s.tries === 1 ? `<div class="feedback bad">差一点点。提示：句子开头用 ${esc(p.skeleton.join(" "))} …，再试一次。</div>` : ""}
+      ${s.tries === 1 ? `<div class="feedback bad">差一点点。提示：句子里按顺序用上 ${esc(p.skeleton.join(" "))}，再试一次。</div>` : ""}
       ${s.tries >= 2 ? `<div class="feedback">答案是：<b>${esc(p.backTranslation.answers[0])}</b>。照着打一遍，再点提交，就记住了。</div>` : ""}
       <div class="row"><button class="btn-teal" data-act="pattern-back">写好了，看对不对</button></div>`;
   } else {
