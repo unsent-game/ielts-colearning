@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.47");
-assert.ok(sw.includes("shuo-yingyu-v1.2.47"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.48");
+assert.ok(sw.includes("shuo-yingyu-v1.2.48"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-57");
-  assert.ok(index.includes("?v=1.2.47") && sw.includes("?v=1.2.47"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-58");
+  assert.ok(index.includes("?v=1.2.48") && sw.includes("?v=1.2.48"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2049,3 +2049,16 @@ console.log("stale-game-queue 1.2.46 regressions ok");
     "reschedule guards missing source item");
 }
 console.log("stale-review-queue 1.2.47 regressions ok");
+
+/* stale-phoneme-batch 1.2.48: the phoneme breakpoint is positional
+   (idx/shadow/percept) but had no content fingerprint, so a content
+   update changing the current batch's symbols carried the old batch's
+   shadow count and percept passes onto symbols never heard. The batch
+   is fingerprinted like pattern/listening/reading. Functional
+   coverage in dom-boot. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("guardStepContent(s, batch.items, () => {"),
+    "phoneme batch fingerprinted against content updates");
+}
+console.log("stale-phoneme-batch 1.2.48 regressions ok");
