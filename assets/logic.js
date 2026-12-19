@@ -126,13 +126,18 @@
      symbol list (boss finished Day1's 12 -> offset 12, Day2 starts on the
      next symbols); a breakpoint past 学发音 counts it too; a breakpoint
      inside the old step lands in the 3-symbol batch it was in. Imported
-     initial-data states (lessonsProgress + resume / prog.resume) follow
+     imported-backup states (lessonsProgress + resume / prog.resume) follow
      the same rules. */
   function inferPhonemeOffset(state, lessons) {
     state = state || {}; lessons = lessons || [];
     var total = phonemeQueue(lessons).length;
-    if (state.phonemeOffset != null && isFinite(Number(state.phonemeOffset)))
-      return Math.min(total, Math.max(0, Math.floor(Number(state.phonemeOffset))));
+    /* ""/false/[] are not 0 and true is not 1 (Number() coerces them):
+       a junk offset must fall through to inference, not reset the queue. */
+    var pho = typeof state.phonemeOffset === "number" ? state.phonemeOffset
+      : (typeof state.phonemeOffset === "string" &&
+         state.phonemeOffset.trim() !== "" ? Number(state.phonemeOffset) : NaN);
+    if (isFinite(pho))
+      return Math.min(total, Math.max(0, Math.floor(pho)));
     var prog = state.lessonsProgress || {}, offset = 0, before = {};
     var cum = 0;
     lessons.forEach(function (l) {

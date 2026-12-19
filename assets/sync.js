@@ -216,8 +216,18 @@
   /* Review stage indexes the 1/3/7/14/30-day intervals (5 = retired);
      an out-of-range stage used to retire an item on its next correct
      answer or produce a NaN nextDate that never came due. */
+  /* Only numbers and numeric strings are numbers: Number("")/Number(false)/
+     Number([]) are all 0 and Number(true) is 1, so junk fields used to
+     become real values — a phonemeOffset of "" sanitized to 0 (blocking
+     inference, relearn finished symbols), a resume day of "" became
+     day 0, sub idx true became 1. Anything else is NaN (absent). */
+  function numValue(v) {
+    if (typeof v === "number") return v;
+    if (typeof v === "string" && v.trim() !== "") return Number(v);
+    return NaN;
+  }
   function clampStage(v) {
-    var n = Number(v);
+    var n = numValue(v);
     return isFinite(n) ? Math.min(5, Math.max(0, Math.floor(n))) : 0;
   }
   /* The resume breakpoint's sub-state drives every step's render
@@ -228,7 +238,7 @@
      drop the rest, so the step re-initializes just that piece and the
      rest of the breakpoint (and all progress) survives. */
   function numField(v, cap) {
-    var n = Number(v);
+    var n = numValue(v);
     return isFinite(n) && n >= 0 ? Math.min(cap, Math.floor(n)) : null;
   }
   function intArray(v) {
@@ -237,11 +247,8 @@
        used to become a real 0: quiz ids [null] -> [0], retest order
        [null,1] -> [0,1] (a fake complete order). Only numbers and
        numeric strings are ids/positions. */
-    return v.map(function (x) {
-      if (typeof x !== "number" &&
-          !(typeof x === "string" && x.trim() !== "")) return null;
-      return numField(x, 9999);
-    }).filter(function (x) { return x !== null; });
+    return v.map(function (x) { return numField(x, 9999); })
+      .filter(function (x) { return x !== null; });
   }
   function boolMap(v) {
     if (!isPlainObject(v)) return null;
@@ -256,7 +263,8 @@
     var seenQ = {};
     return v.filter(isPlainObject).map(function (it) {
       if (["wrong", "weak", "ledger"].indexOf(it.kind) < 0) return null;
-      if (typeof it.id !== "string" && !isFinite(Number(it.id))) return null;
+      if (!(typeof it.id === "string" && it.id) &&
+          !isFinite(numValue(it.id))) return null;
       var data = {};
       if (isPlainObject(it.data)) {
         ["prompt", "audioText", "answer", "explanation", "category",
@@ -266,7 +274,7 @@
         ["options", "accept"].forEach(function (k) {
           var arr = strArray(it.data[k]); if (arr) data[k] = arr;
         });
-        if (isFinite(Number(it.data.id))) data.id = Number(it.data.id);
+        if (isFinite(numValue(it.data.id))) data.id = numValue(it.data.id);
       }
       var qkey = it.kind + ":" + String(it.id);
       if (seenQ[qkey]) return null;
@@ -302,8 +310,8 @@
     });
     if (validDate(sub.queueDate)) out.queueDate = sub.queueDate;
     if (["listen", "spell", "recall"].indexOf(sub.mode) >= 0) out.mode = sub.mode;
-    if (isFinite(Number(sub.currentQ)) && sub.currentQ != null)
-      out.currentQ = Number(sub.currentQ);
+    if (isFinite(numValue(sub.currentQ)))
+      out.currentQ = numValue(sub.currentQ);
     ["words", "opts", "quizOpts", "missed"].forEach(function (k) {
       var arr = strArray(sub[k]); if (arr) out[k] = arr;
     });
@@ -372,9 +380,9 @@
     /* Symbol-queue offset: keep a real number; absent stays null so the app
        can infer it from old progress instead of resetting to 0 and making
        the user relearn symbols they already finished. */
-    out.phonemeOffset = state.phonemeOffset != null &&
-      isFinite(Number(state.phonemeOffset))
-      ? Math.min(9999, Math.max(0, Math.floor(Number(state.phonemeOffset)))) : null;
+    var pho = numValue(state.phonemeOffset);
+    out.phonemeOffset = isFinite(pho)
+      ? Math.min(9999, Math.max(0, Math.floor(pho))) : null;
     out.hidePhonetic = state.hidePhonetic === true;
     ["lessonsProgress", "reviewSchedule", "weak", "quizDone"].forEach(function (k) {
       var m = objMap(state[k]); if (m) out[k] = m;
@@ -421,7 +429,7 @@
     if (isPlainObject(out.quizDone)) {
       Object.keys(out.quizDone).forEach(function (d) {
         var q = out.quizDone[d];
-        var total = Number(q.total), score = Number(q.score);
+        var total = numValue(q.total), score = numValue(q.score);
         if (!isFinite(total) || total <= 0) { delete out.quizDone[d]; return; }
         total = Math.floor(total);
         out.quizDone[d] = {
@@ -440,7 +448,7 @@
     if (isPlainObject(state.stats)) {
       var st = out.stats || {};
       ["quizAttempts", "quizCorrect", "gameAttempts", "gameCorrect"].forEach(function (k) {
-        var n = Number(state.stats[k]);
+        var n = numValue(state.stats[k]);
         if (isFinite(n) && n >= 0) st[k] = Math.floor(n);
       });
       /* Correct can never exceed attempts: a corrupt backup showed
@@ -494,22 +502,23 @@
        the vocab step forever). */
     if (state.resume === null) out.resume = null;
     else if (isPlainObject(state.resume) &&
-             isFinite(Number(state.resume.day)) &&
-             Number(state.resume.stepIdx) >= 0 && Number(state.resume.stepIdx) <= 8 &&
+             numValue(state.resume.day) >= 1 &&
+             numValue(state.resume.stepIdx) >= 0 &&
+             numValue(state.resume.stepIdx) <= 8 &&
              isPlainObject(state.resume.sub)) {
-      out.resume = { day: Number(state.resume.day),
-        stepIdx: Math.floor(Number(state.resume.stepIdx)),
+      out.resume = { day: Math.floor(numValue(state.resume.day)),
+        stepIdx: Math.floor(numValue(state.resume.stepIdx)),
         sub: sanitizeSub(state.resume.sub) };
       if (state.resume.insertReview === true) out.resume.insertReview = true;
       var rsi = numField(state.resume.returnStepIdx, 8);
       if (rsi !== null && state.resume.returnStepIdx != null)
         out.resume.returnStepIdx = rsi;
       var rr = state.resume.returnResume;
-      if (isPlainObject(rr) && isFinite(Number(rr.day)) &&
-          Number(rr.stepIdx) >= 0 && Number(rr.stepIdx) <= 8 &&
+      if (isPlainObject(rr) && numValue(rr.day) >= 1 &&
+          numValue(rr.stepIdx) >= 0 && numValue(rr.stepIdx) <= 8 &&
           isPlainObject(rr.sub))
-        out.resume.returnResume = { day: Number(rr.day),
-          stepIdx: Math.floor(Number(rr.stepIdx)), sub: sanitizeSub(rr.sub) };
+        out.resume.returnResume = { day: Math.floor(numValue(rr.day)),
+          stepIdx: Math.floor(numValue(rr.stepIdx)), sub: sanitizeSub(rr.sub) };
     } else out.resume = null;
     if (isPlainObject(out.weak)) {
       /* Weak entries are keyed by term everywhere in the app (due id
@@ -527,7 +536,7 @@
         w.phonetic = typeof w.phonetic === "string" ? w.phonetic : "";
         if (["active", "conquered", "retired"].indexOf(w.status) < 0) w.status = "active";
         ["streak", "wrongCount", "correctCount"].forEach(function (k) {
-          var n = Number(w[k]); w[k] = isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+          var n = numValue(w[k]); w[k] = isFinite(n) && n >= 0 ? Math.floor(n) : 0;
         });
         w.stage = clampStage(w.stage);
         /* Retired stays retired (no date, never due again); anything else
@@ -578,7 +587,7 @@
         nextDate: w.status === "conquered"
           ? (validDate(w.nextDate) || null)
           : (validDate(w.nextDate) || todayStr()),
-        wrongCount: isFinite(Number(w.wrongCount)) ? Math.max(0, Math.floor(Number(w.wrongCount))) : 1,
+        wrongCount: isFinite(numValue(w.wrongCount)) ? Math.max(0, Math.floor(numValue(w.wrongCount))) : 1,
         status: w.status === "conquered" ? "conquered" : "active"
       };
     }).filter(function (w) { return w.prompt && w.answer; });
