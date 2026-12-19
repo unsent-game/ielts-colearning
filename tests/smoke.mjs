@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.79");
-assert.ok(sw.includes("shuo-yingyu-v1.2.79"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.80");
+assert.ok(sw.includes("shuo-yingyu-v1.2.80"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-89");
-  assert.ok(index.includes("?v=1.2.79") && sw.includes("?v=1.2.79"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-90");
+  assert.ok(index.includes("?v=1.2.80") && sw.includes("?v=1.2.80"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2795,3 +2795,32 @@ console.log("duplicate-wrong-ids 1.2.78 regressions ok");
   assert.equal(cleaned.weak.hi.nextDate, null, "retired stays retired");
 }
 console.log("weak-key-term 1.2.79 regressions ok");
+
+/* lesson-resume-vocab-index 1.2.80: lessonsProgress entries kept every
+   extra field verbatim, so an imported/cloud prog.resume with
+   vocabIndex -1 / "abc" / 1.5 fed startFlow an idx that indexes no word
+   and crashed the vocab step on every open; a junk step also counted
+   as past-phoneme in inferPhonemeOffset. Entries are rebuilt as
+   {doneSteps, resume?} with a real step key and a clean index. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {},
+    wrong: [], weak: {}, stats: {}, quizDone: {}, notes: {}, activityDates: [],
+    carryVocab: [], resume: null, seeded: false, started: false, profile: {}, _meta: {} };
+  const cleaned = Sync.sanitizeState({ lessonsProgress: {
+    1: { doneSteps: ["review", "phoneme"],
+      resume: { step: "vocab", vocabIndex: -1 }, junk: { x: 1 } },
+    2: { doneSteps: ["review"], resume: { step: "vocab", vocabIndex: "abc" } },
+    3: { doneSteps: [], resume: { step: "junk-step", vocabIndex: 3 } },
+    4: { doneSteps: ["review", "phoneme"],
+      resume: { step: "vocab", vocabIndex: 2 } } } }, defaults);
+  assert.deepEqual(cleaned.lessonsProgress[1],
+    { doneSteps: ["review", "phoneme"], resume: { step: "vocab", vocabIndex: 0 } },
+    "negative vocabIndex cleaned, junk fields dropped");
+  assert.equal(cleaned.lessonsProgress[2].resume.vocabIndex, 0,
+    "non-numeric vocabIndex cleaned to 0");
+  assert.deepEqual(cleaned.lessonsProgress[3], { doneSteps: [] },
+    "junk resume step dropped entirely");
+  assert.equal(cleaned.lessonsProgress[4].resume.vocabIndex, 2,
+    "a real breakpoint index survives");
+}
+console.log("lesson-resume-vocab-index 1.2.80 regressions ok");

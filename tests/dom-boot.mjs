@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.79"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.80"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -1359,5 +1359,18 @@ run("__label.onclick({ detail: 1, clientX: 100, clientY: 200," +
 assert.equal(run("__label.prevented"), 1,
   "deliberate picker tap elsewhere still opens");
 run("document.querySelectorAll = () => []; lastTap = { at: 0, x: null, y: null };");
+
+
+// Lesson-resume vocab index (1.2.80): a breakpoint idx that indexes no
+// word (negative from a bad prog.resume, or past the end) crashed the
+// vocab step / skipped straight to retest. It restarts the step at 0.
+run("S = freshState(); S.started = true; S.phonemeOffset = 0;" +
+    "S.lessonsProgress = { 1: { doneSteps: ['review', 'phoneme'] } };" +
+    "S.resume = { day: 1, stepIdx: 2, sub: { idx: -1 } };" +
+    "view = { name: 'flow', day: 1, stepIdx: 2 }; navStack = [{ name: 'home' }]; render();");
+assert.equal(run("S.resume.sub.idx"), 0, "negative vocab idx restarts at first word");
+run("S.resume = { day: 1, stepIdx: 2, sub: { idx: 9999 } }; render();");
+assert.equal(run("S.resume.sub.idx"), 0, "past-the-end vocab idx does not skip to retest");
+assert.equal(run("S.resume.sub.retest"), null, "no retest before words are taught");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
