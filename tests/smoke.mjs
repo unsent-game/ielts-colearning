@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.65");
-assert.ok(sw.includes("shuo-yingyu-v1.2.65"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.66");
+assert.ok(sw.includes("shuo-yingyu-v1.2.66"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-75");
-  assert.ok(index.includes("?v=1.2.65") && sw.includes("?v=1.2.65"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-76");
+  assert.ok(index.includes("?v=1.2.66") && sw.includes("?v=1.2.66"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2468,3 +2468,27 @@ console.log("auth-single-flight 1.2.64 regressions ok");
     "re-render during deletion keeps delete buttons disabled");
 }
 console.log("delete-vs-sync 1.2.65 regressions ok");
+
+/* import-vs-sync 1.2.66: restoring a backup while logged in sets
+   syncHold + an "imported" conflict, but an upload already in flight
+   landed afterwards and pushAll cleared both (and pushed the imported
+   profile), so the next auto-sync silently uploaded the backup over
+   the cloud. Import now bumps stateGen, cancels any queued sync, and
+   in-flight landings keep the hold/conflict. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("function applyImportedBackup(restored)") &&
+            app.includes("stateGen++"),
+    "import is a state replacement with a generation bump");
+  const seg = app.slice(app.indexOf("function applyImportedBackup"),
+    app.indexOf("function bindImportInput"));
+  assert.ok(seg.includes("syncQueued = false") &&
+            seg.includes("meta.syncHold = true"),
+    "import cancels queued sync and sets the hold");
+  const push = app.slice(app.indexOf("async function pushAll()"),
+    app.indexOf("async function pullAll()"));
+  assert.ok(push.includes("const replaced = stateGen !== genAtStart") &&
+            push.includes("if (replaced) return;"),
+    "in-flight upload landing keeps import hold/conflict/profile");
+}
+console.log("import-vs-sync 1.2.66 regressions ok");
