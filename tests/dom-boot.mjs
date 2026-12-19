@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.49"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.50"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -767,5 +767,23 @@ assert.equal(els["profile-nickname"].value, "new name",
   "edited nickname survives background re-render");
 assert.equal(els["profile-bio"].value, "",
   "cleared bio stays cleared on background re-render");
+
+// Reading slow-reader (1.2.50): the next-segment wait used to restart
+// whenever a re-render found readAt older than needSec+30s, so reading
+// a segment carefully for a minute (or a short interruption) made the
+// already-earned 下一段 button vanish and the wait start over. Only a
+// genuinely long leave (overnight) restarts the wait.
+run("view = { name: 'flow', day: 1, stepIdx: 5 };" +
+    "S.resume = { day: 1, stepIdx: 5, sub: { seg: 0, qIdx: 0," +
+    " readAt: Date.now() - 120000 } }; render();");
+assert.ok(html().includes('data-act="read-next"'),
+  "slow reader keeps next-segment button after two minutes");
+assert.ok(run("Date.now() - S.resume.sub.readAt >= 120000"),
+  "slow reader readAt not reset by re-render");
+run("S.resume.sub.readAt = Date.now() - 86400000; render();");
+assert.ok(!html().includes('data-act="read-next"'),
+  "overnight leave restarts reading wait");
+assert.ok(run("Date.now() - S.resume.sub.readAt < 60000"),
+  "overnight readAt reset to now");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

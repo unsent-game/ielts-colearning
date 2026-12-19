@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.49");
-assert.ok(sw.includes("shuo-yingyu-v1.2.49"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.50");
+assert.ok(sw.includes("shuo-yingyu-v1.2.50"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -421,8 +421,8 @@ console.log("claude-polish 1.2.1 regressions ok");
   assert.ok(!app.includes('case "tier"'), "no pace switch handler");
   assert.ok(app.includes("(s.tries >= 2 && L.skeletonOk(v, p.skeleton))"),
     "pattern empty answer cannot pass");
-  assert.ok(app.includes("nowMs - s.readAt > (needSec + 30) * 1000"),
-    "reading timer resets after long leave");
+  assert.ok(app.includes("nowMs - s.readAt > 12 * 3600 * 1000"),
+    "reading timer resets after overnight leave");
   assert.ok(app.includes("built.length < need"), "incomplete spelling submit ignored with hint");
   assert.ok(app.includes("function stopBedtime()") && app.includes('next.name !== "bedtime") stopBedtime()'),
     "bedtime stops when leaving page");
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-59");
-  assert.ok(index.includes("?v=1.2.49") && sw.includes("?v=1.2.49"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-60");
+  assert.ok(index.includes("?v=1.2.50") && sw.includes("?v=1.2.50"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2083,3 +2083,17 @@ console.log("stale-phoneme-batch 1.2.48 regressions ok");
     "edited prefilled fields are not overwritten by saved values");
 }
 console.log("input-preserve-context 1.2.49 regressions ok");
+
+/* reading-slow-reader 1.2.50: the reading wait restarted whenever a
+   re-render found readAt older than needSec+30s, so reading a segment
+   carefully for a minute (or a short interruption) made the earned
+   下一段 button vanish. Only an overnight-scale leave restarts it.
+   Functional coverage in dom-boot. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("nowMs - s.readAt > 12 * 3600 * 1000"),
+    "reading wait only restarts after overnight leave");
+  assert.ok(!app.includes("nowMs - s.readAt > (needSec + 30) * 1000"),
+    "slow reader no longer loses next-segment button");
+}
+console.log("reading-slow-reader 1.2.50 regressions ok");
