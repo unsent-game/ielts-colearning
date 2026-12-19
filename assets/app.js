@@ -2387,7 +2387,15 @@ async function pushAll() {
 async function pullAll() {
   const stampAtStart = S._meta && S._meta.updatedAt;
   const row = await account.pullState();
-  const pr = await account.pullProfile().catch(() => null);
+  /* No catch here: a profile row that does not exist yet resolves to
+     null, so a rejection is a real failure (timeout/5xx). Swallowing it
+     applied the cloud state, cleared pending and left the local profile
+     (nickname/avatar, and public-vs-private) diverged from the cloud
+     with nothing queued to retry it — the next upload could even push
+     a stale "public" back over a private setting made on another
+     device. Fail before applying anything; runSync keeps pending and
+     the next sync retries both halves together. */
+  const pr = await account.pullProfile();
   /* Applying the cloud copy over edits made while it was downloading
      would silently discard them; pause and let the next sync decide
      (upload or ask) with both versions intact. */
