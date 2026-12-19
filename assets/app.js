@@ -2599,6 +2599,22 @@ function bind() {
     authMsg = "";
     navigate({ name: b.dataset.nav }, { tab: true }); });
   document.querySelectorAll("[data-act]").forEach(b => b.onclick = e => act(b.dataset.act, b, e));
+  /* The avatar/import picker triggers are <label for>, not [data-act]
+     buttons, so the double-tap lock in act() never saw them: saving the
+     profile (banner shifts the page) or removing the avatar (the photo
+     label stretches full-width) put a picker label under the finger and
+     the second half of the double-tap popped the photo/file picker
+     unasked. Swallow a label click that is really that second half —
+     same spot, within the lock window of the previous tap. A deliberate
+     tap elsewhere (or later) still opens the picker. */
+  document.querySelectorAll(
+    'label[for="avatar-input"], label[for="import-input"]')
+    .forEach(lb => lb.onclick = e => {
+      if (e && Date.now() - lastTap.at < 450 &&
+          (e.detail === 0 || (lastTap.x != null &&
+            Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 60)))
+        e.preventDefault();
+    });
   /* Phone keyboard "done/return" submits instead of doing nothing. */
   document.querySelectorAll("input").forEach(inp => {
     inp.onkeydown = e => {
@@ -2652,7 +2668,11 @@ function act(name, b, e) {
      Same for the last same-spot re-renders: game-undo popped two letters,
      record started then instantly stopped, profile-visibility's second
      half could land on the other button after the feedback banner shifted
-     the row, and bedtime-min restarted the sleep timer. */
+     the row, and bedtime-min restarted the sleep timer. Same layout-shift
+     trap on profile-save (its banner pushes the avatar row under the
+     finger), avatar-remove (button vanishes, photo label stretches) and
+     listen-replay (lands on a listen-play row); the picker <label> itself
+     is guarded in bind(), since it never goes through act(). */
   const TAP_LOCKED = ["back", "nav", "start", "welcome-guest", "welcome-login",
     "resource", "rest-continue", "export",
     "read-opt", "read-next", "listen-opt", "listen-phase",
@@ -2666,7 +2686,8 @@ function act(name, b, e) {
     "game-opt", "game-next", "game-mode", "game-switch", "game-spell-submit",
     "pattern-back", "pattern-sub", "notes-save", "bedtime-toggle",
     "voice", "phonetic-toggle", "vocab-how", "auth-toggle-password",
-    "game-undo", "record", "profile-visibility", "bedtime-min"];
+    "game-undo", "record", "profile-visibility", "bedtime-min",
+    "avatar-remove", "profile-save", "listen-replay"];
   if (e && TAP_LOCKED.includes(name)) {
     const sameSpot = e.detail === 0 || (lastTap.x != null &&
       Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 60);
