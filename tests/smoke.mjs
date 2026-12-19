@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.17");
-assert.ok(sw.includes("shuo-yingyu-v1.3.17"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.18");
+assert.ok(sw.includes("shuo-yingyu-v1.3.18"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-118");
-  assert.ok(index.includes("?v=1.3.17") && sw.includes("?v=1.3.17"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-119");
+  assert.ok(index.includes("?v=1.3.18") && sw.includes("?v=1.3.18"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3612,3 +3612,36 @@ console.log("dictation-wrong-book 1.3.16 regressions ok");
     "weak and ledger-vocab review prompts both carry synonym accepts");
 }
 console.log("review-synonym-accept 1.3.17 regressions ok");
+
+/* review-contrast-note 1.3.18: synonymAccepts stripped parenthetical
+   notes, so a prompt whose note IS the distinction accepted the
+   contrast term: 「是（过去，单数）」 took "were", 「许多（可数）」
+   took "much", 「一些（肯定句）」 took "any", 「跑步」 took the
+   gerund "running", 「评分标准（单数）」 took "criteria". Contrast
+   notes (number/countability/polarity/POS/mood) now require an exact
+   full-meaning match; plain synonyms and ordinary notes still pass. */
+{
+  const allVocab = lessons.lessons.flatMap(l => l.vocab);
+  const no = (meaning, term, bad) => assert.ok(
+    !L.synonymAccepts(allVocab, meaning, term).includes(bad),
+    `${meaning} (${term}) must not accept ${bad}`);
+  no("是（过去，单数）", "was", "were");
+  no("是（过去，复数）", "were", "was");
+  no("许多（可数）", "many", "much");
+  no("许多（可数）", "many", "a lot of");
+  no("许多（不可数）", "much", "many");
+  no("许多", "a lot of", "many");
+  no("一些（肯定句）", "some", "any");
+  no("一些（疑问/否定）", "any", "some");
+  no("跑步", "run", "running");
+  no("跑步（动名词）", "running", "run");
+  no("评分标准（单数）", "criterion", "criteria");
+  no("预测（名词）", "prediction", "predict");
+  assert.ok(L.synonymAccepts(allVocab, "因此", "therefore")
+    .includes("consequently"), "plain synonyms still accepted");
+  assert.ok(L.synonymAccepts(allVocab, "（中小学）学生", "pupil")
+    .includes("student"), "ordinary notes still do not block");
+  assert.ok(L.synonymAccepts(allVocab, "处理；应对（问题）", "tackle")
+    .includes("address"), "exact full-meaning match still accepted");
+}
+console.log("review-contrast-note 1.3.18 regressions ok");
