@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.57");
-assert.ok(sw.includes("shuo-yingyu-v1.2.57"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.58");
+assert.ok(sw.includes("shuo-yingyu-v1.2.58"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-67");
-  assert.ok(index.includes("?v=1.2.57") && sw.includes("?v=1.2.57"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-68");
+  assert.ok(index.includes("?v=1.2.58") && sw.includes("?v=1.2.58"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2277,3 +2277,34 @@ console.log("local-deleted-stale 1.2.56 regressions ok");
     "sitting open past midnight is caught by the minute tick");
 }
 console.log("cross-day-foreground 1.2.57 regressions ok");
+
+/* update-precache-race 1.2.58: clicking 点此更新 right after a release,
+   reg.update() finds the new worker still INSTALLING (precaching), so
+   reg.waiting was null and no SKIP_WAITING was sent — yet the click
+   still deleted every own cache except the new version's, which did
+   not hold a shell yet. Losing network during the reload then left
+   nothing to open offline. reg.update() also had no timeout (hung
+   network = button stuck on 更新中…), and a foreground checkUpdate
+   mid-click re-bound/re-enabled the button under the running update. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("async function checkUpdate"),
+    app.indexOf("/* ---------- boot ---------- */"));
+  assert.ok(seg.indexOf("if (updateReloading) return;") > -1 &&
+            seg.indexOf("if (updateReloading) return;") <
+              seg.indexOf("bindUpdateFallback();"),
+    "checkUpdate does not re-bind the banner mid-update");
+  assert.ok(seg.includes("reg.installing") &&
+            seg.includes('"statechange"') &&
+            seg.includes('installing.state === "installed"'),
+    "update click waits (bounded) for the installing worker");
+  assert.ok(seg.includes("Promise.race([reg.update()"),
+    "reg.update() wait is capped so a hung network cannot stick the button");
+  assert.ok(seg.includes("keepReady") &&
+            seg.includes('keepCache.match("index.html")') &&
+            seg.includes("if (keepReady)"),
+    "stale caches drop only once the new precache holds a shell");
+  assert.ok(seg.includes("names.includes(keep)"),
+    "keep-cache probe does not create an empty cache");
+}
+console.log("update-precache-race 1.2.58 regressions ok");
