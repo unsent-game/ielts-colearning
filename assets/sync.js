@@ -233,8 +233,15 @@
   }
   function intArray(v) {
     if (!Array.isArray(v)) return null;
-    return v.map(function (x) { return numField(x, 9999); })
-      .filter(function (x) { return x !== null; });
+    /* Number(null)/Number("")/Number(false) are all 0, so junk entries
+       used to become a real 0: quiz ids [null] -> [0], retest order
+       [null,1] -> [0,1] (a fake complete order). Only numbers and
+       numeric strings are ids/positions. */
+    return v.map(function (x) {
+      if (typeof x !== "number" &&
+          !(typeof x === "string" && x.trim() !== "")) return null;
+      return numField(x, 9999);
+    }).filter(function (x) { return x !== null; });
   }
   function boolMap(v) {
     if (!isPlainObject(v)) return null;

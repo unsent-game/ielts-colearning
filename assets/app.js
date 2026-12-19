@@ -1472,6 +1472,21 @@ function renderQuiz() {
     s.skipped = Math.min(s.skipped || 0, s.ids.length);
     save();
   }
+  /* An empty selection is never a finished quiz: sanitizeSub turns
+     all-junk ids into [], and a content update can remove every
+     selected question while the set still has others. Both used to
+     fall into the completion branch below, report "都是听音题，
+     没声音先都跳过了" and let the step complete unanswered.
+     Reselect from the live set and restart just this step's
+     counters (already-graded stats/wrong items stay recorded).
+     A legit all-skipped audio quiz has non-empty ids, so it still
+     completes below. */
+  if (!s.ids.length && set.questions.length) {
+    s.ids = quizSelection(set).map(q => q.id);
+    s.idx = 0; s.score = 0; s.skipped = 0;
+    s.feedback = null; s.currentQ = null; s.emptyWarn = false;
+    save();
+  }
   if (s.idx >= s.ids.length) {
     const skipped = Math.min(s.skipped || 0, s.ids.length),
       attempted = s.ids.length - skipped;
