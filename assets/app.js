@@ -732,6 +732,13 @@ function optsStale(opts, answer) {
   return !Array.isArray(opts) || !opts.includes(answer) ||
     new Set(opts).size !== opts.length;
 }
+/* Vocab meaning options cached before the overlap guard can still hold
+   a second right meaning (like=喜欢 beside enjoy=享受；喜欢）: treat
+   any option sharing a gloss component with the answer as stale. */
+function meaningOptsStale(opts, meaning) {
+  return optsStale(opts, meaning) ||
+    opts.some(o => o !== meaning && L.meaningOverlap(o, meaning));
+}
 /* Pattern/listening/reading breakpoints are purely positional (idx/qIdx/
    seg/phase + played/shadowed maps + tries/qWrong): if a content update
    removes or reorders items mid-step, the saved position lands on a
@@ -1324,10 +1331,13 @@ function renderVocab() {
       <div class="row"><button class="btn-teal" data-act="vocab-reveal">看答案对一下</button>
       <button data-act="vocab-reveal">想不起来，直接看</button></div>`}`;
   else if (phase === 4) {
-    if (optsStale(s.quizOpts, w.meaning) || s.quizFor !== s.idx) {
+    if (meaningOptsStale(s.quizOpts, w.meaning) || s.quizFor !== s.idx) {
       const pool = words.length >= 4 ? words : lesson.vocab;
       const seenM = new Set([w.meaning]);
+      /* Exclude gloss-overlapping synonyms too (like=喜欢 vs
+         enjoy=享受；喜欢): that option is also a right meaning. */
       const others = L.shuffle(pool.filter(x => x.term !== w.term &&
+        !L.meaningOverlap(x.meaning, w.meaning) &&
         !seenM.has(x.meaning) && seenM.add(x.meaning))).slice(0, 3);
       s.quizOpts = L.shuffle([w.meaning, ...others.map(x => x.meaning)]); s.quizFor = s.idx; s.quizWrong = false; save();
     }
@@ -1383,10 +1393,11 @@ function renderVocabRetest(words, lesson) {
     return flowShell(`<p>抽测全对，新词都记住了 🎉</p>`, true);
   }
   const w = words[r.order[r.pos]];
-  if (optsStale(r.opts, w.meaning) || r.optsFor !== r.pos) {
+  if (meaningOptsStale(r.opts, w.meaning) || r.optsFor !== r.pos) {
     const pool = words.length >= 4 ? words : (lesson ? lesson.vocab : words);
     const seenM = new Set([w.meaning]);
     const others = L.shuffle(pool.filter(x => x.term !== w.term &&
+      !L.meaningOverlap(x.meaning, w.meaning) &&
       !seenM.has(x.meaning) && seenM.add(x.meaning))).slice(0, 3);
     r.opts = L.shuffle([w.meaning, ...others.map(x => x.meaning)]); r.optsFor = r.pos; save();
   }
@@ -1759,7 +1770,7 @@ function gamePool() {
    both, and treat cached options containing one as stale so a
    breakpoint saved before this fix cannot keep the unfair round. */
 function gameAmbiguous(x, w) {
-  return x.term !== w.term && (x.meaning === w.meaning ||
+  return x.term !== w.term && (L.meaningOverlap(x.meaning, w.meaning) ||
     (x.phonetic && w.phonetic && x.phonetic === w.phonetic));
 }
 function gameOpts(pool, w) {

@@ -295,6 +295,25 @@
     });
     return out;
   }
+  /* Two Chinese glosses overlap when they share a component once
+     parenthetical notes are stripped (like=喜欢 vs enjoy=享受；喜欢,
+     therefore=因此 vs as a result=结果；因此). A meaning-choice
+     question offering both has two right answers, so such a word must
+     never be a distractor for the other — in vocab quiz/retest the
+     options are the meanings themselves, in game recall the prompt is
+     the meaning and the options are terms. Contrast pairs whose note
+     is the distinction (was/were both 是） also count as overlapping:
+     losing them as distractors is harmless, grading a right meaning
+     wrong is not. */
+  function meaningOverlap(a, b) {
+    var parts = function (m) {
+      return String(m || "").replace(/[（(][^）)]*[）)]/g, "")
+        .split(/[；;、/]/).map(function (x) { return x.trim(); })
+        .filter(Boolean);
+    };
+    var pb = parts(b);
+    return parts(a).some(function (x) { return pb.indexOf(x) >= 0; });
+  }
   function gradeAnswer(question, input) {
     var got = canon(input);
     if (!got) return false;
@@ -640,7 +659,7 @@
   }
   var api = { INTERVALS: INTERVALS, REVIEW_CAP: REVIEW_CAP, QUIZ_COUNT: QUIZ_COUNT,
     todayStr: todayStr, addDays: addDays, reschedule: reschedule, normalize: normalize,
-    gradeAnswer: gradeAnswer, synonymAccepts: synonymAccepts, sameAnswer: sameAnswer, skeletonOk: skeletonOk, capForTier: capForTier,
+    gradeAnswer: gradeAnswer, synonymAccepts: synonymAccepts, meaningOverlap: meaningOverlap, sameAnswer: sameAnswer, skeletonOk: skeletonOk, capForTier: capForTier,
     quizCountForTier: quizCountForTier,
     vocabCountFor: vocabCountFor, reviewAnswerFor: reviewAnswerFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,
     compareVersion: compareVersion, isNewer: isNewer, shuffle: shuffle,
