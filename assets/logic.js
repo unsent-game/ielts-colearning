@@ -103,10 +103,22 @@
     pyjamas: "pajamas", aluminium: "aluminum", moustache: "mustache",
     sceptical: "skeptical", enrol: "enroll", fulfil: "fulfill",
     judgement: "judgment", ageing: "aging", likeable: "likable",
-    sizeable: "sizable", kerb: "curb"
+    sizeable: "sizable", kerb: "curb",
+    /* -ise/-isation words that actually occur in typed answers and
+       vocab terms (globalisation day 120, urbanisation day 169,
+       standardised test day 125, practising day 167): the American
+       spelling graded wrong even though a sibling question already
+       accepted "globalization". */
+    globalisation: "globalization", urbanisation: "urbanization",
+    standardise: "standardize", standardised: "standardized",
+    memorisation: "memorization", nominalisation: "nominalization",
+    civilisation: "civilization", practising: "practicing"
   };
   function canon(s) {
-    return normalize(s).split(" ").map(function (w) {
+    /* "40%" and "40 percent" are the same answer (day 109 accepted
+       the spelled-out form, day 157 did not). */
+    return normalize(s).replace(/%/g, " percent ").split(" ")
+      .filter(Boolean).map(function (w) {
       return CANON[w] || w;
     }).join(" ").replace(/\bcan not\b/g, "cannot");
   }
