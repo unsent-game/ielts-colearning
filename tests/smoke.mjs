@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.68");
-assert.ok(sw.includes("shuo-yingyu-v1.2.68"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.69");
+assert.ok(sw.includes("shuo-yingyu-v1.2.69"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-78");
-  assert.ok(index.includes("?v=1.2.68") && sw.includes("?v=1.2.68"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-79");
+  assert.ok(index.includes("?v=1.2.69") && sw.includes("?v=1.2.69"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2534,3 +2534,25 @@ console.log("multi-tab 1.2.67 regressions ok");
       name + " double-tap locked");
 }
 console.log("skip-toggle-double-tap 1.2.68 regressions ok");
+
+/* update-check-race 1.2.69: a checkUpdate fetch already in flight when
+   the user tapped 点此更新/✕ resolved afterwards and re-enabled the
+   button mid-update (or re-showed a just-dismissed banner, because the
+   recheck had swapped in the hide-only fallback dismiss). Out-of-order
+   checks could also hide a banner a newer check had just shown. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("async function checkUpdate"),
+    app.indexOf("/* ---------- boot ---------- */"));
+  assert.ok(seg.includes("const seq = ++checkUpdateSeq;"),
+    "each update check takes a sequence number");
+  assert.ok((seg.match(/seq !== checkUpdateSeq \|\| updateReloading/g) || []).length >= 2,
+    "stale/in-flight check results are dropped after fetch and after json");
+  assert.ok(seg.includes("bannerEl.hidden) bindUpdateFallback();"),
+    "recheck does not swap handlers while the banner is visible");
+  const fb = app.slice(app.indexOf("function bindUpdateFallback"),
+    app.indexOf("let updateReloading"));
+  assert.ok(fb.includes("if (updateReloading) return;"),
+    "fallback update click cannot race a running update");
+}
+console.log("update-check-race 1.2.69 regressions ok");
