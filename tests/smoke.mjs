@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.72");
-assert.ok(sw.includes("shuo-yingyu-v1.2.72"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.73");
+assert.ok(sw.includes("shuo-yingyu-v1.2.73"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-82");
-  assert.ok(index.includes("?v=1.2.72") && sw.includes("?v=1.2.72"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-83");
+  assert.ok(index.includes("?v=1.2.73") && sw.includes("?v=1.2.73"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2644,3 +2644,21 @@ console.log("recording-async-start 1.2.71 regressions ok");
     "session changes in another window re-render this one");
 }
 console.log("multi-tab-session 1.2.72 regressions ok");
+
+/* import-read-race 1.2.73: reading a picked backup is async — a slow
+   older pick overwrote a newer import, resurrected progress deleted
+   while it read, or landed under a different account after a switch. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("function bindImportInput"),
+    app.indexOf("function renderResource"));
+  assert.ok(seg.includes("const seq = ++importSeq;"),
+    "each backup pick takes a sequence number");
+  assert.ok(seg.includes("seq !== importSeq || S !== stateAtPick"),
+    "stale backup dropped after newer pick/state replacement");
+  assert.ok(seg.includes("userIdAtPick"),
+    "backup landing after account switch is dropped");
+  assert.ok(seg.includes("if (stale()) return;"),
+    "stale backup read error stays silent");
+}
+console.log("import-read-race 1.2.73 regressions ok");

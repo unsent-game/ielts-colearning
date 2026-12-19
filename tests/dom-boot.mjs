@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.72"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.73"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -1160,5 +1160,71 @@ await run("toggleRecord({ textContent: '🎙 录我的发音' })"); /* detached 
 assert.equal(run("__recBtn.textContent"), "⏹ 停止录音",
   "visible record button shows stop after async start");
 run("stopRecording(); recorder = null; document.querySelector = () => null;");
+
+
+// Import read race (1.2.73): reading a picked backup file is async
+// (iCloud/Files can take a while). A slow older pick landing after a
+// newer pick overwrote it; landing after 删除本机数据 silently
+// resurrected the deleted progress (no confirm, nothing to replace);
+// landing after an account switch applied the backup under the new
+// account. Latest pick / current state / current account must win.
+run("__alerts = []; alert = m => __alerts.push(m);" +
+    "account.currentUser = () => null;" +
+    "S = freshState(); S.started = true; S.activityDates = [L.todayStr()];" +
+    "S.profile.nickname = '现在'; save(false);" +
+    "__backup = nick => { const st = freshState(); st.started = true;" +
+    "  st.activityDates = [L.todayStr()]; st.profile.nickname = nick;" +
+    "  return JSON.stringify({ exportedAt: new Date().toISOString(), state: st }); };" +
+    "view = { name: 'records' }; navStack = []; render();" +
+    "__fi = document.getElementById('import-input'); __fi.dataset = {};" +
+    "__importHandler = null;" +
+    "__fi.addEventListener = (n, f) => { __importHandler = f; };" +
+    "bindImportInput();");
+run("__fi.files = [{ size: 100, text: () => new Promise(r =>" +
+    "  { __resolveA = () => r(__backup('旧备份A')); }) }];");
+const slowA = run("__importHandler()");
+run("__fi.files = [{ size: 100, text: async () => __backup('新备份B') }];");
+await run("__importHandler()");
+assert.equal(run("S.profile.nickname"), "新备份B", "newer backup pick applied");
+run("__resolveA()");
+await slowA;
+assert.equal(run("S.profile.nickname"), "新备份B",
+  "slow older backup does not overwrite the newer pick");
+run("__fi.files = [{ size: 100, text: () => new Promise(r =>" +
+    "  { __resolveC = () => r(__backup('已删后备份C')); }) }];");
+const slowC = run("__importHandler()");
+run("deleteLocalNow()");
+run("__resolveC()");
+await slowC;
+assert.equal(run("S.started"), false,
+  "backup landing after local deletion does not resurrect progress");
+run("account.currentUser = () => ({ id: 'u1', email: 'a@example.com' });" +
+    "S = freshState(); S.started = true; S.activityDates = [L.todayStr()];" +
+    "S.profile.nickname = 'u1现在'; save(false);" +
+    "setSyncMeta({ userId: 'u1' }); syncConflict = null; __alerts = [];" +
+    "__fi.files = [{ size: 100, text: () => new Promise(r =>" +
+    "  { __resolveD = () => r(__backup('备份D')); }) }];");
+const slowD = run("__importHandler()");
+run("account.currentUser = () => ({ id: 'u2', email: 'b@example.com' });" +
+    "__resolveD()");
+await slowD;
+assert.equal(run("S.profile.nickname"), "u1现在",
+  "backup landing after account switch is not applied");
+assert.equal(run("!!syncMeta().syncHold"), false,
+  "stale import sets no sync hold on the new account");
+assert.ok(run("__alerts.some(m => m.includes('没有恢复'))"),
+  "stale import explains itself instead of vanishing silently");
+run("account.currentUser = () => null; __alerts = [];" +
+    "__fi.files = [{ size: 100, text: () => new Promise(r =>" +
+    "  { __resolveE = () => r('not json'); }) }];");
+const slowE = run("__importHandler()");
+run("__fi.files = [{ size: 100, text: async () => __backup('新备份G') }];");
+await run("__importHandler()");
+run("__alerts = []; __resolveE()");
+await slowE;
+assert.equal(run("S.profile.nickname"), "新备份G",
+  "newer valid backup survives slow invalid pick");
+assert.equal(run("__alerts.length"), 0,
+  "slow invalid pick does not raise a false error after newer import");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
