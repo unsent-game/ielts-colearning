@@ -18,19 +18,26 @@
        login just succeeded server-side. Keep the session in memory for
        this visit instead of reporting a fake login failure. */
     var memorySession = null;
+    /* True only when the session could not be persisted (private mode /
+       quota). When storage works, a missing stored key means logged
+       out — possibly in another window — and the memory copy must not
+       resurrect that session for currentUser()/sync. */
+    var memoryOnly = false;
     var fetchFn = deps.fetch || root.fetch.bind(root);
     var cfg = Sync.normalizeConfig(config);
     var configured = Sync.isConfigured(config);
 
     function session() {
+      if (!storage) return memorySession;
       try {
-        var stored = storage ? JSON.parse(storage.getItem(SESSION_KEY) || "null") : null;
-        return stored || memorySession;
+        var raw = storage.getItem(SESSION_KEY);
+        if (raw) return JSON.parse(raw);
+        return memoryOnly ? memorySession : null;
       } catch (e) { return memorySession; }
     }
     function setSession(s) {
       if (!s) {
-        memorySession = null;
+        memorySession = null; memoryOnly = false;
         try { if (storage) storage.removeItem(SESSION_KEY); } catch (e) {}
         return null;
       }
@@ -42,8 +49,9 @@
         user: s.user ? { id: s.user.id, email: s.user.email } : null
       };
       memorySession = norm;
+      memoryOnly = !storage;
       try { if (storage) storage.setItem(SESSION_KEY, JSON.stringify(norm)); }
-      catch (e) { /* private mode / quota: memorySession covers this visit */ }
+      catch (e) { memoryOnly = true; /* private mode / quota: memory covers this visit */ }
       return norm;
     }
     /* Where confirmation / reset emails should land: the deployed site,
@@ -256,6 +264,7 @@
       async logout(scope) {
         var s = session();
         var serverConfirmed = !s;
+        var fresh = s;
         try {
           if (s) {
             /* Refresh an expired access token first, like every other
@@ -265,14 +274,26 @@
                means it can never be retried. A transient refresh
                failure falls back to the stored token (it may still be
                valid under clock skew). */
-            var fresh = s;
             try { fresh = (await freshSession()) || s; }
             catch (e) { fresh = s; }
+            /* Refresh landed on another window's different-account
+               login: never send the logout with that token. */
+            if (fresh.user && s.user && fresh.user.id !== s.user.id)
+              return { serverConfirmed: false, superseded: true };
             await call("/auth/v1/logout" + (scope ? "?scope=" + scope : ""),
               { method: "POST", token: fresh.access_token });
             serverConfirmed = true;
           }
         } catch (e) { /* local logout below still happens */ }
+        /* Another window logged in (different account) while this
+           logout was in flight: clearing unconditionally would sign
+           that newer login straight back out. Same-account token
+           rotation during the call still counts as this logout. */
+        var cur = session();
+        var curId = cur && cur.user && cur.user.id;
+        var freshId = fresh && fresh.user && fresh.user.id;
+        if (cur && curId && freshId && curId !== freshId)
+          return { serverConfirmed: serverConfirmed, superseded: true };
         setSession(null);
         return { serverConfirmed: serverConfirmed };
       },
