@@ -2014,7 +2014,7 @@ function renderAccount() {
       <button data-act="sync-push">上传本机进度</button></div>
       <div class="row"><button data-act="nav" data-view="profile">个人主页</button>
       <button data-act="nav" data-view="privacy">隐私设置</button>
-      <button data-act="auth-logout">退出登录</button></div>`;
+      <button data-act="auth-logout" ${authBusy ? "disabled" : ""}>${authBusy ? "正在处理…" : "退出登录"}</button></div>`;
   }
   html += `</div>`;
   $app.innerHTML = html; bind();
@@ -2033,9 +2033,9 @@ function privacyCard(user) {
     ${user ? `<div class="row"><button data-act="delete-cloud">删除云端存的进度</button>
     <button data-act="delete-local">删除本机数据</button></div>
     <label class="field"><span>修改密码（新密码至少 6 位）</span>
-    <input type="password" id="new-password" autocomplete="new-password" enterkeyhint="done"></label>
-    <div class="row"><button data-act="auth-change-password">修改密码</button>
-    <button data-act="auth-logout-all">退出所有设备登录</button></div>`
+    <input type="password" id="new-password" autocomplete="new-password" enterkeyhint="done" ${authBusy ? "disabled" : ""}></label>
+    <div class="row"><button data-act="auth-change-password" ${authBusy ? "disabled" : ""}>${authBusy ? "正在处理…" : "修改密码"}</button>
+    <button data-act="auth-logout-all" ${authBusy ? "disabled" : ""}>退出所有设备登录</button></div>`
     : `<div class="row"><button data-act="delete-local">删除本机数据</button></div>`}
     </div>`;
 }
@@ -2494,7 +2494,15 @@ function act(name, b, e) {
         } catch (e) { authMsg = "没成功：" + e.message; }
         authBusy = false; render();
       })(); } break;
-    case "auth-logout": case "auth-logout-all":
+    /* Logout / change-password share the login single-flight guard:
+       on a slow network they gave no feedback and accepted double
+       taps, so two password changes could land in either order (the
+       final password not the one last typed) and the second logout
+       reported a false 服务器没确认. */
+    case "auth-logout": case "auth-logout-all": {
+      if (authBusy) break;
+      authBusy = true;
+      if (b) { b.disabled = true; b.textContent = "正在退出…"; }
       (async () => {
         try {
           const r = await account.logout(name === "auth-logout-all" ? "global" : "local");
@@ -2505,19 +2513,26 @@ function act(name, b, e) {
               ? "这台手机已退出登录；服务器没确认，其他设备可能还没退出。想退出所有设备，重新登录后再点一次「退出所有设备登录」。"
               : "已退出登录，本机进度保留（服务器没确认，不影响这台手机）。");
         } catch (e) { syncConflict = null; authMsg = "已退出登录，本机进度保留。"; }
-        render();
-      })(); break;
+        authBusy = false; render();
+      })(); } break;
     case "auth-change-password": {
-      const pw = document.getElementById("new-password").value;
+      if (authBusy) break;
+      const pwEl0 = document.getElementById("new-password");
+      const pw = pwEl0 ? pwEl0.value : "";
+      if (pw.length < 6) { authMsg = "改密码没成功：新密码至少 6 位"; render(); break; }
+      authBusy = true;
+      if (b) { b.disabled = true; b.textContent = "正在修改…"; }
+      if (pwEl0) pwEl0.disabled = true;
       (async () => {
         try {
-          if (pw.length < 6) throw new Error("新密码至少 6 位");
           await account.changePassword(pw);
           const pwEl = document.getElementById("new-password");
-          if (pwEl) pwEl.value = "";
+          /* Clear only the submitted value: a newer edit typed after
+             navigating away and back must not be wiped by this success. */
+          if (pwEl && pwEl.value === pw) pwEl.value = "";
           authMsg = "密码已修改。";
         } catch (e) { authMsg = "改密码没成功：" + e.message; }
-        render();
+        authBusy = false; render();
       })(); } break;
     case "sync-now": case "sync-pull": case "sync-push":
       (async () => {
