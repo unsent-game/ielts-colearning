@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.21");
-assert.ok(sw.includes("shuo-yingyu-v1.3.21"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.22");
+assert.ok(sw.includes("shuo-yingyu-v1.3.22"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-122");
-  assert.ok(index.includes("?v=1.3.21") && sw.includes("?v=1.3.21"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-123");
+  assert.ok(index.includes("?v=1.3.22") && sw.includes("?v=1.3.22"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -638,8 +638,8 @@ console.log("scroll-position 1.2.5 regressions ok");
 {
   assert.ok(app.includes("let speakSeq = 0") && app.includes("seq === speakSeq"),
     "only the latest utterance reports success/failure (no false no-sound)");
-  assert.ok(app.includes("if (seq === speakSeq) speechSynthesis.speak(u)"),
-    "superseded delayed utterance never speaks out of turn");
+  assert.ok(app.includes("if (seq === speakSeq) queueAll()"),
+    "superseded delayed utterances never speak out of turn");
   const stopFn = app.slice(app.indexOf("function stopBedtime()"),
     app.indexOf("function bind()"));
   assert.ok(stopFn.includes("speakSeq++"),
@@ -3729,3 +3729,33 @@ console.log("vocab-meaning-overlap 1.3.20 regressions ok");
     "auth actions normalize the email before validating/sending");
 }
 console.log("auth-email-ime 1.3.21 regressions ok");
+
+/* tts-long-chunks 1.3.22: long listening texts (20 quiz audioTexts over
+   200 chars, longest 487) were spoken as ONE utterance; Chrome stalls
+   long utterances mid-sentence (~15s remote-voice bug), so the tail of
+   the recording was never heard at normal speed, worse at slow speed.
+   speak() must queue sentence-sized chunks instead. */
+{
+  assert.equal(typeof L.speechChunks, "function", "speechChunks exported");
+  const long = "Guide: Welcome to the City Museum. I will outline today's visit. " +
+    "Guide: The exhibition on the ground floor shows old maps of the river. " +
+    "Guide: A guided tour starts here at eleven and again at two. " +
+    "Guide: Admission to the main rooms is free for everyone. " +
+    "Guide: However, the photography room requires a ticket. " +
+    "Guide: Please leave large bags at the desk near the entrance. " +
+    "Guide: The cafe on the top floor closes at half past four. " +
+    "Guide: Brochures with the full schedule are by the door.";
+  const chunks = L.speechChunks(long);
+  assert.ok(chunks.length >= 3, "long text splits into several chunks");
+  assert.ok(chunks.every(c => c.length <= 140), "every chunk is short enough");
+  assert.equal(chunks.join(" "), long, "no words lost or reordered");
+  assert.deepEqual(L.speechChunks("Hello. Good morning."),
+    ["Hello. Good morning."], "short text stays one chunk");
+  assert.deepEqual(L.speechChunks("hello"), ["hello"], "single word unchanged");
+  const oneLong = "word ".repeat(60).trim() + ".";
+  assert.ok(L.speechChunks(oneLong).every(c => c.length <= 140),
+    "one over-long sentence still caps chunk length");
+  assert.ok(app.includes("L.speechChunks(text)"),
+    "speak queues chunks, not one long utterance");
+}
+console.log("tts-long-chunks 1.3.22 regressions ok");
