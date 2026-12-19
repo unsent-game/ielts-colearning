@@ -1768,8 +1768,8 @@ function renderRecords() {
       : account.configured ? "还没登录，进度只存在这台手机里。登录后换手机也不丢。"
       : "进度只存在这台手机里。"}换手机之前，可以先把进度存成一个备份文件。</p>
     <div class="row"><button data-act="export">把进度存成备份文件</button>
-    <button data-act="import-file">从备份文件恢复进度</button>
-    <input type="file" id="import-input" accept=".json,application/json" hidden></div>
+    <label class="btn-like" for="import-input">从备份文件恢复进度</label>
+    <input type="file" id="import-input" class="visually-hidden-input" accept=".json,application/json"></div>
     </details>
     </div>`;
   bind(); bindImportInput();
@@ -2762,7 +2762,6 @@ function act(name, b, e) {
           .catch(e => { if (!e || e.name !== "AbortError") downloadBackup(); });
       } else downloadBackup();
     } break;
-    case "import-file": document.getElementById("import-input").click(); break;
   }
 }
 const PRESERVE_INPUTS = ["auth-email", "auth-password", "review-input", "pattern-input",
