@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.53");
-assert.ok(sw.includes("shuo-yingyu-v1.2.53"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.54");
+assert.ok(sw.includes("shuo-yingyu-v1.2.54"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-63");
-  assert.ok(index.includes("?v=1.2.53") && sw.includes("?v=1.2.53"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-64");
+  assert.ok(index.includes("?v=1.2.54") && sw.includes("?v=1.2.54"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2145,3 +2145,45 @@ console.log("nav-double-tap 1.2.52 regressions ok");
     "category row masks due terms");
 }
 console.log("records-cross-row-masking 1.2.53 regressions ok");
+
+/* logout-refresh 1.2.54: logout was the only account operation that
+   never refreshed an expired access token, so 退出所有设备 after the
+   token expired (idle >1h, or boot sync failed transiently) was
+   rejected by the server, other devices stayed signed in, and the
+   local session was already cleared so the UI's "联网后再点一次"
+   could never be done. Refresh first, like every other operation. */
+{
+  const store = new Map();
+  const storage = { getItem: k => store.get(k) ?? null,
+    setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) };
+  store.set("ielts7-session-v1", JSON.stringify(
+    { access_token: "old-expired", refresh_token: "r1",
+      expires_at: Math.floor(Date.now() / 1000) - 3600,
+      user: { id: "u1", email: "a@b.c" } }));
+  const seen = [];
+  const acct = Account.createAccount(
+    { SUPABASE_URL: "https://abcd1234.supabase.co", SUPABASE_ANON_KEY: "anon" },
+    { storage, fetch: async (url, opts) => {
+        seen.push([url, opts && opts.headers && opts.headers.Authorization]);
+        if (url.includes("grant_type=refresh_token"))
+          return { ok: true, status: 200, text: async () => JSON.stringify(
+            { access_token: "new-token", refresh_token: "r2",
+              expires_in: 3600, user: { id: "u1", email: "a@b.c" } }) };
+        if (url.includes("/auth/v1/logout"))
+          return opts.headers.Authorization === "Bearer new-token"
+            ? { ok: true, status: 204, text: async () => "" }
+            : { ok: false, status: 401,
+                text: async () => JSON.stringify({ message: "invalid JWT" }) };
+        return { ok: false, status: 404, text: async () => "{}" };
+      } });
+  const r = await acct.logout("global");
+  assert.equal(r.serverConfirmed, true,
+    "expired-token global logout refreshes first and confirms");
+  assert.ok(seen.some(([u]) => u.includes("grant_type=refresh_token")),
+    "logout refreshed the expired token");
+  assert.equal(acct.currentUser(), null, "local session still cleared");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(!app.includes("联网后可以再点一次"),
+    "UI no longer promises an impossible retry after local logout");
+}
+console.log("logout-refresh 1.2.54 regressions ok");
