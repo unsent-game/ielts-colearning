@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.62"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.63"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -879,5 +879,38 @@ assert.ok(html().includes('<input type="file" id="import-input" class="visually-
   "import input not hidden attribute");
 assert.ok(!html().includes('data-act="import-file"'),
   "no programmatic-click import button left");
+
+// Explicit sync during auto-sync (1.2.63): tapping 从云端恢复 while an
+// auto-sync was in flight queued it as a plain auto follow-up, which was
+// then dropped entirely when the auto-sync ended in a both-changed
+// conflict — the user's explicit choice never ran and the conflict
+// banner stayed. The queued explicit pull must run after, resolve the
+// conflict by downloading, and never upload over the cloud.
+run("__pullCalls = 0; __pushCalls = 0;" +
+    "account.currentUser = () => ({ id: 'u1', email: 'a@example.com' });" +
+    "account.pullState = async () => { __pullCalls++;" +
+    "  return { updated_at: '2026-12-19T01:00:00.000Z', state: {" +
+    "    started: true, activityDates: [L.addDays(L.todayStr(), -1)]," +
+    "    profile: { nickname: '云端昵称', bio: '', avatar: ''," +
+    "      visibility: 'private' } } }; };" +
+    "account.pullProfile = async () => null;" +
+    "account.pushState = async () => { __pushCalls++;" +
+    "  return { updated_at: '2026-12-19T02:00:00.000Z' }; };" +
+    "account.pushProfile = async () => null;" +
+    "S = freshState(); S.started = true;" +
+    "S.activityDates = [L.todayStr()];" +
+    "S._meta = { updatedAt: '2026-12-19T00:30:00.000Z' }; save(false);" +
+    "setSyncMeta({ userId: 'u1', pending: true," +
+    "  lastSyncedCloudUpdatedAt: '2026-12-18T00:00:00.000Z' });" +
+    "syncConflict = null;");
+await run("Promise.all([syncNow('auto'), syncNow('pull')])");
+assert.equal(run("__pullCalls"), 2,
+  "queued explicit pull runs after auto-sync conflict");
+assert.equal(run("__pushCalls"), 0,
+  "explicit pull never uploads over the cloud");
+assert.equal(run("syncConflict"), null,
+  "explicit pull resolves the conflict");
+assert.equal(run("S.profile.nickname"), "云端昵称",
+  "cloud copy applied by queued explicit pull");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

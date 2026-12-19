@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.62");
-assert.ok(sw.includes("shuo-yingyu-v1.2.62"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.63");
+assert.ok(sw.includes("shuo-yingyu-v1.2.63"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-72");
-  assert.ok(index.includes("?v=1.2.62") && sw.includes("?v=1.2.62"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-73");
+  assert.ok(index.includes("?v=1.2.63") && sw.includes("?v=1.2.63"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2405,3 +2405,25 @@ console.log("avatar-pick-ios 1.2.61 regressions ok");
     "no hidden input / programmatic click left for import pick");
 }
 console.log("import-pick-ios 1.2.62 regressions ok");
+
+/* explicit-sync-queue 1.2.63: tapping 从云端恢复/上传本机进度 during an
+   in-flight auto-sync queued it as a plain auto follow-up, which was
+   dropped when the auto-sync ended in a conflict — the explicit choice
+   silently never ran (and as auto it could upload over the cloud the
+   user meant to restore from). 用云端/用本机 also called pullAll/pushAll
+   directly, racing a concurrent auto-sync. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("syncQueuedMode") && app.includes("syncWaiters"),
+    "queued sync keeps its mode and its waiters");
+  assert.ok(app.includes('if (mode !== "auto" || !syncQueuedMode) syncQueuedMode = mode'),
+    "explicit mode wins over queued auto");
+  const seg = app.slice(app.indexOf('case "sync-use-cloud"'),
+    app.indexOf('case "delete-cloud"'));
+  assert.ok(seg.includes('await syncNow("pull")') &&
+            seg.includes('await syncNow("push")') &&
+            !seg.includes("await pullAll()") &&
+            !seg.includes("await pushAll()"),
+    "conflict choices go through the sync queue, not direct pull/push");
+}
+console.log("explicit-sync-queue 1.2.63 regressions ok");
