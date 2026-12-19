@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.76"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.77"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -1324,5 +1324,40 @@ assert.equal(run("window.scrollY"), 400,
 run("view = { name: 'flow', day: 1, stepIdx: 2 };" +
     "S.resume = { day: 1, stepIdx: 2, sub: {} }; render()");
 assert.equal(run("window.scrollY"), 0, "new step still opens at the top");
+
+// Double-tap profile/labels (1.2.77): profile-save's banner shifts the
+// page, avatar-remove makes the photo label stretch under the finger,
+// listen-replay lands on a listen-play row — none were TAP_LOCKED, and
+// the avatar/import <label> picker trigger bypassed act() entirely.
+run("S = freshState(); S.started = true; S.profile.avatar = 'data:image/jpeg;base64,AAAA';" +
+    "view = { name: 'profile' }; navStack = [{ name: 'mine' }];" +
+    "lastTap = { at: 0, x: null, y: null }; render();");
+run("act('avatar-remove', { dataset: {} }, { detail: 1, clientX: 300, clientY: 500 })");
+assert.equal(run("S.profile.avatar"), "", "first tap removes avatar");
+run("S.profile.avatar = 'data:image/jpeg;base64,BBBB'; render();");
+run("act('avatar-remove', { dataset: {} }, { detail: 1, clientX: 301, clientY: 501 })");
+assert.equal(run("S.profile.avatar"), "data:image/jpeg;base64,BBBB",
+  "same-spot double-tap does not remove again / fall through");
+run("S.resume = { day: 1, stepIdx: 4, sub: { phase: 1, qIdx: 0, played: {0:true}, shadowed: {} } };" +
+    "view = { name: 'flow', day: 1, stepIdx: 4 }; navStack = [{ name: 'home' }];" +
+    "lastTap = { at: 0, x: null, y: null }; render();");
+run("act('listen-replay', { dataset: {} }, { detail: 1, clientX: 150, clientY: 600 })");
+assert.equal(run("S.resume.sub.phase"), 0, "first tap goes back to re-listen");
+run("S.resume.sub.phase = 1; S.resume.sub.played = {0:true}; render();");
+run("act('listen-replay', { dataset: {} }, { detail: 1, clientX: 151, clientY: 601 })");
+assert.equal(run("S.resume.sub.phase"), 1,
+  "same-spot double-tap does not replay twice");
+run("__label = { dataset: {}, prevented: 0 };" +
+    "document.querySelectorAll = sel => sel.includes('label[for=') ? [__label] : [];" +
+    "lastTap = { at: Date.now(), x: 300, y: 500 }; bind();");
+run("__label.onclick({ detail: 1, clientX: 302, clientY: 502," +
+    " preventDefault() { __label.prevented++; } })");
+assert.equal(run("__label.prevented"), 1,
+  "second half of a double-tap on the picker label is swallowed");
+run("__label.onclick({ detail: 1, clientX: 100, clientY: 200," +
+    " preventDefault() { __label.prevented++; } })");
+assert.equal(run("__label.prevented"), 1,
+  "deliberate picker tap elsewhere still opens");
+run("document.querySelectorAll = () => []; lastTap = { at: 0, x: null, y: null };");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

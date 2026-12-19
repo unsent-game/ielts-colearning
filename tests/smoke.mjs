@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.76");
-assert.ok(sw.includes("shuo-yingyu-v1.2.76"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.77");
+assert.ok(sw.includes("shuo-yingyu-v1.2.77"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-86");
-  assert.ok(index.includes("?v=1.2.76") && sw.includes("?v=1.2.76"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-87");
+  assert.ok(index.includes("?v=1.2.77") && sw.includes("?v=1.2.77"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2713,3 +2713,28 @@ console.log("typing-focus 1.2.75 regressions ok");
     "flowShell no longer unconditionally scrolls to top");
 }
 console.log("flow-scroll 1.2.76 regressions ok");
+
+/* double-tap-profile-labels 1.2.77: profile-save / avatar-remove /
+   listen-replay re-render with a layout shift (feedback banner appears,
+   the remove button vanishes and the photo label stretches full-width),
+   so the second half of a double-tap landed on 移除头像 or on the
+   avatar/import <label> and popped the photo/file picker unasked.
+   The label is not a [data-act] button, so TAP_LOCKED alone never
+   guarded it; bind() must swallow a same-spot label click that is
+   really the second half of the previous tap. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const locked = app.slice(app.indexOf("const TAP_LOCKED"),
+    app.indexOf("];", app.indexOf("const TAP_LOCKED")));
+  for (const name of ["avatar-remove", "profile-save", "listen-replay"])
+    assert.ok(locked.includes('"' + name + '"'),
+      name + " double-tap locked");
+  const bindSeg = app.slice(app.indexOf("function bind()"),
+    app.indexOf("let lastTap"));
+  assert.ok(bindSeg.includes('label[for="avatar-input"]') &&
+            bindSeg.includes('label[for="import-input"]'),
+    "bind guards avatar/import picker labels");
+  assert.ok(bindSeg.includes("preventDefault"),
+    "same-spot label click is swallowed, picker does not pop");
+}
+console.log("double-tap-profile-labels 1.2.77 regressions ok");
