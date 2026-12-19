@@ -726,12 +726,16 @@ function reviewPrompt(it) {
 }
 function applyReviewResult(it, correct) {
   const today = L.todayStr();
+  /* Source item gone (content update / cleaned state): nothing to
+     reschedule — grading must never crash on the missing record. */
+  if (!it.data) { touchActivity(); save(); return; }
   if (it.kind === "ledger") {
     const sch = S.reviewSchedule[it.data.id] || { stage: 0 };
     const r = L.reschedule(sch.stage || 0, correct, today);
     S.reviewSchedule[it.data.id] = { stage: r.stage, nextDate: r.nextDate, retired: r.retired };
   } else if (it.kind === "weak") {
     const w = S.weak[it.data.term];
+    if (!w) { touchActivity(); save(); return; }
     w.streak = correct ? (w.streak || 0) + 1 : 0;
     if (correct) w.correctCount = (w.correctCount || 0) + 1; else w.wrongCount = (w.wrongCount || 0) + 1;
     if (w.streak >= 3) w.status = "conquered"; else if (!correct) w.status = "active";
@@ -844,6 +848,29 @@ function renderReview() {
       .map(it => ({ kind: it.kind, id: it.id, data: it.data })));
     s.deferred = fresh.length - Math.min(room, add.length);
     s.queueDate = L.todayStr(); save();
+  }
+  /* Queue entries are snapshots: if the source item is gone (a content
+     update removed the ledger entry, or weak/wrong state was cleaned),
+     rendering from the snapshot tests a deleted item and answering
+     crashed rescheduling the missing record. Prune removed items,
+     keep idx on the surviving current item (never skip it), and drop
+     feedback that belonged to a removed current item. */
+  const reviewItemExists = ref => ref && (
+    ref.kind === "ledger" ? CONTENT.ledger.some(x => "ledger:" + x.id === String(ref.id))
+    : ref.kind === "weak" ? !!S.weak[String(ref.id).slice(5)]
+    : ref.kind === "wrong" ? S.wrong.some(x => String(x.id) === String(ref.id))
+    : false);
+  if (Array.isArray(s.again)) s.again = s.again.filter(reviewItemExists);
+  const currentRef = s.queue[s.idx || 0];
+  const survivingBefore = s.queue.slice(0, s.idx || 0).filter(reviewItemExists).length;
+  const prunedQueue = s.queue.filter(reviewItemExists);
+  if (prunedQueue.length !== s.queue.length) {
+    s.queue = prunedQueue;
+    s.idx = survivingBefore;
+    if (!currentRef || !reviewItemExists(currentRef) || !s.queue.length) {
+      s.feedback = null; s.current = null; s.emptyWarn = false;
+    }
+    save();
   }
   const total = s.queue.length;
   if (s.feedback && s.feedback.answer) {
