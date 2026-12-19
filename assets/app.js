@@ -3268,7 +3268,32 @@ function act(name, b, e) {
       if (p.backTranslation.answers.some(a => L.sameAnswer(a, v)) ||
           (s.tries >= 2 && L.skeletonOk(v, p.skeleton))) {
         s.backAnswer = v; s.stage = 1; s.tries = 0;
-      } else s.tries++;
+      } else {
+        s.tries++;
+        /* Second miss reveals the answer and copying it passes, but
+           nothing was recorded — of 527 patterns only 3 grammar
+           ledger entries are ever scheduled, so a pattern the
+           learner could not produce was never retested. Record it
+           like listening/dictation, due tomorrow; only the
+           revealing miss (tries === 2) records, so post-reveal
+           misses cannot inflate wrongCount. */
+        if (s.tries === 2) {
+          const prompt = "句型回译（第 " + lesson.day +
+            " 天）：把这句翻成英文：「" + p.backTranslation.zh + "」";
+          const answer = p.backTranslation.answers[0];
+          const exist = S.wrong.find(w =>
+            sameWrongQuestion(w, { prompt, answer, audioText: "" }) &&
+            w.status === "active");
+          if (exist) { exist.stage = 0; exist.nextDate = L.addDays(L.todayStr(), 1);
+            exist.wrongCount = (exist.wrongCount || 0) + 1; exist.myAnswer = v; }
+          else S.wrong.push({ id: "w" + Date.now(), prompt, options: [],
+            answer, accept: p.backTranslation.answers.slice(1),
+            audioText: "", myAnswer: v, category: "句型",
+            explanation: "句型：" + p.pattern + "（" + p.zh + "）",
+            stage: 0, nextDate: L.addDays(L.todayStr(), 1),
+            wrongCount: 1, status: "active" });
+        }
+      }
       save(); render(); } break;
     case "pattern-sub": {
       const p = lesson.patterns[s.idx], v = document.getElementById("pattern-input").value;
