@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.3.0"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.3.1"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -1440,5 +1440,24 @@ assert.ok(run("S.resume.sub.ids.length") > 0 &&
 assert.equal(run("S.resume.sub.idx"), 0, "reselected quiz starts at first question");
 assert.equal(run("S.resume.sub.score"), 0, "reselected quiz resets score");
 assert.equal(run("S.resume.sub.feedback"), null, "reselected quiz drops stale feedback");
+
+// Home/courses title masking (1.3.1): catalog + overview masked due
+// terms in lesson titles, but the big home title and the courses card
+// title printed lesson.title raw — Day 68's title names must/can't,
+// learned on Days 36/22, so a due must leaked before the closed-book
+// review step even started.
+run("S = freshState(); S.started = true; S.phonemeOffset = 0;" +
+    "for (let d = 1; d < 68; d++) S.lessonsProgress[d] =" +
+    "  { doneSteps: STEPS.map(x => x[0]) };" +
+    "S.weak = { must: { term: 'must', meaning: '必须', status: 'active'," +
+    "  nextDate: '2000-01-01' } };" +
+    "S.wrong = []; S.reviewSchedule = {}; S.resume = null;" +
+    "view = { name: 'home' }; navStack = []; render();");
+assert.equal(run("currentLesson().day"), 68, "Day 68 is current lesson");
+assert.ok(html().includes("home-title"), "home title renders");
+assert.ok(!/>[^<]*must/.test(html()), "due must masked in home title");
+assert.ok(html().includes("\uD83D\uDD12"), "home title shows lock for due term");
+run("view = { name: 'courses' }; navStack = []; render();");
+assert.ok(!/<h2>[^<]*must/.test(html()), "due must masked in courses card title");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
