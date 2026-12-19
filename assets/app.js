@@ -1428,13 +1428,18 @@ function renderListening() {
   const li = lesson.listening, s = sub();
   guardStepContent(s, li, () => {
     s.phase = 0; s.qIdx = 0; s.played = {}; s.shadowed = {};
-    s.qWrong = false; s.dictWrong = false; s.dictEmpty = false;
+    s.qWrong = 0; s.dictWrong = false; s.dictEmpty = false;
     s.opts = null; s.optsFor = null;
   });
   /* phase is shared with the vocab step (0-6) in sanitizeSub, so a
      corrupt/imported 4-6 reached here and rendered "第 6/4 小步：undefined".
      Listening has four phases; clamp to the last real one. */
   s.phase = Math.min(3, s.phase || 0);
+  /* qWrong used to be a boolean (one hint, then elimination over the
+     3 options always reached the answer and nothing was recorded).
+     It is a counter now, like reading; a legacy boolean breakpoint
+     counts as the one miss it represented. */
+  s.qWrong = s.qWrong === true ? 1 : (s.qWrong || 0);
   s.played = s.played || {}; s.qIdx = s.qIdx || 0; s.shadowed = s.shadowed || {};
   let inner = `<p class="muted">${esc(li.title)} · 第 ${s.phase + 1}/4 小步：${["只听不看字", "回答问题", "看文字跟读", "听写一句"][s.phase]}</p>
 `;
@@ -1448,8 +1453,9 @@ function renderListening() {
     const q = li.questions[s.qIdx];
     inner += `<h3>问题 ${s.qIdx + 1}/${li.questions.length}：${esc(q.prompt)}</h3>
       ${presentedOptions(s, s.qIdx, q.options).map(o => `<button class="opt" data-act="listen-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
-      ${s.qWrong ? `<div class="feedback bad">差一点。提示：${esc(q.hint)} 回去再听一遍，听完再选。</div>
-        <div class="row"><button data-act="listen-replay">回去重听</button></div>` : ""}`;
+      ${s.qWrong === 1 ? `<div class="feedback bad">差一点。提示：${esc(q.hint)} 回去再听一遍，听完再选。</div>
+        <div class="row"><button data-act="listen-replay">回去重听</button></div>` : ""}
+      ${s.qWrong >= 2 ? `<div class="feedback">答案是 <b>${esc(q.answer)}</b>，已经记下来了，明天复习时会再听一遍。不用担心，点这个正确答案继续就行。</div>` : ""}`;
   } else if (s.phase === 2) {
     inner += `<h3>看着文字，跟着读</h3><p class="muted">每句先点慢速听，再出声跟读，然后点「我跟读了」。</p>` + li.lines.map((ln, i) =>
       `<div class="seg"><b>${esc(ln.en)}</b><br><span class="muted">${esc(ln.zh)}</span>
@@ -3271,7 +3277,29 @@ function act(name, b, e) {
     case "listen-replay": s.phase = 0; s.played = {}; save(); render(); break;
     case "listen-opt": {
       const q = lesson.listening.questions[s.qIdx];
-      if (b.dataset.val === q.answer) { s.qIdx++; s.qWrong = false; } else s.qWrong = true;
+      if ((s.qWrong || 0) >= 2 && b.dataset.val !== q.answer) { render(); break; }
+      if (b.dataset.val === q.answer) { s.qIdx++; s.qWrong = 0; }
+      else {
+        s.qWrong = (s.qWrong === true ? 1 : (s.qWrong || 0)) + 1;
+        /* Second miss records the question like reading does: before,
+           listening failures left no trace — hint plus elimination
+           over 3 options always reached the answer, so a passage the
+           learner could not understand was never retested. The whole
+           passage rides along as review audio, so tomorrow's retest
+           is listen-again-then-choose, not recall from nothing. */
+        if (s.qWrong >= 2) {
+          const audioText = lesson.listening.lines.map(ln => ln.en).join(" ");
+          const exist = S.wrong.find(w =>
+            sameWrongQuestion(w, { prompt: q.prompt, answer: q.answer, audioText }) &&
+            w.status === "active");
+          if (exist) { exist.stage = 0; exist.nextDate = L.addDays(L.todayStr(), 1);
+            exist.wrongCount = (exist.wrongCount || 0) + 1; exist.myAnswer = b.dataset.val; }
+          else S.wrong.push({ id: "w" + Date.now(), prompt: q.prompt, options: q.options,
+            answer: q.answer, audioText, myAnswer: b.dataset.val, category: "听力",
+            explanation: q.hint, stage: 0,
+            nextDate: L.addDays(L.todayStr(), 1), wrongCount: 1, status: "active" });
+        }
+      }
       save(); render(); } break;
     case "listen-shadow": s.shadowed[b.dataset.i] = true;
       speak(lesson.listening.lines[+b.dataset.i].en, true); save(); render(); break;
