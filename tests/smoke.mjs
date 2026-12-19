@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.55");
-assert.ok(sw.includes("shuo-yingyu-v1.2.55"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.56");
+assert.ok(sw.includes("shuo-yingyu-v1.2.56"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-65");
-  assert.ok(index.includes("?v=1.2.55") && sw.includes("?v=1.2.55"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-66");
+  assert.ok(index.includes("?v=1.2.56") && sw.includes("?v=1.2.56"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2215,3 +2215,39 @@ console.log("logout-refresh 1.2.54 regressions ok");
     "no code-unit truncation of nickname/bio left in app");
 }
 console.log("profile-emoji 1.2.55 regressions ok");
+
+/* local-deleted-stale 1.2.56: after 删除本机数据, learning fresh and
+   uploading (cloud empty, or 用本机进度 after the conflict) re-established
+   sync but never cleared the localDeleted hold — pushAll cleared
+   cloudDeleted/syncHold/foreignLocal only. The next cloud-side change
+   (other device learns and uploads) then decided "download" but was
+   blocked as local-deleted forever, with a misleading 本机数据已删除
+   status, stranding the cloud progress. An upload that lands (and an
+   identical-copies in-sync) makes the deletion hold moot, like the
+   download path already did. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const pushSeg = app.slice(app.indexOf("async function pushAll"),
+    app.indexOf("async function pullAll"));
+  assert.ok(pushSeg.includes("delete meta.localDeleted"),
+    "a landed upload clears the localDeleted hold");
+  assert.ok(pushSeg.includes("delete meta.cloudDeleted"),
+    "a landed upload still clears the cloudDeleted hold");
+  const inSyncSeg = app.slice(app.indexOf('decision.reason === "in-sync"'),
+    app.indexOf('decision.reason === "in-sync"') + 700);
+  assert.ok(inSyncSeg.includes("delete m2.localDeleted") &&
+            inSyncSeg.includes("delete m2.cloudDeleted"),
+    "identical copies clear stale deletion holds");
+  // The hold itself still works before sync is re-established.
+  const T = h => `2026-12-19T${h}:00:00.000Z`;
+  assert.deepEqual(Sync.decideSync({ cloudHasState: true,
+    cloudUpdatedAt: T("10"), lastSyncedCloudUpdatedAt: T("09"),
+    localUpdatedAt: T("09"), localHasProgress: true, localDeleted: true }),
+    { action: "none", reason: "local-deleted" },
+    "hold still blocks download while it is genuinely on");
+  assert.equal(Sync.decideSync({ cloudHasState: true,
+    cloudUpdatedAt: T("10"), lastSyncedCloudUpdatedAt: T("09"),
+    localUpdatedAt: T("09"), localHasProgress: true }).action, "download",
+    "once the hold is cleared the cloud change downloads normally");
+}
+console.log("local-deleted-stale 1.2.56 regressions ok");
