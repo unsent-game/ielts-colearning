@@ -957,6 +957,15 @@ function renderPhoneme() {
   }
   s.idx = s.idx || 0; s.shadow = s.shadow || 0; s.percept = s.percept || {};
   const batch = L.phonemeBatch(CONTENT.lessons, s.batchOffset);
+  /* Same positional-breakpoint guard as pattern/listening/reading: if a
+     content update changes this batch's symbols mid-step, the saved
+     idx/shadow/percept positions land on different symbols — the old
+     batch's shadow count and percept passes would pre-pass symbols
+     never heard. Restart just this batch's micro-progress. */
+  guardStepContent(s, batch.items, () => {
+    s.idx = 0; s.shadow = 0; s.opts = null; s.optsFor = null;
+    s.percept = {}; s.perceptWrong = false;
+  });
   if (!batch.items.length)
     return flowShell(`<p>声音符号都学完了 🎉 以后在新词下面点「这个词怎么读」，还能随时回看每个符号对应哪个声音。</p>`, true);
   if (s.idx >= batch.items.length)
