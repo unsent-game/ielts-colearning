@@ -244,6 +244,9 @@
   }
   function reviewQueueItems(v) {
     if (!Array.isArray(v)) return null;
+    /* Same kind+id twice (stored queue built from duplicate-id wrong
+       items) re-grades the same entry and never advances the other. */
+    var seenQ = {};
     return v.filter(isPlainObject).map(function (it) {
       if (["wrong", "weak", "ledger"].indexOf(it.kind) < 0) return null;
       if (typeof it.id !== "string" && !isFinite(Number(it.id))) return null;
@@ -258,6 +261,9 @@
         });
         if (isFinite(Number(it.data.id))) data.id = Number(it.data.id);
       }
+      var qkey = it.kind + ":" + String(it.id);
+      if (seenQ[qkey]) return null;
+      seenQ[qkey] = 1;
       return { kind: it.kind, id: it.id, data: data };
     }).filter(Boolean);
   }
@@ -501,9 +507,22 @@
           : (validDate(w.nextDate) || todayStr());
       });
     }
+    /* Wrong ids must be unique: review grading find()s by id, so two
+       imported/cloud items sharing one (or a generated w-imported-N
+       colliding with a real id) meant the second item's schedule never
+       moved and it stayed due forever. Later duplicates get a suffix;
+       both items and their progress are kept. */
+    var seenWrongId = {};
     out.wrong = (out.wrong || []).map(function (w, i) {
+      var wid = typeof w.id === "string" && w.id ? w.id : "w-imported-" + i;
+      if (seenWrongId[wid]) {
+        var n = 2;
+        while (seenWrongId[wid + "-" + n]) n++;
+        wid = wid + "-" + n;
+      }
+      seenWrongId[wid] = 1;
       return {
-        id: typeof w.id === "string" && w.id ? w.id : "w-imported-" + i,
+        id: wid,
         prompt: typeof w.prompt === "string" ? w.prompt : "",
         audioText: typeof w.audioText === "string" ? w.audioText : "",
         options: Array.isArray(w.options) ? w.options.filter(function (x) { return typeof x === "string"; }) : [],
