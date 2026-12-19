@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.66"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.67"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -1020,5 +1020,42 @@ assert.equal(run("syncConflict && syncConflict.reason"), "imported",
   "import conflict prompt survives the in-flight upload");
 assert.ok(!run("__profilePushes").includes("导入昵称"),
   "imported profile not pushed to cloud before user chooses");
+
+// Multi-tab (1.2.67): two windows/tabs of the app share localStorage.
+// Studying in one window while the other sat idle left the idle window
+// holding stale in-memory state; any tap there saved the stale copy
+// over the new progress (and scheduled a cloud upload of it). A window
+// must adopt a newer state written by another window on top of the
+// exact copy it last saw, and must ignore a stale window's overwrite
+// (written on top of an older base) instead of adopting it.
+run("account.currentUser = () => null;" +
+    "S = freshState(); S.started = true; S.activityDates = [L.todayStr()];" +
+    "S.profile.nickname = '旧窗口';" +
+    "S._meta = { updatedAt: '2026-12-19T05:00:00.000Z' }; save(false);" +
+    "navigate({ name: 'home' }, { tab: true })");
+assert.equal(typeof listeners.storage, "function",
+  "storage listener registered for other windows");
+run("__baseRaw = localStorage.getItem(LS_KEY);" +
+    "__other = JSON.parse(__baseRaw);" +
+    "__other.profile.nickname = '新窗口学完';" +
+    "__other._meta = { updatedAt: '2026-12-19T05:30:00.000Z' };" +
+    "__otherRaw = JSON.stringify(__other);" +
+    "localStorage.setItem(LS_KEY, __otherRaw)");
+listeners.storage({ key: "ielts7-state-v1",
+  oldValue: run("__baseRaw"), newValue: run("__otherRaw") });
+assert.equal(run("S.profile.nickname"), "新窗口学完",
+  "idle window adopts newer progress from the other window");
+run("S.voice = 'en-US'; save(false)");
+assert.ok(store.get("ielts7-state-v1").includes("新窗口学完"),
+  "saving after adoption does not resurrect the stale copy");
+run("__stale = JSON.parse(__baseRaw);" +
+    "__stale.profile.nickname = '旧窗口覆盖';" +
+    "__stale._meta = { updatedAt: '2026-12-19T06:00:00.000Z' };" +
+    "__staleRaw = JSON.stringify(__stale);" +
+    "localStorage.setItem(LS_KEY, __staleRaw)");
+listeners.storage({ key: "ielts7-state-v1",
+  oldValue: run("__baseRaw"), newValue: run("__staleRaw") });
+assert.equal(run("S.profile.nickname"), "新窗口学完",
+  "stale window overwrite (older base) is not adopted");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
