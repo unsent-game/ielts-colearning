@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.59");
-assert.ok(sw.includes("shuo-yingyu-v1.2.59"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.60");
+assert.ok(sw.includes("shuo-yingyu-v1.2.60"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-69");
-  assert.ok(index.includes("?v=1.2.59") && sw.includes("?v=1.2.59"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-70");
+  assert.ok(index.includes("?v=1.2.60") && sw.includes("?v=1.2.60"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2329,3 +2329,33 @@ console.log("update-precache-race 1.2.58 regressions ok");
     "null context / zero-size image fail with a message, not silently");
 }
 console.log("avatar-image-guard 1.2.59 regressions ok");
+
+/* enter-key-forms 1.2.60: bind() promises phone-keyboard return submits
+   instead of doing nothing, and answer inputs do — but the form inputs
+   (new password, profile nickname/bio, daily-note fields) were missing
+   from ENTER_ACT, so return only blurred the field: typing a new
+   password and pressing return looked like nothing happened, and the
+   note fields could not be tabbed through with the keyboard. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("const ENTER_ACT"),
+    app.indexOf("function stopBedtime"));
+  assert.ok(seg.includes('"new-password": "auth-change-password"'),
+    "return in new-password submits the password change");
+  assert.ok(seg.includes('"profile-bio": "profile-save"'),
+    "return in profile bio saves the profile");
+  assert.ok(seg.includes('"profile-nickname": "profile-bio"') &&
+            seg.includes('"note-w0": "note-w1"') &&
+            seg.includes('"note-w1": "note-w2"') &&
+            seg.includes('"note-w2": "note-pattern"') &&
+            seg.includes('"note-pattern": "note-cause"'),
+    "return moves to the next field in profile and note forms");
+  const bindSeg = app.slice(app.indexOf("function bind()"),
+    app.indexOf("let lastTap"));
+  assert.ok(bindSeg.includes("ENTER_NEXT[inp.id]") &&
+            bindSeg.includes(".focus()"),
+    "bind() focuses the next field on return");
+  assert.ok(app.includes('id="new-password" autocomplete="new-password" enterkeyhint="done"'),
+    "new-password keyboard key says done");
+}
+console.log("enter-key-forms 1.2.60 regressions ok");
