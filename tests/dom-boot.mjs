@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.74"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.75"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -1280,5 +1280,29 @@ run("act('record', __recBtn, { detail: 1, clientX: 200, clientY: 200 })");
 assert.equal(run("isRecording()"), false,
   "deliberate record tap elsewhere still stops");
 run("stopRecording(); recorder = null; document.querySelector = () => null;");
+
+// Typing focus/caret (1.2.75): a background re-render (sync finishing,
+// no-sound banner) preserved the typed value but rebuilt the DOM, so the
+// focused input was destroyed mid-typing — iOS closed the keyboard and
+// the caret was lost. Same-context renders must restore focus + caret;
+// a context change (submit / page change) must not steal focus back.
+run("view = { name: 'profile' }; navStack = [{ name: 'mine' }]; render();" +
+    "__nick = document.getElementById('profile-nickname');" +
+    "__nick.value = '小明同学'; __nick.selectionStart = 2; __nick.selectionEnd = 2;" +
+    "__focusCalls = 0; __selCalls = [];" +
+    "__nick.focus = () => { __focusCalls++; };" +
+    "__nick.setSelectionRange = (a, b) => { __selCalls.push([a, b]); };" +
+    "document.activeElement = __nick;");
+run("render()"); /* background re-render, same page/context */
+assert.equal(run("__nick.value"), "小明同学",
+  "background re-render keeps typed nickname");
+assert.equal(run("__focusCalls"), 1,
+  "background re-render restores focus to the input being typed in");
+assert.equal(run("JSON.stringify(__selCalls)"), "[[2,2]]",
+  "background re-render restores the caret position");
+run("view = { name: 'home' }; navStack = []; render();");
+assert.equal(run("__focusCalls"), 1,
+  "page change does not steal focus back to the old input");
+run("document.activeElement = null;");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

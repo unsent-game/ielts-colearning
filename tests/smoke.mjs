@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.74");
-assert.ok(sw.includes("shuo-yingyu-v1.2.74"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.75");
+assert.ok(sw.includes("shuo-yingyu-v1.2.75"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-84");
-  assert.ok(index.includes("?v=1.2.74") && sw.includes("?v=1.2.74"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-85");
+  assert.ok(index.includes("?v=1.2.75") && sw.includes("?v=1.2.75"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2677,3 +2677,23 @@ console.log("import-read-race 1.2.73 regressions ok");
       name + " double-tap locked");
 }
 console.log("double-tap-leftovers 1.2.74 regressions ok");
+
+/* typing-focus 1.2.75: background re-renders preserved typed values but
+   destroyed the focused input, closing the iOS keyboard mid-typing and
+   losing the caret. render() now restores focus + selection, only in
+   the same input context. Functional coverage in dom-boot. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("function render()"),
+    app.indexOf("function refreshIfNewDay()"));
+  assert.ok(seg.includes("document.activeElement") &&
+            seg.includes("PRESERVE_INPUTS.includes(active.id)"),
+    "render remembers which preserved input has focus");
+  assert.ok(seg.includes("el.focus({ preventScroll: true })") &&
+            seg.includes("el.setSelectionRange(selStart, selEnd)"),
+    "render restores focus and caret without scrolling");
+  assert.ok(seg.indexOf("const el = document.getElementById(focusId)") >
+            seg.indexOf("if (context === lastInputContext)"),
+    "focus restored only in the same context, never stolen back");
+}
+console.log("typing-focus 1.2.75 regressions ok");
