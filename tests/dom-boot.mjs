@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.60"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.61"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -850,5 +850,21 @@ assert.equal(run("bedtimeState.playing"), false,
   "yesterday's bedtime list stopped on the new day");
 assert.equal(run("refreshIfNewDay()"), false,
   "same-day foreground does not re-render again");
+
+// Avatar pick on iOS (1.2.61): tapping 换一张头像照片 did nothing on
+// the boss's iPhone because it programmatic-clicked a hidden file
+// input. The rendered profile must use labels bound to a
+// visually-hidden (not hidden/display:none) input, avatar tappable.
+run("navigate({ name: 'profile' })");
+assert.ok(html().includes('<label class="btn-like" for="avatar-input">换一张头像照片</label>'),
+  "avatar pick label bound to input");
+assert.ok(html().includes('<label class="avatar-pick" for="avatar-input"') &&
+          html().includes("点头像换照片"),
+  "big avatar tappable with hint");
+assert.ok(html().includes('<input type="file" id="avatar-input" class="visually-hidden-input" accept="image/*">') &&
+          !html().includes('id="avatar-input" accept="image/*" hidden'),
+  "avatar input not hidden attribute");
+assert.ok(!html().includes('data-act="avatar-pick"'),
+  "no programmatic-click avatar button left");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

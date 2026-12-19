@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.60");
-assert.ok(sw.includes("shuo-yingyu-v1.2.60"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.61");
+assert.ok(sw.includes("shuo-yingyu-v1.2.61"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-70");
-  assert.ok(index.includes("?v=1.2.60") && sw.includes("?v=1.2.60"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-71");
+  assert.ok(index.includes("?v=1.2.61") && sw.includes("?v=1.2.61"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2359,3 +2359,33 @@ console.log("avatar-image-guard 1.2.59 regressions ok");
     "new-password keyboard key says done");
 }
 console.log("enter-key-forms 1.2.60 regressions ok");
+
+/* avatar-pick-ios 1.2.61: boss on iPhone tapped 换一张头像照片 and
+   nothing happened — the button programmatic-clicked a hidden
+   (display:none) file input, which iOS Safari/PWA refuses to open.
+   Visible labels must trigger a visually-hidden (not display:none)
+   input, and the big avatar itself is tappable too. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const seg = app.slice(app.indexOf("function renderProfile"),
+    app.indexOf("function captureProfileInputs"));
+  assert.ok(seg.includes('<label class="btn-like" for="avatar-input">换一张头像照片</label>'),
+    "avatar button is a label bound to the file input");
+  assert.ok(seg.includes('<label class="avatar-pick" for="avatar-input"') &&
+            seg.includes("点头像换照片"),
+    "big avatar itself tappable with hint");
+  assert.ok(seg.includes('<input type="file" id="avatar-input" class="visually-hidden-input" accept="image/*">'),
+    "avatar input visually hidden, accept image kept");
+  assert.ok(!seg.includes("hidden>") && !app.includes('data-act="avatar-pick"') &&
+            !app.includes('getElementById("avatar-input").click()'),
+    "no hidden input / programmatic click left for avatar pick");
+  assert.ok(seg.includes('data-act="avatar-remove"'),
+    "remove-avatar button kept");
+  const vh = css.slice(css.indexOf(".visually-hidden-input"),
+    css.indexOf(".avatar-pick"));
+  assert.ok(vh.includes("position:absolute") && vh.includes("opacity:0") &&
+            !vh.includes("display:none"),
+    "visually-hidden input is not display:none");
+}
+console.log("avatar-pick-ios 1.2.61 regressions ok");
