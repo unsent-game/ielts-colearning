@@ -264,16 +264,31 @@
   /* Review prompts that give only the Chinese meaning have no context
      to pick between synonyms: 63 glosses are shared by 2+ vocab terms
      (therefore/consequently/hence for 因此). Every term sharing the
-     gloss (parenthetical notes stripped) is a correct answer. */
+     gloss (parenthetical notes stripped) is a correct answer — UNLESS
+     the parenthetical is the distinguishing marker itself: the prompt
+     「是（过去，单数）」 accepting "were", 「许多（可数）」 accepting
+     "much", 「一些（肯定句）」 accepting "any" or 「跑步」 accepting
+     the gerund "running" teaches the exact contrast the note exists
+     to teach. When either side's note carries such a marker (number,
+     countability, polarity, part of speech, mood), only an exact
+     full-meaning match counts. */
+  var CONTRAST_NOTE = /单数|复数|可数|不可数|肯定句|疑问|否定|动名词|名词|动\/名|虚拟语气|匹配题|Little did/;
   function synonymAccepts(vocab, meaning, term) {
     var strip = function (m) {
       return String(m || "").replace(/[（(][^）)]*[）)]/g, "").trim();
     };
+    var notes = function (m) {
+      return (String(m || "").match(/[（(][^）)]*[）)]/g) || []).join("");
+    };
     var gloss = strip(meaning);
     if (!gloss) return [];
+    var promptContrast = CONTRAST_NOTE.test(notes(meaning));
     var seen = {}, out = [];
     (vocab || []).forEach(function (w) {
       if (!w || strip(w.meaning) !== gloss) return;
+      if ((promptContrast || CONTRAST_NOTE.test(notes(w.meaning))) &&
+          String(w.meaning || "").trim() !== String(meaning || "").trim())
+        return;
       var t = String(w.term || "");
       if (!t || normalize(t) === normalize(term) || seen[normalize(t)]) return;
       seen[normalize(t)] = 1; out.push(t);
