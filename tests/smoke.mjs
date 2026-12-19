@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.24");
-assert.ok(sw.includes("shuo-yingyu-v1.3.24"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.25");
+assert.ok(sw.includes("shuo-yingyu-v1.3.25"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-125");
-  assert.ok(index.includes("?v=1.3.24") && sw.includes("?v=1.3.24"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-126");
+  assert.ok(index.includes("?v=1.3.25") && sw.includes("?v=1.3.25"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3814,3 +3814,19 @@ console.log("auth-password-ime 1.3.23 regressions ok");
     "array order still matters");
 }
 console.log("sync-same-state-key-order 1.3.24 regressions ok");
+
+/* storage-full-banner 1.3.25: a failed localStorage write (iOS private
+   mode / quota) only set syncStatus, rendered as small muted text on
+   我的/账号 — invisible while learning, so a guest could study a whole
+   lesson and lose it on close; and a later successful save never
+   cleared the stale warning. The failure must banner every page until
+   a save succeeds again. */
+{
+  assert.ok(app.includes("storageFailed"),
+    "storage failure tracked as its own flag");
+  assert.ok(app.includes("本机存储写不进去了"),
+    "storage failure banner text present");
+  assert.ok(!app.includes('syncStatus = "⚠️ 本机存储写不进去了'),
+    "storage failure no longer hidden in syncStatus");
+}
+console.log("storage-full-banner 1.3.25 regressions ok");
