@@ -375,11 +375,25 @@
     if (isPlainObject(out.lessonsProgress)) {
       Object.keys(out.lessonsProgress).forEach(function (d) {
         /* Only real step keys, deduped: nine junk/duplicate strings used
-           to count as a finished lesson and skip it entirely. */
-        var done = strArray(out.lessonsProgress[d].doneSteps) || [];
-        out.lessonsProgress[d].doneSteps = STEP_KEYS.filter(function (k) {
+           to count as a finished lesson and skip it entirely. The entry
+           is rebuilt, not patched: extra fields rode along verbatim, so
+           a prog.resume with vocabIndex -1 / "abc" fed startFlow an idx
+           that indexes no word and crashed the vocab step on every
+           open, and a junk resume.step counted as past-phoneme when
+           inferring the symbol offset. Only a real step key with a
+           clean index survives. */
+        var entry = out.lessonsProgress[d];
+        var done = strArray(entry.doneSteps) || [];
+        var clean = { doneSteps: STEP_KEYS.filter(function (k) {
           return done.indexOf(k) >= 0;
-        });
+        }) };
+        if (isPlainObject(entry.resume) &&
+            STEP_KEYS.indexOf(entry.resume.step) >= 0) {
+          var vi = numField(entry.resume.vocabIndex, 999);
+          clean.resume = { step: entry.resume.step,
+            vocabIndex: vi === null ? 0 : vi };
+        }
+        out.lessonsProgress[d] = clean;
       });
     }
     if (isPlainObject(out.reviewSchedule)) {

@@ -1152,6 +1152,17 @@ function renderVocab() {
   }
   const words = s.words.map(t => allVocab.find(w => w.term === t)).filter(Boolean);
   if (s.retest) return renderVocabRetest(words, lesson);
+  /* An idx that indexes no word (negative/fractional from a bad
+     prog.resume, or past the end — idx === length is the legit retest
+     point, beyond it never happens) crashed this step on every open
+     or skipped straight to retest with nothing taught. Restart the
+     step's micro-progress; lesson progress is untouched. */
+  if (!Number.isInteger(s.idx) || s.idx < 0 || s.idx > words.length) {
+    s.idx = 0; s.phase = 0; s.shadowSlow = 0; s.shadowNormal = 0;
+    s.exShadow = 0; s.revealed = false; s.guess = ""; s.showHow = false;
+    s.quizOpts = null; s.quizFor = null; s.quizWrong = false;
+    s.spellWrong = false; s.spellEmpty = false; save();
+  }
   if (s.idx >= words.length) {
     s.retest = { order: L.shuffle(words.map((_, i) => i)), pos: 0, wrong: [] }; save();
     return renderVocab();
