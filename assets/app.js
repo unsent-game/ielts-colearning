@@ -742,6 +742,22 @@ function optsStale(opts, answer) {
    step's micro-progress (lesson progress and other steps untouched).
    A breakpoint from before this guard has no key: adopt the current
    content once, then it is protected like any other. */
+/* Stored options put the answer first far too often (reading 368/543,
+   listening 335/483, 3-option quiz ~49%), and quiz/reading/listening/
+   review rendered them in stored order: always tapping the first
+   option scored ~50-69% without knowing anything, so real gaps never
+   reached the wrong book. Shuffle once per presentation and keep the
+   order in the breakpoint, so a wrong pick or a background re-render
+   never reshuffles under the user's finger. The cached order is only
+   reused when it is still a permutation of this question's options. */
+function presentedOptions(s, key, options) {
+  const cached = Array.isArray(s.opts) && s.optsFor === key &&
+    s.opts.length === options.length &&
+    options.every(o => s.opts.filter(x => x === o).length ===
+      options.filter(x => x === o).length);
+  if (!cached) { s.opts = L.shuffle(options); s.optsFor = key; save(); }
+  return s.opts;
+}
 function stepContentKey(parts) {
   const text = JSON.stringify(parts);
   let h = 5381;
@@ -1089,7 +1105,7 @@ function renderReview() {
   if (s.feedback) {
     inner += feedbackSheet({ ...s.feedback, answer: q.answer }, "review-next", "下一项 →");
   } else if (q.options && q.options.length) {
-    inner += q.options.map(o => `<button class="opt" data-act="review-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
+    inner += presentedOptions(s, s.idx, q.options).map(o => `<button class="opt" data-act="review-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
   } else {
     inner += `<input type="text" id="review-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="写下你的答案">
       <p class="muted small">写英文就行，大小写不用管。</p>
@@ -1413,6 +1429,7 @@ function renderListening() {
   guardStepContent(s, li, () => {
     s.phase = 0; s.qIdx = 0; s.played = {}; s.shadowed = {};
     s.qWrong = false; s.dictWrong = false; s.dictEmpty = false;
+    s.opts = null; s.optsFor = null;
   });
   /* phase is shared with the vocab step (0-6) in sanitizeSub, so a
      corrupt/imported 4-6 reached here and rendered "第 6/4 小步：undefined".
@@ -1430,7 +1447,7 @@ function renderListening() {
     if (s.qIdx >= li.questions.length) { s.phase = 2; save(); return renderListening(); }
     const q = li.questions[s.qIdx];
     inner += `<h3>问题 ${s.qIdx + 1}/${li.questions.length}：${esc(q.prompt)}</h3>
-      ${q.options.map(o => `<button class="opt" data-act="listen-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
+      ${presentedOptions(s, s.qIdx, q.options).map(o => `<button class="opt" data-act="listen-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
       ${s.qWrong ? `<div class="feedback bad">差一点。提示：${esc(q.hint)} 回去再听一遍，听完再选。</div>
         <div class="row"><button data-act="listen-replay">回去重听</button></div>` : ""}`;
   } else if (s.phase === 2) {
@@ -1467,6 +1484,7 @@ function renderReading() {
   const rd = lesson.reading, s = sub();
   guardStepContent(s, rd, () => {
     s.seg = 0; s.qIdx = 0; s.readAt = null; s.qWrong = 0;
+    s.opts = null; s.optsFor = null;
   });
   s.seg = s.seg || 0; s.qIdx = s.qIdx || 0; s.readAt = s.readAt || null;
   let inner = `<p class="muted">${esc(rd.title)} · 第 ${Math.min(s.seg + 1, rd.segments.length)}/${rd.segments.length} 段，慢慢读，不认识的词先猜</p>`;
@@ -1501,7 +1519,7 @@ function renderReading() {
     if (s.qIdx >= rd.questions.length) return flowShell(`<p>短文读完了，问题也答完了 👏</p>`, true);
     const q = rd.questions[s.qIdx];
     inner += `<h3>问题 ${s.qIdx + 1}/${rd.questions.length}：${esc(q.prompt)}</h3>
-      ${q.options.map(o => `<button class="opt" data-act="read-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
+      ${presentedOptions(s, s.qIdx, q.options).map(o => `<button class="opt" data-act="read-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
       ${s.qWrong === 1 ? `<div class="feedback bad">差一点。提示：${esc(q.hint)} 回去看看那一段，再选一次。</div>` : ""}
       ${s.qWrong >= 2 ? `<div class="feedback">答案是 <b>${esc(q.answer)}</b>，稍后再练一次，不用担心。点这个正确答案继续就行。</div>` : ""}`;
   }
@@ -1630,7 +1648,7 @@ function renderQuiz() {
       <p class="fb-note">${esc(q.explanation)}</p>
       <button class="big-start btn-teal" data-act="quiz-next">${s.idx + 1 >= s.ids.length ? "看结果" : "下一题 →"}</button></div>`;
   } else if (q.options && q.options.length) {
-    inner += q.options.map(o => `<button class="opt" data-act="quiz-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
+    inner += presentedOptions(s, s.idx, q.options).map(o => `<button class="opt" data-act="quiz-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
   } else {
     inner += `<input type="text" id="quiz-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="写下答案">
       ${s.emptyWarn ? `<div class="feedback bad">先写下答案再提交，空着交不算错，但也学不到东西。</div>` : ""}
