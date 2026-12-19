@@ -1460,4 +1460,37 @@ assert.ok(html().includes("\uD83D\uDD12"), "home title shows lock for due term")
 run("view = { name: 'courses' }; navStack = []; render();");
 assert.ok(!/<h2>[^<]*must/.test(html()), "due must masked in courses card title");
 
+
+// Listening wrong book (1.3.15): a listening question missed twice
+// (hint + replay in between) must land in the wrong book due tomorrow
+// with the passage as review audio, like reading; before, qWrong was
+// a boolean and elimination over 3 options left no trace at all.
+run("S = freshState(); S.started = true; S.phonemeOffset = 0; S.wrong = [];" +
+    "S.resume = { day: 1, stepIdx: 4, sub: { phase: 1, qIdx: 0, qWrong: 0 } };" +
+    "view = { name: 'flow', day: 1, stepIdx: 4 }; navStack = [{ name: 'home' }]; render();");
+const lq = JSON.parse(run(
+  "JSON.stringify(CONTENT.lessons[0].listening.questions[0])"));
+const lWrongs = lq.options.filter(o => o !== lq.answer);
+assert.equal(lWrongs.length, 2, "listening question has two wrong options");
+run(`act('listen-opt', { dataset: { val: ${JSON.stringify(lWrongs[0])} } })`);
+assert.equal(run("S.resume.sub.qWrong"), 1, "first listening miss counted");
+assert.equal(run("S.wrong.length"), 0, "first listening miss not yet recorded");
+assert.ok(html().includes("回去重听"), "first listening miss offers replay");
+run(`act('listen-opt', { dataset: { val: ${JSON.stringify(lWrongs[1])} } })`);
+assert.equal(run("S.resume.sub.qWrong"), 2, "second listening miss counted");
+assert.equal(run("S.wrong.length"), 1, "second listening miss enters wrong book");
+assert.equal(run("S.wrong[0].category"), "听力", "listening wrong category");
+assert.equal(run("S.wrong[0].answer"), lq.answer, "listening wrong answer kept");
+assert.ok(run("S.wrong[0].audioText.length") > 0,
+  "listening wrong keeps passage audio for review");
+assert.equal(run("S.wrong[0].nextDate"), run("L.addDays(L.todayStr(), 1)"),
+  "listening wrong due tomorrow");
+assert.ok(html().includes(lq.answer), "answer revealed after second miss");
+run(`act('listen-opt', { dataset: { val: ${JSON.stringify(lWrongs[0])} } })`);
+assert.equal(run("S.wrong[0].wrongCount"), 1,
+  "extra wrong taps after reveal do not inflate wrongCount");
+run(`act('listen-opt', { dataset: { val: ${JSON.stringify(lq.answer)} } })`);
+assert.equal(run("S.resume.sub.qIdx"), 1, "correct pick after reveal advances");
+assert.equal(run("S.resume.sub.qWrong"), 0, "qWrong resets for next question");
+
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
