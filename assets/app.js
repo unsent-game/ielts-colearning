@@ -1428,7 +1428,7 @@ function renderListening() {
   const li = lesson.listening, s = sub();
   guardStepContent(s, li, () => {
     s.phase = 0; s.qIdx = 0; s.played = {}; s.shadowed = {};
-    s.qWrong = 0; s.dictWrong = false; s.dictEmpty = false;
+    s.qWrong = 0; s.dictWrong = 0; s.dictRecorded = false; s.dictEmpty = false;
     s.opts = null; s.optsFor = null;
   });
   /* phase is shared with the vocab step (0-6) in sanitizeSub, so a
@@ -1440,6 +1440,8 @@ function renderListening() {
      It is a counter now, like reading; a legacy boolean breakpoint
      counts as the one miss it represented. */
   s.qWrong = s.qWrong === true ? 1 : (s.qWrong || 0);
+  /* Same for dictation: a legacy boolean dictWrong counts as one miss. */
+  s.dictWrong = s.dictWrong === true ? 1 : (s.dictWrong || 0);
   s.played = s.played || {}; s.qIdx = s.qIdx || 0; s.shadowed = s.shadowed || {};
   let inner = `<p class="muted">${esc(li.title)} · 第 ${s.phase + 1}/4 小步：${["只听不看字", "回答问题", "看文字跟读", "听写一句"][s.phase]}</p>
 `;
@@ -1467,7 +1469,8 @@ function renderListening() {
     inner += `<h3>听写一句</h3><p class="muted">点播放，把听到的整句写下来。可以反复听，大小写和标点不用管。</p>${playBtns(li.dictation)}
       <input type="text" id="dict-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="听到的整句写下来">
       ${s.dictEmpty ? `<div class="feedback bad">先听一遍，把听到的词写下来再提交。</div>` : ""}
-      ${s.dictWrong ? `<div class="feedback bad">还差一点，再听一遍，一个词一个词写。</div>` : ""}
+      ${s.dictWrong === 1 ? `<div class="feedback bad">还差一点，再听一遍，一个词一个词写。</div>` : ""}
+      ${s.dictWrong >= 2 ? `<div class="feedback">这句是：<b>${esc(li.dictation)}</b>。已经记下来了，明天复习时会再听写一遍。照着打一遍，就能继续了。</div>` : ""}
       ${noSound ? `<p class="muted">现在没声音，这句先跳过不算错，明天复习时会再出现补听。</p>
         <button class="big-start btn-teal" data-act="listen-defer">先跳过，完成这一步</button>` : ""}
       <div class="row"><button class="btn-teal" data-act="listen-dict">写好了，看对不对</button></div>`;
@@ -3317,12 +3320,39 @@ function act(name, b, e) {
         explanation: "没声音时跳过的听力，有声音了补听一遍。", stage: 0,
         nextDate: L.addDays(L.todayStr(), 1), wrongCount: 0, status: "active" });
       completeStep(); } break;
-    case "listen-dict":
-      if (!document.getElementById("dict-input").value.trim()) {
+    case "listen-dict": {
+      const v = document.getElementById("dict-input").value;
+      if (!v.trim()) {
         s.dictEmpty = true; save(); render();
-      } else if (L.sameAnswer(document.getElementById("dict-input").value, lesson.listening.dictation))
+      } else if (L.sameAnswer(v, lesson.listening.dictation))
         completeStep();
-      else { s.dictWrong = true; save(); render(); } break;
+      else {
+        s.dictEmpty = false;
+        s.dictWrong = (s.dictWrong === true ? 1 : (s.dictWrong || 0)) + 1;
+        /* Second miss records + reveals, like listening questions:
+           dictWrong was a boolean with unlimited retries, and 97/180
+           dictation sentences never appear in the shadow-reading
+           lines, so one unheard word trapped the learner on this
+           last phase forever and left no trace. dictRecorded keeps
+           post-reveal misses from inflating wrongCount. */
+        if (s.dictWrong >= 2 && !s.dictRecorded) {
+          s.dictRecorded = true;
+          const prompt = "听写一句（第 " + lesson.day + " 天听力）：点播放，写出听到的整句";
+          const exist = S.wrong.find(w =>
+            sameWrongQuestion(w, { prompt, answer: lesson.listening.dictation,
+              audioText: lesson.listening.dictation }) && w.status === "active");
+          if (exist) { exist.stage = 0; exist.nextDate = L.addDays(L.todayStr(), 1);
+            exist.wrongCount = (exist.wrongCount || 0) + 1; exist.myAnswer = v; }
+          else S.wrong.push({ id: "w" + Date.now(), prompt, options: [],
+            answer: lesson.listening.dictation,
+            audioText: lesson.listening.dictation, myAnswer: v,
+            category: "听力听写",
+            explanation: "听写没写对的句子，明天先重听再写。",
+            stage: 0, nextDate: L.addDays(L.todayStr(), 1),
+            wrongCount: 1, status: "active" });
+        }
+        save(); render();
+      } } break;
     case "read-next": s.seg++; s.readAt = null; save(); render();
       if (s.seg < lesson.reading.segments.length)
         setTimeout(() => { if (view.name === "flow") render(); }, 9000);
