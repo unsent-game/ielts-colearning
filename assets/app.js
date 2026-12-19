@@ -2714,7 +2714,9 @@ function act(name, b, e) {
         try {
           const r = await account.logout(name === "auth-logout-all" ? "global" : "local");
           syncConflict = null;
-          authMsg = r && r.serverConfirmed
+          authMsg = r && r.superseded
+            ? "另一个窗口刚登录了新账号，已保留那个登录，没有把它退掉。"
+            : r && r.serverConfirmed
             ? (name === "auth-logout-all" ? "已退出所有设备登录。" : "已退出登录，本机进度保留。")
             : (name === "auth-logout-all"
               ? "这台手机已退出登录；服务器没确认，其他设备可能还没退出。想退出所有设备，重新登录后再点一次「退出所有设备登录」。"
@@ -3320,6 +3322,9 @@ async function boot() {
        instead of later overwriting it with this window's stale copy. */
     window.addEventListener("storage", e => {
       if (e && e.key === LS_KEY) adoptExternalState(e.newValue, e.oldValue);
+      /* Login/logout in another window: reflect it here instead of
+         showing (and syncing as) the stale account until next tap. */
+      else if (e && e.key === "ielts7-session-v1") render();
     });
     /* Phone/browser back gesture walks the same stack as ← 返回. */
     window.addEventListener("popstate", e => {
