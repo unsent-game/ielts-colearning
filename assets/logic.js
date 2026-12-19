@@ -124,13 +124,107 @@
     penalise: "penalize", penalised: "penalized",
     subsidise: "subsidize", subsidised: "subsidized"
   };
+  /* Spelled-out numbers are the same answer as digits: six typed
+     answers carry digits (500 students d108, between 2010 and 2020
+     d115, 450 pounds d148, 30 and 45 d158, 40% d109/d157) and
+     "five hundred", "twenty ten", "four hundred and fifty",
+     "forty-five" or "forty percent" all graded wrong. Rewrite each
+     English number phrase (including year readings like "twenty
+     ten" / "nineteen ninety nine" / "twenty oh five") to digits on
+     both sides. The grammar is strict enough that "one two" never
+     collapses into three. */
+  var NUM_SMALL = { zero: 0, oh: 0, one: 1, two: 2, three: 3, four: 4,
+    five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11,
+    twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+    seventeen: 17, eighteen: 18, nineteen: 19 };
+  var NUM_TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50,
+    sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+  function numUnder100(t, i) {
+    if (NUM_TENS[t[i]] != null) {
+      var v = NUM_TENS[t[i]], n = i + 1;
+      if (NUM_SMALL[t[n]] >= 1 && NUM_SMALL[t[n]] <= 9) { v += NUM_SMALL[t[n]]; n++; }
+      return [v, n];
+    }
+    if (t[i] === "oh" && NUM_SMALL[t[i + 1]] >= 1 && NUM_SMALL[t[i + 1]] <= 9) {
+      return [NUM_SMALL[t[i + 1]], i + 2]; /* year tail: twenty oh five */
+    }
+    if (NUM_SMALL[t[i]] != null) return [NUM_SMALL[t[i]], i + 1];
+    return null;
+  }
+  function numUnder1000(t, i) {
+    var ones = NUM_SMALL[t[i]];
+    if ((ones >= 1 && ones <= 9) || t[i] === "a" || t[i] === "an") {
+      if (t[i + 1] === "hundred") {
+        var v = (ones || 1) * 100, n = i + 2;
+        if (t[n] === "and" && numUnder100(t, n + 1)) n++;
+        var rest = numUnder100(t, n);
+        if (rest) { v += rest[0]; n = rest[1]; }
+        return [v, n];
+      }
+    }
+    return numUnder100(t, i);
+  }
+  function numPhrase(t, i) {
+    /* Year reading first: head 10-99 + tail 0-99 where the tail is
+       not a bare 1-9 (that is a plain cardinal: "forty five" = 45,
+       never 4005), and no scale word follows. */
+    var head = numUnder100(t, i);
+    if (head && head[0] >= 10) {
+      var tail = numUnder100(t, head[1]);
+      var tailOk = tail && !(tail[1] === head[1] + 1 &&
+        NUM_SMALL[t[head[1]]] >= 1 && NUM_SMALL[t[head[1]]] <= 9);
+      if (tailOk && t[tail[1]] !== "hundred" &&
+          t[tail[1]] !== "thousand" && t[tail[1]] !== "million") {
+        return [head[0] * 100 + tail[0], tail[1]];
+      }
+    }
+    if (t[i] === "hundred" || t[i] === "thousand" || t[i] === "million") {
+      return [{ hundred: 100, thousand: 1000, million: 1000000 }[t[i]], i + 1];
+    }
+    var base = numUnder1000(t, i);
+    if (!base && (t[i] === "a" || t[i] === "an") &&
+        (t[i + 1] === "thousand" || t[i + 1] === "million")) {
+      base = [1, i + 1];
+    }
+    if (!base) return null;
+    var total = 0, value = base[0], n = base[1];
+    var scales = { thousand: 1000, million: 1000000 };
+    while (scales[t[n]]) {
+      total += value * scales[t[n]];
+      n++;
+      if (t[n] === "and" && numUnder1000(t, n + 1)) n++;
+      var part = numUnder1000(t, n);
+      if (!part) { value = 0; break; }
+      value = part[0]; n = part[1];
+    }
+    return [total + value, n];
+  }
+  function numbersToDigits(words) {
+    var out = [];
+    for (var i = 0; i < words.length;) {
+      var p = numPhrase(words, i);
+      if (p && p[1] > i) { out.push(String(p[0])); i = p[1]; }
+      else { out.push(words[i]); i++; }
+    }
+    return out;
+  }
   function canon(s) {
     /* "40%" and "40 percent" are the same answer (day 109 accepted
-       the spelled-out form, day 157 did not). */
-    return normalize(s).replace(/%/g, " percent ").split(" ")
+       the spelled-out form, day 157 did not). Currency symbols and
+       thousands commas likewise: "£450" / "1,000" vs the stored
+       "450 pounds" / "1000". */
+    s = String(s == null ? "" : s)
+      .replace(/£\s*(\d[\d,]*)/g, "$1 pounds")
+      .replace(/\$\s*(\d[\d,]*)/g, "$1 dollars")
+      .replace(/€\s*(\d[\d,]*)/g, "$1 euros")
+      .replace(/£/g, " pounds ").replace(/\$/g, " dollars ")
+      .replace(/€/g, " euros ")
+      .replace(/(\d),(?=\d)/g, "$1");
+    var words = normalize(s).replace(/%/g, " percent ").split(" ")
       .filter(Boolean).map(function (w) {
       return CANON[w] || w;
-    }).join(" ").replace(/\bcan not\b/g, "cannot");
+    }).join(" ").replace(/\bcan not\b/g, "cannot").split(" ");
+    return numbersToDigits(words).join(" ");
   }
   function sameAnswer(a, b) {
     var x = canon(a);
