@@ -2427,7 +2427,7 @@ function act(name, b, e) {
           authMsg = r && r.serverConfirmed
             ? (name === "auth-logout-all" ? "已退出所有设备登录。" : "已退出登录，本机进度保留。")
             : (name === "auth-logout-all"
-              ? "这台手机已退出登录；网络没确认，其他设备可能还没退出，联网后可以再点一次。"
+              ? "这台手机已退出登录；服务器没确认，其他设备可能还没退出。想退出所有设备，重新登录后再点一次「退出所有设备登录」。"
               : "已退出登录，本机进度保留（服务器没确认，不影响这台手机）。");
         } catch (e) { syncConflict = null; authMsg = "已退出登录，本机进度保留。"; }
         render();
