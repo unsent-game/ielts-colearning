@@ -29,8 +29,9 @@ let navStack = [], historyDepth = 0, suppressPop = false, authBusy = false,
 function isTab(name) { return TAB_VIEWS.includes(name); }
 function activeTab() {
   if (isTab(view.name)) return view.name;
-  if (view.name === "resource" || view.name === "bedtime") return "courses";
-  if (["account", "profile", "privacy"].includes(view.name)) return "mine";
+  if (["resource", "bedtime", "lesson"].includes(view.name)) return "courses";
+  if (["account", "profile", "privacy", "privacy-policy", "terms", "about"]
+      .includes(view.name)) return "mine";
   return null;
 }
 function guestChosen() { try { return localStorage.getItem(LS_GUEST) === "1"; } catch (e) { return false; } }
@@ -577,12 +578,110 @@ function renderCourses() {
       <h2>${esc(lesson.title.replace(/^第\s*\d+\s*天[:：]\s*/, ""))}</h2>
       <ol class="timeline">${timeline}</ol>
     </div>
+    ${catalogHtml(dueTerms)}
     <button class="menu-item" data-act="nav" data-view="bedtime">🌙 睡前听一听
       <small>只听学过的，定好时间自动关</small><span class="menu-arrow">›</span></button>
     <details class="fold"><summary>📚 资料（${CONTENT.resources.length} 份）</summary>
       ${CONTENT.resources.map(r => `<button class="opt" data-act="resource" data-id="${r.id}">
         ${esc(L.maskInline(r.title, dueTerms))}<br><span class="muted small">${esc(L.maskInline(r.stage, dueTerms))} · ${esc(L.maskInline(r.note, dueTerms))}</span></button>`).join("")}
     </details>`;
+  bind();
+}
+
+/* ---------- 全部课程目录 (180 课规划): 级别 A1-C1 折叠分组, 默认只
+   展开当前级别, 180 行也只是普通 DOM。lesson 带 level/unit 就用它,
+   旧课没有就按课号推导 (A1:1-30 A2:31-60 B1:61-100 B2:101-140
+   C1:141-180; 单元缺省每 10 课一个)。点课只看概览: 目标主题 +
+   词/句型个数, 不露未学词表与答案; 排队课不能跳过前面直接学,
+   开始按钮只出现在当前课概览 (startFlow 本来也只开当前课)。
+   状态只读 S.lessonsProgress, 不调用 lessonProgress() 免得给
+   180 课都造空进度条目存进备份/云端。 --- */
+const LEVELS = [
+  ["A1", "入门", 1, 30], ["A2", "基础", 31, 60], ["B1", "进阶", 61, 100],
+  ["B2", "中高阶", 101, 140], ["C1", "高阶", 141, 180]];
+function levelOf(l) {
+  const raw = l.level && typeof l.level === "object"
+    ? (l.level.code || l.level.name) : l.level;
+  const m = String(raw || "").toUpperCase().match(/[ABC][12]/);
+  if (m && LEVELS.some(([c]) => c === m[0])) return m[0];
+  const hit = LEVELS.find(([, , lo, hi]) => l.day >= lo && l.day <= hi);
+  return hit ? hit[0] : (l.day > 180 ? "C1" : "A1");
+}
+function unitLabelOf(l) {
+  const raw = l.unit && typeof l.unit === "object"
+    ? (l.unit.title || l.unit.name || l.unit.id) : l.unit;
+  if (raw != null && String(raw).trim() !== "") {
+    const t = String(raw).trim();
+    return /^\d+$/.test(t) ? "单元 " + t : t;
+  }
+  const [, , lo] = LEVELS.find(([c]) => c === levelOf(l));
+  return "单元 " + (Math.floor((l.day - lo) / 10) + 1);
+}
+function lessonStatus(l, curDay) {
+  const done = ((S.lessonsProgress || {})[l.day] || {}).doneSteps || [];
+  if (done.length >= STEPS.length) return ["done", "✓ 已学完"];
+  if (curDay != null && l.day === curDay) return ["now", "▶ 当前在学"];
+  return ["queued", "🔒 排队中"];
+}
+function lessonTitle(l, dueTerms) {
+  return L.maskInline(String(l.title || "")
+    .replace(/^第\s*\d+\s*[天课][:：]\s*/, ""), dueTerms);
+}
+function catalogHtml(dueTerms) {
+  const lessons = [...CONTENT.lessons].sort((a, b) => a.day - b.day);
+  const cur = currentLesson();
+  const curDay = cur ? cur.day : null;
+  const openLevel = levelOf(cur || lessons[lessons.length - 1]);
+  let html = `<h2 class="catalog-title">全部课程（已更新 ${lessons.length} 课）</h2>
+    <p class="muted small">按 A1 → C1 顺序排队解锁，新课更新后会自动出现在这里。点任意一课可以先看概览，但不能跳过排队直接学。</p>`;
+  for (const [code, label, lo, hi] of LEVELS) {
+    const inLevel = lessons.filter(l => levelOf(l) === code);
+    if (!inLevel.length) continue;
+    const doneCount = inLevel.filter(l => lessonStatus(l, curDay)[0] === "done").length;
+    html += `<details class="fold catalog-level"${code === openLevel ? " open" : ""}>
+      <summary>${code} ${label}<span class="muted small"> · 第 ${lo}–${hi} 课 · 已更新 ${inLevel.length} 课 · 学完 ${doneCount} 课</span></summary>`;
+    let lastUnit = null;
+    for (const l of inLevel) {
+      const unit = unitLabelOf(l);
+      if (unit !== lastUnit) { html += `<h3 class="catalog-unit">${esc(unit)}</h3>`; lastUnit = unit; }
+      const [state, stateText] = lessonStatus(l, curDay);
+      html += `<button class="catalog-lesson ${state}" data-act="lesson" data-day="${l.day}">
+        <span class="catalog-day">第 ${l.day} 课</span>
+        <span class="catalog-name">${esc(lessonTitle(l, dueTerms))}</span>
+        <span class="catalog-state">${stateText}</span></button>`;
+    }
+    html += `</details>`;
+  }
+  return html;
+}
+function renderLessonOverview(day) {
+  const l = CONTENT.lessons.find(x => x.day === day);
+  if (!l) { view = { name: "courses" }; navStack = []; writeHistory(false); renderCourses(); scrollPageTo(0); return; }
+  const dueTerms = L.maskTermsForDue(dueItems());
+  const cur = currentLesson();
+  const [state, stateText] = lessonStatus(l, cur ? cur.day : null);
+  const doneSteps = ((S.lessonsProgress || {})[l.day] || {}).doneSteps || [];
+  const mins = l.focusedMinutes && (l.focusedMinutes["60"] || l.focusedMinutes[60]);
+  let action = "";
+  if (state === "now")
+    action = `<button class="big-start primary" data-act="start">${doneSteps.length ? "▶ 继续学习" : "▶ 开始学习"}</button>`;
+  else if (state === "done")
+    action = `<p class="guide">这一课已经学完了。里面的内容会按间隔复习自动安排再测，不用自己排。</p>`;
+  else
+    action = `<p class="guide">🔒 这一课还在排队，前面还有 ${Math.max(0, l.day - (cur ? cur.day : l.day))} 课。按顺序学完前面的课，它会自动解锁，不能跳课直接学——这样复习节奏才不会乱。</p>`;
+  $app.innerHTML = soundBanner() + backHeader("课程概览") + `<div class="card">
+    <div class="muted today-kicker">${levelOf(l)} · ${esc(unitLabelOf(l))} · 第 ${l.day} 课 · ${stateText}</div>
+    <h2>${esc(lessonTitle(l, dueTerms))}</h2>
+    ${l.goal ? `<p><b>这一课的目标：</b>${esc(L.maskInline(l.goal, dueTerms))}</p>` : ""}
+    <div class="stat-grid">
+      <div class="stat"><b>${(l.vocab || []).length}</b>个新词</div>
+      <div class="stat"><b>${(l.patterns || []).length}</b>个句型</div>
+      <div class="stat"><b>${state === "now" ? doneSteps.length + "/" + STEPS.length : STEPS.length}</b>${state === "now" ? "已完成步数" : "学习步数"}</div>
+    </div>
+    ${mins ? `<p class="muted">预计专注学习约 ${mins} 分钟，累了关掉下次接着学，漏学一天也不会删进度。</p>` : ""}
+    <p class="muted small">概览只报主题和个数，不提前显示未学单词和答案，免得闭卷复习时提前看到。</p>
+    ${action}
+    </div>`;
   bind();
 }
 
@@ -2147,6 +2246,14 @@ function renderMine() {
       <button class="menu-item" data-act="nav" data-view="privacy">🔒 隐私设置
         <small>${pr.visibility === "public" ? "主页摘要公开" : "私密，仅自己可见（默认）"}</small><span class="menu-arrow">›</span></button>
     </div>
+    <div class="menu-list legal-list">
+      <button class="legal-link" data-act="nav" data-view="privacy-policy">📄 隐私政策
+        <small>收集什么、存在哪里、怎么删</small><span class="menu-arrow">›</span></button>
+      <button class="legal-link" data-act="nav" data-view="terms">📜 用户协议
+        <small>使用规则和免责说明</small><span class="menu-arrow">›</span></button>
+      <button class="legal-link" data-act="nav" data-view="about">ℹ️ 关于「说英语」
+        <small>版本、联系方式、删除数据说明</small><span class="menu-arrow">›</span></button>
+    </div>
     ${syncStatus ? `<p class="muted">${esc(syncStatus)}</p>` : ""}
     <details class="fold"><summary>更多</summary>
       <div class="row"><button data-act="voice">${S.voice === "en-GB" ? "🇬🇧 现在是英音（点一下换美音）" : "🇺🇸 现在是美音（点一下换英音）"}</button>
@@ -2161,6 +2268,94 @@ function renderPrivacy() {
     privacyCard(account.currentUser());
   bind();
 }
+/* ---------- 隐私政策 / 用户协议 / 关于 (上架合规页, app 内中文) ---
+   删除账号现状如实写: app 内只能删云端进度+主页 (deleteCloudState
+   删 user_state/profiles 两行) 和本机数据, 没有自助删除登录账号
+   本身的功能 (Supabase Auth 用户仍在), 不要假装有。联系邮箱是
+   占位, 上架前必须换成真实邮箱。 --- */
+const CONTACT_PLACEHOLDER = "【上架前需填真实联系邮箱：待填写】";
+function renderLegal(kind) {
+  const pages = {
+    "privacy-policy": ["隐私政策", `
+      <p>「说英语」是零基础学英语、冲雅思的学习应用。本页说明我们收集什么、存在哪里、你怎么导出和删除。</p>
+      <h3>我们收集什么</h3>
+      <p>· <b>账号邮箱</b>：你注册/登录时填写的邮箱，只用来登录和找回密码，永远不会公开显示。<br>
+      · <b>学习数据</b>：学习进度、答题记录、错题、笔记、复习安排，以及你自己填写的昵称、头像、简介。<br>
+      不登录用游客模式时，以上学习数据只存在你这台设备里，不上传。</p>
+      <h3>存在哪里（云同步）</h3>
+      <p>登录后，学习数据会通过云服务 <b>Supabase</b> 同步到你的账号下，这样换手机也能接着学。
+      数据按账号隔离，只有你自己的账号能读写；本应用没有广告追踪，也不会把你的记录卖给或分享给第三方做营销。</p>
+      <h3>默认私密，公开主页只露摘要</h3>
+      <p>你的主页<b>默认私密、仅自己可见</b>。就算你主动在「隐私设置」里选公开，别人也只能看到
+      <b>昵称、头像、简介和学习统计摘要</b>（如累计学习天数）；<b>账号邮箱、错题、笔记、答题记录永远只有你自己能看</b>，不会公开。</p>
+      <h3>导出你的数据</h3>
+      <p>在「记录」页的「备份进度」里，点「把进度存成备份文件」即可把全部学习数据导出成一个文件，
+      保存在你自己手里，换设备时也能用它恢复。</p>
+      <h3>删除你的数据</h3>
+      <p>在「我的 → 隐私设置」里可以：<br>
+      · <b>删除云端存的进度</b>：删掉云端保存的学习进度和主页资料，删后不会自动重新上传（本机记录还在）；<br>
+      · <b>删除本机数据</b>：清掉这台设备上的全部学习记录（云端副本还在、不会自动拉回来）。<br>
+      两处都删，学习数据就删干净了。</p>
+      <p><b>关于删除账号本身（如实说明）</b>：目前应用内<b>还没有自助删除登录账号的功能</b>——
+      上面的删除删的是学习数据和主页，注册用的邮箱账号本身还会保留。如果你想连账号一起注销，
+      请通过下方联系方式联系我们人工处理；在自助删号功能上线前，我们不会假装它已经存在。</p>
+      <h3>儿童与年龄提示</h3>
+      <p>本应用不是专门面向儿童设计的。未成年人在监护人同意和陪同下使用；如果发现儿童未经监护人同意
+      提供了个人信息，请通过下方联系方式告知我们，我们会尽快删除。</p>
+      <h3>免责</h3>
+      <p>本应用是学习辅助工具，<b>不保证任何考试分数或结果</b>（包括雅思成绩），学习效果因人而异。</p>
+      <h3>联系我们</h3>
+      <p>隐私相关问题、删除账号请求，请联系：${CONTACT_PLACEHOLDER}</p>
+      <p class="muted small">本政策如有更新，会在应用内更新本页；继续使用即视为知悉更新后的内容。</p>`],
+    "terms": ["用户协议", `
+      <p>使用「说英语」即表示你同意本协议。不同意的话，请不要注册账号，可以用游客模式先看看，或停止使用。</p>
+      <h3>服务内容</h3>
+      <p>本应用提供零基础英语课程、间隔复习、错题本和睡前听力等学习功能，课程内容会通过云端更新逐步增加。
+      功能和内容可能调整、增减，我们会尽量不影响你已有的学习进度。</p>
+      <h3>账号</h3>
+      <p>注册账号需要一个你自己的邮箱。请保管好密码，不要把账号借给他人；账号下的操作视为你本人的操作。
+      忘记密码可以用登录页的重置邮件找回。</p>
+      <h3>使用规则</h3>
+      <p>请勿用本应用从事违法活动，勿恶意刷取、攻击或干扰服务，勿冒充他人。昵称、简介、头像请勿包含违法或侵权内容，
+      我们有权对违规账号限制或停止服务。</p>
+      <h3>你的数据</h3>
+      <p>学习数据的收集、云同步（Supabase）、导出和删除方式见「隐私政策」。简单说：默认私密，
+      公开主页也只露昵称、头像、简介和统计摘要；你可以在「记录」页导出备份，
+      在「我的 → 隐私设置」删除云端和本机数据。目前应用内暂无自助删除登录账号的功能，
+      注销账号请通过下方联系方式联系我们。</p>
+      <h3>儿童与年龄提示</h3>
+      <p>未成年人在监护人同意和陪同下使用本应用。</p>
+      <h3>免责</h3>
+      <p>本应用是学习辅助工具，<b>不保证雅思或其他考试的分数和结果</b>；发音示范、语音反馈等由设备和算法生成，
+      可能不完全准确，请以正式考试要求和权威教材为准。因网络、设备等原因造成的中断，我们会尽力恢复，
+      但不承担由此产生的间接损失；建议你定期在「记录」页导出备份。</p>
+      <h3>协议变更与联系</h3>
+      <p>本协议如有更新，会在应用内更新本页。问题请联系：${CONTACT_PLACEHOLDER}</p>`],
+    "about": ["关于「说英语」", `
+      <p>「说英语」陪零基础学习者一天一课、一步步学英语，慢慢冲雅思 7.0：
+      引导式九步学习、间隔复习、错题本、睡前听力，资料全在应用内，可离线学。</p>
+      <p>课程按 <b>A1 → A2 → B1 → B2 → C1</b> 规划、按顺序排队解锁，新课通过云端更新陆续到达；
+      在「课程」页可以浏览全部级别、单元和课的目录，点课先看概览。漏学一天没关系，
+      未完成的课只往后排，学过的不会删。</p>
+      <p><b>版本</b>：${VERSION ? esc(VERSION.appVersion) : ""}</p>
+      <h3>账号与数据</h3>
+      <p>登录后学习数据经 Supabase 云同步到你的账号，默认私密；公开主页也只露昵称、头像、简介和统计摘要，
+      邮箱、错题、笔记永远仅自己可见。导出备份在「记录」页；删除云端进度/主页和本机数据在
+      「我的 → 隐私设置」。如实说明：<b>目前应用内还没有自助删除登录账号的功能</b>，
+      删数据不会注销邮箱账号本身，注销请联系我们人工处理。</p>
+      <h3>联系我们</h3>
+      <p>${CONTACT_PLACEHOLDER}</p>
+      <h3>免责</h3>
+      <p>本应用是学习辅助工具，<b>不保证雅思分数或任何考试结果</b>。未成年人在监护人同意和陪同下使用。</p>
+      <div class="row"><button data-act="nav" data-view="privacy-policy">隐私政策</button>
+      <button data-act="nav" data-view="terms">用户协议</button></div>`],
+  };
+  const [title, body] = pages[kind] || pages.about;
+  $app.innerHTML = backHeader(title) +
+    `<div class="card legal-text">${body}</div>`;
+  bind();
+}
+
 function renderAccount() {
   const user = account.currentUser();
   const meta = syncMeta();
@@ -3121,6 +3316,7 @@ function act(name, b, e) {
         bedtimeState.endsAt = Date.now() + bedtimeState.minutes * 60000; bedtimeLoop(items); }
       render(); } break;
     case "resource": navigate({ name: "resource", id: +b.dataset.id }); break;
+    case "lesson": navigate({ name: "lesson", day: +b.dataset.day }); break;
     case "export": {
       const name = "shuo-yingyu-backup-" + L.todayStr() + ".json";
       const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), state: S }, null, 1)],
@@ -3219,6 +3415,9 @@ function render() {
   else if (view.name === "profile") renderProfile();
   else if (view.name === "privacy") renderPrivacy();
   else if (view.name === "resource") renderResource(view.id);
+  else if (view.name === "lesson") renderLessonOverview(view.day);
+  else if (["privacy-policy", "terms", "about"].includes(view.name))
+    renderLegal(view.name);
   else if (view.name === "flow") {
     const key = STEPS[view.stepIdx][0];
     ({ review: renderReview, phoneme: renderPhoneme, vocab: renderVocab, pattern: renderPattern,
