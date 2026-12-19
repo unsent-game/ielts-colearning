@@ -261,6 +261,25 @@
     var x = canon(a);
     return !!x && x === canon(b);
   }
+  /* Review prompts that give only the Chinese meaning have no context
+     to pick between synonyms: 63 glosses are shared by 2+ vocab terms
+     (therefore/consequently/hence for 因此). Every term sharing the
+     gloss (parenthetical notes stripped) is a correct answer. */
+  function synonymAccepts(vocab, meaning, term) {
+    var strip = function (m) {
+      return String(m || "").replace(/[（(][^）)]*[）)]/g, "").trim();
+    };
+    var gloss = strip(meaning);
+    if (!gloss) return [];
+    var seen = {}, out = [];
+    (vocab || []).forEach(function (w) {
+      if (!w || strip(w.meaning) !== gloss) return;
+      var t = String(w.term || "");
+      if (!t || normalize(t) === normalize(term) || seen[normalize(t)]) return;
+      seen[normalize(t)] = 1; out.push(t);
+    });
+    return out;
+  }
   function gradeAnswer(question, input) {
     var got = canon(input);
     if (!got) return false;
@@ -606,7 +625,7 @@
   }
   var api = { INTERVALS: INTERVALS, REVIEW_CAP: REVIEW_CAP, QUIZ_COUNT: QUIZ_COUNT,
     todayStr: todayStr, addDays: addDays, reschedule: reschedule, normalize: normalize,
-    gradeAnswer: gradeAnswer, sameAnswer: sameAnswer, skeletonOk: skeletonOk, capForTier: capForTier,
+    gradeAnswer: gradeAnswer, synonymAccepts: synonymAccepts, sameAnswer: sameAnswer, skeletonOk: skeletonOk, capForTier: capForTier,
     quizCountForTier: quizCountForTier,
     vocabCountFor: vocabCountFor, reviewAnswerFor: reviewAnswerFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,
     compareVersion: compareVersion, isNewer: isNewer, shuffle: shuffle,
