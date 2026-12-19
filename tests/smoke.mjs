@@ -178,8 +178,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.88");
-assert.ok(sw.includes("shuo-yingyu-v1.2.88"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.89");
+assert.ok(sw.includes("shuo-yingyu-v1.2.89"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -462,8 +462,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-98");
-  assert.ok(index.includes("?v=1.2.88") && sw.includes("?v=1.2.88"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-99");
+  assert.ok(index.includes("?v=1.2.89") && sw.includes("?v=1.2.89"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3061,3 +3061,50 @@ console.log("stale-access-token-401 1.2.87 regressions ok");
     "guest progress vs profile-only cloud asks instead of overwriting");
 }
 console.log("profile-only-sync 1.2.88 regressions ok");
+
+/* settings-only-sync 1.2.89: data created without the started flag
+   (US-voice / hide-phonetics settings before the first lesson, or
+   wrong/weak/notes/quiz/schedule/carry/resume/symbols in an old backup
+   or partial cloud row) counted as "empty": a settings-only account
+   never uploaded, and a settings-only phone was silently overwritten
+   by download instead of being asked. */
+{
+  const base = { started: false, activityDates: [], stats: {},
+    lessonsProgress: {}, profile: { nickname: "", bio: "", avatar: "",
+      visibility: "private" }, voice: "en-GB", hidePhonetic: false,
+    wrong: [], weak: {}, notes: {}, quizDone: {}, reviewSchedule: {},
+    carryVocab: [], resume: null, phonemeOffset: null };
+  assert.ok(!Sync.hasProgress(base), "fresh default state is empty");
+  assert.ok(!Sync.hasProgress({ ...base, notes: { 1: { hardWords: [],
+    pattern: " ", cause: "" } }, phonemeOffset: 0 }),
+    "empty containers/defaults are not progress");
+  for (const [name, patch] of Object.entries({
+    voice: { voice: "en-US" }, hidePhonetic: { hidePhonetic: true },
+    wrong: { wrong: [{ id: "w1" }] }, weak: { weak: { hello: {} } },
+    notes: { notes: { 1: { hardWords: ["hello"] } } },
+    quizDone: { quizDone: { 1: { score: 9, total: 10 } } },
+    reviewSchedule: { reviewSchedule: { a: { stage: 1 } } },
+    carryVocab: { carryVocab: ["ten"] },
+    resume: { resume: { day: 1, stepIdx: 2, sub: {} } },
+    phonemeOffset: { phonemeOffset: 3 },
+    lastReviewDate: { lastReviewDate: "2026-12-19" },
+    lessonResume: { lessonsProgress: { 1: { doneSteps: [],
+      resume: { step: "vocab", vocabIndex: 2 } } } }
+  }))
+    assert.ok(Sync.hasProgress({ ...base, ...patch }),
+      name + "-only state counts as real data");
+  // Settings-only cloud downloads to a fresh phone (not both-empty),
+  // and settings-only local meeting cloud progress asks (not download).
+  assert.equal(Sync.decideSync({ localHasProgress: false,
+    cloudHasState: Sync.hasProgress({ ...base, voice: "en-US" }),
+    cloudUpdatedAt: "2026-12-19T00:00:00Z", localUpdatedAt: null,
+    lastSyncedCloudUpdatedAt: null, sameState: false }).action, "download",
+    "settings-only cloud downloads to a fresh phone");
+  assert.equal(Sync.decideSync({
+    localHasProgress: Sync.hasProgress({ ...base, voice: "en-US" }),
+    cloudHasState: true, cloudUpdatedAt: "2026-12-19T00:00:00Z",
+    localUpdatedAt: "2026-12-19T01:00:00Z",
+    lastSyncedCloudUpdatedAt: null, sameState: false }).action, "conflict",
+    "settings-only local vs cloud asks instead of overwriting");
+}
+console.log("settings-only-sync 1.2.89 regressions ok");
