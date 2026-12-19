@@ -2122,7 +2122,8 @@ function processAvatar(file) {
   };
   img.src = URL.createObjectURL(file);
 }
-let syncTimer = null, syncing = false, syncQueued = false;
+let syncTimer = null, syncing = false, syncQueued = false,
+  syncQueuedMode = null, syncWaiters = [];
 function scheduleSync() {
   if (!account.configured || !account.currentUser()) return;
   const meta = syncMeta(); meta.pending = true; setSyncMeta(meta);
@@ -2210,12 +2211,29 @@ async function pullAll() {
   setSyncMeta(meta);
   syncConflict = null;
 }
-async function syncNow(mode) {
-  if (!account.configured || !account.currentUser()) return;
-  if (syncing) { syncQueued = true; return; }
+function syncNow(mode) {
+  if (!account.configured || !account.currentUser())
+    return Promise.resolve(false);
+  if (syncing) {
+    /* An explicit 上传/恢复 tapped during an auto-sync must keep its
+       mode and actually run afterwards: queueing it as a plain auto
+       follow-up downgraded 从云端恢复 into a merge decision that could
+       upload over the cloud, and the follow-up was dropped entirely
+       when the auto-sync ended in a conflict — the user's explicit
+       choice silently never happened. Explicit mode wins over a
+       queued auto; the latest explicit tap wins. Callers awaiting
+       syncNow wait for the queued run, not just the current one. */
+    syncQueued = true;
+    if (mode !== "auto" || !syncQueuedMode) syncQueuedMode = mode;
+    return new Promise((resolve, reject) =>
+      syncWaiters.push({ resolve, reject }));
+  }
+  return runSync(mode);
+}
+async function runSync(mode) {
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     const meta = syncMeta(); meta.pending = true; setSyncMeta(meta);
-    syncStatus = "离线中，改动已排队，联网后自动同步。"; return;
+    syncStatus = "离线中，改动已排队，联网后自动同步。"; return false;
   }
   syncing = true;
   let completed = false;
@@ -2298,13 +2316,27 @@ async function syncNow(mode) {
   } finally {
     syncing = false;
     /* A sync requested (or edits made) while this one ran used to be
-       dropped on the floor; run one follow-up instead. Not after a
-       conflict (waiting on the user) or a failure (would spin offline). */
+       dropped on the floor; run one follow-up instead. A queued auto
+       follow-up is skipped after a conflict (waiting on the user) or
+       a failure (would spin offline), but a queued explicit 上传/恢复
+       is the user's own choice — it runs even after a conflict (that
+       is how the conflict gets resolved) or a failure (and reports
+       its own result to whoever tapped it). */
     if (syncQueued) {
-      syncQueued = false;
-      if (completed && !syncConflict) scheduleSync();
+      const qMode = syncQueuedMode || "auto";
+      const waiters = syncWaiters;
+      syncQueued = false; syncQueuedMode = null; syncWaiters = [];
+      if (qMode !== "auto") {
+        syncNow(qMode).then(
+          ok => waiters.forEach(w => w.resolve(ok)),
+          e => waiters.forEach(w => w.reject(e)));
+      } else {
+        if (completed && !syncConflict) scheduleSync();
+        waiters.forEach(w => w.resolve(completed && !syncConflict));
+      }
     }
   }
+  return completed;
 }
 
 /* ---------- actions ---------- */
@@ -2494,10 +2526,17 @@ function act(name, b, e) {
         render();
       })(); break;
     case "sync-use-cloud":
-      (async () => { try { await pullAll(); authMsg = "已用云端进度覆盖本机。"; }
+      /* Through syncNow, not pullAll directly: a direct call ran
+         concurrently with an in-flight auto-sync, whose merge decision
+         could then upload over the copy just restored. syncNow queues
+         behind it and reports whether the restore actually landed
+         (offline returns false instead of a false success message). */
+      (async () => { try { const ok = await syncNow("pull");
+          authMsg = ok ? "已用云端进度覆盖本机。" : syncStatus; }
         catch (e) { authMsg = "恢复没成功：" + e.message; } render(); })(); break;
     case "sync-use-local":
-      (async () => { try { await pushAll(); authMsg = "已用本机进度覆盖云端。"; }
+      (async () => { try { const ok = await syncNow("push");
+          authMsg = ok ? "已用本机进度覆盖云端。" : syncStatus; }
         catch (e) { authMsg = "上传没成功：" + e.message; } render(); })(); break;
     case "delete-cloud":
       if (confirm("确定删除账号里云端存的全部进度和主页吗？这台手机上的记录不受影响。删了就找不回来了。"))
