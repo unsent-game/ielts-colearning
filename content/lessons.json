@@ -1183,6 +1183,345 @@
     "60": 75,
     "120": 110
    }
+  },
+  {
+   "day": 4,
+   "date": "2026-12-20",
+   "title": "第 4 天：数字 11 到 20 和一百",
+   "goal": "今天学会：数 11 到 20，再加一个一百",
+   "phonemes": [
+    {
+     "symbol": "/ʃ/",
+     "example": "she",
+     "meaning": "她",
+     "letters": "sh",
+     "guide": "清音：嘴唇微圆突出，舌身抬起，气流摩擦而出，近似「嘘」但位置更靠后。例词 fish、ship。",
+     "confusable": "s 舌尖近齿龈、嘴唇不圆"
+    },
+    {
+     "symbol": "/ʒ/",
+     "example": "measure",
+     "meaning": "测量",
+     "letters": "s",
+     "guide": "浊音：和 /ʃ/ 同一个口型，声带振动。例词 vision、usual。",
+     "confusable": "ʃ 清音不震"
+    },
+    {
+     "symbol": "/tʃ/",
+     "example": "chair",
+     "meaning": "椅子",
+     "letters": "ch",
+     "guide": "清音：舌尖抵上齿龈后部，先堵住再摩擦放出。例词 teacher、watch。",
+     "confusable": "ʃ 不先堵、直接摩擦"
+    },
+    {
+     "symbol": "/dʒ/",
+     "example": "job",
+     "meaning": "工作",
+     "letters": "j",
+     "guide": "浊音：和 /tʃ/ 同一个口型，声带振动。例词 juice、age。",
+     "confusable": "tʃ 清音不震"
+    },
+    {
+     "symbol": "/m/",
+     "example": "mother",
+     "meaning": "母亲",
+     "letters": "m",
+     "guide": "双唇闭紧，气流从鼻子出，声带振动。例词 morning、family。",
+     "confusable": "n 舌尖抵齿龈、嘴巴张开"
+    },
+    {
+     "symbol": "/n/",
+     "example": "nine",
+     "meaning": "九",
+     "letters": "n",
+     "guide": "舌尖抵上齿龈，气流从鼻子出，嘴巴张开。例词 ten、morning。",
+     "confusable": "l 舌尖抵齿龈、气从舌两侧出"
+    },
+    {
+     "symbol": "/ŋ/",
+     "example": "sing",
+     "meaning": "唱",
+     "letters": "ng",
+     "guide": "舌根抵软腭，气流从鼻子出，嘴巴张开，结尾别加 g。例词 king、morning。",
+     "confusable": "n 舌尖抵齿龈"
+    },
+    {
+     "symbol": "/l/",
+     "example": "love",
+     "meaning": "爱",
+     "letters": "l",
+     "guide": "舌尖抵上齿龈，气流从舌两侧出；词尾 l 舌尖不放下。例词 hello、milk。",
+     "confusable": "r 舌尖上卷不碰上颚"
+    },
+    {
+     "symbol": "/r/",
+     "example": "red",
+     "meaning": "红",
+     "letters": "r",
+     "guide": "舌尖上卷不碰上颚，嘴唇微圆；英音词尾 r 常不发音。例词 sorry、very。",
+     "confusable": "l 舌尖抵齿龈"
+    },
+    {
+     "symbol": "/w/",
+     "example": "we",
+     "meaning": "我们",
+     "letters": "w",
+     "guide": "双唇收小收圆，快速滑向后面的元音。例词 water、window。",
+     "confusable": "v 上齿轻咬下唇"
+    },
+    {
+     "symbol": "/j/",
+     "example": "yes",
+     "meaning": "是的",
+     "letters": "y",
+     "guide": "舌身前部抬起，快速滑向元音，近似「衣」的开头。例词 you、year。",
+     "confusable": "dʒ 先堵后摩擦"
+    },
+    {
+     "symbol": "/h/",
+     "example": "hello",
+     "meaning": "你好",
+     "letters": "h",
+     "guide": "清音：喉咙送气，像轻轻哈气，嘴型跟着后面的元音。例词 house、he。",
+     "confusable": "别读得太重，轻轻带过"
+    }
+   ],
+   "vocab": [
+    {
+     "term": "eleven",
+     "phonetic": "/ɪˈlevn/",
+     "meaning": "十一",
+     "syllables": "e-LEV-en",
+     "example": "Number 11 is eleven.",
+     "exampleZh": "十一是 eleven。"
+    },
+    {
+     "term": "twelve",
+     "phonetic": "/twelv/",
+     "meaning": "十二",
+     "syllables": "twelve",
+     "example": "Number 12 is twelve.",
+     "exampleZh": "十二是 twelve。"
+    },
+    {
+     "term": "thirteen",
+     "phonetic": "/ˌθɜːˈtiːn/",
+     "meaning": "十三",
+     "syllables": "thir-TEEN（重音在后）",
+     "example": "Number 13 is thirteen.",
+     "exampleZh": "十三是 thirteen。"
+    },
+    {
+     "term": "fourteen",
+     "phonetic": "/ˌfɔːˈtiːn/",
+     "meaning": "十四",
+     "syllables": "four-TEEN",
+     "example": "Number 14 is fourteen.",
+     "exampleZh": "十四是 fourteen。"
+    },
+    {
+     "term": "fifteen",
+     "phonetic": "/ˌfɪfˈtiːn/",
+     "meaning": "十五",
+     "syllables": "fif-TEEN",
+     "example": "Number 15 is fifteen.",
+     "exampleZh": "十五是 fifteen。"
+    },
+    {
+     "term": "sixteen",
+     "phonetic": "/ˌsɪksˈtiːn/",
+     "meaning": "十六",
+     "syllables": "six-TEEN",
+     "example": "Number 16 is sixteen.",
+     "exampleZh": "十六是 sixteen。"
+    },
+    {
+     "term": "seventeen",
+     "phonetic": "/ˌsevnˈtiːn/",
+     "meaning": "十七",
+     "syllables": "se-ven-TEEN",
+     "example": "Number 17 is seventeen.",
+     "exampleZh": "十七是 seventeen。"
+    },
+    {
+     "term": "eighteen",
+     "phonetic": "/ˌeɪˈtiːn/",
+     "meaning": "十八",
+     "syllables": "eight-EEN",
+     "example": "Number 18 is eighteen.",
+     "exampleZh": "十八是 eighteen。"
+    },
+    {
+     "term": "nineteen",
+     "phonetic": "/ˌnaɪnˈtiːn/",
+     "meaning": "十九",
+     "syllables": "nine-TEEN",
+     "example": "Number 19 is nineteen.",
+     "exampleZh": "十九是 nineteen。"
+    },
+    {
+     "term": "twenty",
+     "phonetic": "/ˈtwenti/",
+     "meaning": "二十",
+     "syllables": "TWEN-ty（重音在前）",
+     "example": "Number 20 is twenty.",
+     "exampleZh": "二十是 twenty。"
+    },
+    {
+     "term": "hundred",
+     "phonetic": "/ˈhʌndrəd/",
+     "meaning": "一百",
+     "syllables": "HUN-dred",
+     "example": "One hundred is 100.",
+     "exampleZh": "一百就是 100。"
+    }
+   ],
+   "vocabTierCounts": {
+    "30": 6,
+    "60": 11,
+    "120": 11
+   },
+   "patterns": [
+    {
+     "pattern": "This is my friend.",
+     "zh": "这是我的朋友（介绍一个人，单数用 is）",
+     "skeleton": [
+      "this",
+      "is",
+      "my"
+     ],
+     "backTranslation": {
+      "zh": "这是我的朋友。",
+      "answers": [
+       "this is my friend"
+      ]
+     },
+     "substitutionHint": "用 This is my ... 换一个家人词，如 This is my sister。"
+    },
+    {
+     "pattern": "These are my parents.",
+     "zh": "这些是我的父母（parents 是复数，用 are）",
+     "skeleton": [
+      "these",
+      "are",
+      "my"
+     ],
+     "backTranslation": {
+      "zh": "这些是我的父母。",
+      "answers": [
+       "these are my parents"
+      ]
+     },
+     "substitutionHint": "用 These are ... 造一句，如 These are my books。"
+    }
+   ],
+   "listening": {
+    "title": "场景三：买书问价钱",
+    "lines": [
+     {
+      "en": "Excuse me. How much is this book?",
+      "zh": "打扰一下。这本书多少钱？"
+     },
+     {
+      "en": "It is fifteen yuan.",
+      "zh": "十五块钱。"
+     },
+     {
+      "en": "I want one book, please.",
+      "zh": "我要一本书，谢谢。"
+     },
+     {
+      "en": "Here you are. Thank you.",
+      "zh": "给你。谢谢。"
+     },
+     {
+      "en": "You're welcome. Goodbye.",
+      "zh": "不客气。再见。"
+     }
+    ],
+    "questions": [
+     {
+      "prompt": "这本书多少钱？",
+      "options": [
+       "fifteen yuan 十五块",
+       "five yuan 五块",
+       "twenty yuan 二十块"
+      ],
+      "answer": "fifteen yuan 十五块",
+      "hint": "It is ... yuan。"
+     },
+     {
+      "prompt": "顾客要几本书？",
+      "options": [
+       "one book 一本",
+       "two books 两本",
+       "ten books 十本"
+      ],
+      "answer": "one book 一本",
+      "hint": "I want ... book。"
+     }
+    ],
+    "dictation": "It is fifteen yuan."
+   },
+   "reading": {
+    "title": "My Family（我的家人）A1 · 复述",
+    "segments": [
+     {
+      "en": "Hello, I am Li Ming. This is my family.",
+      "zh": "你好，我是李明。这是我的家人。"
+     },
+     {
+      "en": "This is my father. This is my mother. These are my parents.",
+      "zh": "这是我的父亲。这是我的母亲。这些是我的父母。"
+     },
+     {
+      "en": "He is my brother. She is my sister.",
+      "zh": "他是我的兄弟。她是我的姐妹。"
+     },
+     {
+      "en": "This is my friend. Nice to meet you.",
+      "zh": "这是我的朋友。很高兴认识你。"
+     }
+    ],
+    "questions": [
+     {
+      "prompt": "Li Ming's parents are whom?",
+      "options": [
+       "his father and mother",
+       "his brother and sister",
+       "his friend"
+      ],
+      "answer": "his father and mother",
+      "hint": "第二段最后一句。"
+     },
+     {
+      "prompt": "Who is his sister?",
+      "options": [
+       "She is his sister.",
+       "He is his brother.",
+       "This is his friend."
+      ],
+      "answer": "She is his sister.",
+      "hint": "第三段第二句，she 是她。"
+     },
+     {
+      "prompt": "Who does Li Ming introduce last?",
+      "options": [
+       "his friend",
+       "his mother",
+       "his brother"
+      ],
+      "answer": "his friend",
+      "hint": "最后一段第一句。"
+     }
+    ]
+   },
+   "focusedMinutes": {
+    "30": 45,
+    "60": 75,
+    "120": 110
+   }
   }
  ],
  "resources": [

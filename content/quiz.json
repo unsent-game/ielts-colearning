@@ -758,6 +758,312 @@
      "explanation": "excuse me = 打扰一下/借过；sorry 才是对不起。"
     }
    ]
+  },
+  {
+   "day": 4,
+   "date": "2026-12-20",
+   "questions": [
+    {
+     "id": 51,
+     "type": "listening",
+     "category": "听音选词",
+     "prompt": "听音跟读：点播放跟读 hello，再选它的意思。",
+     "options": [
+      "你好",
+      "再见",
+      "谢谢",
+      "晚安"
+     ],
+     "audioText": "hello",
+     "answer": "你好",
+     "accept": [],
+     "explanation": "hello = 你好。跟着读一遍：后面的 LO 读重一点，前面的 hel 轻轻带过。"
+    },
+    {
+     "id": 52,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "eleven 是什么意思？",
+     "options": [
+      "十一",
+      "十二",
+      "二十",
+      "七"
+     ],
+     "audioText": "",
+     "answer": "十一",
+     "accept": [],
+     "explanation": "eleven = 十一。"
+    },
+    {
+     "id": 53,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "“十二”用英语怎么说？",
+     "options": [
+      "twelve",
+      "twenty",
+      "two",
+      "ten"
+     ],
+     "audioText": "",
+     "answer": "twelve",
+     "accept": [],
+     "explanation": "十二 = twelve，注意中间是 v，不是 f。"
+    },
+    {
+     "id": 54,
+     "type": "fill",
+     "category": "拼写",
+     "prompt": "拼写填空：thirt__n（十三 thirteen）缺哪两个字母？",
+     "options": [],
+     "audioText": "",
+     "answer": "ee",
+     "accept": [
+      "ee"
+     ],
+     "explanation": "thirteen = thirt + ee + n，-teen 重音在后。"
+    },
+    {
+     "id": 55,
+     "type": "listening",
+     "category": "听力",
+     "prompt": "听音选词：听到的是哪个数字？",
+     "options": [
+      "fifteen（十五）",
+      "fifty",
+      "five（五）"
+     ],
+     "audioText": "fifteen",
+     "answer": "fifteen（十五）",
+     "accept": [],
+     "explanation": "听到 fifteen，十五。-teen 重音在后。"
+    },
+    {
+     "id": 56,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "twenty 是什么意思？",
+     "options": [
+      "二十",
+      "十二",
+      "二",
+      "十"
+     ],
+     "audioText": "",
+     "answer": "二十",
+     "accept": [],
+     "explanation": "twenty = 二十，重音在前；twelve 才是十二。"
+    },
+    {
+     "id": 57,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "mother 是什么意思？",
+     "options": [
+      "母亲",
+      "父亲",
+      "姐妹",
+      "女儿"
+     ],
+     "audioText": "",
+     "answer": "母亲",
+     "accept": [],
+     "explanation": "mother = 母亲。"
+    },
+    {
+     "id": 58,
+     "type": "listening",
+     "category": "听音选词",
+     "prompt": "听音跟读：点播放跟读 father，再选它的意思。",
+     "options": [
+      "父亲",
+      "母亲",
+      "兄弟",
+      "朋友"
+     ],
+     "audioText": "father",
+     "answer": "父亲",
+     "accept": [],
+     "explanation": "father = 父亲，th 把舌尖放牙齿边读。"
+    },
+    {
+     "id": 59,
+     "type": "fill",
+     "category": "语法",
+     "prompt": "填空：These ___ my parents.",
+     "options": [],
+     "audioText": "",
+     "answer": "are",
+     "accept": [
+      "are"
+     ],
+     "explanation": "parents 是复数，These 后面用 are。"
+    },
+    {
+     "id": 60,
+     "type": "translate",
+     "category": "语法",
+     "prompt": "回译：她是我的姐妹。",
+     "options": [],
+     "audioText": "",
+     "answer": "She is my sister.",
+     "accept": [
+      "she is my sister"
+     ],
+     "explanation": "She is my + 家人词，she 是她。"
+    },
+    {
+     "id": 61,
+     "type": "listening",
+     "category": "听力",
+     "prompt": "听音选意思：听到的是哪句？",
+     "options": [
+      "这是我的父母",
+      "这是我的朋友",
+      "这是我的书"
+     ],
+     "audioText": "These are my parents.",
+     "answer": "这是我的父母",
+     "accept": [],
+     "explanation": "These are my parents. 这些是我的父母。"
+    },
+    {
+     "id": 62,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "daughter 是什么意思？",
+     "options": [
+      "女儿",
+      "儿子",
+      "妻子",
+      "姐妹"
+     ],
+     "audioText": "",
+     "answer": "女儿",
+     "accept": [],
+     "explanation": "daughter = 女儿；son 是儿子。"
+    },
+    {
+     "id": 63,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "son 和 daughter 哪个是“儿子”？",
+     "options": [
+      "son",
+      "daughter"
+     ],
+     "audioText": "",
+     "answer": "son",
+     "accept": [],
+     "explanation": "son = 儿子；daughter = 女儿。"
+    },
+    {
+     "id": 64,
+     "type": "dictation",
+     "category": "听力",
+     "prompt": "听写：听语音，写下整句。",
+     "options": [],
+     "audioText": "This is my family.",
+     "answer": "This is my family.",
+     "accept": [
+      "this is my family"
+     ],
+     "explanation": "逐词听：This is my family."
+    },
+    {
+     "id": 65,
+     "type": "reading",
+     "category": "阅读",
+     "prompt": "读：Hi, I am Anna. This is my sister. —— Anna 介绍的是谁？",
+     "options": [
+      "她的姐妹",
+      "她的妈妈",
+      "她的朋友"
+     ],
+     "audioText": "",
+     "answer": "她的姐妹",
+     "accept": [],
+     "explanation": "This is my sister. 这是她的姐妹。"
+    },
+    {
+     "id": 66,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "词块：excuse me 是什么意思？（和 sorry 区分）",
+     "options": [
+      "打扰一下",
+      "对不起",
+      "谢谢",
+      "请"
+     ],
+     "audioText": "",
+     "answer": "打扰一下",
+     "accept": [],
+     "explanation": "excuse me = 打扰一下；sorry 才是对不起。"
+    },
+    {
+     "id": 67,
+     "type": "pattern",
+     "category": "语法",
+     "prompt": "句型替换：把 This is my mother. 换成“这是我的朋友”。",
+     "options": [],
+     "audioText": "",
+     "answer": "This is my friend.",
+     "accept": [
+      "this is my friend"
+     ],
+     "explanation": "This is my + 词，mother 换成 friend。"
+    },
+    {
+     "id": 68,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "those 是什么意思？",
+     "options": [
+      "那些",
+      "这些",
+      "这个",
+      "那个"
+     ],
+     "audioText": "",
+     "answer": "那些",
+     "accept": [],
+     "explanation": "those = 那些（远）；these 是这些（近）。"
+    },
+    {
+     "id": 69,
+     "type": "listening",
+     "category": "听音选词",
+     "prompt": "听音跟读：点播放跟读 please，再选它的意思。",
+     "options": [
+      "请",
+      "谢谢",
+      "对不起",
+      "再见"
+     ],
+     "audioText": "please",
+     "answer": "请",
+     "accept": [],
+     "explanation": "please = 请。"
+    },
+    {
+     "id": 70,
+     "type": "choice",
+     "category": "词汇",
+     "prompt": "hundred 是什么意思？",
+     "options": [
+      "一百",
+      "十",
+      "二十",
+      "一"
+     ],
+     "audioText": "",
+     "answer": "一百",
+     "accept": [],
+     "explanation": "hundred = 一百，one hundred 就是 100。"
+    }
+   ]
   }
  ],
  "note": "答案键由老师按题面重建（导出为闭卷遮罩了答案）；题目原文来自空间题库。"
