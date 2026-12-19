@@ -1530,10 +1530,20 @@ function quizSelection(set) {
    any due term) stays locked until it has been retested. Prompts often
    quote the answer verbatim ("姐妹用英语怎么说？（sister）"), so locking
    only the answer line would still leak it. */
+/* Wrong-book identity is prompt + answer + audio, never prompt alone:
+   generic prompts ("听音选意思：点播放，听到的话是什么意思？") are
+   reused across lessons with different audio/answers, so prompt-only
+   dedup merged a new failure into another lesson's entry — the new
+   question never entered the wrong book and the old entry was reset
+   to tomorrow carrying the new myAnswer. */
+function sameWrongQuestion(w, q) {
+  return w.prompt === q.prompt && w.answer === q.answer &&
+    (w.audioText || "") === (q.audioText || "");
+}
 function quizReviewLocked(q) {
   const today = L.todayStr();
   if ((S.wrong || []).some(w => w.status === "active" && w.nextDate &&
-      w.nextDate <= today && w.prompt === q.prompt)) return true;
+      w.nextDate <= today && sameWrongQuestion(w, q))) return true;
   const text = q.prompt + " " + q.answer + " " + (q.explanation || "");
   return dueMaskTerms().some(t => t && L.containsTerm(text, t));
 }
@@ -1656,7 +1666,7 @@ function quizAnswer(given) {
     /* Re-failing a question already in 错题本 must pull it back to tomorrow;
        before, the existing entry kept its far-off date (up to 30 days), so
        today's failure was not retested until long after it was forgotten. */
-    const exist = S.wrong.find(w => w.prompt === q.prompt && w.status === "active");
+    const exist = S.wrong.find(w => sameWrongQuestion(w, q) && w.status === "active");
     if (exist) { exist.stage = 0; exist.nextDate = L.addDays(L.todayStr(), 1);
       exist.wrongCount = (exist.wrongCount || 0) + 1; exist.myAnswer = given; }
     else S.wrong.push({ id: "w" + Date.now(), prompt: q.prompt, audioText: q.audioText || "",
@@ -3278,7 +3288,7 @@ function act(name, b, e) {
       else {
         s.qWrong = (s.qWrong || 0) + 1;
         if (s.qWrong >= 2) {
-          const exist = S.wrong.find(w => w.prompt === q.prompt && w.status === "active");
+          const exist = S.wrong.find(w => sameWrongQuestion(w, q) && w.status === "active");
           if (exist) { exist.stage = 0; exist.nextDate = L.addDays(L.todayStr(), 1);
             exist.wrongCount = (exist.wrongCount || 0) + 1; exist.myAnswer = b.dataset.val; }
           else S.wrong.push({ id: "w" + Date.now(), prompt: q.prompt, options: q.options, answer: q.answer,
