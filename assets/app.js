@@ -136,9 +136,15 @@ function freshState() {
     phonemeOffset: null, hidePhonetic: false,
     profile: Sync.defaultProfile(), _meta: { updatedAt: null } };
 }
+/* The exact localStorage copy this window last read or wrote. Two
+   windows/tabs share localStorage: without tracking the base copy, an
+   idle window holding stale in-memory state would save it over the
+   progress just made in the other window (and upload it to the cloud). */
+let lastStateRaw = null;
 let S = loadState();
 function loadState() {
   try { const raw = localStorage.getItem(LS_KEY);
+    lastStateRaw = raw;
     if (raw) return Sync.sanitizeState(JSON.parse(raw), freshState()) || freshState(); }
   catch (e) { /* corrupted storage -> fresh */ }
   return freshState();
@@ -157,9 +163,51 @@ function save(stamp) {
     S._meta = S._meta || {};
     S._meta.updatedAt = new Date().toISOString();
   }
-  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+  const raw = JSON.stringify(S);
+  try { localStorage.setItem(LS_KEY, raw); lastStateRaw = raw; }
   catch (e) { syncStatus = "⚠️ 本机存储写不进去了（空间满或隐私模式），进度可能存不住，先导出备份。"; }
   if (stamp !== false) scheduleSync();
+}
+/* Another window wrote newer progress. Adopt it only when it was built
+   on top of the exact copy this window last saw (storage event
+   oldValue === lastStateRaw): a stale window overwriting storage has a
+   fresh timestamp but an older base, and adopting that would throw
+   away this window's newer progress. On visibility resume the chain is
+   unknown (events may have been missed while frozen), so there the
+   stored copy must be strictly newer than ours. Adoption is a state
+   replacement like an import: bump stateGen and cancel queued sync so
+   this window does not upload the adopted copy or clear a hold the
+   other window set; the window that made the change syncs it itself. */
+function adoptExternalState(raw, oldRaw) {
+  if (!raw || raw === lastStateRaw) return false;
+  if (oldRaw !== undefined && oldRaw !== lastStateRaw) return false;
+  let incoming = null;
+  try { incoming = Sync.sanitizeState(JSON.parse(raw), freshState()); }
+  catch (e) { return false; }
+  if (!incoming) return false;
+  const ts = v => { const t = Date.parse(v && v._meta && v._meta.updatedAt);
+    return isNaN(t) ? 0 : t; };
+  if (oldRaw === undefined ? ts(incoming) <= ts(S) : ts(incoming) < ts(S))
+    return false;
+  S = incoming;
+  lastStateRaw = raw;
+  stateGen++;
+  clearTimeout(syncTimer);
+  if (syncQueued) {
+    const waiters = syncWaiters;
+    syncQueued = false; syncQueuedMode = null; syncWaiters = [];
+    waiters.forEach(w => w.resolve(false));
+  }
+  migratePhonemeQueue();
+  if (view.name === "flow") {
+    const r = S.resume;
+    if (r && (r.day !== view.day || r.stepIdx !== view.stepIdx))
+      view = { name: "flow", day: r.day, stepIdx: r.stepIdx };
+    else if (!r) view = { name: "home" };
+  }
+  if (view.name === "welcome" && !shouldWelcome()) view = { name: "home" };
+  if (CONTENT) render();
+  return true;
 }
 function touchActivity() {
   const t = L.todayStr();
@@ -3200,6 +3248,11 @@ async function boot() {
     render(); checkUpdate();
     if (account.currentUser()) syncNow("auto").then(() => render()).catch(() => {});
     window.addEventListener("online", () => { syncNow("auto").then(() => render()).catch(() => {}); });
+    /* Another window/tab of the app saved newer progress: adopt it
+       instead of later overwriting it with this window's stale copy. */
+    window.addEventListener("storage", e => {
+      if (e && e.key === LS_KEY) adoptExternalState(e.newValue, e.oldValue);
+    });
     /* Phone/browser back gesture walks the same stack as ← 返回. */
     window.addEventListener("popstate", e => {
       if (suppressPop) { suppressPop = false; return; }
@@ -3229,6 +3282,10 @@ async function boot() {
     document.addEventListener("visibilitychange", () => {
       /* Backgrounded/locked: the mic must not keep recording either. */
       if (document.hidden) { clearTimeout(gameTimer); stopRecording(); return; }
+      /* Frozen in the background while another window studied: storage
+         events may have been missed, so re-read before any tap can
+         save this window's stale copy over the newer progress. */
+      adoptExternalState(lsGet(LS_KEY));
       checkUpdate();
       refreshIfNewDay();
       /* Coming back from a call / app switch mid-recall-round: the 15s
