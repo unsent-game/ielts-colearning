@@ -2083,17 +2083,37 @@ function captureProfileInputs() {
 /* Crop center square + compress to 256px JPEG on-device; the small data URL
    is stored in the profiles table (no Storage bucket needed). */
 function processAvatar(file) {
+  /* A real phone photo is a few MB; decoding a huge wrong file whole
+     can freeze/OOM the tab (same guard as backup import). */
+  if (file.size > 20 * 1024 * 1024) {
+    captureProfileInputs();
+    authMsg = "这张图片太大了，换一张小一点的试试。"; render();
+    return;
+  }
   const img = new Image();
   img.onload = () => {
-    const side = Math.min(img.width, img.height);
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 256;
-    canvas.getContext("2d").drawImage(img,
-      (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
-    captureProfileInputs();
-    profile().avatar = canvas.toDataURL("image/jpeg", 0.82);
-    URL.revokeObjectURL(img.src);
-    save(); authMsg = "头像已更新。"; render();
+    try {
+      const side = Math.min(img.width, img.height);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 256;
+      const ctx = canvas.getContext("2d");
+      if (!ctx || !img.width || !img.height || !side)
+        throw new Error("canvas unavailable");
+      /* JPEG has no transparency: without a painted background a
+         transparent PNG avatar composites onto black. */
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.drawImage(img,
+        (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+      captureProfileInputs();
+      profile().avatar = canvas.toDataURL("image/jpeg", 0.82);
+      URL.revokeObjectURL(img.src);
+      save(); authMsg = "头像已更新。"; render();
+    } catch (e) {
+      URL.revokeObjectURL(img.src);
+      captureProfileInputs();
+      authMsg = "这张图片读不了，换一张试试。"; render();
+    }
   };
   img.onerror = () => {
     captureProfileInputs();
