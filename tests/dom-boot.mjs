@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.71"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.72"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -1118,7 +1118,7 @@ run("processAvatar({ size: 100, name: 'RA==' }); S = freshState();" +
 assert.equal(run("S.profile.avatar"), "",
   "decode landing after state replacement is dropped");
 
-// Recording async-start (1.2.71): the mic stream is acquired before the
+// Recording async-start (1.2.72): the mic stream is acquired before the
 // MediaRecorder exists. If creating/starting it throws, the stream tracks
 // must be stopped (mic left open otherwise) and recorder cleared; a
 // permission denial landing after leaving the page must not alert on the
