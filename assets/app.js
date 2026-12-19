@@ -1308,7 +1308,9 @@ function renderVocab() {
   else if (phase === 4) {
     if (optsStale(s.quizOpts, w.meaning) || s.quizFor !== s.idx) {
       const pool = words.length >= 4 ? words : lesson.vocab;
-      const others = L.shuffle(pool.filter(x => x.term !== w.term)).slice(0, 3);
+      const seenM = new Set([w.meaning]);
+      const others = L.shuffle(pool.filter(x => x.term !== w.term &&
+        !seenM.has(x.meaning) && seenM.add(x.meaning))).slice(0, 3);
       s.quizOpts = L.shuffle([w.meaning, ...others.map(x => x.meaning)]); s.quizFor = s.idx; s.quizWrong = false; save();
     }
     inner += `<div class="term">${esc(w.term)}</div><h3>${esc(w.term)} 是什么意思？</h3>
@@ -1365,7 +1367,9 @@ function renderVocabRetest(words, lesson) {
   const w = words[r.order[r.pos]];
   if (optsStale(r.opts, w.meaning) || r.optsFor !== r.pos) {
     const pool = words.length >= 4 ? words : (lesson ? lesson.vocab : words);
-    const others = L.shuffle(pool.filter(x => x.term !== w.term)).slice(0, 3);
+    const seenM = new Set([w.meaning]);
+    const others = L.shuffle(pool.filter(x => x.term !== w.term &&
+      !seenM.has(x.meaning) && seenM.add(x.meaning))).slice(0, 3);
     r.opts = L.shuffle([w.meaning, ...others.map(x => x.meaning)]); r.optsFor = r.pos; save();
   }
   flowShell(`<p class="muted">最后抽测一下刚学的词 ${r.pos + 1}/${r.order.length}（顺序打乱了，凭记忆选）</p>
@@ -1707,6 +1711,29 @@ function gamePool() {
   if (!pool.size) for (const w of lesson.vocab) pool.set(w.term, w);
   return [...pool.values()];
 }
+/* Game distractors must never also be a right answer: recall mode shows
+   only the Chinese meaning, so a synonym with the identical meaning
+   (similarly/likewise both 同样地, consequently/therefore both 因此 —
+   47 such meaning groups in the 180 lessons) was graded wrong and
+   marked weak; listen mode plays only the sound, so a homophone
+   (right/write, neighbour/neighbor) was equally ambiguous. Exclude
+   both, and treat cached options containing one as stale so a
+   breakpoint saved before this fix cannot keep the unfair round. */
+function gameAmbiguous(x, w) {
+  return x.term !== w.term && (x.meaning === w.meaning ||
+    (x.phonetic && w.phonetic && x.phonetic === w.phonetic));
+}
+function gameOpts(pool, w) {
+  return L.shuffle([w.term,
+    ...L.shuffle(pool.filter(x => x.term !== w.term && !gameAmbiguous(x, w)))
+      .slice(0, 3).map(x => x.term)]);
+}
+function gameOptsStale(opts, pool, w) {
+  return optsStale(opts, w.term) || opts.some(t => {
+    const x = pool.find(p => p.term === t);
+    return !x || gameAmbiguous(x, w);
+  });
+}
 function renderGame() {
   const s = sub();
   const target = 10; /* fixed normal amount, no pace choice */
@@ -1764,8 +1791,8 @@ function renderGame() {
     return flowShell(inner, false);
   }
   if (s.mode === "listen") {
-    if (optsStale(s.opts, w.term) || s.optsFor !== s.pos) {
-      s.opts = L.shuffle([w.term, ...L.shuffle(pool.filter(x => x.term !== w.term)).slice(0, 3).map(x => x.term)]);
+    if (gameOptsStale(s.opts, pool, w) || s.optsFor !== s.pos) {
+      s.opts = gameOpts(pool, w);
       s.optsFor = s.pos; save();
     }
     inner += `<p>点播放听一听，选出你听到的词：</p>` + playBtns(w.term) + s.opts.map(o =>
@@ -1773,8 +1800,8 @@ function renderGame() {
     if (noSound) inner += `<p class="muted">现在没声音，听声音选词没法玩、瞎猜还会被记成没记住。换成点字母拼词吧，已答对的次数保留。</p>
       <button class="big-start btn-teal" data-act="game-switch" data-mode="spell">换成点字母拼词</button>`;
   } else if (s.mode === "recall") {
-    if (optsStale(s.opts, w.term) || s.optsFor !== s.pos) {
-      s.opts = L.shuffle([w.term, ...L.shuffle(pool.filter(x => x.term !== w.term)).slice(0, 3).map(x => x.term)]);
+    if (gameOptsStale(s.opts, pool, w) || s.optsFor !== s.pos) {
+      s.opts = gameOpts(pool, w);
       s.optsFor = s.pos; s.deadline = Date.now() + 15000; save();
     }
     /* A deadline long past means the phone suspended the timer (call,
