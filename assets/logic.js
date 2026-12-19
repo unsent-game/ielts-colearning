@@ -263,16 +263,81 @@
      just the due term with a lock so the rest of the title stays
      readable. Whole-word/phrase, case-insensitive, longest first so
      "good morning" wins over "good"; no lookbehind (old iOS). */
+  /* Token spans of a string after width-folding, mapped back to the
+     original indexes: full-width letters (ｇｏｏｄ from a Chinese IME)
+     tokenize as their half-width forms but mask the original span. */
+  function maskTokens(s) {
+    s = String(s == null ? "" : s);
+    var folded = "", starts = [], ends = [];
+    for (var i = 0; i < s.length;) {
+      var ch = s[i], w = 1;
+      var code = s.charCodeAt(i);
+      if (code >= 0xD800 && code <= 0xDBFF && i + 1 < s.length) {
+        ch = s.slice(i, i + 2); w = 2;
+      }
+      var f = foldWidth(ch);
+      for (var j = 0; j < f.length; j++) {
+        starts.push(i); ends.push(i + w);
+      }
+      folded += f; i += w;
+    }
+    var out = [], re = /[A-Za-z0-9]+(?:['\u2019\u2018][A-Za-z0-9]+)*/g, m;
+    while ((m = re.exec(folded))) {
+      out.push({
+        /* Apostrophes are not identity: iOS smart punctuation turns
+           don't into don’t in the user's own notes, and dont is the
+           same answer typed without one. */
+        norm: m[0].toLowerCase().replace(/['\u2019\u2018]/g, ""),
+        start: starts[m.index], end: ends[m.index + m[0].length - 1]
+      });
+    }
+    return out;
+  }
   function maskInline(text, dueTerms) {
     var out = String(text == null ? "" : text);
     if (!dueTerms || !dueTerms.length) return out;
-    dueTerms.filter(Boolean).slice()
-      .sort(function (a, b) { return b.length - a.length; })
-      .forEach(function (t) {
-        var esc = String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    /* Longest phrase first so "good morning" wins over "good". */
+    var terms = dueTerms.filter(Boolean).map(function (t) {
+      return { raw: String(t),
+        toks: maskTokens(t).map(function (x) { return x.norm; }) };
+    }).sort(function (a, b) {
+      return b.toks.length - a.toks.length || b.raw.length - a.raw.length;
+    });
+    terms.forEach(function (term) {
+      if (!term.toks.length) {
+        /* No English tokens (Chinese meaning, symbol): literal match. */
+        var esc = term.raw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         out = out.replace(new RegExp("(^|[^A-Za-z])" + esc + "(?![A-Za-z])", "gi"),
           "$1\uD83D\uDD12");
-      });
+        return;
+      }
+      /* Match the token sequence, like containsTerm: a literal regex
+         for "good morning" leaked the phrase in titles/notes whenever
+         it was written "good-morning", "good, morning", with double
+         spaces/full-width letters, or when the due term itself carried
+         trailing punctuation ("Nice to meet you." never masked
+         "Nice to meet you too"). Whole tokens only, so "sheepish"
+         still does not mask for "sheep"; the gap between phrase words
+         must be short punctuation/space, never other words or Chinese
+         text in between. */
+      var toks = maskTokens(out), spans = [];
+      for (var i = 0; i + term.toks.length <= toks.length; i++) {
+        var hit = true;
+        for (var j = 0; j < term.toks.length; j++) {
+          if (toks[i + j].norm !== term.toks[j]) { hit = false; break; }
+          if (j > 0) {
+            var gap = out.slice(toks[i + j - 1].end, toks[i + j].start);
+            if (!/^[^\w\u4e00-\u9fff\n]{1,6}$/.test(gap)) { hit = false; break; }
+          }
+        }
+        if (hit) {
+          spans.push([toks[i].start, toks[i + term.toks.length - 1].end]);
+          i += term.toks.length - 1;
+        }
+      }
+      for (var k = spans.length - 1; k >= 0; k--)
+        out = out.slice(0, spans[k][0]) + "\uD83D\uDD12" + out.slice(spans[k][1]);
+    });
     return out;
   }
 
