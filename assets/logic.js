@@ -112,7 +112,17 @@
     globalisation: "globalization", urbanisation: "urbanization",
     standardise: "standardize", standardised: "standardized",
     memorisation: "memorization", nominalisation: "nominalization",
-    civilisation: "civilization", practising: "practicing"
+    civilisation: "civilization", practising: "practicing",
+    /* Same sweep over every typed answer source (vocab terms, quiz,
+       pattern back-translations) found four more: favour (d72
+       "be in favour of"), summarise (d116), penalise (d163) and
+       subsidise (d163 back-translation) still rejected favor /
+       summarize / penalize / subsidize. */
+    favour: "favor", favours: "favors",
+    summarise: "summarize", summarised: "summarized",
+    summarises: "summarizes", summarising: "summarizing",
+    penalise: "penalize", penalised: "penalized",
+    subsidise: "subsidize", subsidised: "subsidized"
   };
   function canon(s) {
     /* "40%" and "40 percent" are the same answer (day 109 accepted
