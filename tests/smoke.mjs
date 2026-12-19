@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.10");
-assert.ok(sw.includes("shuo-yingyu-v1.3.10"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.11");
+assert.ok(sw.includes("shuo-yingyu-v1.3.11"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-111");
-  assert.ok(index.includes("?v=1.3.10") && sw.includes("?v=1.3.10"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-112");
+  assert.ok(index.includes("?v=1.3.11") && sw.includes("?v=1.3.11"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3423,3 +3423,35 @@ console.log("number-words-grading 1.3.9 regressions ok");
     assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} still rejected for ${a}`);
 }
 console.log("slash-and-glued-grading 1.3.10 regressions ok");
+
+/* compound-spacing-grading 1.3.11: 15 stored vocab terms are hyphenated
+   compounds (hard-working d59, well-being d124, note-taking d137,
+   evidence-based d180 ...) and their glued spellings (hardworking,
+   wellbeing, notetaking) graded wrong, as did e-mail for the stored
+   email (d19/d47), web site for website and on-line for online.
+   Recognized compound variants now canonicalize on both sides;
+   arbitrary glued spacing (amastudent, every day vs everyday) and
+   missing apostrophes stay wrong. */
+{
+  const yes = [
+    ["hard-working", "hardworking"], ["full-time", "fulltime"],
+    ["part-time", "parttime"], ["self-control", "selfcontrol"],
+    ["well-being", "wellbeing"], ["note-taking", "notetaking"],
+    ["long-term", "longterm"], ["self-discipline", "selfdiscipline"],
+    ["trade-off", "tradeoff"], ["error-free", "errorfree"],
+    ["self-assessment", "selfassessment"],
+    ["evidence-based", "evidencebased"],
+    ["email", "e-mail"], ["website", "web site"], ["online", "on-line"],
+    ["She is hard-working.", "she is hardworking"],
+  ];
+  for (const [a, b] of yes) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const no = [["hard-working", "hardwork"], ["email", "gmail"],
+    ["every day", "everyday"], ["a student", "astudent"],
+    ["don't", "dont"], ["well-being", "wellbeingx"]];
+  for (const [a, b] of no)
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} still rejected for ${a}`);
+}
+console.log("compound-spacing-grading 1.3.11 regressions ok");
