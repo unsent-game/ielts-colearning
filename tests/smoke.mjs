@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.19");
-assert.ok(sw.includes("shuo-yingyu-v1.3.19"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.20");
+assert.ok(sw.includes("shuo-yingyu-v1.3.20"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-120");
-  assert.ok(index.includes("?v=1.3.19") && sw.includes("?v=1.3.19"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-121");
+  assert.ok(index.includes("?v=1.3.20") && sw.includes("?v=1.3.20"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1653,8 +1653,8 @@ console.log("spell-tiles-sync-time 1.2.28 regressions ok");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes("function optsStale"), "stale-options guard exists");
   for (const frag of ["optsStale(s.opts, p.symbol)",
-                      "optsStale(s.quizOpts, w.meaning)",
-                      "optsStale(r.opts, w.meaning)",
+                      "meaningOptsStale(s.quizOpts, w.meaning)",
+                      "meaningOptsStale(r.opts, w.meaning)",
                       "gameOptsStale(s.opts, pool, w)"])
     assert.ok(app.includes(frag), "options validated: " + frag);
   assert.equal(app.split("gameOptsStale(s.opts, pool, w)").length - 1, 2,
@@ -3175,7 +3175,7 @@ console.log("home-title-masking 1.3.1 regressions ok");
   const appSrc = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(appSrc.includes("function gameAmbiguous(x, w)"),
     "game ambiguity guard exists");
-  assert.ok(appSrc.includes("x.meaning === w.meaning") &&
+  assert.ok(appSrc.includes("L.meaningOverlap(x.meaning, w.meaning)") &&
             appSrc.includes("x.phonetic === w.phonetic"),
     "same-meaning and same-sound distractors excluded");
   assert.equal((appSrc.match(/s\.opts = gameOpts\(pool, w\)/g) || []).length, 2,
@@ -3669,3 +3669,40 @@ console.log("review-contrast-note 1.3.18 regressions ok");
     "other accepted answers ride along as review accepts");
 }
 console.log("pattern-wrong-book 1.3.19 regressions ok");
+
+/* vocab-meaning-overlap 1.3.20: vocab quiz/retest distractors only
+   excluded the identical meaning string, so a same-lesson synonym
+   sharing one gloss component (Day 23 like=喜欢 vs enjoy=享受；喜欢,
+   Day 71 therefore=因此 vs as a result=结果；因此; 84 directed pairs
+   in the 180 lessons) could appear as an option — picking that other
+   right meaning was graded wrong, and in the retest it marked the
+   word weak and forced a relearn. Game recall had the same hole
+   (prompt 喜欢, options like/enjoy). Distractors must share no gloss
+   component with the target; cached unfair options regenerate. */
+{
+  assert.equal(typeof L.meaningOverlap, "function", "meaningOverlap exported");
+  assert.ok(L.meaningOverlap("喜欢", "享受；喜欢"), "like/enjoy overlap");
+  assert.ok(L.meaningOverlap("因此", "结果；因此"), "therefore/as a result overlap");
+  assert.ok(L.meaningOverlap("同样地", "同样地"), "identical meanings overlap");
+  assert.ok(!L.meaningOverlap("喜欢", "讨厌"), "distinct meanings do not overlap");
+  assert.ok(!L.meaningOverlap("学生", "老师"), "distinct roles do not overlap");
+  const d23 = lessons.lessons.find(l => l.day === 23);
+  const like = d23.vocab.find(w => w.term === "like");
+  const enjoy = d23.vocab.find(w => w.term === "enjoy");
+  assert.ok(like && enjoy && L.meaningOverlap(like.meaning, enjoy.meaning),
+    "Day 23 like/enjoy really collide");
+  const appSrc = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.equal((appSrc.match(/!L\.meaningOverlap\(x\.meaning, w\.meaning\)/g) || []).length, 2,
+    "vocab quiz + retest both exclude overlapping distractors");
+  assert.ok(appSrc.includes("L.meaningOverlap(x.meaning, w.meaning)"),
+    "game ambiguity guard excludes overlapping meanings");
+  assert.equal((appSrc.match(/meaningOptsStale\(/g) || []).length, 3,
+    "cached unfair vocab options regenerate (helper + quiz + retest)");
+  // Every lesson still leaves at least 3 fair distractors per word.
+  for (const l of lessons.lessons) for (const w of l.vocab) {
+    const fair = l.vocab.filter(x => x.term !== w.term &&
+      !L.meaningOverlap(x.meaning, w.meaning));
+    assert.ok(fair.length >= 3, `Day ${l.day} ${w.term} keeps 3 fair distractors`);
+  }
+}
+console.log("vocab-meaning-overlap 1.3.20 regressions ok");
