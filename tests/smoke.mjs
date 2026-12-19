@@ -87,7 +87,8 @@ assert.equal(L.validateNote({ hardWords: ["hello", "goodbye", "student"], patter
 assert.ok(L.validateNote({ hardWords: ["a", "a", "b"], pattern: "x", cause: "短" }));
 
 // Cloud-update detection: bumped version in a test copy is detected
-const bumped = { ...version, contentVersion: "2026.12.20-1" };
+const bumped = { ...version, contentVersion:
+  version.contentVersion.replace(/-(\d+)$/, (_, n) => "-" + (Number(n) + 1)) };
 assert.ok(L.isNewer(bumped, version));
 assert.ok(!L.isNewer(version, version));
 assert.ok(!L.isNewer(version, bumped));
@@ -178,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.1");
-assert.ok(sw.includes("shuo-yingyu-v1.3.1"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.2");
+assert.ok(sw.includes("shuo-yingyu-v1.3.2"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -462,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-102");
-  assert.ok(index.includes("?v=1.3.1") && sw.includes("?v=1.3.1"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-103");
+  assert.ok(index.includes("?v=1.3.2") && sw.includes("?v=1.3.2"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1654,9 +1655,9 @@ console.log("spell-tiles-sync-time 1.2.28 regressions ok");
   for (const frag of ["optsStale(s.opts, p.symbol)",
                       "optsStale(s.quizOpts, w.meaning)",
                       "optsStale(r.opts, w.meaning)",
-                      "optsStale(s.opts, w.term)"])
+                      "gameOptsStale(s.opts, pool, w)"])
     assert.ok(app.includes(frag), "options validated: " + frag);
-  assert.equal(app.split("optsStale(s.opts, w.term)").length - 1, 2,
+  assert.equal(app.split("gameOptsStale(s.opts, pool, w)").length - 1, 2,
     "both game modes (listen + recall) validate options");
   assert.ok(app.includes("lettersOk") &&
             app.includes("s.picked.every(i => s.letters.some(x => x.i === i))"),
@@ -3161,3 +3162,38 @@ console.log("inline-mask-tokens 1.3.0 regressions ok");
   assert.ok(/must/.test(d68.title), "Day 68 title names must (Day 36 word)");
 }
 console.log("home-title-masking 1.3.1 regressions ok");
+
+/* game-synonym-distractor 1.3.2: recall mode shows only the Chinese
+   meaning and listen mode only the sound, but distractors excluded
+   only the same term — a synonym with identical meaning
+   (similarly/likewise 同样地, Day 114) or a homophone (right/write)
+   could appear as an option and the other right answer was graded
+   wrong + marked weak. Distractors now exclude both, cached unfair
+   options are stale, and vocab quiz/retest no longer offer duplicate
+   meaning buttons. */
+{
+  const appSrc = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(appSrc.includes("function gameAmbiguous(x, w)"),
+    "game ambiguity guard exists");
+  assert.ok(appSrc.includes("x.meaning === w.meaning") &&
+            appSrc.includes("x.phonetic === w.phonetic"),
+    "same-meaning and same-sound distractors excluded");
+  assert.equal((appSrc.match(/s\.opts = gameOpts\(pool, w\)/g) || []).length, 2,
+    "listen + recall both use guarded options");
+  assert.equal((appSrc.match(/gameOptsStale\(s\.opts, pool, w\)/g) || []).length, 2,
+    "cached unfair options regenerated in both modes");
+  assert.ok(!appSrc.includes("pool.filter(x => x.term !== w.term)).slice(0, 3)"),
+    "no unguarded distractor pick left");
+  // Data proof the collision was real in the shipped lessons.
+  const d114 = lessons.lessons.find(l => l.day === 114);
+  const sim = d114.vocab.find(w => w.term === "similarly");
+  const lik = d114.vocab.find(w => w.term === "likewise");
+  assert.ok(sim && lik && sim.meaning === lik.meaning,
+    "Day 114 similarly/likewise share one meaning");
+  const all = lessons.lessons.flatMap(l => l.vocab);
+  const right = all.find(w => w.term === "right");
+  const write = all.find(w => w.term === "write");
+  assert.ok(right && write && right.phonetic === write.phonetic,
+    "right/write are homophones in the pool");
+}
+console.log("game-synonym-distractor 1.3.2 regressions ok");
