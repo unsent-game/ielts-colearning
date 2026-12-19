@@ -1252,10 +1252,15 @@ function renderReading() {
        synced/imported the breakpoint) made "left" hours-to-days long:
        the next-segment button effectively never appeared, and a far
        future stamp overflowed setTimeout into an immediate re-render
-       loop. A future start is not a start: restart the reading wait. */
+       loop. A future start is not a start: restart the reading wait.
+       The long-leave reset must stay generous, though: at needSec+30s
+       a careful reader (or a short interruption) who triggered any
+       re-render after ~40s lost the already-earned next-segment
+       button and had to wait again. Only an overnight-scale leave
+       restarts the wait, so the segment gets re-read next day. */
     const nowMs = Date.now();
     if (!s.readAt || s.readAt > nowMs ||
-        nowMs - s.readAt > (needSec + 30) * 1000) { s.readAt = nowMs; save(); }
+        nowMs - s.readAt > 12 * 3600 * 1000) { s.readAt = nowMs; save(); }
     const left = Math.max(0, needSec - Math.floor((nowMs - s.readAt) / 1000));
     inner += rd.segments.slice(0, s.seg + 1).map((g, i) =>
       `<div class="seg ${i === s.seg ? "on" : ""}"><b>${esc(g.en)}</b>
