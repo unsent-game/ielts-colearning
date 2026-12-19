@@ -1786,6 +1786,36 @@ function backupDateLabel(data) {
   const at = data && data.exportedAt;
   return at && !isNaN(new Date(at)) ? formatSyncTime(at) : "";
 }
+/* Applying a restored backup is a state replacement, like deletion:
+   stateGen tells any sync already in flight that the progress it is
+   uploading/downloading is no longer the current one, so its landing
+   must not clear the import hold/conflict below (pushAll used to, and
+   the next auto-sync then silently uploaded the backup over the cloud
+   — the overwrite this prompt promises never happens; it also pushed
+   the imported profile before the user chose). A sync queued before
+   the import (explicit 上传/恢复/删除 tapped earlier) is superseded by
+   the import, the latest choice, and must not run after it. */
+function applyImportedBackup(restored) {
+  S = restored;
+  S.started = true;
+  migratePhonemeQueue();
+  stateGen++;
+  clearTimeout(syncTimer);
+  if (syncQueued) {
+    const waiters = syncWaiters;
+    syncQueued = false; syncQueuedMode = null; syncWaiters = [];
+    waiters.forEach(w => w.resolve(false));
+  }
+  if (account.currentUser()) {
+    S._meta = { updatedAt: new Date().toISOString() };
+    save(false);
+    const meta = syncMeta(); meta.pending = true; meta.syncHold = true; setSyncMeta(meta);
+    syncConflict = { action: "conflict", reason: "imported" };
+    syncStatus = "刚导入了本机备份，云端还有一份进度，请在「我的」里选保留哪一份，不会悄悄覆盖。";
+    render();
+    alert("进度恢复好了。云端还有一份旧进度，去「我的」里选保留哪一份，我不会悄悄覆盖任何一边。");
+  } else { save(); render(); alert("进度恢复好了，接着学吧。"); }
+}
 function bindImportInput() {
   const fi = document.getElementById("import-input");
   if (!fi || fi.dataset.bound) return;
@@ -1822,18 +1852,7 @@ function bindImportInput() {
           return;
         }
       }
-      S = restored;
-      S.started = true;
-      migratePhonemeQueue();
-      if (account.currentUser()) {
-        S._meta = { updatedAt: new Date().toISOString() };
-        save(false);
-        const meta = syncMeta(); meta.pending = true; meta.syncHold = true; setSyncMeta(meta);
-        syncConflict = { action: "conflict", reason: "imported" };
-        syncStatus = "刚导入了本机备份，云端还有一份进度，请在「我的」里选保留哪一份，不会悄悄覆盖。";
-        render();
-        alert("进度恢复好了。云端还有一份旧进度，去「我的」里选保留哪一份，我不会悄悄覆盖任何一边。");
-      } else { save(); render(); alert("进度恢复好了，接着学吧。"); }
+      applyImportedBackup(restored);
     } catch (e) { alert("这个文件不是「说英语」的备份，你现在的进度没有动。请选择之前从这个软件里导出的备份文件（文件名以 shuo-yingyu-backup 开头）。"); }
   });
 }
@@ -2124,7 +2143,7 @@ function processAvatar(file) {
   img.src = URL.createObjectURL(file);
 }
 let syncTimer = null, syncing = false, syncQueued = false,
-  syncQueuedMode = null, syncWaiters = [];
+  syncQueuedMode = null, syncWaiters = [], stateGen = 0;
 function scheduleSync() {
   if (!account.configured || !account.currentUser()) return;
   const meta = syncMeta(); meta.pending = true; setSyncMeta(meta);
@@ -2133,7 +2152,14 @@ function scheduleSync() {
 }
 async function pushAll() {
   const stampAtStart = S._meta && S._meta.updatedAt;
+  const genAtStart = stateGen;
   const row = await account.pushState(S, stampAtStart);
+  /* A backup imported while this upload was in flight replaced S and
+     set syncHold + an "imported" conflict for the user to choose.
+     This landing uploaded the pre-import copy; it must not clear that
+     hold/conflict (the next auto-sync would silently upload the
+     backup over the cloud) nor push the imported profile. */
+  const replaced = stateGen !== genAtStart;
   /* Record the sync baseline as soon as the state upload lands. The
      profile row is a separate request; if it fails after the state
      succeeded and the baseline was not yet saved, the next sync would see
@@ -2144,17 +2170,21 @@ async function pushAll() {
   /* Edits made while the upload was in flight are not in the snapshot just
      sent: keep them pending (and queue a follow-up) instead of marking
      everything synced and stranding them on this device. */
-  delete meta.cloudDeleted; /* an explicit upload re-enables cloud sync */
-  /* A landed upload also ends a local-deletion hold: the fresh local
-     progress just became the cloud copy, so keeping localDeleted would
-     block every later cloud-side change from downloading (other device
-     learns + uploads -> decided download, refused as local-deleted). */
-  delete meta.localDeleted;
-  delete meta.syncHold; delete meta.foreignLocal;
-  meta.pending = !!(S._meta && S._meta.updatedAt !== stampAtStart);
+  if (!replaced) {
+    delete meta.cloudDeleted; /* an explicit upload re-enables cloud sync */
+    /* A landed upload also ends a local-deletion hold: the fresh local
+       progress just became the cloud copy, so keeping localDeleted would
+       block every later cloud-side change from downloading (other device
+       learns + uploads -> decided download, refused as local-deleted). */
+    delete meta.localDeleted;
+    delete meta.syncHold; delete meta.foreignLocal;
+  }
+  meta.pending = replaced ||
+    !!(S._meta && S._meta.updatedAt !== stampAtStart);
   if (meta.pending) syncQueued = true;
   meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
   setSyncMeta(meta);
+  if (replaced) return; /* imported profile waits for the user's choice */
   try {
     await account.pushProfile(profile(), statsSummary());
   } catch (e) {
@@ -2221,25 +2251,32 @@ async function pullAll() {
    behind the sync, the deletion is the last word; a later explicit
    上传/恢复 tap still replaces a queued deletion (latest choice wins). */
 async function deleteCloudNow() {
+  const genAtStart = stateGen;
   try { await account.deleteCloudState();
+    /* Backup imported mid-deletion: its hold/conflict are the later
+       choice and survive; cloudDeleted still blocks auto-upload. */
+    const replaced = stateGen !== genAtStart;
     const meta = syncMeta(); delete meta.lastSyncedCloudUpdatedAt;
     /* Without this flag the next auto-sync saw an empty cloud +
        local progress and re-uploaded everything, undoing the
        deletion. Only explicit 上传本机进度 clears it. */
-    meta.cloudDeleted = true; meta.pending = false;
-    delete meta.syncHold; delete meta.foreignLocal;
+    meta.cloudDeleted = true; meta.pending = replaced;
+    if (!replaced) { delete meta.syncHold; delete meta.foreignLocal; }
     meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
-    setSyncMeta(meta); syncConflict = null;
+    setSyncMeta(meta); if (!replaced) syncConflict = null;
     authMsg = "云端数据已删除，不会自动重新上传。这台手机上的记录还在；想恢复云端同步，点账号页的「上传本机进度」。";
   } catch (e) {
     if (e && e.partial) {
       /* Half deleted: hold auto-sync off exactly like a full
          deletion, or it re-uploads the deleted half. */
       const meta = syncMeta(); delete meta.lastSyncedCloudUpdatedAt;
-      meta.cloudDeleted = true; meta.pending = false;
-      delete meta.syncHold; delete meta.foreignLocal;
+      meta.cloudDeleted = true;
+      meta.pending = stateGen !== genAtStart;
+      if (stateGen === genAtStart) {
+        delete meta.syncHold; delete meta.foreignLocal; syncConflict = null;
+      }
       meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
-      setSyncMeta(meta); syncConflict = null;
+      setSyncMeta(meta);
       authMsg = "删除了一半：" + e.message + "。不会自动重新上传，联网后再点一次删除就能删干净。";
     } else authMsg = "删除没成功：" + e.message;
   }
@@ -2296,6 +2333,7 @@ async function runSync(mode) {
     syncStatus = "离线中，改动已排队，联网后自动同步。"; return false;
   }
   syncing = true;
+  const genAtStart = stateGen;
   let completed = false;
   try {
     if (mode === "push") { await pushAll(); syncStatus = "本机进度已上传到你的账号。"; }
@@ -2371,9 +2409,15 @@ async function runSync(mode) {
       }
     }
     completed = true;
+    if (stateGen !== genAtStart && syncConflict &&
+        syncConflict.reason === "imported")
+      syncStatus = "刚导入了本机备份，云端还有一份进度，请在「我的」里选保留哪一份，不会悄悄覆盖。";
   } catch (e) {
     const meta = syncMeta(); meta.pending = true; setSyncMeta(meta);
-    syncStatus = "同步没成功（" + e.message + "），改动保留在本机，联网后会自动重试。";
+    syncStatus = stateGen !== genAtStart && syncConflict &&
+        syncConflict.reason === "imported"
+      ? "刚导入了本机备份，云端还有一份进度，请在「我的」里选保留哪一份，不会悄悄覆盖。"
+      : "同步没成功（" + e.message + "），改动保留在本机，联网后会自动重试。";
     if (mode !== "auto") throw e;
   } finally {
     syncing = false;
