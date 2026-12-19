@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.46"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.47"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -666,5 +666,40 @@ assert.equal(run("S.resume.sub.feedback"), null,
 assert.ok(run("S.resume.sub.queue.length") > 0 &&
   run("gamePool().map(w => w.term)").includes(run("S.resume.sub.currentTerm")),
   "reshuffled game word is in the pool");
+
+// Stale review queue (1.2.47): queue snapshots whose source item was
+// removed (ledger entry deleted by a content update, weak/wrong entry
+// gone) used to render from the snapshot and then crash on answering
+// (applyReviewResult dereferenced the missing source). Removed items
+// are pruned, idx follows the surviving current item, and feedback for
+// a removed current item is dropped.
+run("S.weak = { hello: { term: 'hello', meaning: '你好', status: 'active'," +
+    " nextDate: '2020-01-01', stage: 0, streak: 0 } }; S.wrong = [];" +
+    "view = { name: 'flow', day: 1, stepIdx: 0 };" +
+    "S.resume = { day: 1, stepIdx: 0, sub: { idx: 1, again: [], feedback: null," +
+    " queueDate: IeltsLogic.todayStr(), queue: [" +
+    " { kind: 'ledger', id: 'ledger:9999', data: { id: 9999, kind: 'vocab'," +
+    "   term: 'zebra', meaning: '斑马' } }," +
+    " { kind: 'weak', id: 'weak:hello', data: { term: 'hello', meaning: '你好' } } ] } };" +
+    "render();");
+assert.deepEqual(run("S.resume.sub.queue.map(x => x.id)"), ["weak:hello"],
+  "removed ledger item pruned from review queue");
+assert.equal(run("S.resume.sub.idx"), 0,
+  "review idx follows surviving current item");
+assert.equal(run("S.resume.sub.current.id"), "weak:hello",
+  "current review item not skipped after earlier removal");
+run("reviewAnswer('hello');");
+assert.ok(run("S.resume.sub.feedback.ok"), "surviving review item answers fine");
+run("S.resume = { day: 1, stepIdx: 0, sub: { idx: 0, again: []," +
+    " feedback: { ok: true, answer: 'zebra', prompt: 'x', given: 'zebra' }," +
+    " queueDate: IeltsLogic.todayStr(), queue: [" +
+    " { kind: 'ledger', id: 'ledger:9999', data: { id: 9999, kind: 'vocab'," +
+    "   term: 'zebra', meaning: '斑马' } }," +
+    " { kind: 'weak', id: 'weak:hello', data: { term: 'hello', meaning: '你好' } } ] } };" +
+    "render();");
+assert.equal(run("S.resume.sub.feedback"), null,
+  "feedback for removed review item dropped");
+assert.equal(run("S.resume.sub.current.id"), "weak:hello",
+  "lands on next surviving review item without skipping it");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
