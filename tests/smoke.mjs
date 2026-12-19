@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.78");
-assert.ok(sw.includes("shuo-yingyu-v1.2.78"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.79");
+assert.ok(sw.includes("shuo-yingyu-v1.2.79"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-88");
-  assert.ok(index.includes("?v=1.2.78") && sw.includes("?v=1.2.78"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-89");
+  assert.ok(index.includes("?v=1.2.79") && sw.includes("?v=1.2.79"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2767,3 +2767,31 @@ console.log("double-tap-profile-labels 1.2.77 regressions ok");
     ["wrong:w1", "ledger:w1"], "stored review queue deduped by kind+id");
 }
 console.log("duplicate-wrong-ids 1.2.78 regressions ok");
+
+/* weak-key-term 1.2.79: an imported/cloud weak entry whose map key
+   differs from its term (hello -> goodbye) was graded against
+   S.weak[data.term], which does not exist, so its schedule never moved
+   and it stayed due forever. Sanitize re-keys weak by term and merges
+   two entries for one term. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {},
+    wrong: [], weak: {}, stats: {}, quizDone: {}, notes: {}, activityDates: [],
+    carryVocab: [], resume: null, seeded: false, started: false, profile: {}, _meta: {} };
+  const cleaned = Sync.sanitizeState({ weak: {
+    hello: { term: "goodbye", meaning: "再见", status: "active",
+      nextDate: "2026-12-20", stage: 1, wrongCount: 2, correctCount: 1, streak: 1 },
+    bye: { term: "goodbye", meaning: "", status: "conquered",
+      nextDate: "2026-12-19", stage: 0, wrongCount: 3, correctCount: 4, streak: 3 },
+    hi: { term: "hi", meaning: "嗨", status: "retired", nextDate: null } } }, defaults);
+  assert.deepEqual(Object.keys(cleaned.weak).sort(), ["goodbye", "hi"],
+    "weak re-keyed by term, duplicates merged");
+  const g = cleaned.weak.goodbye;
+  assert.ok(g && g.term === "goodbye" && g.meaning === "再见",
+    "grading lookup S.weak[data.term] now finds the record");
+  assert.equal(g.status, "active", "active beats conquered on merge");
+  assert.equal(g.nextDate, "2026-12-19", "earliest due date wins on merge");
+  assert.equal(g.wrongCount, 5, "wrong counts add on merge");
+  assert.equal(g.correctCount, 5, "correct counts add on merge");
+  assert.equal(cleaned.weak.hi.nextDate, null, "retired stays retired");
+}
+console.log("weak-key-term 1.2.79 regressions ok");
