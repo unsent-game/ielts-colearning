@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.20");
-assert.ok(sw.includes("shuo-yingyu-v1.3.20"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.21");
+assert.ok(sw.includes("shuo-yingyu-v1.3.21"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-121");
-  assert.ok(index.includes("?v=1.3.20") && sw.includes("?v=1.3.20"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-122");
+  assert.ok(index.includes("?v=1.3.21") && sw.includes("?v=1.3.21"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3706,3 +3706,26 @@ console.log("pattern-wrong-book 1.3.19 regressions ok");
   }
 }
 console.log("vocab-meaning-overlap 1.3.20 regressions ok");
+
+/* auth-email-ime 1.3.21: the auth email was only trim()ed, so an email
+   typed/pasted with a Chinese IME — full-width letters and ＠, the
+   Chinese full stop 。 for the dot, stray spaces / zero-width marks —
+   failed the format check even though it reads as a perfectly good
+   address to a zero-base user. Typed answers and notes already fold
+   width; the email now does too (register/login/forgot share it). */
+{
+  assert.equal(typeof L.normalizeEmail, "function", "normalizeEmail exported");
+  assert.equal(L.normalizeEmail("ｙｏｕ＠ｅｘａｍｐｌｅ．ｃｏｍ"),
+    "you@example.com", "full-width email folds");
+  assert.equal(L.normalizeEmail(" You＠QQ。com "), "you@qq.com",
+    "Chinese full stop becomes the dot, case/space cleaned");
+  assert.equal(L.normalizeEmail("you @ example.com"), "you@example.com",
+    "stray spaces removed");
+  assert.equal(L.normalizeEmail("you\u200b@example.com"), "you@example.com",
+    "zero-width mark removed");
+  assert.equal(L.normalizeEmail("you@example.com"), "you@example.com",
+    "plain email unchanged");
+  assert.ok(app.includes("L.normalizeEmail(document.getElementById(\"auth-email\").value)"),
+    "auth actions normalize the email before validating/sending");
+}
+console.log("auth-email-ime 1.3.21 regressions ok");
