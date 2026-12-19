@@ -917,9 +917,11 @@ function reviewPrompt(it) {
   if (it.kind === "wrong") return downgradeIpaWrong(d) ||
     { prompt: d.prompt, audio: d.audioText, options: d.options,
       answer: d.answer, accept: d.accept || [] };
-  if (it.kind === "weak") return { prompt: `再试一次，写出英文：「${d.meaning}」`, answer: d.term };
+  if (it.kind === "weak") return { prompt: `再试一次，写出英文：「${d.meaning}」`, answer: d.term,
+    accept: L.synonymAccepts(CONTENT.lessons.flatMap(l => l.vocab), d.meaning, d.term) };
   const r = L.reviewAnswerFor(d);
-  if (d.kind === "vocab") return { prompt: `不看答案，写出英文：「${d.meaning}」`, answer: r.answer };
+  if (d.kind === "vocab") return { prompt: `不看答案，写出英文：「${d.meaning}」`, answer: r.answer,
+    accept: L.synonymAccepts(CONTENT.lessons.flatMap(l => l.vocab), d.meaning, r.answer) };
   if (d.kind === "grammar") return { prompt: `不看答案，用这个句型造一句：「${d.meaning}」`,
     answer: r.answer, skeletonWords: r.skeletonWords };
   return pronunciationReview(d) ||
