@@ -55,6 +55,8 @@ function writeHistory(push) {
    previous page was scrolled to. Positions live on the view objects in
    navStack/history snapshots, plus a per-view map for root tabs. */
 let scrollPositions = {};
+/* Last flow step/question context flowShell scrolled to the top for. */
+let lastFlowScrollKey = null;
 function viewScrollKey(v) {
   return v.name + (v.id != null ? ":" + v.id : "") +
     (v.name === "flow" ? ":" + v.day + ":" + v.stepIdx : "");
@@ -721,7 +723,17 @@ function flowShell(inner, canComplete, completeLabel, prog) {
     ${canComplete ? `<button class="big-start btn-teal sticky-cta" data-act="complete-step">${completeLabel || "✅ 这一步学完了，下一步"}</button>` : ""}
     </div>`;
   bind();
-  scrollPageTo(0);
+  /* Only a NEW step/question opens at the top. Scrolling on every render
+     yanked the page up on each spell-letter / shadow tap and on every
+     background re-render (sync finishing) while typing, taking the
+     tapped button / focused input off screen. Same context = keep the
+     reader where they are; navigate()/goBack() still own page-level
+     scroll, and pos/feedback cover game advances inputContextKey omits. */
+  const fs = S.resume && S.resume.sub ? S.resume.sub : {};
+  const scrollKey = inputContextKey() + "|" + fs.pos + "|" +
+    (fs.feedback ? 1 : "");
+  if (scrollKey !== lastFlowScrollKey) scrollPageTo(0);
+  lastFlowScrollKey = scrollKey;
 }
 
 /* ---------- step 1: review ---------- */
