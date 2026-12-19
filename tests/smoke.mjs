@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.16");
-assert.ok(sw.includes("shuo-yingyu-v1.3.16"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.17");
+assert.ok(sw.includes("shuo-yingyu-v1.3.17"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-117");
-  assert.ok(index.includes("?v=1.3.16") && sw.includes("?v=1.3.16"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-118");
+  assert.ok(index.includes("?v=1.3.17") && sw.includes("?v=1.3.17"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3567,7 +3567,7 @@ console.log("option-position-bias 1.3.14 regressions ok");
 }
 console.log("listening-wrong-book 1.3.15 regressions ok");
 
-/* dictation-wrong-book 1.3.16: dictation (last listening phase) was a
+/* dictation-wrong-book 1.3.17: dictation (last listening phase) was a
    boolean dictWrong with unlimited retries and no reveal; 97/180
    dictation sentences are not in the shadow-reading lines, so one
    unheard word trapped the learner forever with no wrong-book trace.
@@ -3585,3 +3585,30 @@ console.log("listening-wrong-book 1.3.15 regressions ok");
     "dictWrong is a counter, not a boolean");
 }
 console.log("dictation-wrong-book 1.3.16 regressions ok");
+
+/* review-synonym-accept 1.3.17: weak/ledger review prompts give only
+   the Chinese meaning ("写出英文：「因此」") with no context, but 63
+   meaning glosses are shared by 2+ vocab terms (therefore/consequently/
+   hence, rarely/seldom, similarly/likewise...). Writing a correct
+   synonym was graded wrong and reset the review stage. Accept every
+   vocab term sharing the stripped gloss; unrelated words still fail. */
+{
+  const allVocab = lessons.lessons.flatMap(l => l.vocab);
+  const acc = L.synonymAccepts(allVocab, "因此", "therefore");
+  assert.ok(acc.includes("consequently") && acc.includes("hence"),
+    "synonyms sharing the gloss are accepted");
+  assert.ok(!acc.includes("therefore"), "the term itself is not duplicated");
+  assert.ok(L.gradeAnswer({ answer: "therefore", accept: acc }, "consequently"),
+    "consequently passes a 因此 review");
+  assert.ok(!L.gradeAnswer({ answer: "therefore", accept: acc }, "however"),
+    "unrelated word still fails");
+  assert.ok(L.synonymAccepts(allVocab, "（中小学）学生", "pupil").includes("student"),
+    "parenthetical gloss notes do not block synonym matching");
+  assert.deepEqual(L.synonymAccepts(allVocab, "你好（重音在第二音节）", "hello"), [],
+    "unique gloss gains no accepts");
+  const rp = app.slice(app.indexOf("function reviewPrompt"),
+    app.indexOf("function applyReviewResult"));
+  assert.ok((rp.match(/synonymAccepts/g) || []).length >= 2,
+    "weak and ledger-vocab review prompts both carry synonym accepts");
+}
+console.log("review-synonym-accept 1.3.17 regressions ok");
