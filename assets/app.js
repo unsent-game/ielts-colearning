@@ -932,6 +932,12 @@ function renderReview() {
     s.deferred = fresh.length - Math.min(room, add.length);
     s.queueDate = L.todayStr(); save();
   }
+  /* sanitizeSub drops a junk idx (negative / non-numeric) but keeps the
+     queue it belonged to, so an imported/cloud breakpoint reached here
+     with idx undefined and queue[undefined] crashed review on every
+     open. A missing again list likewise crashed the first wrong answer. */
+  if (!Number.isInteger(s.idx) || s.idx < 0) s.idx = 0;
+  if (!Array.isArray(s.again)) s.again = [];
   /* Queue entries are snapshots: if the source item is gone (a content
      update removed the ledger entry, or weak/wrong state was cleaned),
      rendering from the snapshot tests a deleted item and answering
@@ -1157,6 +1163,11 @@ function renderVocab() {
      point, beyond it never happens) crashed this step on every open
      or skipped straight to retest with nothing taught. Restart the
      step's micro-progress; lesson progress is untouched. */
+  /* Words without a phase (junk phase dropped by sanitizeSub) fell into
+     the last micro-step branch with a NaN progress bar and skipped the
+     teaching phases for that word; start the word from listen instead. */
+  if (!Number.isInteger(s.phase) || s.phase < 0 || s.phase > 6) s.phase = 0;
+  s.shadowSlow = s.shadowSlow || 0; s.shadowNormal = s.shadowNormal || 0;
   if (!Number.isInteger(s.idx) || s.idx < 0 || s.idx > words.length) {
     s.idx = 0; s.phase = 0; s.shadowSlow = 0; s.shadowNormal = 0;
     s.exShadow = 0; s.revealed = false; s.guess = ""; s.showHow = false;
@@ -1422,6 +1433,12 @@ function renderQuiz() {
         答案：${esc(q.answer)}<br><span class="muted">${esc(q.explanation)}</span></div>`).join("") : ""}`, true);
   }
   if (!s.ids) { s.ids = quizSelection(set).map(q => q.id); s.idx = 0; s.score = 0; s.skipped = 0; s.feedback = null; save(); }
+  /* Same dropped-junk-idx breakpoint as review: ids survived sanitizing
+     without idx/score, so ids[undefined] crashed the quiz on every open
+     and score++ would have gone NaN. Restart the counters, keep the ids. */
+  if (!Number.isInteger(s.idx) || s.idx < 0) s.idx = 0;
+  if (!Number.isInteger(s.score) || s.score < 0) s.score = 0;
+  if (!Number.isInteger(s.skipped) || s.skipped < 0) s.skipped = 0;
   /* Content update may have removed questions the breakpoint points at.
      idx is positional, so merely filtering ids and clamping idx skips
      unanswered questions (answered ones before idx vanished) or re-asks
