@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.54");
-assert.ok(sw.includes("shuo-yingyu-v1.2.54"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.55");
+assert.ok(sw.includes("shuo-yingyu-v1.2.55"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-64");
-  assert.ok(index.includes("?v=1.2.54") && sw.includes("?v=1.2.54"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-65");
+  assert.ok(index.includes("?v=1.2.55") && sw.includes("?v=1.2.55"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2187,3 +2187,31 @@ console.log("records-cross-row-masking 1.2.53 regressions ok");
     "UI no longer promises an impossible retry after local logout");
 }
 console.log("logout-refresh 1.2.54 regressions ok");
+
+/* profile-emoji 1.2.55: nickname/bio were truncated by UTF-16 code
+   unit, so an emoji straddling the 30/120 boundary left a lone
+   surrogate in the profile — broken fallback-avatar glyph and
+   invalid-unicode JSON that failed every profile push (visibility
+   back to private never reached the cloud). Truncate by character
+   and drop lone surrogates already present. */
+{
+  const lone = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+  const p = Sync.normalizeProfile({
+    nickname: "a".repeat(29) + "😀b",
+    bio: "b".repeat(119) + "😀x" });
+  assert.ok(!lone.test(p.nickname), "nickname has no lone surrogate");
+  assert.equal([...p.nickname].length, 30, "nickname keeps 30 whole characters");
+  assert.ok(p.nickname.endsWith("😀"), "boundary emoji kept whole");
+  assert.ok(!lone.test(p.bio), "bio has no lone surrogate");
+  assert.equal([...p.bio].length, 120, "bio keeps 120 whole characters");
+  assert.equal(Sync.normalizeProfile({ nickname: "😀小明" }).nickname, "😀小明",
+    "emoji-first nickname intact");
+  assert.equal(Sync.normalizeProfile({ nickname: "a\ud83db" }).nickname, "ab",
+    "pre-existing lone surrogate dropped");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes('[...(pr.nickname || "学")][0]'),
+    "fallback avatar initial is a whole character");
+  assert.ok(!app.includes(".slice(0, 30)") && !app.includes(".slice(0, 120)"),
+    "no code-unit truncation of nickname/bio left in app");
+}
+console.log("profile-emoji 1.2.55 regressions ok");
