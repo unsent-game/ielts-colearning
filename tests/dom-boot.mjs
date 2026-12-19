@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.52"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.53"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -809,5 +809,21 @@ assert.ok(!html().includes('data-act="read-next"'),
   "overnight leave restarts reading wait");
 assert.ok(run("Date.now() - S.resume.sub.readAt < 60000"),
   "overnight readAt reset to now");
+
+// Records cross-row masking (1.2.53): a word due in one row (ledger
+// hello due today) still showed in another row whose own date is later
+// (weak hello due tomorrow, pronunciation row naming hello), leaking
+// the answer on the records page before today's test.
+run("S.lessonsProgress = { 1: { doneSteps: ['vocab'] } }; S.carryVocab = [];" +
+    "S.phonemeOffset = 12; S.wrong = []; S.notes = {};" +
+    "S.reviewSchedule = { 1: { stage: 0, nextDate: '2020-01-01', retired: false }," +
+    " 27: { stage: 1, nextDate: '2999-01-01', retired: false } };" +
+    "S.weak = { hello: { term: 'hello', meaning: '你好', phonetic: ''," +
+    " status: 'active', nextDate: '2999-01-01', stage: 1, streak: 0 } };" +
+    "navigate({ name: 'records' }, { tab: true })");
+assert.ok(!html().includes("hello"),
+  "records masks due hello in weak/pronunciation rows too");
+assert.ok(html().includes("今天要再测，测完再看"),
+  "weak row locked whole, meaning not left paired with the row");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
