@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.22");
-assert.ok(sw.includes("shuo-yingyu-v1.3.22"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.23");
+assert.ok(sw.includes("shuo-yingyu-v1.3.23"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-123");
-  assert.ok(index.includes("?v=1.3.22") && sw.includes("?v=1.3.22"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-124");
+  assert.ok(index.includes("?v=1.3.23") && sw.includes("?v=1.3.23"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2457,7 +2457,7 @@ console.log("explicit-sync-queue 1.2.63 regressions ok");
     "logout and change-password both single-flight");
   assert.ok(seg.includes("正在退出…") && seg.includes("正在修改…"),
     "logout/change-password show progress");
-  assert.ok(seg.includes("pwEl.value === pw"),
+  assert.ok(seg.includes("L.normalizePassword(pwEl.value) === pw"),
     "change-password success clears only the submitted value");
   assert.ok(app.includes('data-act="auth-change-password" ${authBusy ? "disabled" : ""}'),
     "re-render during auth work keeps change-password disabled");
@@ -3759,3 +3759,29 @@ console.log("auth-email-ime 1.3.21 regressions ok");
     "speak queues chunks, not one long utterance");
 }
 console.log("tts-long-chunks 1.3.22 regressions ok");
+
+/* auth-password-ime 1.3.23: the email folds full-width IME input
+   (1.3.21) but the password did not: registering with a Chinese IME
+   full-width password (ａｂｃ１２３) succeeded, then logging in with
+   the half-width abc123 failed as wrong password — the dots look
+   identical. Register/login/change-password must all fold width the
+   same way, keeping case and spaces (only IME width/zero-width
+   marks are cleaned). */
+{
+  assert.equal(typeof L.normalizePassword, "function", "normalizePassword exported");
+  assert.equal(L.normalizePassword("ａｂｃ１２３"), "abc123",
+    "full-width password folds to half-width");
+  assert.equal(L.normalizePassword("ＡｂＣ１２３"), "AbC123",
+    "case is preserved");
+  assert.equal(L.normalizePassword("abc\u200b123"), "abc123",
+    "zero-width mark removed");
+  assert.equal(L.normalizePassword("my pass word"), "my pass word",
+    "spaces inside a password are kept");
+  assert.equal(L.normalizePassword("abc123"), "abc123",
+    "plain password unchanged");
+  assert.ok(app.includes("L.normalizePassword(document.getElementById(\"auth-password\").value)"),
+    "register/login normalize the password before sending");
+  assert.ok(app.includes("L.normalizePassword(pwEl0 ? pwEl0.value : \"\")"),
+    "change-password normalizes the new password the same way");
+}
+console.log("auth-password-ime 1.3.23 regressions ok");
