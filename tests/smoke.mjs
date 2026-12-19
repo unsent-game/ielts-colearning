@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.71");
-assert.ok(sw.includes("shuo-yingyu-v1.2.71"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.72");
+assert.ok(sw.includes("shuo-yingyu-v1.2.72"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-81");
-  assert.ok(index.includes("?v=1.2.71") && sw.includes("?v=1.2.71"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-82");
+  assert.ok(index.includes("?v=1.2.72") && sw.includes("?v=1.2.72"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2600,3 +2600,47 @@ console.log("avatar-decode-race 1.2.70 regressions ok");
     "visible record button synced after async start");
 }
 console.log("recording-async-start 1.2.71 regressions ok");
+
+/* multi-tab-session 1.2.72: the in-memory session fallback (for private
+   mode) resurrected a session another window had logged out — stored
+   key gone but memorySession still answered currentUser()/sync — and a
+   slow logout finishing after another window logged in (different
+   account) unconditionally cleared that newer session. */
+{
+  const store = new Map();
+  const storage = { getItem: k => store.get(k) ?? null,
+    setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) };
+  const mkA = fetch => Account.createAccount(
+    { SUPABASE_URL: "https://abcd1234.supabase.co", SUPABASE_ANON_KEY: "anon" },
+    { storage, fetch });
+  const sess = (id, tok) => JSON.stringify({ access_token: "at-" + tok,
+    refresh_token: "rt-" + tok,
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
+    user: { id, email: id + "@b.c" } });
+  const okRes = { ok: true, status: 200, text: async () => "{}" };
+  // Login in this window, logout in another (key removed): no resurrection.
+  let acct = mkA(async () => ({ ok: true, status: 200,
+    text: async () => JSON.stringify({ access_token: "at-1",
+      refresh_token: "rt-1", expires_in: 3600,
+      user: { id: "u1", email: "u1@b.c" } }) }));
+  await acct.login("u1@b.c", "secret1");
+  assert.equal(acct.currentUser().id, "u1", "logged in");
+  store.delete("ielts7-session-v1"); /* other window logged out */
+  assert.equal(acct.currentUser(), null,
+    "other-window logout is not resurrected from memory");
+  // Slow logout, other window logs in as u2 meanwhile: u2 survives.
+  store.set("ielts7-session-v1", sess("u1", "1"));
+  acct = mkA(async url => {
+    if (url.includes("/auth/v1/logout"))
+      store.set("ielts7-session-v1", sess("u2", "2"));
+    return okRes;
+  });
+  const r = await acct.logout("local");
+  assert.equal(r.superseded, true, "logout reports it was superseded");
+  assert.equal(acct.currentUser().id, "u2",
+    "slow logout does not clear the newer login");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("ielts7-session-v1"),
+    "session changes in another window re-render this one");
+}
+console.log("multi-tab-session 1.2.72 regressions ok");
