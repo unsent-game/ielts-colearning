@@ -50,6 +50,14 @@
     try { if (s.normalize) s = s.normalize("NFKC"); } catch (e) { /* keep raw */ }
     return s.replace(/[\u200b-\u200d\ufeff]/g, "");
   }
+  /* An email typed/pasted with a Chinese IME carries full-width
+     letters and ＠, the Chinese full stop 。 where the dot belongs,
+     stray spaces and zero-width marks; it reads as a good address
+     but failed the auth format check. Fold it to the plain address
+     (register/login/forgot all share this) before validating. */
+  function normalizeEmail(s) {
+    return foldWidth(s).replace(/。/g, ".").replace(/\s+/g, "").toLowerCase();
+  }
   function normalize(s) {
     return foldWidth(s).toLowerCase()
       .replace(/[’‘]/g, "'")
@@ -659,6 +667,7 @@
   }
   var api = { INTERVALS: INTERVALS, REVIEW_CAP: REVIEW_CAP, QUIZ_COUNT: QUIZ_COUNT,
     todayStr: todayStr, addDays: addDays, reschedule: reschedule, normalize: normalize,
+    normalizeEmail: normalizeEmail,
     gradeAnswer: gradeAnswer, synonymAccepts: synonymAccepts, meaningOverlap: meaningOverlap, sameAnswer: sameAnswer, skeletonOk: skeletonOk, capForTier: capForTier,
     quizCountForTier: quizCountForTier,
     vocabCountFor: vocabCountFor, reviewAnswerFor: reviewAnswerFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,
