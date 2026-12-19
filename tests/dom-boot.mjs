@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.75"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.76"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -1304,5 +1304,25 @@ run("view = { name: 'home' }; navStack = []; render();");
 assert.equal(run("__focusCalls"), 1,
   "page change does not steal focus back to the old input");
 run("document.activeElement = null;");
+
+// Flow scroll (1.2.76): flowShell scrolled to top on EVERY render, so
+// tapping each spell-game letter / listening shadow line, or a background
+// re-render while typing, yanked the page to the top and the tapped
+// button/input left the screen. Same-context renders keep scroll; a new
+// step/question still opens at the top.
+run("S = freshState(); S.started = true; navStack = [{ name: 'home' }];" +
+    "view = { name: 'flow', day: 1, stepIdx: 7 };" +
+    "S.resume = { day: 1, stepIdx: 7, sub: { mode: 'spell', picked: [0] } };" +
+    "lastTap = { at: 0, x: null, y: null }; render();");
+run("window.scrollY = 400");
+run("act('game-undo', { dataset: {} }, { detail: 1, clientX: 100, clientY: 600 })");
+assert.equal(run("window.scrollY"), 400,
+  "same-question re-render keeps scroll (letter tap does not jump to top)");
+run("window.scrollY = 400; render()");
+assert.equal(run("window.scrollY"), 400,
+  "background re-render in flow keeps scroll");
+run("view = { name: 'flow', day: 1, stepIdx: 2 };" +
+    "S.resume = { day: 1, stepIdx: 2, sub: {} }; render()");
+assert.equal(run("window.scrollY"), 0, "new step still opens at the top");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

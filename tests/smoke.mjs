@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.75");
-assert.ok(sw.includes("shuo-yingyu-v1.2.75"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.76");
+assert.ok(sw.includes("shuo-yingyu-v1.2.76"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-85");
-  assert.ok(index.includes("?v=1.2.75") && sw.includes("?v=1.2.75"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-86");
+  assert.ok(index.includes("?v=1.2.76") && sw.includes("?v=1.2.76"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2697,3 +2697,19 @@ console.log("double-tap-leftovers 1.2.74 regressions ok");
     "focus restored only in the same context, never stolen back");
 }
 console.log("typing-focus 1.2.75 regressions ok");
+
+/* flow-scroll 1.2.76: flowShell scrolled to top on every render — each
+   spell-letter / shadow tap and every background re-render while typing
+   yanked the page up. Scroll to top only when the step/question context
+   actually changes. Functional coverage in dom-boot. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("function flowShell"),
+    app.indexOf("/* ---------- step 1: review"));
+  assert.ok(seg.includes("lastFlowScrollKey") &&
+            seg.includes("scrollKey !== lastFlowScrollKey"),
+    "flowShell scrolls to top only on context change");
+  assert.ok(!/bind\(\);\s*scrollPageTo\(0\);/.test(seg),
+    "flowShell no longer unconditionally scrolls to top");
+}
+console.log("flow-scroll 1.2.76 regressions ok");
