@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.8");
-assert.ok(sw.includes("shuo-yingyu-v1.3.8"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.9");
+assert.ok(sw.includes("shuo-yingyu-v1.3.9"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-109");
-  assert.ok(index.includes("?v=1.3.8") && sw.includes("?v=1.3.8"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-110");
+  assert.ok(index.includes("?v=1.3.9") && sw.includes("?v=1.3.9"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3361,3 +3361,40 @@ console.log("british-spelling-canon 1.3.7 regressions ok");
     "misspelling still rejected");
 }
 console.log("british-spelling-leftovers 1.3.8 regressions ok");
+
+/* number-words-grading 1.3.9: six typed answers carry digits (500
+   students d108, between 2010 and 2020 d115, 450 pounds d148, 30 and
+   45 d158, 40% d109/d157) and the spelled-out English graded wrong:
+   "five hundred", "twenty ten", "four hundred and fifty",
+   "forty-five", "forty percent". Number phrases (incl. year
+   readings) now canonicalize to digits on both sides. */
+{
+  const yes = [
+    ["The study was based on a sample of 500 students.",
+     "the study was based on a sample of five hundred students"],
+    ["between 2010 and 2020", "between twenty ten and twenty twenty"],
+    ["between 2010 and 2020",
+     "between two thousand and ten and two thousand and twenty"],
+    ["The rent is 450 pounds a month", "the rent is £450 a month"],
+    ["The rent is 450 pounds a month",
+     "the rent is four hundred and fifty pounds a month"],
+    ["were 30 and 45 respectively", "were thirty and forty-five respectively"],
+    ["account for 40% of the staff", "account for forty percent of the staff"],
+    ["in 1999", "in nineteen ninety nine"],
+    ["in 2005", "in twenty oh five"],
+    ["a sample of 1000", "a sample of 1,000"],
+    ["hundred", "a hundred"],
+    ["one hundred and twenty", "120"],
+  ];
+  for (const [a, b] of yes) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const no = [["five hundred", "six hundred"], ["forty five", "forty six"],
+    ["one two", "three"], ["twenty ten", "twenty eleven"],
+    ["a student", "one student"]];
+  for (const [a, b] of no) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} still rejected for ${a}`);
+  }
+}
+console.log("number-words-grading 1.3.9 regressions ok");
