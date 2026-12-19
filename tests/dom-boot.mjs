@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.64"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.65"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -940,5 +940,46 @@ assert.equal(run("__logoutCalls"), 1,
   "double-tap logout sends one request");
 assert.ok(run("authMsg").includes("已退出登录"),
   "logout success reported, no false unconfirmed warning");
+
+// Delete vs in-flight sync (1.2.65): deleting cloud/local data ran
+// concurrently with an auto-sync upload. The upload could land after
+// the cloud deletion and re-create the deleted rows (pushAll also
+// cleared the cloudDeleted hold), or clear localDeleted so the next
+// sync downloaded the cloud copy straight back. Deletion must queue
+// behind the in-flight sync and run exactly once.
+run("__events = []; __deleteCalls = 0;" +
+    "account.currentUser = () => ({ id: 'u1', email: 'a@example.com' });" +
+    "account.pullState = async () => null;" +
+    "account.pullProfile = async () => null;" +
+    "account.pushState = async () => { await new Promise(r => setTimeout(r, 30));" +
+    "  __events.push('push'); return { updated_at: '2026-12-19T03:00:00.000Z' }; };" +
+    "account.pushProfile = async () => { __events.push('pushProfile'); };" +
+    "account.deleteCloudState = async () => { __deleteCalls++;" +
+    "  __events.push('deleteCloud'); };" +
+    "S = freshState(); S.started = true; S.activityDates = [L.todayStr()];" +
+    "S._meta = { updatedAt: '2026-12-19T02:30:00.000Z' }; save(false);" +
+    "setSyncMeta({ userId: 'u1', pending: true }); syncConflict = null;" +
+    "navigate({ name: 'privacy' })");
+run("syncNow('auto'); act('delete-cloud', { dataset: {} });" +
+    "act('delete-cloud', { dataset: {} })");
+await new Promise(r => setTimeout(r, 150));
+assert.equal(run("__deleteCalls"), 1,
+  "double-tap delete-cloud deletes once");
+assert.equal(run("__events[__events.length - 1]"), "deleteCloud",
+  "cloud deletion runs after the in-flight upload, not before it");
+assert.equal(run("!!syncMeta().cloudDeleted"), true,
+  "cloudDeleted hold survives the earlier upload");
+assert.ok(run("authMsg").includes("云端数据已删除"),
+  "cloud deletion success reported");
+run("__events = [];" +
+    "S = freshState(); S.started = true; S.activityDates = [L.todayStr()];" +
+    "S._meta = { updatedAt: '2026-12-19T02:40:00.000Z' }; save(false);" +
+    "setSyncMeta({ userId: 'u1', pending: true }); syncConflict = null;" +
+    "navigate({ name: 'privacy' })");
+run("syncNow('auto'); act('delete-local', { dataset: {} })");
+await new Promise(r => setTimeout(r, 150));
+assert.equal(run("S.started"), false, "local data deleted");
+assert.equal(run("!!syncMeta().localDeleted"), true,
+  "localDeleted hold survives the earlier upload");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

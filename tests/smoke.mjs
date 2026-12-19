@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.64");
-assert.ok(sw.includes("shuo-yingyu-v1.2.64"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.65");
+assert.ok(sw.includes("shuo-yingyu-v1.2.65"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-74");
-  assert.ok(index.includes("?v=1.2.64") && sw.includes("?v=1.2.64"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-75");
+  assert.ok(index.includes("?v=1.2.65") && sw.includes("?v=1.2.65"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1248,8 +1248,8 @@ console.log("resume-sub-stats 1.2.18 regressions ok");
   assert.ok(app.includes('decision.reason === "in-sync"'),
     "no sync baseline recorded while a deletion hold is on");
   assert.ok(app.includes('"ielts7-auth-email"') &&
-            app.slice(app.indexOf('case "delete-local"'),
-              app.indexOf('case "profile-save"')).includes("lsRemove"),
+            app.slice(app.indexOf('function deleteLocalNow'),
+              app.indexOf('function syncNow')).includes("lsRemove"),
     "delete-local also removes the saved email");
   assert.ok(!app.includes('case "reset"'), "dead reset path removed");
 }
@@ -2446,3 +2446,25 @@ console.log("explicit-sync-queue 1.2.63 regressions ok");
     "re-render during auth work keeps change-password disabled");
 }
 console.log("auth-single-flight 1.2.64 regressions ok");
+
+/* delete-vs-sync 1.2.65: cloud/local deletion ran concurrently with an
+   in-flight auto-sync upload — the upload could land after the cloud
+   deletion and re-create the deleted rows (pushAll cleared the
+   cloudDeleted hold), or clear localDeleted so the next sync
+   downloaded the cloud copy straight back. Double taps also fired
+   two deletions. Deletion now queues through syncNow. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes('mode === "delete-cloud"') &&
+            app.includes('mode === "delete-local"'),
+    "deletion modes run inside the sync queue");
+  const seg = app.slice(app.indexOf('case "delete-cloud"'),
+    app.indexOf('case "profile-save"'));
+  assert.ok(seg.includes("if (deleteBusy) break;") &&
+            seg.includes("await syncNow(name)") &&
+            !seg.includes("account.deleteCloudState()"),
+    "delete buttons single-flight and queued, not direct");
+  assert.ok(app.includes('data-act="delete-cloud" ${deleteBusy ? "disabled" : ""}'),
+    "re-render during deletion keeps delete buttons disabled");
+}
+console.log("delete-vs-sync 1.2.65 regressions ok");
