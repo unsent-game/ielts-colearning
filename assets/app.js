@@ -3084,6 +3084,20 @@ function render() {
     const el = document.getElementById(id);
     if (el) typed[id] = el.value;
   }
+  /* Value alone is not enough: rebuilding the DOM destroys the focused
+     input, so a background re-render (sync finishing, no-sound banner)
+     closed the iOS keyboard mid-typing and lost the caret. Remember
+     focus + selection too; restored below only in the same context,
+     so a submit/page change never steals focus back. Selection access
+     throws on some input types (email in Chrome) — guarded. */
+  const active = document.activeElement;
+  const focusId = active && PRESERVE_INPUTS.includes(active.id)
+    ? active.id : null;
+  let selStart = null, selEnd = null;
+  if (focusId) {
+    try { selStart = active.selectionStart; selEnd = active.selectionEnd; }
+    catch (e) { /* focus restore still applies */ }
+  }
   if (document.body && document.body.classList) {
     document.body.classList.toggle("flow-focus", view.name === "flow");
     document.body.classList.toggle("welcome-focus", view.name === "welcome");
@@ -3119,6 +3133,16 @@ function render() {
     for (const id in typed) {
       const el = document.getElementById(id);
       if (el) el.value = typed[id];
+    }
+    if (focusId) {
+      const el = document.getElementById(focusId);
+      if (el && el.focus) {
+        try { el.focus({ preventScroll: true }); }
+        catch (e) { try { el.focus(); } catch (e2) {} }
+        if (selStart != null && el.setSelectionRange) {
+          try { el.setSelectionRange(selStart, selEnd); } catch (e) {}
+        }
+      }
     }
   }
   lastInputContext = context;
