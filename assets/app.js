@@ -2043,7 +2043,8 @@ function renderProfile() {
   const pr = profile(), st = statsSummary(), user = account.currentUser();
   $app.innerHTML = backHeader("个人主页") + `<div class="card">
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
-    <div class="profile-head">${avatarHtml(96)}<div>
+    <div class="profile-head"><label class="avatar-pick" for="avatar-input"
+      aria-label="点头像换照片">${avatarHtml(96)}<span class="avatar-hint">点头像换照片</span></label><div>
       <h1>${esc(pr.nickname || "未设置昵称")}</h1>
       <p>${esc(pr.bio || "还没有简介。")}</p>
       <p class="muted">${pr.visibility === "public" ? "🌐 主页摘要公开" : "🔒 私密，仅自己可见"}
@@ -2057,9 +2058,9 @@ function renderProfile() {
     <h3>编辑主页</h3>
     <label class="field"><span>昵称</span><input type="text" id="profile-nickname" maxlength="30" enterkeyhint="next" value="${esc(pr.nickname)}" placeholder="给自己起个昵称"></label>
     <label class="field"><span>简介</span><input type="text" id="profile-bio" maxlength="120" enterkeyhint="done" value="${esc(pr.bio)}" placeholder="一句话介绍自己"></label>
-    <div class="row"><button data-act="avatar-pick">换一张头像照片</button>
+    <div class="row"><label class="btn-like" for="avatar-input">换一张头像照片</label>
     ${pr.avatar ? `<button data-act="avatar-remove">移除头像</button>` : ""}
-    <input type="file" id="avatar-input" accept="image/*" hidden></div>
+    <input type="file" id="avatar-input" class="visually-hidden-input" accept="image/*"></div>
     <div class="row"><button class="btn-teal" data-act="profile-save">保存主页</button>
     <button data-act="nav" data-view="privacy">隐私设置</button></div>
     </div>`;
@@ -2558,7 +2559,6 @@ function act(name, b, e) {
           : "已记下这个设置：登录后才会同步公开；现在只是这台手机上的设置，别人还看不到。")
         : "主页已设为私密，仅自己可见。";
       render(); break;
-    case "avatar-pick": document.getElementById("avatar-input").click(); break;
     case "avatar-remove":
       captureProfileInputs();
       profile().avatar = ""; save(); authMsg = "头像已移除。"; render(); break;
