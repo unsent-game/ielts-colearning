@@ -2314,12 +2314,20 @@ function act(name, b, e) {
      tap within 450ms and 60px of the previous tap is the same double-tap.
      A deliberate tap elsewhere (next option row, feedback button) passes;
      keyboard activation (detail 0, no coordinates) locks on time alone. */
+  /* Shadow-count buttons belong here too: they re-render in the same
+     spot, so a double-tap counted 2-3 跟读遍 instantly (and the second
+     speak() cancelled the first) — the requirement was met without
+     ever shadowing. Same for bedtime-toggle (start+stop in one
+     double-tap) and notes-save (second tap lands on the celebrate
+     page's back button). */
   const TAP_LOCKED = ["read-opt", "read-next", "listen-opt", "listen-phase",
-    "listen-dict", "vocab-retest", "vocab-quiz", "vocab-spell",
-    "vocab-example-shadow", "phoneme-opt", "complete-step", "vocab-next",
+    "listen-dict", "listen-play", "listen-shadow",
+    "vocab-retest", "vocab-quiz", "vocab-spell",
+    "vocab-example-shadow", "vocab-shadow-slow", "vocab-shadow-normal",
+    "phoneme-opt", "phoneme-shadow", "complete-step", "vocab-next",
     "phoneme-next", "vocab-word-done", "review-opt", "review-next",
     "quiz-opt", "quiz-next", "game-opt", "game-next",
-    "pattern-back", "pattern-sub"];
+    "pattern-back", "pattern-sub", "notes-save", "bedtime-toggle"];
   if (e && TAP_LOCKED.includes(name)) {
     const sameSpot = e.detail === 0 || (lastTap.x != null &&
       Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 60);
