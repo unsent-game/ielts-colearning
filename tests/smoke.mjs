@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.69");
-assert.ok(sw.includes("shuo-yingyu-v1.2.69"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.70");
+assert.ok(sw.includes("shuo-yingyu-v1.2.70"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-79");
-  assert.ok(index.includes("?v=1.2.69") && sw.includes("?v=1.2.69"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-80");
+  assert.ok(index.includes("?v=1.2.70") && sw.includes("?v=1.2.70"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2556,3 +2556,25 @@ console.log("skip-toggle-double-tap 1.2.68 regressions ok");
     "fallback update click cannot race a running update");
 }
 console.log("update-check-race 1.2.69 regressions ok");
+
+/* avatar-decode-race 1.2.70: photo decoding is async — removing the
+   avatar, picking another photo, replacing state (import/delete/adopt)
+   or switching account before the decode landed let the stale photo
+   resurrect a removed avatar / overwrite the newer pick / land on the
+   wrong profile, and finishing off-page re-rendered the current page. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("function processAvatar"),
+    app.indexOf("let syncTimer"));
+  assert.ok(seg.includes("const seq = ++avatarSeq;"),
+    "each avatar pick takes a sequence number");
+  assert.ok(seg.includes("seq !== avatarSeq || S !== stateAtPick"),
+    "stale decode dropped after newer pick/remove/state replacement");
+  assert.ok(seg.includes("userIdAtPick"),
+    "decode landing after account switch is dropped");
+  assert.ok(app.includes('case "avatar-remove":\n      avatarSeq++;'),
+    "removing the avatar invalidates an in-flight decode");
+  assert.ok(seg.includes('if (view.name === "profile")'),
+    "off-page decode finish does not re-render the current page");
+}
+console.log("avatar-decode-race 1.2.70 regressions ok");

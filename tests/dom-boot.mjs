@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.69"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.70"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -1085,5 +1085,37 @@ assert.equal(run("S.voice"), "en-US", "first voice tap switches accent");
 run("act('voice', { dataset: {} }, { detail: 1, clientX: 201, clientY: 501 })");
 assert.equal(run("S.voice"), "en-US",
   "same-spot double-tap does not flip the accent back");
+
+// Avatar decode race (1.2.70): picking a photo decodes async; removing the
+// avatar (or picking another, or replacing state via import/delete) before
+// the decode lands must not let the stale photo resurrect/overwrite.
+run("S = freshState(); S.started = true;" +
+    "S.profile.avatar = 'data:image/jpeg;base64,T0xE';" +
+    "__imgs = [];" +
+    "globalThis.Image = class { constructor() { this.width = 100;" +
+    "  this.height = 50; __imgs.push(this); } };" +
+    "globalThis.URL = { createObjectURL: f => f.name," +
+    "  revokeObjectURL: () => {} };" +
+    "document.createElement = () => { const c = { width: 0, height: 0," +
+    "  _src: '', getContext: () => ({ fillRect() {}," +
+    "    drawImage(img) { c._src = img.src; } })," +
+    "  toDataURL: () => 'data:image/jpeg;base64,' + c._src }; return c; };" +
+    "view = { name: 'profile' }; navStack = [];" +
+    "lastTap = { at: 0, x: null, y: null }; render();");
+run("processAvatar({ size: 100, name: 'QQ==' })");
+run("act('avatar-remove', { dataset: {} }, { detail: 1, clientX: 10, clientY: 10 })");
+assert.equal(run("S.profile.avatar"), "", "avatar removed");
+run("__imgs[0].onload()");
+assert.equal(run("S.profile.avatar"), "",
+  "stale decode does not resurrect a removed avatar");
+run("processAvatar({ size: 100, name: 'Qg==' });" +
+    "processAvatar({ size: 100, name: 'Qw==' });" +
+    "__imgs[2].onload(); __imgs[1].onload();");
+assert.equal(run("S.profile.avatar"), "data:image/jpeg;base64,Qw==",
+  "newer pick wins over slower older decode");
+run("processAvatar({ size: 100, name: 'RA==' }); S = freshState();" +
+    "__imgs[3].onload();");
+assert.equal(run("S.profile.avatar"), "",
+  "decode landing after state replacement is dropped");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
