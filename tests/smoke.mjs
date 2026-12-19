@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.82");
-assert.ok(sw.includes("shuo-yingyu-v1.2.82"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.83");
+assert.ok(sw.includes("shuo-yingyu-v1.2.83"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-92");
-  assert.ok(index.includes("?v=1.2.82") && sw.includes("?v=1.2.82"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-93");
+  assert.ok(index.includes("?v=1.2.83") && sw.includes("?v=1.2.83"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2863,3 +2863,20 @@ console.log("breakpoint-sub-missing-fields 1.2.81 regressions ok");
     "all-junk retest order sanitizes to empty for render rebuild");
 }
 console.log("vocab-retest-missing-order 1.2.82 regressions ok");
+
+/* quiz-empty-ids 1.2.83: all-junk quiz ids sanitize to [] (and a content
+   update can remove every selected question); renderQuiz must reselect
+   from the live set instead of completing the step unanswered
+   (dom-boot covers renders). Lock the sanitized shape here. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {},
+    wrong: [], weak: {}, stats: {}, quizDone: {}, notes: {}, activityDates: [],
+    carryVocab: [], resume: null, seeded: false, started: false, profile: {}, _meta: {} };
+  const bad = Sync.sanitizeState({ resume: { day: 1, stepIdx: 6,
+    sub: { ids: [-1, "x", null], idx: 0, score: 0, skipped: 0 } } }, defaults);
+  assert.deepEqual(bad.resume.sub.ids, [],
+    "all-junk quiz ids sanitize to empty for render reselection");
+  assert.ok(app.includes("if (!s.ids.length && set.questions.length)"),
+    "empty quiz selection reselects instead of completing");
+}
+console.log("quiz-empty-ids 1.2.83 regressions ok");

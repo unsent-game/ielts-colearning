@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.82"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.83"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -1419,5 +1419,26 @@ assert.equal(run("S.resume.sub.retest.order.length"), 2,
   "duplicate retest order rebuilds so no word is skipped");
 assert.equal(run("JSON.stringify(S.resume.sub.retest.wrong)"), "[]",
   "rebuilt retest resets wrong so misses are re-earned");
+
+// Quiz empty ids (1.2.83): sanitizeSub turns all-junk ids into [], and a
+// content update can remove every selected question; renderQuiz treated
+// the empty selection as finished ("都是听音题，没声音先都跳过了") and let
+// the step complete without answering anything. Reselect instead.
+run("S = freshState(); S.started = true; S.phonemeOffset = 0;" +
+    "S.resume = { day: 1, stepIdx: 6, sub: { ids: [], idx: 0, score: 0, skipped: 0 } };" +
+    "view = { name: 'flow', day: 1, stepIdx: 6 };" +
+    "navStack = [{ name: 'home' }]; render();");
+assert.ok(run("S.resume.sub.ids.length") > 0,
+  "empty quiz ids reselect questions instead of completing the step");
+assert.ok(html().includes("第 1/"), "reselected quiz question renders");
+assert.ok(!html().includes("先都跳过了"), "empty quiz is not reported as all skipped");
+run("S.resume.sub = { ids: [999901, 999902], idx: 1, score: 1, skipped: 0," +
+    " feedback: { ok: true, given: 'x' } }; render();");
+assert.ok(run("S.resume.sub.ids.length") > 0 &&
+  run("S.resume.sub.ids.every(id => QUIZ.sets[0].questions.some(q => q.id === id))"),
+  "all-stale quiz ids reselect live questions");
+assert.equal(run("S.resume.sub.idx"), 0, "reselected quiz starts at first question");
+assert.equal(run("S.resume.sub.score"), 0, "reselected quiz resets score");
+assert.equal(run("S.resume.sub.feedback"), null, "reselected quiz drops stale feedback");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
