@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.77");
-assert.ok(sw.includes("shuo-yingyu-v1.2.77"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.78");
+assert.ok(sw.includes("shuo-yingyu-v1.2.78"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-87");
-  assert.ok(index.includes("?v=1.2.77") && sw.includes("?v=1.2.77"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-88");
+  assert.ok(index.includes("?v=1.2.78") && sw.includes("?v=1.2.78"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2738,3 +2738,32 @@ console.log("flow-scroll 1.2.76 regressions ok");
     "same-spot label click is swallowed, picker does not pop");
 }
 console.log("double-tap-profile-labels 1.2.77 regressions ok");
+
+/* duplicate-wrong-ids 1.2.78: imported/cloud wrong items sharing an id
+   (or a generated w-imported-N colliding with a real one) made review
+   grading find() the FIRST item every time — the second item's schedule
+   never moved and it stayed due forever. Ids must come out unique, both
+   items kept, and a stored review queue must not carry the same
+   kind+id twice. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {},
+    wrong: [], weak: {}, stats: {}, quizDone: {}, notes: {}, activityDates: [],
+    carryVocab: [], resume: null, seeded: false, started: false, profile: {}, _meta: {} };
+  const cleaned = Sync.sanitizeState({ wrong: [
+    { id: "w1", prompt: "Q1", answer: "a", status: "active", nextDate: "2026-12-19" },
+    { id: "w1", prompt: "Q2", answer: "b", status: "active", nextDate: "2026-12-19" },
+    { prompt: "Q3", answer: "c" },
+    { id: "w-imported-2", prompt: "Q4", answer: "d" },
+    { id: "w1", prompt: "Q5", answer: "e" }],
+    resume: { day: 1, stepIdx: 0, sub: { queue: [
+      { kind: "wrong", id: "w1", data: { prompt: "Q1", answer: "a" } },
+      { kind: "wrong", id: "w1", data: { prompt: "Q2", answer: "b" } },
+      { kind: "ledger", id: "w1", data: { term: "hello" } }] } } }, defaults);
+  assert.equal(cleaned.wrong.length, 5, "duplicate-id wrong items are kept, not dropped");
+  assert.equal(new Set(cleaned.wrong.map(w => w.id)).size, 5,
+    "wrong ids unique after sanitize: " + cleaned.wrong.map(w => w.id).join(","));
+  assert.equal(cleaned.wrong[0].id, "w1", "first item keeps its id");
+  assert.deepEqual(cleaned.resume.sub.queue.map(q => q.kind + ":" + q.id),
+    ["wrong:w1", "ledger:w1"], "stored review queue deduped by kind+id");
+}
+console.log("duplicate-wrong-ids 1.2.78 regressions ok");
