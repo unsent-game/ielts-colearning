@@ -3068,7 +3068,7 @@ function act(name, b, e) {
     case "start-fresh": S.started = true; save(); render(); break;
     case "auth-register": case "auth-login": case "auth-forgot": {
       if (authBusy) break;
-      const email = document.getElementById("auth-email").value.trim();
+      const email = L.normalizeEmail(document.getElementById("auth-email").value);
       const password = document.getElementById("auth-password").value;
       authBusy = true;
       document.querySelectorAll("[data-act^='auth-']").forEach(x => { x.disabled = true; });
