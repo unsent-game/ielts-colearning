@@ -286,6 +286,25 @@ for (const s of sets) {
   }
 }
 
+// pattern-skeleton 1.3.6: 21 pattern skeletons carried content words
+// from the example sentence that the back-translation answer itself
+// does not contain ("the more the greater" vs answer "...the harder",
+// "depends on origin purpose", "if invested would fall"). The
+// substitution stage then rejected correct sentences that used the
+// structure with different words, and the tries>=2 skeleton pass could
+// never match the revealed answer's own wording. Every skeleton must
+// be a subsequence of its first stored answer (the app's own
+// skeletonOk, so contraction/UK-US canonicalization matches grading).
+{
+  const { createRequire } = await import("node:module");
+  const logic = createRequire(import.meta.url)("../assets/logic.js");
+  for (const l of lessons) for (const pat of asArray(l?.patterns)) {
+    const ans = asArray(pat?.backTranslation?.answers)[0];
+    if (ans && !logic.skeletonOk(ans, pat?.skeleton))
+      fail(`第 ${l.day} 课句型骨架 ${JSON.stringify(pat?.skeleton)} 不在标准答案里：${JSON.stringify(ans)}，造句会被误判`);
+  }
+}
+
 // ---------- 统计与结论 ----------
 const fmtSize = (p) => {
   try {
