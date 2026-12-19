@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.23");
-assert.ok(sw.includes("shuo-yingyu-v1.3.23"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.24");
+assert.ok(sw.includes("shuo-yingyu-v1.3.24"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-124");
-  assert.ok(index.includes("?v=1.3.23") && sw.includes("?v=1.3.23"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-125");
+  assert.ok(index.includes("?v=1.3.24") && sw.includes("?v=1.3.24"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3785,3 +3785,32 @@ console.log("tts-long-chunks 1.3.22 regressions ok");
     "change-password normalizes the new password the same way");
 }
 console.log("auth-password-ime 1.3.23 regressions ok");
+
+/* sync-same-state-key-order 1.3.24: cloud state is Postgres jsonb,
+   which does not preserve object key order, so an identical local and
+   cloud copy came back with keys reordered (weak terms, schedule ids)
+   and sameState's plain JSON.stringify called them different — first
+   sync / importing a backup identical to the cloud then demanded a
+   conflict choice between two identical copies. Comparison must be
+   key-order-insensitive (array order still matters). */
+{
+  const a = { started: true, _meta: { updatedAt: "2026-12-20T00:00:00.000Z" },
+    weak: { hello: { term: "hello", stage: 1 },
+            goodbye: { term: "goodbye", stage: 0 } },
+    wrong: [{ id: "w1" }, { id: "w2" }] };
+  const b = { wrong: [{ id: "w1" }, { id: "w2" }],
+    weak: { goodbye: { stage: 0, term: "goodbye" },
+            hello: { stage: 1, term: "hello" } },
+    started: true, _meta: { updatedAt: "2026-12-19T00:00:00.000Z" } };
+  assert.equal(Sync.sameState(a, b), true,
+    "identical progress with reordered keys is the same state");
+  const c = JSON.parse(JSON.stringify(b));
+  c.weak.hello.stage = 2;
+  assert.equal(Sync.sameState(a, c), false,
+    "a real difference is still detected");
+  const d = JSON.parse(JSON.stringify(b));
+  d.wrong.reverse();
+  assert.equal(Sync.sameState(a, d), false,
+    "array order still matters");
+}
+console.log("sync-same-state-key-order 1.3.24 regressions ok");
