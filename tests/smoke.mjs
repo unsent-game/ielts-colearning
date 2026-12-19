@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.5");
-assert.ok(sw.includes("shuo-yingyu-v1.3.5"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.7");
+assert.ok(sw.includes("shuo-yingyu-v1.3.7"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-106");
-  assert.ok(index.includes("?v=1.3.5") && sw.includes("?v=1.3.5"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-108");
+  assert.ok(index.includes("?v=1.3.7") && sw.includes("?v=1.3.7"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3315,3 +3315,29 @@ console.log("apostrophe-less-answer 1.3.5 regressions ok");
     "day 122 the-more substitution with different words passes");
 }
 console.log("pattern-skeleton 1.3.6 regressions ok");
+
+/* british-spelling-canon 1.3.7: typed answers/vocab terms stored with
+   British -ise/-isation spellings (globalisation d120, urbanisation
+   d169, standardised test d125, practising d167) rejected the American
+   spelling, although quiz 12010 already accepted "globalization" for
+   the same sentence 12006 rejected. "40 percent" likewise passed on
+   day 109 but not day 157 ("40%"). */
+{
+  const pairs = [["globalisation", "globalization"],
+    ["urbanisation", "urbanization"], ["standardised test", "standardized test"],
+    ["standardise", "standardize"], ["memorisation", "memorization"],
+    ["nominalisation", "nominalization"], ["practising", "practicing"]];
+  for (const [uk, us] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: uk }, us), `${us} accepted for ${uk}`);
+    assert.ok(L.gradeAnswer({ answer: us }, uk), `${uk} accepted for ${us}`);
+  }
+  assert.ok(L.gradeAnswer(
+    { answer: "Housing accounted for the largest proportion, at 40%." },
+    "housing accounted for the largest proportion at 40 percent"),
+    "40 percent accepted for 40%");
+  assert.ok(L.gradeAnswer({ answer: "40 percent" }, "40%"),
+    "40% accepted for 40 percent");
+  assert.ok(!L.gradeAnswer({ answer: "globalisation" }, "globalisationn"),
+    "misspelling still rejected");
+}
+console.log("british-spelling-canon 1.3.7 regressions ok");
