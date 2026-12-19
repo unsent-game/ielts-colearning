@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.73"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.74"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -1226,5 +1226,59 @@ assert.equal(run("S.profile.nickname"), "新备份G",
   "newer valid backup survives slow invalid pick");
 assert.equal(run("__alerts.length"), 0,
   "slow invalid pick does not raise a false error after newer import");
+
+// Remaining double-tap holes (1.2.74): game-undo popped two letters,
+// record started then instantly stopped, profile-visibility could be
+// flipped back by the second half landing on the shifted other button,
+// and bedtime-min restarted the sleep timer — all same-spot re-renders
+// missing from TAP_LOCKED.
+run("S = freshState(); S.started = true; view = { name: 'home' }; navStack = [];" +
+    "S.resume = { day: 1, stepIdx: 7, sub: { mode: 'spell', picked: [0, 1, 2] } };" +
+    "lastTap = { at: 0, x: null, y: null }; render();");
+run("act('game-undo', { dataset: {} }, { detail: 1, clientX: 100, clientY: 600 })");
+assert.equal(run("S.resume.sub.picked.length"), 2, "first undo pops one letter");
+run("act('game-undo', { dataset: {} }, { detail: 1, clientX: 101, clientY: 601 })");
+assert.equal(run("S.resume.sub.picked.length"), 2,
+  "same-spot double-tap does not undo a second letter");
+run("act('game-undo', { dataset: {} }, { detail: 1, clientX: 100, clientY: 300 })");
+assert.equal(run("S.resume.sub.picked.length"), 1,
+  "deliberate undo tap elsewhere still undoes");
+run("S.profile.visibility = 'private'; view = { name: 'privacy' };" +
+    "lastTap = { at: 0, x: null, y: null }; render();");
+run("act('profile-visibility', { dataset: { v: 'public' } }," +
+    " { detail: 1, clientX: 300, clientY: 500 })");
+assert.equal(run("S.profile.visibility"), "public", "first tap makes profile public");
+run("act('profile-visibility', { dataset: { v: 'private' } }," +
+    " { detail: 1, clientX: 301, clientY: 501 })");
+assert.equal(run("S.profile.visibility"), "public",
+  "same-spot double-tap does not flip visibility back");
+run("bedtimeState = { playing: true, idx: 0, minutes: 20, endsAt: 0 };" +
+    "view = { name: 'home' }; lastTap = { at: 0, x: null, y: null }; render();");
+run("act('bedtime-min', { dataset: { min: '10' } }," +
+    " { detail: 1, clientX: 80, clientY: 400 }); bedtimeState.endsAt = 12345;");
+run("act('bedtime-min', { dataset: { min: '10' } }," +
+    " { detail: 1, clientX: 81, clientY: 401 })");
+assert.equal(run("bedtimeState.endsAt"), 12345,
+  "same-spot double-tap does not restart the bedtime timer");
+run("bedtimeState.playing = false;" +
+    "__track = { stopped: false, stop() { this.stopped = true; } };" +
+    "navigator.mediaDevices = { getUserMedia: async () =>" +
+    "  ({ getTracks: () => [__track] }) };" +
+    "globalThis.MediaRecorder = class { constructor() { this.state = 'inactive'; }" +
+    "  start() { this.state = 'recording'; } stop() { this.state = 'inactive'; } };" +
+    "recorder = null; recStarting = false;" +
+    "__recBtn = { dataset: {}, textContent: '🎙 录我的发音' };" +
+    "document.querySelector = () => __recBtn;" +
+    "lastTap = { at: 0, x: null, y: null };");
+run("act('record', __recBtn, { detail: 1, clientX: 200, clientY: 500 })");
+await new Promise(r => setTimeout(r, 20));
+assert.equal(run("isRecording()"), true, "first record tap starts recording");
+run("act('record', __recBtn, { detail: 1, clientX: 201, clientY: 501 })");
+assert.equal(run("isRecording()"), true,
+  "same-spot double-tap does not instantly stop the recording");
+run("act('record', __recBtn, { detail: 1, clientX: 200, clientY: 200 })");
+assert.equal(run("isRecording()"), false,
+  "deliberate record tap elsewhere still stops");
+run("stopRecording(); recorder = null; document.querySelector = () => null;");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
