@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.11");
-assert.ok(sw.includes("shuo-yingyu-v1.3.11"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.12");
+assert.ok(sw.includes("shuo-yingyu-v1.3.12"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-112");
-  assert.ok(index.includes("?v=1.3.11") && sw.includes("?v=1.3.11"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-113");
+  assert.ok(index.includes("?v=1.3.12") && sw.includes("?v=1.3.12"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3455,3 +3455,42 @@ console.log("slash-and-glued-grading 1.3.10 regressions ok");
     assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} still rejected for ${a}`);
 }
 console.log("compound-spacing-grading 1.3.11 regressions ok");
+
+/* spell-step-canon 1.3.12: the vocab spelling phase graded with
+   normalize only, unlike every other typed grading (sameAnswer/canon),
+   so hardworking for hard-working (d59), e-mail for email (d19),
+   web site / on-line and American spellings (program for programme
+   d51, neighbor, behavior, globalization) were marked wrong there
+   even after 1.3.7/1.3.11 accepted them in quiz/review. Also three
+   dictations (d166/d168/d176) start with the speaker label
+   "Candidate:" — omitting the label graded wrong. */
+{
+  assert.ok(app.includes('L.sameAnswer(document.getElementById("spell-input").value, w.term)'),
+    "vocab spell step uses canon grading like quiz/review");
+  assert.ok(!app.includes('L.normalize(document.getElementById("spell-input").value)'),
+    "vocab spell step no longer normalize-only");
+  for (const [term, typed] of [["hard-working", "hardworking"],
+      ["well-being", "wellbeing"], ["email", "e-mail"],
+      ["website", "web site"], ["online", "on-line"],
+      ["programme", "program"], ["neighbour", "neighbor"],
+      ["behaviour", "behavior"], ["globalisation", "globalization"]])
+    assert.ok(L.sameAnswer(typed, term), `${typed} accepted spelling ${term}`);
+  assert.ok(!L.sameAnswer("dont", "don't"), "missing apostrophe still wrong");
+  assert.ok(!L.sameAnswer("hardwork", "hard-working"), "truncated still wrong");
+  const dicts = lessons.lessons.filter(l =>
+    /^Candidate:/.test(l.listening.dictation));
+  assert.deepEqual(dicts.map(l => l.day), [166, 168, 176],
+    "candidate-label dictations are d166/d168/d176");
+  for (const l of dicts) {
+    const bare = l.listening.dictation.replace(/^Candidate:\s*/, "");
+    assert.ok(L.sameAnswer(bare, l.listening.dictation),
+      `day ${l.day} dictation without speaker label passes`);
+    assert.ok(L.sameAnswer(l.listening.dictation, l.listening.dictation),
+      `day ${l.day} dictation with label still passes`);
+    assert.ok(!L.sameAnswer("candidate", l.listening.dictation),
+      `day ${l.day} label alone still wrong`);
+  }
+  assert.ok(!L.sameAnswer("candidate i work", "I work"),
+    "candidate without colon is a real word, not a label");
+}
+console.log("spell-step-canon 1.3.12 regressions ok");
