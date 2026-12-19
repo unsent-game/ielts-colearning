@@ -491,6 +491,14 @@
           stepIdx: Math.floor(Number(rr.stepIdx)), sub: sanitizeSub(rr.sub) };
     } else out.resume = null;
     if (isPlainObject(out.weak)) {
+      /* Weak entries are keyed by term everywhere in the app (due id
+         "weak:<key>", grading looks up S.weak[data.term]). An imported/
+         cloud entry whose key differs from its term (hello -> goodbye)
+         was graded against a record that does not exist, so its
+         schedule never moved and it stayed due forever. Re-key by term;
+         two entries for one term merge (counts add, earliest date and
+         lowest stage win, active beats conquered/retired). */
+      var weakByTerm = {};
       Object.keys(out.weak).forEach(function (t) {
         var w = out.weak[t];
         w.term = typeof w.term === "string" && w.term ? w.term : t;
@@ -505,7 +513,21 @@
            with a broken date is due today rather than never. */
         w.nextDate = w.status === "retired" ? null
           : (validDate(w.nextDate) || todayStr());
+        var prev = weakByTerm[w.term];
+        if (!prev) { weakByTerm[w.term] = w; return; }
+        prev.meaning = prev.meaning || w.meaning;
+        prev.phonetic = prev.phonetic || w.phonetic;
+        prev.streak = Math.max(prev.streak, w.streak);
+        prev.wrongCount += w.wrongCount;
+        prev.correctCount += w.correctCount;
+        prev.stage = Math.min(prev.stage, w.stage);
+        if (prev.status !== "active" && w.status === "active") prev.status = "active";
+        else if (prev.status === "retired" && w.status === "conquered")
+          prev.status = "conquered";
+        prev.nextDate = prev.status === "retired" ? null
+          : [prev.nextDate, w.nextDate].filter(Boolean).sort()[0] || todayStr();
       });
+      out.weak = weakByTerm;
     }
     /* Wrong ids must be unique: review grading find()s by id, so two
        imported/cloud items sharing one (or a generated w-imported-N
