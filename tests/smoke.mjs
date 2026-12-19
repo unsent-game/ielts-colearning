@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.15");
-assert.ok(sw.includes("shuo-yingyu-v1.3.15"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.16");
+assert.ok(sw.includes("shuo-yingyu-v1.3.16"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-116");
-  assert.ok(index.includes("?v=1.3.15") && sw.includes("?v=1.3.15"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-117");
+  assert.ok(index.includes("?v=1.3.16") && sw.includes("?v=1.3.16"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3256,8 +3256,7 @@ console.log("quiz-synonym-distractor 1.3.3 regressions ok");
     "possessive 's is not expanded");
   assert.ok(appSrc.includes("L.sameAnswer(a, v)"), "pattern-back uses sameAnswer");
   assert.ok(appSrc.includes("!L.sameAnswer(v, s.backAnswer"), "pattern-sub uses sameAnswer");
-  assert.ok(appSrc.includes("lesson.listening.dictation))") &&
-            appSrc.includes("L.sameAnswer(document.getElementById(\"dict-input\")"),
+  assert.ok(appSrc.includes("L.sameAnswer(v, lesson.listening.dictation)"),
     "dictation uses sameAnswer");
   // Data proof the gap was real in the shipped quiz (id 16, Day 1).
   const q16 = quiz.sets.flatMap(x => x.questions).find(q => q.id === 16);
@@ -3567,3 +3566,22 @@ console.log("option-position-bias 1.3.14 regressions ok");
     "listening qWrong is a counter, not a boolean");
 }
 console.log("listening-wrong-book 1.3.15 regressions ok");
+
+/* dictation-wrong-book 1.3.16: dictation (last listening phase) was a
+   boolean dictWrong with unlimited retries and no reveal; 97/180
+   dictation sentences are not in the shadow-reading lines, so one
+   unheard word trapped the learner forever with no wrong-book trace.
+   Mirror listening questions: counter, second miss records + reveals. */
+{
+  const dictCase = app.slice(app.indexOf('case "listen-dict"'),
+    app.indexOf('case "read-next"'));
+  assert.ok(dictCase.includes("S.wrong.push"),
+    "second dictation miss records a wrong-book entry");
+  assert.ok(dictCase.includes('category: "听力听写"'),
+    "dictation wrong entry is categorised 听力听写");
+  assert.ok(dictCase.includes("sameWrongQuestion"),
+    "dictation wrong entry dedupes by prompt+answer+audio");
+  assert.ok(!app.includes("s.dictWrong = true"),
+    "dictWrong is a counter, not a boolean");
+}
+console.log("dictation-wrong-book 1.3.16 regressions ok");

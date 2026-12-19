@@ -1493,4 +1493,38 @@ run(`act('listen-opt', { dataset: { val: ${JSON.stringify(lq.answer)} } })`);
 assert.equal(run("S.resume.sub.qIdx"), 1, "correct pick after reveal advances");
 assert.equal(run("S.resume.sub.qWrong"), 0, "qWrong resets for next question");
 
+
+// Dictation wrong book + reveal (1.3.16): dictation was a boolean
+// dictWrong with unlimited retries and no reveal — 97/180 dictation
+// sentences never appear in the shadow-reading lines, so one unheard
+// word trapped the learner on the last listening phase forever and
+// left no trace. Mirror listening questions: miss 1 = replay hint,
+// miss 2 = wrong book due tomorrow + answer revealed to type through.
+run("S = freshState(); S.started = true; S.phonemeOffset = 0; S.wrong = [];" +
+    "S.resume = { day: 1, stepIdx: 4, sub: { phase: 3, qIdx: 0, dictWrong: 0 } };" +
+    "view = { name: 'flow', day: 1, stepIdx: 4 }; navStack = [{ name: 'home' }]; render();");
+const dictAns = run("CONTENT.lessons[0].listening.dictation");
+run("document.getElementById('dict-input').value = 'totally wrong sentence'");
+run("act('listen-dict', { dataset: {} })");
+assert.equal(run("S.resume.sub.dictWrong"), 1, "first dictation miss counted");
+assert.equal(run("S.wrong.length"), 0, "first dictation miss not yet recorded");
+assert.ok(!html().includes("这句是"), "dictation answer not revealed after first miss");
+run("document.getElementById('dict-input').value = 'still wrong here'");
+run("act('listen-dict', { dataset: {} })");
+assert.equal(run("S.resume.sub.dictWrong"), 2, "second dictation miss counted");
+assert.equal(run("S.wrong.length"), 1, "second dictation miss enters wrong book");
+assert.equal(run("S.wrong[0].category"), "听力听写", "dictation wrong category");
+assert.equal(run("S.wrong[0].answer"), dictAns, "dictation wrong answer kept");
+assert.equal(run("S.wrong[0].audioText"), dictAns, "dictation review replays the sentence");
+assert.equal(run("S.wrong[0].nextDate"), run("L.addDays(L.todayStr(), 1)"),
+  "dictation wrong due tomorrow");
+assert.ok(html().includes("这句是") && html().includes(dictAns), "dictation answer revealed after second miss");
+run("document.getElementById('dict-input').value = 'wrong a third time'");
+run("act('listen-dict', { dataset: {} })");
+assert.equal(run("S.wrong[0].wrongCount"), 1,
+  "extra dictation misses after reveal do not inflate wrongCount");
+run(`document.getElementById('dict-input').value = ${JSON.stringify(dictAns)}`);
+run("act('listen-dict', { dataset: {} })");
+assert.ok(run("lessonProgress(1).doneSteps.includes('listening')"), "typing revealed dictation completes listening step");
+
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
