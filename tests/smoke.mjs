@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.50");
-assert.ok(sw.includes("shuo-yingyu-v1.2.50"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.51");
+assert.ok(sw.includes("shuo-yingyu-v1.2.51"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-60");
-  assert.ok(index.includes("?v=1.2.50") && sw.includes("?v=1.2.50"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-61");
+  assert.ok(index.includes("?v=1.2.51") && sw.includes("?v=1.2.51"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2097,3 +2097,20 @@ console.log("input-preserve-context 1.2.49 regressions ok");
     "slow reader no longer loses next-segment button");
 }
 console.log("reading-slow-reader 1.2.50 regressions ok");
+
+/* shadow-double-tap 1.2.51: shadow-count buttons re-render in the same
+   spot but were missing from TAP_LOCKED, so a double-tap instantly
+   filled the 跟读遍数 (2-3) while the second speak() cancelled the
+   first — requirement met without shadowing. Bedtime toggle and
+   notes-save had the same double-tap hazard. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const locked = app.slice(app.indexOf("const TAP_LOCKED"),
+    app.indexOf("];", app.indexOf("const TAP_LOCKED")));
+  for (const name of ["phoneme-shadow", "vocab-shadow-slow",
+      "vocab-shadow-normal", "vocab-example-shadow", "listen-play",
+      "listen-shadow", "bedtime-toggle", "notes-save"])
+    assert.ok(locked.includes('"' + name + '"'),
+      name + " double-tap locked");
+}
+console.log("shadow-double-tap 1.2.51 regressions ok");
