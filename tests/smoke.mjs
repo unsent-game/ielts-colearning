@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.9");
-assert.ok(sw.includes("shuo-yingyu-v1.3.9"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.10");
+assert.ok(sw.includes("shuo-yingyu-v1.3.10"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-110");
-  assert.ok(index.includes("?v=1.3.9") && sw.includes("?v=1.3.9"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-111");
+  assert.ok(index.includes("?v=1.3.10") && sw.includes("?v=1.3.10"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3398,3 +3398,28 @@ console.log("british-spelling-leftovers 1.3.8 regressions ok");
   }
 }
 console.log("number-words-grading 1.3.9 regressions ok");
+
+/* slash-and-glued-grading 1.3.10: the stored accept "am / is" rejected
+   "am/is" (slash was the one separator normalize did not fold), and the
+   stored mnemonic "task2 first plan 5 minutes write 32 check 3"
+   rejected "task 2 ..." and "task two ...". Canon now treats slash as
+   a separator and splits glued letter-digit tokens on both sides. */
+{
+  const yes = [
+    ["am; is", "am/is"], ["am / is", "am/is"], ["is; is", "is/is"],
+    ["task2 first plan 5 minutes write 32 check 3",
+     "task 2 first plan 5 minutes write 32 check 3"],
+    ["task2 first plan 5 minutes write 32 check 3",
+     "task two first plan five minutes write thirty-two check three"],
+    ["account for 40% of students", "account for 40percent of students"],
+  ];
+  for (const [a, b] of yes) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const no = [["am; is", "am are"], ["task2", "task3"],
+    ["don't", "dont"], ["o'clock", "oclock"]];
+  for (const [a, b] of no)
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} still rejected for ${a}`);
+}
+console.log("slash-and-glued-grading 1.3.10 regressions ok");
