@@ -33,10 +33,36 @@
     if (state.started || state.seeded) return true;
     if ((state.activityDates || []).length) return true;
     var st = state.stats || {};
-    if (st.quizAttempts || st.gameAttempts) return true;
+    if (st.quizAttempts || st.gameAttempts || st.quizCorrect ||
+        st.gameCorrect || (st.byCategory || []).length) return true;
     if (Object.keys(state.lessonsProgress || {}).some(function (d) {
-      return (state.lessonsProgress[d].doneSteps || []).length > 0;
+      var e = state.lessonsProgress[d] || {};
+      return (e.doneSteps || []).length > 0 || !!e.resume;
     })) return true;
+    /* Everything else the user can create before/without the started
+       flag (old backups, partial cloud rows): switching to US voice or
+       hiding phonetics before the first lesson, wrong/weak items,
+       notes, quiz results, review schedule, carried vocab, a resume
+       breakpoint, learned symbols. These counted as "empty", so a
+       settings-only account never uploaded (new phone lost the
+       setting) and a settings-only phone meeting a cloud copy was
+       silently overwritten by download instead of being asked. Empty
+       containers and default settings still count as empty. */
+    if (state.voice === "en-US" || state.hidePhonetic === true) return true;
+    if ((state.wrong || []).length || (state.carryVocab || []).length)
+      return true;
+    if (Object.keys(state.weak || {}).length ||
+        Object.keys(state.quizDone || {}).length ||
+        Object.keys(state.reviewSchedule || {}).length) return true;
+    if (Object.keys(state.notes || {}).some(function (d) {
+      var n = state.notes[d] || {};
+      return (n.hardWords || []).length ||
+        (typeof n.pattern === "string" && n.pattern.trim()) ||
+        (typeof n.cause === "string" && n.cause.trim());
+    })) return true;
+    if (state.resume || state.lastReviewDate) return true;
+    if (typeof state.phonemeOffset === "number" && state.phonemeOffset > 0)
+      return true;
     var p = state.profile || {};
     return !!((typeof p.nickname === "string" && p.nickname.trim()) ||
       (typeof p.bio === "string" && p.bio.trim()) ||
