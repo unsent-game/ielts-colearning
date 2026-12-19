@@ -1226,9 +1226,22 @@ function renderVocab() {
 }
 function renderVocabRetest(words, lesson) {
   const s = sub(), r = s.retest;
-  r.order = r.order.filter(i => words[i]);
-  r.wrong = (r.wrong || []).filter(i => words[i]);
-  r.pos = Math.min(r.pos || 0, r.order.length);
+  /* sanitizeSub keeps a retest object whose order was junk/missing
+     (retest:{}) and this crashed on r.order.filter every open; an
+     all-junk order sanitized to [] and reported 抽测全对 without
+     retesting anything. Rebuild the retest over all words then, and
+     dedupe order/wrong so one word is not retested (or relearned)
+     twice while another is never checked. */
+  r.order = [...new Set((Array.isArray(r.order) ? r.order : [])
+    .filter(i => words[i]))];
+  r.wrong = [...new Set((Array.isArray(r.wrong) ? r.wrong : [])
+    .filter(i => words[i]))];
+  if (words.length && r.order.length !== words.length) {
+    r.order = L.shuffle(words.map((_, i) => i));
+    r.pos = 0; r.wrong = []; r.opts = null; r.optsFor = null; save();
+  }
+  if (!Number.isInteger(r.pos) || r.pos < 0) r.pos = 0;
+  r.pos = Math.min(r.pos, r.order.length);
   if (r.pos >= r.order.length) {
     if (r.wrong.length) {
       const missed = r.wrong.map(i => words[i].term);
