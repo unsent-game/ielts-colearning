@@ -160,10 +160,11 @@
        the next try can succeed — only a definitive rejection of the
        refresh token itself (400/401/403) clears it. */
     var refreshPromise = null;
-    async function freshSession() {
+    async function freshSession(force) {
       var s = session();
       if (!s) return null;
-      if (s.expires_at && s.expires_at - Math.floor(Date.now() / 1000) > 60) return s;
+      if (!force && s.expires_at &&
+          s.expires_at - Math.floor(Date.now() / 1000) > 60) return s;
       if (!s.refresh_token) { setSession(null); return null; }
       if (refreshPromise) return refreshPromise;
       var usedToken = s.refresh_token, oldUser = s.user;
@@ -189,11 +190,32 @@
       try { return await refreshPromise; }
       finally { refreshPromise = null; }
     }
-    async function authed(path, opts) {
+    /* Run fn(session); on a 401 force ONE refresh and retry once.
+       Local expiry is not proof the server still accepts the token:
+       a slow device clock thinks an expired token is still valid, so
+       every sync failed with a raw "JWT expired" and never refreshed
+       until the device clock caught up. All retried calls are
+       idempotent (upserts, deletes, same-password PUT). If another
+       window switched account meanwhile, never retry under it. */
+    async function withSession(fn) {
       var s = await freshSession();
-      if (!s) throw new Error("登录已过期，请重新登录");
-      opts = opts || {}; opts.token = s.access_token;
-      return { data: await call(path, opts), user: s.user };
+      if (!s || !s.user || !s.user.id)
+        throw new Error("登录已过期，请重新登录");
+      try { return await fn(s); } catch (e) {
+        if (!e || e.status !== 401) throw e;
+        var cur = session(), s2;
+        if (cur && cur.access_token !== s.access_token) s2 = cur;
+        else s2 = await freshSession(true);
+        if (!s2 || !s2.user || s2.user.id !== s.user.id)
+          throw new Error("登录已过期，请重新登录");
+        return fn(s2);
+      }
+    }
+    async function authed(path, opts) {
+      return withSession(async function (s) {
+        opts = opts || {}; opts.token = s.access_token;
+        return { data: await call(path, opts), user: s.user };
+      });
     }
 
     return {
@@ -308,37 +330,36 @@
       },
       /* Returns { state, updated_at } or null when the account has no row yet. */
       async pullState() {
-        var s = await freshSession();
-        if (!s || !s.user || !s.user.id) throw new Error("登录已过期，请重新登录");
+        return withSession(async function (s) {
         var rows = await call(
           "/rest/v1/user_state?select=state,updated_at&user_id=eq." +
             encodeURIComponent(s.user.id),
           { token: s.access_token });
         return rows && rows.length ? rows[0] : null;
+        });
       },
       async pushState(state, updatedAt) {
-        var s = await freshSession();
-        if (!s || !s.user || !s.user.id) throw new Error("登录已过期，请重新登录");
+        return withSession(async function (s) {
         var rows = await call("/rest/v1/user_state?on_conflict=user_id", {
           method: "POST", token: s.access_token,
           prefer: "resolution=merge-duplicates,return=representation",
           body: { user_id: s.user.id, state: Sync.cleanState(state),
                   updated_at: updatedAt || new Date().toISOString() } });
         return rows && rows.length ? rows[0] : null;
+        });
       },
       /* Profile row: nickname/bio/avatar/visibility/stats summary only.
          RLS lets others read it only when visibility='public'. */
       async pullProfile() {
-        var s = await freshSession();
-        if (!s || !s.user || !s.user.id) throw new Error("登录已过期，请重新登录");
+        return withSession(async function (s) {
         var rows = await call(
           "/rest/v1/profiles?select=nickname,bio,avatar_data,visibility,stats_summary,updated_at&user_id=eq." +
             encodeURIComponent(s.user.id), { token: s.access_token });
         return rows && rows.length ? rows[0] : null;
+        });
       },
       async pushProfile(profile, statsSummary) {
-        var s = await freshSession();
-        if (!s || !s.user || !s.user.id) throw new Error("登录已过期，请重新登录");
+        return withSession(async function (s) {
         var rows = await call("/rest/v1/profiles?on_conflict=user_id", {
           method: "POST", token: s.access_token,
           prefer: "resolution=merge-duplicates,return=representation",
@@ -348,10 +369,10 @@
             stats_summary: statsSummary || {},
             updated_at: new Date().toISOString() } });
         return rows && rows.length ? rows[0] : null;
+        });
       },
       async deleteCloudState() {
-        var s = await freshSession();
-        if (!s || !s.user || !s.user.id) throw new Error("登录已过期，请重新登录");
+        return withSession(async function (s) {
         /* Two rows, no transaction: attempt BOTH even if the first
            fails, and flag partial success. Before, state deleted +
            profile delete failing left the caller thinking nothing was
@@ -372,8 +393,13 @@
             ? "主页已删，但云端进度没删掉"
             : "云端进度已删，但主页没删掉");
           err.partial = true;
+          /* A 401 half (token rejected mid-delete) is retryable by
+             withSession: both deletes are idempotent. */
+          err.status = (stateErr && stateErr.status) ||
+            (profileErr && profileErr.status);
           throw err;
         }
+        });
       }
     };
   }
