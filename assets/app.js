@@ -538,6 +538,10 @@ function dueMaskTerms() { return L.maskTermsForDue(dueItems()); }
 /* ---------- 学习 (home tab): one thing only — greeting, today's lesson
    title, one big start button, one small line. Stats/streak/ring live in
    记录; no pace/minutes choice anywhere (fixed normal amount inside). --- */
+/* Lesson titles can name earlier words (Day 68: must/can't), so the
+   home/courses titles go through lessonTitle()+due terms like the
+   catalog and overview already did — otherwise a due word leaks on
+   the home screen before the closed-book review step starts. */
 function renderHome() {
   const lesson = currentLesson();
   let html = soundBanner() + `<section class="home-simple">
@@ -549,7 +553,7 @@ function renderHome() {
   } else {
     const idx = nextStepIdx(lesson);
     html += `<p class="muted home-kicker">今天这一课</p>
-      <h1 class="home-title">${esc(lesson.title.replace(/^第\s*\d+\s*天[:：]\s*/, ""))}</h1>
+      <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
       <button class="big-start primary" data-act="start">${idx ? "▶ 继续学习" : "▶ 开始学习"}</button>
       <p class="muted home-note">大概一小时左右，累了关掉下次接着学</p>`;
   }
@@ -575,7 +579,7 @@ function renderCourses() {
   $app.innerHTML = soundBanner() + `<h1 class="page-title">课程</h1>
     <div class="card">
       <div class="muted today-kicker">第 ${lesson.day} 天 · 今天这一课</div>
-      <h2>${esc(lesson.title.replace(/^第\s*\d+\s*天[:：]\s*/, ""))}</h2>
+      <h2>${esc(lessonTitle(lesson, dueTerms))}</h2>
       <ol class="timeline">${timeline}</ol>
     </div>
     ${catalogHtml(dueTerms)}
