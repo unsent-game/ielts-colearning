@@ -3294,3 +3294,24 @@ console.log("contraction-spelling-grading 1.3.4 regressions ok");
     "day 31 expansion now passes");
 }
 console.log("apostrophe-less-answer 1.3.5 regressions ok");
+
+/* pattern-skeleton 1.3.6: the first-wrong hint said 句子开头用
+   <skeleton>, but the skeleton is not the sentence opening in
+   174/527 patterns ("is used for", "not thursday"), sending the
+   learner to start with mid-sentence words. And 21 skeletons held
+   example content words absent from the stored answer, so the
+   substitution stage rejected correct structural sentences
+   ("The more you practise, the better you get" for the-more). */
+{
+  assert.ok(!app.includes("句子开头用"), "hint must not claim skeleton is the opening");
+  assert.ok(app.includes("句子里按顺序用上"), "hint says use skeleton words in order");
+  const lessonsDoc = JSON.parse(fs.readFileSync(
+    path.join(root, "content/lessons.json"), "utf8"));
+  for (const l of lessonsDoc.lessons) for (const pat of l.patterns || [])
+    assert.ok(L.skeletonOk(pat.backTranslation.answers[0], pat.skeleton),
+      `day ${l.day} skeleton inside its answer: ${pat.skeleton}`);
+  assert.ok(L.skeletonOk("The more you practise, the better you get.",
+    lessonsDoc.lessons[121].patterns[2].skeleton),
+    "day 122 the-more substitution with different words passes");
+}
+console.log("pattern-skeleton 1.3.6 regressions ok");
