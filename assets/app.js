@@ -1931,7 +1931,9 @@ function statsSummary() {
 function avatarHtml(size) {
   const pr = profile();
   if (pr.avatar) return `<img class="avatar" src="${esc(pr.avatar)}" alt="头像" style="width:${size}px;height:${size}px">`;
-  const initial = (pr.nickname || "学").slice(0, 1);
+  /* First whole character: slice(0, 1) on an emoji-first nickname
+     ("😀小明") left half a surrogate pair and a broken glyph. */
+  const initial = [...(pr.nickname || "学")][0] || "学";
   return `<div class="avatar-fallback" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.42)}px">${esc(initial)}</div>`;
 }
 /* ---------- 我的 (mine tab): three rows only — avatar/nickname, account,
@@ -2073,8 +2075,10 @@ function renderProfile() {
 function captureProfileInputs() {
   const nick = document.getElementById("profile-nickname");
   const bio = document.getElementById("profile-bio");
-  if (nick) profile().nickname = nick.value.trim().slice(0, 30);
-  if (bio) profile().bio = bio.value.trim().slice(0, 120);
+  /* No slice here: normalizeProfile truncates by character on the next
+     profile() call; slicing by code unit could split an emoji. */
+  if (nick) profile().nickname = nick.value.trim();
+  if (bio) profile().bio = bio.value.trim();
 }
 /* Crop center square + compress to 256px JPEG on-device; the small data URL
    is stored in the profiles table (no Storage bucket needed). */
@@ -2505,6 +2509,7 @@ function act(name, b, e) {
     case "profile-save":
       profile().nickname = document.getElementById("profile-nickname").value.trim();
       profile().bio = document.getElementById("profile-bio").value.trim();
+      profile(); /* normalize (character truncation) before persisting */
       save(); authMsg = "主页已保存" + (account.currentUser() ? "，正在同步…" : "（本机模式）。");
       render(); break;
     case "profile-visibility":

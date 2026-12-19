@@ -111,11 +111,33 @@
   function defaultProfile() {
     return { nickname: "", bio: "", avatar: "", visibility: "private" };
   }
+  /* Truncate by character, not UTF-16 code unit: slice(0, 30) on a
+     nickname whose 30th unit is half of an emoji left a lone surrogate
+     ("\ud83d") in the profile — the fallback avatar showed a broken
+     glyph, and the invalid-unicode JSON made every profile push fail,
+     so even switching visibility back to private never reached the
+     cloud. Postgres char_length counts characters, so 30 whole
+     characters (emoji included) still fit the table check. Lone
+     surrogates already present (imported/cloud copy) are dropped. */
+  function cleanText(v, max) {
+    var s = String(v || ""), out = "", count = 0;
+    for (var i = 0; i < s.length && count < max; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 0xD800 && c <= 0xDBFF) {
+        var d = i + 1 < s.length ? s.charCodeAt(i + 1) : 0;
+        if (d >= 0xDC00 && d <= 0xDFFF) { out += s[i] + s[i + 1]; i++; count++; }
+        continue;
+      }
+      if (c >= 0xDC00 && c <= 0xDFFF) continue;
+      out += s[i]; count++;
+    }
+    return out;
+  }
   function normalizeProfile(p) {
     p = p || {};
     return {
-      nickname: String(p.nickname || "").slice(0, 30),
-      bio: String(p.bio || "").slice(0, 120),
+      nickname: cleanText(p.nickname, 30),
+      bio: cleanText(p.bio, 120),
       /* Only the small base64 raster the app itself produces. A loose
          "data:image/" prefix check let an imported/cloud avatar carry a
          quote that broke out of the <img src="..."> attribute, an SVG
