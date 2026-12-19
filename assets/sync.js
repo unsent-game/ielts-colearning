@@ -140,8 +140,24 @@
     delete copy._meta;
     return copy;
   }
+  /* Key-order-insensitive comparison: cloud state lives in Postgres
+     jsonb, which returns object keys reordered (weak terms, schedule
+     ids), so plain JSON.stringify called two identical copies
+     different and first sync / an import identical to the cloud
+     demanded a conflict choice between identical progress. Array
+     order still matters (wrong-book order is real state). */
+  function canonical(v) {
+    if (Array.isArray(v)) return v.map(canonical);
+    if (v && typeof v === "object") {
+      var out = {};
+      Object.keys(v).sort().forEach(function (k) { out[k] = canonical(v[k]); });
+      return out;
+    }
+    return v;
+  }
   function sameState(a, b) {
-    return JSON.stringify(cleanState(a)) === JSON.stringify(cleanState(b));
+    return JSON.stringify(canonical(cleanState(a))) ===
+      JSON.stringify(canonical(cleanState(b)));
   }
   /* Profile defaults: private unless the user explicitly opts in. */
   function defaultProfile() {
