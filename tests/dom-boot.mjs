@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.65"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.66"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -981,5 +981,44 @@ await new Promise(r => setTimeout(r, 150));
 assert.equal(run("S.started"), false, "local data deleted");
 assert.equal(run("!!syncMeta().localDeleted"), true,
   "localDeleted hold survives the earlier upload");
+
+// Import vs in-flight sync (1.2.66): restoring a backup while logged in
+// sets syncHold + an "imported" conflict so the user chooses which copy
+// wins. But an upload already in flight landed afterwards and pushAll
+// unconditionally cleared syncHold/syncConflict (and pushed the imported
+// profile), so the next auto-sync silently uploaded the backup over the
+// cloud — the exact overwrite the hold promises never happens. A queued
+// explicit pull tapped before the import must also not run after it and
+// overwrite the restored progress.
+run("__pullCalls = 0; __profilePushes = [];" +
+    "account.currentUser = () => ({ id: 'u1', email: 'a@example.com' });" +
+    "account.pullState = async () => { __pullCalls++;" +
+    "  await new Promise(r => setTimeout(r, 5)); return null; };" +
+    "account.pullProfile = async () => null;" +
+    "account.pushState = async () => { await new Promise(r => setTimeout(r, 60));" +
+    "  return { updated_at: '2026-12-19T04:00:00.000Z' }; };" +
+    "account.pushProfile = async p => { __profilePushes.push(p.nickname); };" +
+    "S = freshState(); S.started = true; S.activityDates = [L.todayStr()];" +
+    "S.profile.nickname = '本机昵称';" +
+    "S._meta = { updatedAt: '2026-12-19T03:30:00.000Z' }; save(false);" +
+    "setSyncMeta({ userId: 'u1', pending: true }); syncConflict = null;" +
+    "navigate({ name: 'records' }, { tab: true })");
+run("syncNow('auto'); syncNow('pull')");
+await new Promise(r => setTimeout(r, 25)); /* upload now in flight */
+run("__restored = freshState(); __restored.started = true;" +
+    "__restored.activityDates = [L.addDays(L.todayStr(), -2)];" +
+    "__restored.profile.nickname = '导入昵称';" +
+    "applyImportedBackup(__restored)");
+await new Promise(r => setTimeout(r, 200));
+assert.equal(run("S.profile.nickname"), "导入昵称",
+  "imported progress not overwritten by queued pull");
+assert.equal(run("__pullCalls"), 1,
+  "queued explicit pull from before the import never runs");
+assert.equal(run("!!syncMeta().syncHold"), true,
+  "import syncHold survives the in-flight upload landing");
+assert.equal(run("syncConflict && syncConflict.reason"), "imported",
+  "import conflict prompt survives the in-flight upload");
+assert.ok(!run("__profilePushes").includes("导入昵称"),
+  "imported profile not pushed to cloud before user chooses");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
