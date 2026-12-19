@@ -57,14 +57,72 @@
       .replace(/[-‐‑‒–—―]/g, " ")
       .replace(/\s+/g, " ").trim();
   }
+  /* Contractions and British/American spellings are the same answer:
+     "I'm a student" against the stored "I am a student" (33 quiz
+     fill/translate items, 133 pattern back-translations), "do not"
+     against "don't", or "color" against "colour" used to grade wrong
+     and land in the wrong book. Canonicalize both sides token by
+     token before comparing; only unambiguous forms are mapped
+     (possessive 's, four/for, storey/story stay distinct), and a
+     missing apostrophe ("dont") still counts as a spelling slip. */
+  var CANON = {
+    "don't": "do not", "doesn't": "does not", "didn't": "did not",
+    "can't": "cannot", "won't": "will not", "isn't": "is not",
+    "aren't": "are not", "wasn't": "was not", "weren't": "were not",
+    "haven't": "have not", "hasn't": "has not", "hadn't": "had not",
+    "wouldn't": "would not", "shouldn't": "should not",
+    "couldn't": "could not", "mustn't": "must not",
+    "it's": "it is", "that's": "that is", "there's": "there is",
+    "what's": "what is", "here's": "here is", "let's": "let us",
+    "i'm": "i am", "you're": "you are", "we're": "we are",
+    "they're": "they are", "he's": "he is", "she's": "she is",
+    "i've": "i have", "you've": "you have", "we've": "we have",
+    "they've": "they have", "i'll": "i will", "you'll": "you will",
+    "he'll": "he will", "she'll": "she will", "we'll": "we will",
+    "they'll": "they will", "it'll": "it will",
+    "i'd": "i would", "you'd": "you would", "he'd": "he would",
+    "she'd": "she would", "we'd": "we would", "they'd": "they would",
+    colour: "color", colours: "colors", favourite: "favorite",
+    favourites: "favorites", neighbour: "neighbor",
+    neighbours: "neighbors", behaviour: "behavior", honour: "honor",
+    labour: "labor", flavour: "flavor", harbour: "harbor",
+    humour: "humor", endeavour: "endeavor", rumour: "rumor",
+    organise: "organize", organised: "organized",
+    organisation: "organization", realise: "realize",
+    recognised: "recognized", recognise: "recognize",
+    emphasise: "emphasize", emphasised: "emphasized",
+    apologise: "apologize", minimise: "minimize", maximise: "maximize",
+    utilise: "utilize", analyse: "analyze", centre: "center",
+    theatre: "theater", metre: "meter", litre: "liter", fibre: "fiber",
+    programme: "program", programmes: "programs",
+    travelled: "traveled", travelling: "traveling",
+    cancelled: "canceled", labelled: "labeled", modelled: "modeled",
+    practise: "practice", practised: "practiced",
+    licence: "license", defence: "defense", offence: "offense",
+    pretence: "pretense", grey: "gray", cheque: "check",
+    pyjamas: "pajamas", aluminium: "aluminum", moustache: "mustache",
+    sceptical: "skeptical", enrol: "enroll", fulfil: "fulfill",
+    judgement: "judgment", ageing: "aging", likeable: "likable",
+    sizeable: "sizable", kerb: "curb"
+  };
+  function canon(s) {
+    return normalize(s).split(" ").map(function (w) {
+      return CANON[w] || w;
+    }).join(" ").replace(/\bcan not\b/g, "cannot");
+  }
+  function sameAnswer(a, b) {
+    var x = canon(a);
+    return !!x && x === canon(b);
+  }
   function gradeAnswer(question, input) {
-    var got = normalize(input);
+    var got = canon(input);
     if (!got) return false;
     var accepted = [question.answer].concat(question.accept || []);
-    return accepted.some(function (a) { return normalize(a) === got; });
+    return accepted.some(function (a) { return canon(a) === got; });
   }
   function skeletonOk(sentence, skeleton) {
-    var words = normalize(sentence).split(" ");
+    var words = canon(sentence).split(" ");
+    skeleton = canon((skeleton || []).join(" ")).split(" ").filter(Boolean);
     var i = 0;
     for (var k = 0; k < words.length && i < skeleton.length; k++) {
       if (words[k] === skeleton[i]) i++;
@@ -401,7 +459,7 @@
   }
   var api = { INTERVALS: INTERVALS, REVIEW_CAP: REVIEW_CAP, QUIZ_COUNT: QUIZ_COUNT,
     todayStr: todayStr, addDays: addDays, reschedule: reschedule, normalize: normalize,
-    gradeAnswer: gradeAnswer, skeletonOk: skeletonOk, capForTier: capForTier,
+    gradeAnswer: gradeAnswer, sameAnswer: sameAnswer, skeletonOk: skeletonOk, capForTier: capForTier,
     quizCountForTier: quizCountForTier,
     vocabCountFor: vocabCountFor, reviewAnswerFor: reviewAnswerFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,
     compareVersion: compareVersion, isNewer: isNewer, shuffle: shuffle,

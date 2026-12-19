@@ -3223,14 +3223,14 @@ function act(name, b, e) {
       const p = lesson.patterns[s.idx], v = document.getElementById("pattern-input").value;
       if (!v.trim()) { s.emptyWarn = true; save(); render(); break; }
       s.emptyWarn = false;
-      if (p.backTranslation.answers.some(a => L.normalize(a) === L.normalize(v)) ||
+      if (p.backTranslation.answers.some(a => L.sameAnswer(a, v)) ||
           (s.tries >= 2 && L.skeletonOk(v, p.skeleton))) {
         s.backAnswer = v; s.stage = 1; s.tries = 0;
       } else s.tries++;
       save(); render(); } break;
     case "pattern-sub": {
       const p = lesson.patterns[s.idx], v = document.getElementById("pattern-input").value;
-      if (L.skeletonOk(v, p.skeleton) && L.normalize(v) !== L.normalize(s.backAnswer || "")) {
+      if (L.skeletonOk(v, p.skeleton) && !L.sameAnswer(v, s.backAnswer || "")) {
         s.idx++; s.stage = 0; s.subWrong = false;
       } else s.subWrong = true;
       save(); render(); } break;
@@ -3261,7 +3261,7 @@ function act(name, b, e) {
     case "listen-dict":
       if (!document.getElementById("dict-input").value.trim()) {
         s.dictEmpty = true; save(); render();
-      } else if (L.normalize(document.getElementById("dict-input").value) === L.normalize(lesson.listening.dictation))
+      } else if (L.sameAnswer(document.getElementById("dict-input").value, lesson.listening.dictation))
         completeStep();
       else { s.dictWrong = true; save(); render(); } break;
     case "read-next": s.seg++; s.readAt = null; save(); render();
