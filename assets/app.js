@@ -2749,6 +2749,12 @@ const PRESERVE_INPUTS = ["auth-email", "auth-password", "review-input", "pattern
    Retry counters (tries/qWrong/…) are deliberately excluded so a
    wrong answer keeps the typed text for fixing. */
 let lastInputContext = null;
+/* Shanghai date the current DOM was rendered for. The PWA is usually
+   resumed, not reloaded: left open on 记录/资料 overnight, yesterday's
+   render stayed up in the morning, so a word that became due today
+   still showed term+meaning before its test (closed-book leak), and
+   greeting/streak/due counts were yesterday's. */
+let renderedOnDate = null;
 function inputContextKey() {
   const s = S.resume && S.resume.sub ? S.resume.sub : {};
   return [view.name, view.id, view.day, view.stepIdx, s.idx, s.stage,
@@ -2761,6 +2767,7 @@ function inputContextKey() {
 function render() {
   clearTimeout(gameTimer);
   if (!CONTENT) return;
+  renderedOnDate = L.todayStr();
   /* A background re-render (sync finish, no-sound banner, update check)
      must not wipe what the user is typing — but only within the same
      page/question context, where the typed value (even empty) wins
@@ -2810,6 +2817,19 @@ function render() {
     }
   }
   lastInputContext = context;
+}
+/* One re-render when the Shanghai date has rolled over since the DOM
+   was built (foreground resume next morning, or sitting open past
+   midnight): due masking, greeting, streak and review queues all
+   recompute for today. Same-day calls are no-ops, so returning from
+   the share sheet / file picker never rebuilds the page. Yesterday's
+   bedtime list stops instead of playing words that became due today. */
+function refreshIfNewDay() {
+  if (!CONTENT || !renderedOnDate || renderedOnDate === L.todayStr())
+    return false;
+  if (bedtimeState.playing) stopBedtime();
+  render();
+  return true;
 }
 
 /* ---------- cloud update ---------- */
@@ -3008,6 +3028,7 @@ async function boot() {
       /* Backgrounded/locked: the mic must not keep recording either. */
       if (document.hidden) { clearTimeout(gameTimer); stopRecording(); return; }
       checkUpdate();
+      refreshIfNewDay();
       /* Coming back from a call / app switch mid-recall-round: the 15s
          clock was not really running for the player, so restart it
          instead of letting the suspended timer grade a timeout. */
@@ -3017,6 +3038,10 @@ async function boot() {
         S.resume.sub.deadline = Date.now() + 15000; save(); render();
       }
     });
+    /* Sitting open past Shanghai midnight never fires visibilitychange;
+       a cheap minute tick catches the date rollover (no-op same-day). */
+    const dayTimer = setInterval(refreshIfNewDay, 60000);
+    if (dayTimer && dayTimer.unref) dayTimer.unref();
   } catch (e) {
     $app.innerHTML = `<div class="card"><h2>课本没打开 😕</h2>
       <p>第一次打开需要联网把课程下载下来，之后没网也能学。检查一下网络，再点下面重试。你的进度不会丢。</p>
