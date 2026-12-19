@@ -2636,7 +2636,11 @@ function act(name, b, e) {
      audio question, so a double-tap skipped two questions at once;
      toggle buttons (voice / phonetic / how-to-read / quiz review) flipped
      twice back to the old value; and a double-tap on 游客模式 / 开始学习
-     landed on the next page's start / game-mode button. All belong here. */
+     landed on the next page's start / game-mode button. All belong here.
+     Same for the last same-spot re-renders: game-undo popped two letters,
+     record started then instantly stopped, profile-visibility's second
+     half could land on the other button after the feedback banner shifted
+     the row, and bedtime-min restarted the sleep timer. */
   const TAP_LOCKED = ["back", "nav", "start", "welcome-guest", "welcome-login",
     "resource", "rest-continue", "export",
     "read-opt", "read-next", "listen-opt", "listen-phase",
@@ -2649,7 +2653,8 @@ function act(name, b, e) {
     "quiz-opt", "quiz-next", "quiz-submit", "quiz-skip-audio", "quiz-review",
     "game-opt", "game-next", "game-mode", "game-switch", "game-spell-submit",
     "pattern-back", "pattern-sub", "notes-save", "bedtime-toggle",
-    "voice", "phonetic-toggle", "vocab-how", "auth-toggle-password"];
+    "voice", "phonetic-toggle", "vocab-how", "auth-toggle-password",
+    "game-undo", "record", "profile-visibility", "bedtime-min"];
   if (e && TAP_LOCKED.includes(name)) {
     const sameSpot = e.detail === 0 || (lastTap.x != null &&
       Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 60);
