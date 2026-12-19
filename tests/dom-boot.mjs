@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.63"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.64"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -912,5 +912,33 @@ assert.equal(run("syncConflict"), null,
   "explicit pull resolves the conflict");
 assert.equal(run("S.profile.nickname"), "云端昵称",
   "cloud copy applied by queued explicit pull");
+
+// Auth single-flight (1.2.64): change-password and logout had no busy
+// guard (unlike login/register/forgot), so on a slow network a double
+// tap / repeated Enter fired concurrent requests — two password
+// changes could land in either order, and the second logout reported
+// a false "server did not confirm". Second tap must be ignored.
+run("__pwCalls = 0; __logoutCalls = 0;" +
+    "account.changePassword = async () => { __pwCalls++;" +
+    "  await new Promise(r => setTimeout(r, 20)); };" +
+    "account.logout = async () => { __logoutCalls++;" +
+    "  await new Promise(r => setTimeout(r, 20));" +
+    "  return { serverConfirmed: true }; };" +
+    "navigate({ name: 'privacy' })");
+run("document.getElementById('new-password').value = 'secret2'");
+run("act('auth-change-password', { dataset: {} });" +
+    "act('auth-change-password', { dataset: {} })");
+await new Promise(r => setTimeout(r, 60));
+assert.equal(run("__pwCalls"), 1,
+  "double-tap change-password sends one request");
+assert.ok(run("authMsg").includes("密码已修改"),
+  "change-password success reported once");
+run("act('auth-logout', { dataset: {} });" +
+    "act('auth-logout', { dataset: {} })");
+await new Promise(r => setTimeout(r, 60));
+assert.equal(run("__logoutCalls"), 1,
+  "double-tap logout sends one request");
+assert.ok(run("authMsg").includes("已退出登录"),
+  "logout success reported, no false unconfirmed warning");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

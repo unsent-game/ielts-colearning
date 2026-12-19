@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.63");
-assert.ok(sw.includes("shuo-yingyu-v1.2.63"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.64");
+assert.ok(sw.includes("shuo-yingyu-v1.2.64"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-73");
-  assert.ok(index.includes("?v=1.2.63") && sw.includes("?v=1.2.63"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-74");
+  assert.ok(index.includes("?v=1.2.64") && sw.includes("?v=1.2.64"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2427,3 +2427,22 @@ console.log("import-pick-ios 1.2.62 regressions ok");
     "conflict choices go through the sync queue, not direct pull/push");
 }
 console.log("explicit-sync-queue 1.2.63 regressions ok");
+
+/* auth-single-flight 1.2.64: change-password and logout had no busy
+   guard (login/register/forgot did), so slow-network double taps fired
+   concurrent requests — password changes could land out of order and
+   the second logout reported a false 服务器没确认. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf('case "auth-logout"'),
+    app.indexOf('case "sync-now"'));
+  assert.ok((seg.match(/if \(authBusy\) break;/g) || []).length === 2,
+    "logout and change-password both single-flight");
+  assert.ok(seg.includes("正在退出…") && seg.includes("正在修改…"),
+    "logout/change-password show progress");
+  assert.ok(seg.includes("pwEl.value === pw"),
+    "change-password success clears only the submitted value");
+  assert.ok(app.includes('data-act="auth-change-password" ${authBusy ? "disabled" : ""}'),
+    "re-render during auth work keeps change-password disabled");
+}
+console.log("auth-single-flight 1.2.64 regressions ok");
