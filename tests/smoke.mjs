@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.70");
-assert.ok(sw.includes("shuo-yingyu-v1.2.70"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.71");
+assert.ok(sw.includes("shuo-yingyu-v1.2.71"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-80");
-  assert.ok(index.includes("?v=1.2.70") && sw.includes("?v=1.2.70"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-81");
+  assert.ok(index.includes("?v=1.2.71") && sw.includes("?v=1.2.71"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2578,3 +2578,25 @@ console.log("update-check-race 1.2.69 regressions ok");
     "off-page decode finish does not re-render the current page");
 }
 console.log("avatar-decode-race 1.2.70 regressions ok");
+
+/* recording-async-start 1.2.71: the mic stream is acquired before the
+   MediaRecorder exists — creating/starting it throwing left the mic
+   tracks open with no UI to close them; a permission denial landing
+   after leaving the page alerted on the new page; and a re-render
+   while permission was pending left the visible button saying
+   录我的发音 while recording. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("async function toggleRecord"),
+    app.indexOf("/* ---------- lesson / queue ---------- */"));
+  assert.ok(seg.includes("let stream = null, started = false;"),
+    "stream tracked outside the recorder setup");
+  assert.ok(seg.includes("if (!started) {") &&
+    seg.includes("stream.getTracks().forEach(t => t.stop());"),
+    "start failure stops the mic tracks");
+  assert.ok(seg.includes("if (seq === recSeq && !started)"),
+    "stale permission failure after leaving stays silent");
+  assert.ok(seg.includes("document.querySelector('[data-act=\"record\"]')"),
+    "visible record button synced after async start");
+}
+console.log("recording-async-start 1.2.71 regressions ok");

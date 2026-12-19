@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.70"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.71"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -1117,5 +1117,48 @@ run("processAvatar({ size: 100, name: 'RA==' }); S = freshState();" +
     "__imgs[3].onload();");
 assert.equal(run("S.profile.avatar"), "",
   "decode landing after state replacement is dropped");
+
+// Recording async-start (1.2.71): the mic stream is acquired before the
+// MediaRecorder exists. If creating/starting it throws, the stream tracks
+// must be stopped (mic left open otherwise) and recorder cleared; a
+// permission denial landing after leaving the page must not alert on the
+// new page; and if a re-render replaced the button while permission was
+// pending, the VISIBLE button must show 停止录音 once recording starts.
+run("__alerts = []; alert = m => __alerts.push(m);" +
+    "__track = { stopped: false, stop() { this.stopped = true; } };" +
+    "navigator.mediaDevices = { getUserMedia: async () =>" +
+    "  ({ getTracks: () => [__track] }) };" +
+    "globalThis.MediaRecorder = class { constructor() { throw new Error('no codec'); } };" +
+    "recorder = null; recStarting = false;");
+await run("toggleRecord({ textContent: '' })");
+assert.equal(run("__track.stopped"), true,
+  "mic tracks stopped when MediaRecorder creation fails");
+assert.equal(run("recorder"), null, "recorder cleared after start failure");
+assert.equal(run("__alerts.length"), 1, "start failure still explained once");
+run("__track.stopped = false; __alerts = [];" +
+    "globalThis.MediaRecorder = class { constructor() { this.state = 'inactive'; }" +
+    "  start() { throw new Error('start failed'); } };");
+await run("toggleRecord({ textContent: '' })");
+assert.equal(run("__track.stopped"), true,
+  "mic tracks stopped when recorder.start() fails");
+assert.equal(run("recorder"), null, "recorder cleared when start() fails");
+run("__alerts = [];" +
+    "navigator.mediaDevices = { getUserMedia: async () => { throw new Error('denied'); } };");
+const staleRecord = run("toggleRecord({ textContent: '' })");
+run("stopRecording()"); /* user left the page while permission pending */
+await staleRecord;
+assert.equal(run("__alerts.length"), 0,
+  "permission denial after leaving the page does not alert");
+run("__track.stopped = false;" +
+    "navigator.mediaDevices = { getUserMedia: async () =>" +
+    "  ({ getTracks: () => [__track] }) };" +
+    "globalThis.MediaRecorder = class { constructor() { this.state = 'inactive'; }" +
+    "  start() { this.state = 'recording'; } stop() { this.state = 'inactive'; } };" +
+    "__recBtn = { textContent: '🎙 录我的发音' };" +
+    "document.querySelector = () => __recBtn;");
+await run("toggleRecord({ textContent: '🎙 录我的发音' })"); /* detached btn */
+assert.equal(run("__recBtn.textContent"), "⏹ 停止录音",
+  "visible record button shows stop after async start");
+run("stopRecording(); recorder = null; document.querySelector = () => null;");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
