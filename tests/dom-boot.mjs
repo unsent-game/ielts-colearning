@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.48"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.49"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -722,5 +722,50 @@ assert.equal(run("S.resume.sub.idx"), 1,
   "matching content key keeps phoneme progress");
 assert.equal(run("S.resume.sub.shadow"), 1,
   "matching content key keeps phoneme shadow count");
+
+// Input-preserve context (1.2.49): a correct pattern sentence must not
+// be carried into the substitution box (which must differ from it),
+// a wrong retry keeps the typed sentence, and edits to prefilled
+// profile fields survive a background re-render that rebuilds them
+// with the old saved values (simulated via the innerHTML hook).
+{
+  /* The stub reuses input elements across innerHTML rebuilds; simulate
+     a real browser, where the rebuilt pattern box starts empty and
+     profile fields are prefilled with the old saved values. */
+  const appEl = els["app"];
+  Object.defineProperty(appEl, "innerHTML", { configurable: true,
+    get() { return this._html; },
+    set(v) { this._html = v;
+      if (v.includes('id="pattern-input"')) els["pattern-input"].value = "";
+      if (v.includes('id="profile-nickname"')) {
+        els["profile-nickname"].value = "old name";
+        els["profile-bio"].value = "old bio";
+      } } });
+}
+run("view = { name: 'flow', day: 1, stepIdx: 3 };" +
+    "S.resume = { day: 1, stepIdx: 3, sub: { idx: 0, stage: 0, tries: 0 } }; render();");
+els["pattern-input"].value = "I am Tom wrong";
+run("act('pattern-back', { dataset: {} })");
+assert.equal(run("S.resume.sub.stage"), 0, "wrong pattern stays on back-translation");
+assert.equal(els["pattern-input"].value, "I am Tom wrong",
+  "wrong pattern retry keeps typed sentence");
+els["pattern-input"].value =
+  run("CONTENT.lessons[0].patterns[0].backTranslation.answers[0]");
+const backAnswer = els["pattern-input"].value;
+run("act('pattern-back', { dataset: {} })");
+assert.equal(run("S.resume.sub.stage"), 1, "correct pattern moves to substitution");
+assert.equal(els["pattern-input"].value, "",
+  "substitution box starts empty, not with the forbidden same sentence");
+assert.notEqual(els["pattern-input"].value, backAnswer,
+  "back-translation answer not carried over");
+run("S.profile.nickname = 'old name'; S.profile.bio = 'old bio';" +
+    "navigate({ name: 'profile' })");
+els["profile-nickname"].value = "new name";
+els["profile-bio"].value = "";
+try { run("render()"); } finally { delete els["app"].innerHTML; }
+assert.equal(els["profile-nickname"].value, "new name",
+  "edited nickname survives background re-render");
+assert.equal(els["profile-bio"].value, "",
+  "cleared bio stays cleared on background re-render");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
