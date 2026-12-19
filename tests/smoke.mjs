@@ -178,8 +178,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.0");
-assert.ok(sw.includes("shuo-yingyu-v1.3.0"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.1");
+assert.ok(sw.includes("shuo-yingyu-v1.3.1"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -462,8 +462,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-101");
-  assert.ok(index.includes("?v=1.3.0") && sw.includes("?v=1.3.0"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-102");
+  assert.ok(index.includes("?v=1.3.1") && sw.includes("?v=1.3.1"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1694,8 +1694,8 @@ console.log("stale-options 1.2.29 regressions ok");
   assert.equal(lines[5], "普通一行", "unrelated line stays readable");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes("function dueMaskTerms()"), "app mask helper exists");
-  assert.equal(app.split("dueMaskTerms()").length - 1, 6,
-    "bedtime + records + courses + resource + quiz-review masking all use dueMaskTerms");
+  assert.equal(app.split("dueMaskTerms()").length - 1, 7,
+    "bedtime + records + courses + resource + quiz-review + home title (1.3.1) masking all use dueMaskTerms");
   assert.ok(!app.includes("function dueTerms()"), "vocab-only masking removed");
 }
 console.log("due-masking 1.2.30 regressions ok");
@@ -3141,3 +3141,23 @@ console.log("settings-only-sync 1.2.89 regressions ok");
     "due grammar phrase locked in own note");
 }
 console.log("inline-mask-tokens 1.3.0 regressions ok");
+
+/* home-title-masking 1.3.1: catalog/overview masked due terms in
+   lesson titles, but renderHome/renderCourses printed lesson.title
+   raw — later titles name earlier words (Day 68 must/can't, Day 89
+   will, Day 152 true/false), so a due word leaked on the home screen
+   before the closed-book review. Both titles now use lessonTitle(). */
+{
+  const appSrc = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(appSrc.includes("lessonTitle(lesson, dueMaskTerms())"),
+    "home title masked with due terms");
+  assert.ok(appSrc.includes("lessonTitle(lesson, dueTerms)"),
+    "courses card title masked with due terms");
+  assert.ok(!appSrc.includes("lesson.title.replace"),
+    "no raw lesson title rendering left");
+  // Data proof the leak was real: an earlier-learned term sits in a
+  // later lesson title.
+  const d68 = lessons.lessons.find(l => l.day === 68);
+  assert.ok(/must/.test(d68.title), "Day 68 title names must (Day 36 word)");
+}
+console.log("home-title-masking 1.3.1 regressions ok");
