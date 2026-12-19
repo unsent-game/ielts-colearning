@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.13");
-assert.ok(sw.includes("shuo-yingyu-v1.3.13"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.14");
+assert.ok(sw.includes("shuo-yingyu-v1.3.14"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-114");
-  assert.ok(index.includes("?v=1.3.13") && sw.includes("?v=1.3.13"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-115");
+  assert.ok(index.includes("?v=1.3.14") && sw.includes("?v=1.3.14"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3519,3 +3519,29 @@ console.log("spell-step-canon 1.3.12 regressions ok");
     "quiz + reading + review-lock all use full identity");
 }
 console.log("wrong-identity 1.3.13 regressions ok");
+
+/* option-position-bias 1.3.14: stored options put the answer first
+   far too often (reading 368/543, listening 335/483, 3-option quiz
+   ~49%) and quiz/reading/listening/review rendered them in stored
+   order, so always tapping the first option scored ~50-69% without
+   knowing anything — inflated scores, real gaps never reached the
+   wrong book. Options must be shuffled once per presentation and
+   kept stable across re-renders of the same question (wrong pick,
+   background sync), via presentedOptions stored in the breakpoint. */
+{
+  const firstShare = qs => {
+    const withOpts = qs.filter(q => q.options && q.options.length > 1);
+    return withOpts.filter(q => q.options[0] === q.answer).length / withOpts.length;
+  };
+  assert.ok(firstShare(lessons.lessons.flatMap(l => l.reading.questions)) > 0.4,
+    "reading stored answer-first bias is real");
+  assert.ok(firstShare(lessons.lessons.flatMap(l => l.listening.questions)) > 0.4,
+    "listening stored answer-first bias is real");
+  assert.ok(app.includes("function presentedOptions(s, key, options)"),
+    "presentedOptions helper shuffles once per question");
+  assert.equal((app.match(/presentedOptions\(s, s\./g) || []).length, 4,
+    "review + listening + reading + quiz all present shuffled options");
+  assert.ok(!/q\.options\.map\(o => `<button class="opt" data-act="(review-opt|listen-opt|read-opt|quiz-opt)"/.test(app),
+    "no choice step renders stored option order directly");
+}
+console.log("option-position-bias 1.3.14 regressions ok");
