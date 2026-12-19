@@ -3113,6 +3113,7 @@ function bindUpdateFallback() {
   if (!banner || !btn) return;
   btn.disabled = false;
   btn.onclick = () => {
+    if (updateReloading) return;
     btn.disabled = true; btn.textContent = "更新中…";
     banner.hidden = true;
     const v = (VERSION && VERSION.contentVersion) || Date.now();
@@ -3123,16 +3124,29 @@ function bindUpdateFallback() {
 /* Set while the update button drives its own reload, so the generic
    controllerchange handler does not race it with a second reload. */
 let updateReloading = false;
+/* Sequence of the latest checkUpdate: overlapping checks (boot,
+   foreground resume, SW installed) can resolve out of order, and a
+   check already in flight when the user taps 点此更新/✕ must not
+   re-enable the button mid-update or re-show a dismissed banner. */
+let checkUpdateSeq = 0;
 async function checkUpdate() {
   /* A click already driving the update reload owns the banner:
      re-binding here (foreground resume / SW installed) re-enabled
      the button mid-update and swapped in the fallback handler. */
   if (updateReloading) return;
-  bindUpdateFallback();
+  const seq = ++checkUpdateSeq;
+  /* While the banner is visible it already has working handlers;
+     swapping in the fallback during a recheck made ✕ hide-only
+     (not remembered) and 点此更新 a plain reload until the fetch
+     landed. Only (re)bind the fallback while hidden. */
+  const bannerEl = document.getElementById("update-banner");
+  if (!bannerEl || bannerEl.hidden) bindUpdateFallback();
   try {
     const res = await fetchTimeout(contentUrl("version.json"), { cache: "no-store" }, 8000);
+    if (seq !== checkUpdateSeq || updateReloading) return;
     if (!res.ok) return;
     const remote = await res.json();
+    if (seq !== checkUpdateSeq || updateReloading) return;
     /* Compare against the version actually loaded (VERSION), not only the
        stored marker: the marker used to stay at the first-seen version, so
        the banner kept showing "有新版本" even after updating. */
