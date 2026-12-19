@@ -1714,9 +1714,13 @@ function renderRecords() {
   const ledgerRows = learnedLedger.map(x => {
     const sch = S.reviewSchedule[x.id];
     const next = sch ? sch.nextDate : x.dueDate;
-    const locked = next && next <= today && !(sch && sch.retired);
-    return `<tr><td>${locked ? "🔒" : esc(x.term)}</td><td>${locked ? "今天要先测，测完再看" :
-      (S.hidePhonetic || !x.phonetic ? "" : `<span class="phonetic-small">${esc(x.phonetic)}</span> `) + esc(x.meaning)}</td><td>${esc(next || "不用再测了")}</td></tr>`;
+    /* Cross-row due: the pronunciation row "/ə/ about · hello" named
+       today's due word even though its own date is later; lock the
+       whole row (term+meaning are the two sides of the card). */
+    const locked = (next && next <= today && !(sch && sch.retired)) ||
+      [...due].some(t => L.containsTerm(x.term, t));
+    return `<tr><td>${locked ? "🔒" : esc(L.maskInline(x.term, [...due]))}</td><td>${locked ? "今天要先测，测完再看" :
+      (S.hidePhonetic || !x.phonetic ? "" : `<span class="phonetic-small">${esc(x.phonetic)}</span> `) + esc(L.maskInline(x.meaning, [...due]))}</td><td>${esc(next || "不用再测了")}</td></tr>`;
   }).join("") || `<tr><td colspan="3" class="muted">还没学过的内容，学完新词这里就会出现。</td></tr>`;
   const wrongRows = S.wrong.map(w => {
     const locked = w.status === "active" && w.nextDate && w.nextDate <= today;
@@ -1728,12 +1732,16 @@ function renderRecords() {
       "答案 " + esc(L.maskInline(w.answer, [...due])) + "；" + esc(L.maskInline(w.explanation || "", [...due]))}</td><td>${esc(w.nextDate || "")}</td></tr>`;
   }).join("") || `<tr><td colspan="3" class="muted">还没有错题，做题错了会自动记到这里。</td></tr>`;
   const weakRows = Object.values(S.weak).map(w => {
-    const locked = w.status !== "retired" && w.nextDate && w.nextDate <= today;
-    return `<tr><td>${locked ? "🔒" : esc(w.term)}</td><td>${locked ? "今天要再测，测完再看" :
-      (S.hidePhonetic || !w.phonetic ? "" : `<span class="phonetic-small">${esc(w.phonetic)}</span> `) + esc(w.meaning) + " · " + ({ active: "还没记住", conquered: "已经记住", retired: "记住了，不用再测" }[w.status] || w.status)}</td><td>${esc(w.nextDate || "")}</td></tr>`;
+    /* Same cross-row leak: weak hello due tomorrow showed the word and
+       meaning while ledger hello was due today; masking only the word
+       would still leave its meaning paired with the row. */
+    const locked = (w.status !== "retired" && w.nextDate && w.nextDate <= today) ||
+      [...due].some(t => L.containsTerm(w.term, t));
+    return `<tr><td>${locked ? "🔒" : esc(L.maskInline(w.term, [...due]))}</td><td>${locked ? "今天要再测，测完再看" :
+      (S.hidePhonetic || !w.phonetic ? "" : `<span class="phonetic-small">${esc(w.phonetic)}</span> `) + esc(L.maskInline(w.meaning, [...due])) + " · " + ({ active: "还没记住", conquered: "已经记住", retired: "记住了，不用再测" }[w.status] || w.status)}</td><td>${esc(w.nextDate || "")}</td></tr>`;
   }).join("") || `<tr><td colspan="3" class="muted">还没有，游戏和抽测里没记住的词会记到这里。</td></tr>`;
   const cats = (S.stats.byCategory || []).map(c =>
-    `<tr><td>${esc(c.category)}</td><td>${c.correct}/${c.attempts}</td>
+    `<tr><td>${esc(L.maskInline(c.category, [...due]))}</td><td>${c.correct}/${c.attempts}</td>
      <td>${c.attempts ? Math.round(c.correct / c.attempts * 100) + "%" : "-"}</td></tr>`).join("");
   const streak = streakDays();
   $app.innerHTML = `<h1 class="page-title">记录</h1>
