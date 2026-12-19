@@ -232,6 +232,10 @@
        "task2 first plan 5 minutes write 32 check 3" rejected both
        "task 2 ..." and "task two ...". */
     s = String(s == null ? "" : s)
+      /* Speaker label, not sentence content: dictations d166/d168/d176
+         start "Candidate: I work as ..."; omitting the label is the
+         correct dictation. Only the colon form is a label. */
+      .replace(/^\s*candidate\s*:\s*/i, "")
       .replace(/[/\\]/g, " ")
       .replace(/([a-zA-Z])(\d)/g, "$1 $2")
       .replace(/(\d)([a-zA-Z])/g, "$1 $2")

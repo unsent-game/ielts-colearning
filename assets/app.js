@@ -3206,7 +3206,10 @@ function act(name, b, e) {
         s.spellEmpty = true; save(); render(); break;
       }
       s.spellEmpty = false;
-      if (L.normalize(document.getElementById("spell-input").value) === L.normalize(w.term)) {
+      /* Same canon grading as quiz/review: hardworking, e-mail and
+         American spellings (program for programme) are correct
+         spellings, not mistakes (normalize-only marked them wrong). */
+      if (L.sameAnswer(document.getElementById("spell-input").value, w.term)) {
         s.phase = 6; s.spellWrong = false; s.exShadow = 0;
       } else s.spellWrong = true;
       save(); render(); } break;
