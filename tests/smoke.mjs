@@ -178,8 +178,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.89");
-assert.ok(sw.includes("shuo-yingyu-v1.2.89"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.90");
+assert.ok(sw.includes("shuo-yingyu-v1.2.90"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -462,8 +462,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-99");
-  assert.ok(index.includes("?v=1.2.89") && sw.includes("?v=1.2.89"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-100");
+  assert.ok(index.includes("?v=1.2.90") && sw.includes("?v=1.2.90"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3108,3 +3108,36 @@ console.log("profile-only-sync 1.2.88 regressions ok");
     "settings-only local vs cloud asks instead of overwriting");
 }
 console.log("settings-only-sync 1.2.89 regressions ok");
+
+/* inline-mask-tokens 1.2.90: maskInline used a literal regex, so a due
+   phrase leaked in titles/own notes whenever it was written with a
+   hyphen, punctuation, double spaces, full-width letters or an iOS
+   smart apostrophe — and a due term carrying trailing punctuation
+   ("Nice to meet you.") never masked "Nice to meet you too".
+   containsTerm already matched token sequences; inline masking now
+   does too, while whole-token boundaries and Chinese terms hold. */
+{
+  const lock = "\uD83D\uDD12";
+  for (const [text, terms, want] of [
+    ["Good-morning, Tom", ["good morning"], lock + ", Tom"],
+    ["Good, morning!", ["good morning"], lock + "!"],
+    ["good  morning", ["good morning"], lock],
+    ["ｇｏｏｄ morning", ["good morning"], lock],
+    ["My  name—is Tom", ["my name is"], lock + " Tom"],
+    ["don’t worry", ["don't"], lock + " worry"],
+    ["dont worry", ["don't"], lock + " worry"],
+    ["Nice to meet you too.", ["nice to meet you."], lock + " too."],
+    ["sheepish cat", ["sheep"], "sheepish cat"],
+    ["good 和 morning 分开", ["good morning"], "good 和 morning 分开"],
+    ["早上好", ["早上好"], lock],
+    ["Good morning!", ["good", "good morning"], lock + "!"]
+  ])
+    assert.equal(L.maskInline(text, terms), want,
+      "inline mask " + JSON.stringify(text));
+  // The real due-term pipeline: grammar ledger term with trailing period.
+  const terms = L.maskTermsForDue([{ kind: "ledger",
+    data: { kind: "grammar", term: "Nice to meet you." } }]);
+  assert.equal(L.maskInline("Nice to meet you too.", terms), lock + " too.",
+    "due grammar phrase locked in own note");
+}
+console.log("inline-mask-tokens 1.2.90 regressions ok");
