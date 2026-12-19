@@ -2561,15 +2561,24 @@ function act(name, b, e) {
      in a two-level page (账号 -> 个人主页) went back two levels at
      once, and a menu double-tap could land on the next page's menu
      button and jump one page further than tapped. */
-  const TAP_LOCKED = ["back", "nav",
+  /* The no-sound skip buttons re-render in the same spot for the next
+     audio question, so a double-tap skipped two questions at once;
+     toggle buttons (voice / phonetic / how-to-read / quiz review) flipped
+     twice back to the old value; and a double-tap on 游客模式 / 开始学习
+     landed on the next page's start / game-mode button. All belong here. */
+  const TAP_LOCKED = ["back", "nav", "start", "welcome-guest", "welcome-login",
+    "resource", "rest-continue", "export",
     "read-opt", "read-next", "listen-opt", "listen-phase",
-    "listen-dict", "listen-play", "listen-shadow",
-    "vocab-retest", "vocab-quiz", "vocab-spell",
+    "listen-dict", "listen-play", "listen-shadow", "listen-defer",
+    "vocab-retest", "vocab-quiz", "vocab-spell", "vocab-reveal",
     "vocab-example-shadow", "vocab-shadow-slow", "vocab-shadow-normal",
     "phoneme-opt", "phoneme-shadow", "complete-step", "vocab-next",
     "phoneme-next", "vocab-word-done", "review-opt", "review-next",
-    "quiz-opt", "quiz-next", "game-opt", "game-next",
-    "pattern-back", "pattern-sub", "notes-save", "bedtime-toggle"];
+    "review-submit", "review-giveup", "review-skip-audio",
+    "quiz-opt", "quiz-next", "quiz-submit", "quiz-skip-audio", "quiz-review",
+    "game-opt", "game-next", "game-mode", "game-switch", "game-spell-submit",
+    "pattern-back", "pattern-sub", "notes-save", "bedtime-toggle",
+    "voice", "phonetic-toggle", "vocab-how", "auth-toggle-password"];
   if (e && TAP_LOCKED.includes(name)) {
     const sameSpot = e.detail === 0 || (lastTap.x != null &&
       Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 60);
