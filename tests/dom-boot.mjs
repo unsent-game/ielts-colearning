@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.56"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.57"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -825,5 +825,30 @@ assert.ok(!html().includes("hello"),
   "records masks due hello in weak/pronunciation rows too");
 assert.ok(html().includes("今天要再测，测完再看"),
   "weak row locked whole, meaning not left paired with the row");
+
+// Cross-day foreground (1.2.57): the PWA left open on 记录 overnight
+// kept yesterday's render in the morning — a word that became due
+// today still showed its term+meaning (closed-book leak), greeting /
+// streak / due counts were yesterday's, and bedtime kept yesterday's
+// list. Returning to the foreground (or sitting open past midnight)
+// on a new Shanghai date must re-render once; same-day returns must not.
+run("S.wrong = []; S.notes = {}; S.reviewSchedule = {};" +
+    "S.weak = { zebra: { term: 'zebra', meaning: '斑马', phonetic: ''," +
+    " status: 'active', nextDate: L.addDays(L.todayStr(), 1), stage: 0, streak: 0 } };" +
+    "navigate({ name: 'records' }, { tab: true })");
+assert.ok(html().includes("zebra") && html().includes("斑马"),
+  "not-yet-due weak word readable yesterday");
+// Overnight passes: zebra is due today, but no render has happened yet.
+run("S.weak.zebra.nextDate = L.todayStr();" +
+    "renderedOnDate = L.addDays(L.todayStr(), -1);" +
+    "bedtimeState.playing = true;");
+assert.ok(html().includes("zebra"), "stale render still shows the now-due word");
+assert.equal(run("refreshIfNewDay()"), true, "new day foreground re-renders");
+assert.ok(!html().includes("zebra") && !html().includes("斑马"),
+  "now-due word masked after cross-day refresh");
+assert.equal(run("bedtimeState.playing"), false,
+  "yesterday's bedtime list stopped on the new day");
+assert.equal(run("refreshIfNewDay()"), false,
+  "same-day foreground does not re-render again");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

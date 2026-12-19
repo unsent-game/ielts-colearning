@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.56");
-assert.ok(sw.includes("shuo-yingyu-v1.2.56"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.57");
+assert.ok(sw.includes("shuo-yingyu-v1.2.57"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-66");
-  assert.ok(index.includes("?v=1.2.56") && sw.includes("?v=1.2.56"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-67");
+  assert.ok(index.includes("?v=1.2.57") && sw.includes("?v=1.2.57"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2251,3 +2251,29 @@ console.log("profile-emoji 1.2.55 regressions ok");
     "once the hold is cleared the cloud change downloads normally");
 }
 console.log("local-deleted-stale 1.2.56 regressions ok");
+
+/* cross-day-foreground 1.2.57: the PWA is resumed, not reloaded.
+   Left open on 记录/资料 overnight, yesterday's render stayed up in
+   the morning: a word that became due today still showed term+meaning
+   before its test, greeting/streak/due counts were yesterday's, and
+   bedtime kept yesterday's list. render() now stamps renderedOnDate;
+   refreshIfNewDay() re-renders once when the Shanghai date rolls
+   over (foreground resume + a minute tick for sitting open past
+   midnight) and stops yesterday's bedtime list. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("renderedOnDate = L.todayStr()"),
+    "render stamps the Shanghai date it was built for");
+  const seg = app.slice(app.indexOf("function refreshIfNewDay"),
+    app.indexOf("function refreshIfNewDay") + 400);
+  assert.ok(seg.includes("renderedOnDate === L.todayStr()") &&
+            seg.includes("stopBedtime()") && seg.includes("render()"),
+    "new day re-renders once and stops yesterday's bedtime list");
+  const vis = app.slice(app.indexOf('"visibilitychange"'),
+    app.indexOf('"visibilitychange"') + 500);
+  assert.ok(vis.includes("refreshIfNewDay()"),
+    "foreground resume checks for a new day");
+  assert.ok(app.includes("setInterval(refreshIfNewDay, 60000)"),
+    "sitting open past midnight is caught by the minute tick");
+}
+console.log("cross-day-foreground 1.2.57 regressions ok");
