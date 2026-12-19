@@ -258,8 +258,18 @@
         var serverConfirmed = !s;
         try {
           if (s) {
+            /* Refresh an expired access token first, like every other
+               account operation: with the stale token the server
+               rejects the logout, 退出所有设备 silently leaves other
+               devices signed in, and the local session cleared below
+               means it can never be retried. A transient refresh
+               failure falls back to the stored token (it may still be
+               valid under clock skew). */
+            var fresh = s;
+            try { fresh = (await freshSession()) || s; }
+            catch (e) { fresh = s; }
             await call("/auth/v1/logout" + (scope ? "?scope=" + scope : ""),
-              { method: "POST", token: s.access_token });
+              { method: "POST", token: fresh.access_token });
             serverConfirmed = true;
           }
         } catch (e) { /* local logout below still happens */ }
