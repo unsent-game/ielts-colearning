@@ -14,10 +14,10 @@ const read = p => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"));
 const lessons = read("content/lessons.json"), quiz = read("content/quiz.json"),
       version = read("content/version.json"), initial = read("private/initial-data.json"),
       manifest = read("manifest.json");
-assert.equal(lessons.lessons.length, 4);
+assert.equal(lessons.lessons.length, 180, "full A1-C1 course 180 lessons");
 assert.equal(lessons.resources.length, 19, "19 in-Space lessons exported");
 assert.equal(lessons.ledger.length, 27);
-assert.deepEqual(quiz.sets.map(s => s.questions.length), [10, 20, 20, 20]);
+assert.equal(quiz.sets.length, 180); assert.deepEqual(quiz.sets.slice(0,4).map(s => s.questions.length), [10, 20, 20, 20]); assert.ok(quiz.sets.slice(4).every(s => s.questions.length === 10));
 for (const s of quiz.sets) for (const q of s.questions) {
   assert.ok(q.answer, `q${q.id} has answer key`);
   assert.ok(q.explanation, `q${q.id} has explanation`);
@@ -178,8 +178,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.90");
-assert.ok(sw.includes("shuo-yingyu-v1.2.90"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.0");
+assert.ok(sw.includes("shuo-yingyu-v1.3.0"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -462,8 +462,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-100");
-  assert.ok(index.includes("?v=1.2.90") && sw.includes("?v=1.2.90"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-101");
+  assert.ok(index.includes("?v=1.3.0") && sw.includes("?v=1.3.0"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1342,7 +1342,7 @@ console.log("ime-typing 1.2.20 regressions ok");
   assert.equal(Sync.sanitizeState({}, defaults).phonemeOffset, null);
   assert.equal(Sync.sanitizeState({ hidePhonetic: true }, defaults).hidePhonetic, true);
   // Quiz: same ids/counts, no pure-IPA options or answers anywhere.
-  assert.deepEqual(quiz.sets.map(x => x.questions.length), [10, 20, 20, 20]);
+  assert.deepEqual(quiz.sets.slice(0,4).map(x => x.questions.length), [10, 20, 20, 20]); assert.equal(quiz.sets.length,180);
   for (const set of quiz.sets) for (const q of set.questions) {
     assert.ok(!q.options.some(o => /^\/[^/]+\/$/.test(o)),
       `q${q.id} has no IPA options`);
@@ -3109,7 +3109,7 @@ console.log("profile-only-sync 1.2.88 regressions ok");
 }
 console.log("settings-only-sync 1.2.89 regressions ok");
 
-/* inline-mask-tokens 1.2.90: maskInline used a literal regex, so a due
+/* inline-mask-tokens 1.3.0: maskInline used a literal regex, so a due
    phrase leaked in titles/own notes whenever it was written with a
    hyphen, punctuation, double spaces, full-width letters or an iOS
    smart apostrophe — and a due term carrying trailing punctuation
@@ -3140,4 +3140,4 @@ console.log("settings-only-sync 1.2.89 regressions ok");
   assert.equal(L.maskInline("Nice to meet you too.", terms), lock + " too.",
     "due grammar phrase locked in own note");
 }
-console.log("inline-mask-tokens 1.2.90 regressions ok");
+console.log("inline-mask-tokens 1.3.0 regressions ok");
