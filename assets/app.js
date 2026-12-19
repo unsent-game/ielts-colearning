@@ -16,6 +16,9 @@ function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e
 function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
 let CONTENT = null, QUIZ = null, VERSION = null;
 let syncConflict = null, syncStatus = "", authMsg = "";
+/* True while the last localStorage write failed (private mode / quota):
+   bannered on every page by render(), cleared by the next good save. */
+let storageFailed = false;
 let view = { name: "home" };
 /* Normal app navigation (1.2.4): four root tabs (home/courses/records/mine)
    switch by replacing history, never stacking. Sub-pages (resource detail,
@@ -167,8 +170,12 @@ function save(stamp) {
     S._meta.updatedAt = new Date().toISOString();
   }
   const raw = JSON.stringify(S);
-  try { localStorage.setItem(LS_KEY, raw); lastStateRaw = raw; }
-  catch (e) { syncStatus = "⚠️ 本机存储写不进去了（空间满或隐私模式），进度可能存不住，先导出备份。"; }
+  try { localStorage.setItem(LS_KEY, raw); lastStateRaw = raw; storageFailed = false; }
+  /* Not syncStatus: that renders as small muted text on 我的/账号 only,
+     so a guest in private mode learned a whole lesson with no visible
+     warning and lost it on close. render() banners storageFailed on
+     whatever page is showing until a save succeeds again. */
+  catch (e) { storageFailed = true; }
   if (stamp !== false) scheduleSync();
 }
 /* Another window wrote newer progress. Adopt it only when it was built
@@ -3596,6 +3603,16 @@ function render() {
     ({ review: renderReview, phoneme: renderPhoneme, vocab: renderVocab, pattern: renderPattern,
        listening: renderListening, reading: renderReading, quiz: renderQuiz, game: renderGame,
        notes: renderNotes })[key]();
+  }
+  if (storageFailed) {
+    const banner = `<div class="feedback bad" role="alert">⚠️ 本机存储写不进去了` +
+      `（空间满或隐私模式），关掉页面进度就会丢。先别关：去「记录」把进度存成备份文件` +
+      (account.currentUser() ? `，或等云端同步完成再关。</div>`
+        : `，或登录账号同步到云端。</div>`);
+    /* insertAdjacentHTML keeps the just-bound handlers; innerHTML +=
+       would reparse the page and strip every onclick. */
+    if ($app.insertAdjacentHTML) $app.insertAdjacentHTML("afterbegin", banner);
+    else $app.innerHTML = banner + $app.innerHTML;
   }
   const context = inputContextKey();
   if (context === lastInputContext) {
