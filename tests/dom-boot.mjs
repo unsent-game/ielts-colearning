@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.51"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.52"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -362,6 +362,30 @@ run("act('vocab-next', { dataset: {} }, { detail: 1, clientX: 205, clientY: 705 
 assert.equal(run("S.resume.sub.phase"), 1, "same-spot double-tap does not skip a phase");
 run("act('vocab-next', { dataset: {} }, { detail: 1, clientX: 200, clientY: 300 })");
 assert.equal(run("S.resume.sub.phase"), 2, "deliberate tap elsewhere advances");
+
+// Nav double-tap (1.2.52): page-changing taps were not locked, so a
+// double-tap on ← 返回 in a two-level sub-page (账号 -> 个人主页) went
+// back two levels at once, and a double-tap on a menu item could land
+// on the next page's menu button and jump one page further.
+run("view = { name: 'profile' };" +
+    "navStack = [{ name: 'mine' }, { name: 'account' }]; historyDepth = 2;" +
+    "lastTap = { at: 0, x: null, y: null }; render();");
+run("act('back', { dataset: {} }, { detail: 1, clientX: 50, clientY: 50 })");
+assert.equal(viewName(), "account", "first back tap returns one level");
+run("act('back', { dataset: {} }, { detail: 1, clientX: 52, clientY: 52 })");
+assert.equal(viewName(), "account",
+  "same-spot double-tap on back does not go back two levels");
+run("act('back', { dataset: {} }, { detail: 1, clientX: 50, clientY: 300 })");
+assert.equal(viewName(), "mine", "deliberate back tap elsewhere still works");
+run("view = { name: 'mine' }; navStack = []; historyDepth = 0;" +
+    "lastTap = { at: 0, x: null, y: null }; render();");
+run("act('nav', { dataset: { view: 'account' } }," +
+    " { detail: 1, clientX: 200, clientY: 400 })");
+assert.equal(viewName(), "account", "menu tap opens account page");
+run("act('nav', { dataset: { view: 'profile' } }," +
+    " { detail: 1, clientX: 202, clientY: 402 })");
+assert.equal(viewName(), "account",
+  "second half of menu double-tap does not jump another page");
 
 
 // Stale breakpoint options (1.2.29): cached options from an older content

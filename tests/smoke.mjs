@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.51");
-assert.ok(sw.includes("shuo-yingyu-v1.2.51"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.52");
+assert.ok(sw.includes("shuo-yingyu-v1.2.52"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-61");
-  assert.ok(index.includes("?v=1.2.51") && sw.includes("?v=1.2.51"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-62");
+  assert.ok(index.includes("?v=1.2.52") && sw.includes("?v=1.2.52"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2114,3 +2114,18 @@ console.log("reading-slow-reader 1.2.50 regressions ok");
       name + " double-tap locked");
 }
 console.log("shadow-double-tap 1.2.51 regressions ok");
+
+/* nav-double-tap 1.2.52: page-changing taps (back/nav) were missing
+   from TAP_LOCKED — ← 返回 is in the same top-left spot on every
+   sub-page, so a double-tap in a two-level page went back two levels
+   at once; a menu double-tap could land on the next page's menu
+   button and jump one page further. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const locked = app.slice(app.indexOf("const TAP_LOCKED"),
+    app.indexOf("];", app.indexOf("const TAP_LOCKED")));
+  for (const name of ["back", "nav"])
+    assert.ok(locked.includes('"' + name + '"'),
+      name + " double-tap locked");
+}
+console.log("nav-double-tap 1.2.52 regressions ok");
