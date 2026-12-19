@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.81"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.82"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -1398,5 +1398,26 @@ run("S.resume = { day: 1, stepIdx: 2, sub: { words: ['hello'], idx: 0 } };" +
     "view = { name: 'flow', day: 1, stepIdx: 2 }; render();");
 assert.equal(run("S.resume.sub.phase"), 0, "vocab breakpoint without phase starts at listen");
 assert.ok(!html().includes("NaN"), "vocab progress bar is not NaN");
+
+// Vocab retest missing order (1.2.82): sanitizeSub keeps a retest object
+// whose order was junk/missing (retest:{}) and renderVocabRetest crashed on
+// r.order.filter every open; an all-junk order sanitized to [] and the
+// step reported 抽测全对 without retesting anything.
+run("S = freshState(); S.started = true; S.phonemeOffset = 0;" +
+    "S.resume = { day: 1, stepIdx: 2, sub: { words: ['hello', 'goodbye']," +
+    " idx: 2, phase: 0, retest: {} } };" +
+    "view = { name: 'flow', day: 1, stepIdx: 2 };" +
+    "navStack = [{ name: 'home' }]; render();");
+assert.equal(run("S.resume.sub.retest.order.length"), 2,
+  "retest without order rebuilds over all words instead of crashing");
+assert.ok(html().includes("最后抽测一下"), "retest question renders");
+run("S.resume.sub.retest = { order: [], pos: 0, wrong: [] }; render();");
+assert.equal(run("S.resume.sub.retest.order.length"), 2,
+  "empty retest order does not skip the retest as all-correct");
+run("S.resume.sub.retest = { order: [0, 0], pos: 0, wrong: [1, 1] }; render();");
+assert.equal(run("S.resume.sub.retest.order.length"), 2,
+  "duplicate retest order rebuilds so no word is skipped");
+assert.equal(run("JSON.stringify(S.resume.sub.retest.wrong)"), "[]",
+  "rebuilt retest resets wrong so misses are re-earned");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

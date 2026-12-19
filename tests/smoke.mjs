@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.81");
-assert.ok(sw.includes("shuo-yingyu-v1.2.81"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.82");
+assert.ok(sw.includes("shuo-yingyu-v1.2.82"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-91");
-  assert.ok(index.includes("?v=1.2.81") && sw.includes("?v=1.2.81"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-92");
+  assert.ok(index.includes("?v=1.2.82") && sw.includes("?v=1.2.82"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -823,7 +823,7 @@ console.log("profile-avatar 1.2.10 regressions ok");
   assert.ok(app.includes('"pattern-input"') && app.includes("s.guess"),
     "pattern input preserved; vocab guess shown after reveal");
   assert.ok(app.includes("第 ${esc(d)} 天"), "notes day key escaped");
-  assert.ok(app.includes("liveIds") && app.includes("r.order = r.order.filter"),
+  assert.ok(app.includes("liveIds") && app.includes("Array.isArray(r.order)"),
     "stale breakpoint refs filtered after content update");
 }
 console.log("nine-step-flow 1.2.10 regressions ok");
@@ -2843,3 +2843,23 @@ console.log("lesson-resume-vocab-index 1.2.80 regressions ok");
     "junk vocab phase dropped, words kept for render defaults");
 }
 console.log("breakpoint-sub-missing-fields 1.2.81 regressions ok");
+
+/* vocab-retest-missing-order 1.2.82: sanitizeSub keeps a retest object
+   whose order was junk/missing; renderVocabRetest must rebuild the
+   retest over all words instead of crashing on r.order.filter or
+   reporting all-correct for an empty order (dom-boot covers renders).
+   Lock the sanitized shape here. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {},
+    wrong: [], weak: {}, stats: {}, quizDone: {}, notes: {}, activityDates: [],
+    carryVocab: [], resume: null, seeded: false, started: false, profile: {}, _meta: {} };
+  const bad = Sync.sanitizeState({ resume: { day: 1, stepIdx: 2,
+    sub: { words: ["hello", "goodbye"], idx: 2, retest: { order: "x" } } } }, defaults);
+  assert.deepEqual(bad.resume.sub.retest, {},
+    "junk retest order dropped, retest object kept for render rebuild");
+  const empty = Sync.sanitizeState({ resume: { day: 1, stepIdx: 2,
+    sub: { words: ["hello"], idx: 1, retest: { order: [-1, "x"], pos: 0, wrong: [] } } } }, defaults);
+  assert.deepEqual(empty.resume.sub.retest.order, [],
+    "all-junk retest order sanitizes to empty for render rebuild");
+}
+console.log("vocab-retest-missing-order 1.2.82 regressions ok");
