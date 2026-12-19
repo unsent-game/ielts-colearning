@@ -122,7 +122,20 @@
     summarise: "summarize", summarised: "summarized",
     summarises: "summarizes", summarising: "summarizing",
     penalise: "penalize", penalised: "penalized",
-    subsidise: "subsidize", subsidised: "subsidized"
+    subsidise: "subsidize", subsidised: "subsidized",
+    /* Hyphenated compound vocab (hard-working d59, well-being d124,
+       note-taking d137, evidence-based d180: 15 terms) is also written
+       glued (hardworking, wellbeing, notetaking); normalize turns the
+       stored hyphen into a space, so map the glued form to the same
+       two words. Only these recognized compounds, never arbitrary
+       glued spacing (astudent, everyday vs every day stay distinct). */
+    hardworking: "hard working", fulltime: "full time",
+    parttime: "part time", selfcontrol: "self control",
+    wellbeing: "well being", notetaking: "note taking",
+    longterm: "long term", selfdiscipline: "self discipline",
+    tradeoff: "trade off", errorfree: "error free",
+    selfcorrect: "self correct", selfassurance: "self assurance",
+    selfassessment: "self assessment", evidencebased: "evidence based"
   };
   /* Spelled-out numbers are the same answer as digits: six typed
      answers carry digits (500 students d108, between 2010 and 2020
@@ -231,7 +244,13 @@
     var words = normalize(s).replace(/%/g, " percent ").split(" ")
       .filter(Boolean).map(function (w) {
       return CANON[w] || w;
-    }).join(" ").replace(/\bcan not\b/g, "cannot").split(" ");
+    }).join(" ").replace(/\bcan not\b/g, "cannot")
+      /* Recognized spaced/hyphenated variants of stored glued terms:
+         e-mail (email d19/d47), web site (website d80), on-line
+         (online d50). Hyphens already became spaces above. */
+      .replace(/\be mail\b/g, "email")
+      .replace(/\bweb site\b/g, "website")
+      .replace(/\bon line\b/g, "online").split(" ");
     return numbersToDigits(words).join(" ");
   }
   function sameAnswer(a, b) {
