@@ -24,7 +24,8 @@ let view = { name: "home" };
    gesture both return to the previous page. */
 const TAB_VIEWS = ["home", "courses", "records", "mine"];
 const LS_GUEST = "ielts7-guest-v1";
-let navStack = [], historyDepth = 0, suppressPop = false, authBusy = false;
+let navStack = [], historyDepth = 0, suppressPop = false, authBusy = false,
+  deleteBusy = "", lastRunSyncMode = "";
 function isTab(name) { return TAB_VIEWS.includes(name); }
 function activeTab() {
   if (isTab(view.name)) return view.name;
@@ -2030,13 +2031,13 @@ function privacyCard(user) {
     <div class="row"><button data-act="profile-visibility" data-v="private" class="${pr.visibility === "private" ? "primary" : ""}">私密（仅自己）</button>
     <button data-act="profile-visibility" data-v="public" class="${pr.visibility === "public" ? "primary" : ""}">公开主页摘要</button></div>
     <p class="muted">进度备份文件在「记录」页里导出和恢复。</p>
-    ${user ? `<div class="row"><button data-act="delete-cloud">删除云端存的进度</button>
-    <button data-act="delete-local">删除本机数据</button></div>
+    ${user ? `<div class="row"><button data-act="delete-cloud" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-cloud" ? "正在删除…" : "删除云端存的进度"}</button>
+    <button data-act="delete-local" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-local" ? "正在删除…" : "删除本机数据"}</button></div>
     <label class="field"><span>修改密码（新密码至少 6 位）</span>
     <input type="password" id="new-password" autocomplete="new-password" enterkeyhint="done" ${authBusy ? "disabled" : ""}></label>
     <div class="row"><button data-act="auth-change-password" ${authBusy ? "disabled" : ""}>${authBusy ? "正在处理…" : "修改密码"}</button>
     <button data-act="auth-logout-all" ${authBusy ? "disabled" : ""}>退出所有设备登录</button></div>`
-    : `<div class="row"><button data-act="delete-local">删除本机数据</button></div>`}
+    : `<div class="row"><button data-act="delete-local" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-local" ? "正在删除…" : "删除本机数据"}</button></div>`}
     </div>`;
 }
 function renderProfile() {
@@ -2211,6 +2212,56 @@ async function pullAll() {
   setSyncMeta(meta);
   syncConflict = null;
 }
+/* Deletion runs through the sync queue (modes delete-cloud /
+   delete-local), never concurrently with a sync: an in-flight upload
+   landing after a cloud deletion re-created the deleted rows and
+   pushAll cleared the cloudDeleted hold, silently undoing the
+   deletion; landing after a local deletion it cleared localDeleted,
+   so the next sync downloaded the cloud copy straight back. Queued
+   behind the sync, the deletion is the last word; a later explicit
+   上传/恢复 tap still replaces a queued deletion (latest choice wins). */
+async function deleteCloudNow() {
+  try { await account.deleteCloudState();
+    const meta = syncMeta(); delete meta.lastSyncedCloudUpdatedAt;
+    /* Without this flag the next auto-sync saw an empty cloud +
+       local progress and re-uploaded everything, undoing the
+       deletion. Only explicit 上传本机进度 clears it. */
+    meta.cloudDeleted = true; meta.pending = false;
+    delete meta.syncHold; delete meta.foreignLocal;
+    meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
+    setSyncMeta(meta); syncConflict = null;
+    authMsg = "云端数据已删除，不会自动重新上传。这台手机上的记录还在；想恢复云端同步，点账号页的「上传本机进度」。";
+  } catch (e) {
+    if (e && e.partial) {
+      /* Half deleted: hold auto-sync off exactly like a full
+         deletion, or it re-uploads the deleted half. */
+      const meta = syncMeta(); delete meta.lastSyncedCloudUpdatedAt;
+      meta.cloudDeleted = true; meta.pending = false;
+      delete meta.syncHold; delete meta.foreignLocal;
+      meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
+      setSyncMeta(meta); syncConflict = null;
+      authMsg = "删除了一半：" + e.message + "。不会自动重新上传，联网后再点一次删除就能删干净。";
+    } else authMsg = "删除没成功：" + e.message;
+  }
+  syncStatus = authMsg;
+}
+function deleteLocalNow() {
+  S = freshState();
+  /* localDeleted stops the next auto-sync (boot/online) from
+     downloading the cloud copy straight back onto this phone;
+     only explicit 从云端恢复 clears it. Saved email/guide state
+     are local data too and go with it. */
+  const user = account.currentUser();
+  if (user) setSyncMeta({ localDeleted: true, userId: user.id });
+  else lsRemove(LS_SYNC);
+  [LS_GUEST, "ielts7-auth-email",
+   "ielts7-update-dismissed"].forEach(lsRemove);
+  syncConflict = null; syncStatus = "";
+  save(false);
+  authMsg = user
+    ? "本机记录已删除，云端进度还在、不会自动拉回来。想恢复去账号页点「从云端恢复」；这台手机不想留登录状态，记得退出登录。"
+    : "本机记录已删除。";
+}
 function syncNow(mode) {
   if (!account.configured || !account.currentUser())
     return Promise.resolve(false);
@@ -2231,7 +2282,16 @@ function syncNow(mode) {
   return runSync(mode);
 }
 async function runSync(mode) {
-  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+  lastRunSyncMode = mode;
+  if (typeof navigator !== "undefined" && navigator.onLine === false &&
+      mode !== "delete-local") {
+    if (mode === "delete-cloud") {
+      /* Offline cloud deletion cannot happen; say so instead of
+         queueing a pending sync that would upload what the user
+         just asked to delete. Local deletion needs no network. */
+      authMsg = "删除没成功：现在离线，云端数据还没删。联网后再点一次删除。";
+      syncStatus = authMsg; return false;
+    }
     const meta = syncMeta(); meta.pending = true; setSyncMeta(meta);
     syncStatus = "离线中，改动已排队，联网后自动同步。"; return false;
   }
@@ -2240,6 +2300,8 @@ async function runSync(mode) {
   try {
     if (mode === "push") { await pushAll(); syncStatus = "本机进度已上传到你的账号。"; }
     else if (mode === "pull") { await pullAll(); syncStatus = "已从云端恢复进度。"; }
+    else if (mode === "delete-cloud") { await deleteCloudNow(); }
+    else if (mode === "delete-local") { deleteLocalNow(); }
     else {
       const row = await account.pullState();
       let meta = syncMeta();
@@ -2553,52 +2615,33 @@ function act(name, b, e) {
       (async () => { try { const ok = await syncNow("push");
           authMsg = ok ? "已用本机进度覆盖云端。" : syncStatus; }
         catch (e) { authMsg = "上传没成功：" + e.message; } render(); })(); break;
-    case "delete-cloud":
-      if (confirm("确定删除账号里云端存的全部进度和主页吗？这台手机上的记录不受影响。删了就找不回来了。"))
-        (async () => {
-          try { await account.deleteCloudState();
-            const meta = syncMeta(); delete meta.lastSyncedCloudUpdatedAt;
-            /* Without this flag the next auto-sync saw an empty cloud +
-               local progress and re-uploaded everything, undoing the
-               deletion. Only explicit 上传本机进度 clears it. */
-            meta.cloudDeleted = true; meta.pending = false;
-            delete meta.syncHold; delete meta.foreignLocal;
-            meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
-            setSyncMeta(meta); syncConflict = null;
-            authMsg = "云端数据已删除，不会自动重新上传。这台手机上的记录还在；想恢复云端同步，点账号页的「上传本机进度」。";
-          } catch (e) {
-            if (e && e.partial) {
-              /* Half deleted: hold auto-sync off exactly like a full
-                 deletion, or it re-uploads the deleted half. */
-              const meta = syncMeta(); delete meta.lastSyncedCloudUpdatedAt;
-              meta.cloudDeleted = true; meta.pending = false;
-            delete meta.syncHold; delete meta.foreignLocal;
-              meta.userId = account.currentUser() ? account.currentUser().id : meta.userId;
-              setSyncMeta(meta); syncConflict = null;
-              authMsg = "删除了一半：" + e.message + "。不会自动重新上传，联网后再点一次删除就能删干净。";
-            } else authMsg = "删除没成功：" + e.message;
-          }
-          render();
-        })(); break;
-    case "delete-local":
-      if (confirm("确定删除这台手机上的全部学习记录吗？账号里云端存的进度不受影响，也不会自动拉回来。建议先存一份备份。")) {
-        S = freshState();
-        /* localDeleted stops the next auto-sync (boot/online) from
-           downloading the cloud copy straight back onto this phone;
-           only explicit 从云端恢复 clears it. Saved email/guide state
-           are local data too and go with it. */
-        const user = account.currentUser();
-        if (user) setSyncMeta({ localDeleted: true, userId: user.id });
-        else lsRemove(LS_SYNC);
-        [LS_GUEST, "ielts7-auth-email",
-         "ielts7-update-dismissed"].forEach(lsRemove);
-        syncConflict = null; syncStatus = "";
-        save(false);
-        authMsg = user
-          ? "本机记录已删除，云端进度还在、不会自动拉回来。想恢复去账号页点「从云端恢复」；这台手机不想留登录状态，记得退出登录。"
-          : "本机记录已删除。";
-        navigate({ name: shouldWelcome() ? "welcome" : "mine" }, { tab: true });
-      } break;
+    case "delete-cloud": case "delete-local": {
+      /* Single-flight + through the sync queue (see deleteCloudNow):
+         a double tap used to fire two deletions, and a deletion
+         racing an in-flight upload could be silently undone by it. */
+      if (deleteBusy) break;
+      if (!confirm(name === "delete-cloud"
+        ? "确定删除账号里云端存的全部进度和主页吗？这台手机上的记录不受影响。删了就找不回来了。"
+        : "确定删除这台手机上的全部学习记录吗？账号里云端存的进度不受影响，也不会自动拉回来。建议先存一份备份。"))
+        break;
+      deleteBusy = name;
+      if (b) { b.disabled = true; b.textContent = "正在删除…"; }
+      (async () => {
+        try {
+          if (account.currentUser()) await syncNow(name);
+          else if (name === "delete-local") { lastRunSyncMode = name; deleteLocalNow(); }
+          /* Queued deletion replaced by a later explicit tap, or the
+             user logged out while it waited: never claim it deleted.
+             A local deletion still goes ahead once logged out. */
+          if (name === "delete-local" && lastRunSyncMode !== name &&
+              !account.currentUser()) { lastRunSyncMode = name; deleteLocalNow(); }
+        } catch (e) { authMsg = "删除没成功：" + e.message; }
+        deleteBusy = "";
+        if (name === "delete-local" && lastRunSyncMode === name &&
+            view.name === "privacy")
+          navigate({ name: shouldWelcome() ? "welcome" : "mine" }, { tab: true });
+        else render();
+      })(); } break;
     case "profile-save":
       profile().nickname = document.getElementById("profile-nickname").value.trim();
       profile().bio = document.getElementById("profile-bio").value.trim();
