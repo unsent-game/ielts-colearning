@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.47"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.48"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -701,5 +701,26 @@ assert.equal(run("S.resume.sub.feedback"), null,
   "feedback for removed review item dropped");
 assert.equal(run("S.resume.sub.current.id"), "weak:hello",
   "lands on next surviving review item without skipping it");
+
+// Stale phoneme batch (1.2.48): the phoneme breakpoint is positional
+// (idx/shadow/percept by position) but had no content fingerprint, so a
+// content update changing this batch's symbols carried the old batch's
+// shadow count and percept passes onto symbols never heard, pre-passing
+// the little test. Fingerprint the batch like pattern/listening/reading.
+run("S.phonemeOffset = 0; view = { name: 'flow', day: 1, stepIdx: 1 };" +
+    "S.resume = { day: 1, stepIdx: 1, sub: { batchOffset: 0, idx: 2," +
+    " shadow: 2, percept: { 0: true, 1: true, 2: true }," +
+    " perceptWrong: true, contentKey: 'stale' } }; render();");
+assert.equal(run("S.resume.sub.idx"), 0, "stale phoneme batch restarts at first symbol");
+assert.equal(run("S.resume.sub.shadow"), 0, "stale phoneme shadow count cleared");
+assert.deepEqual(run("S.resume.sub.percept"), {},
+  "stale phoneme percept passes cleared");
+assert.ok(!html().includes("对上了"), "stale phoneme does not pre-pass new symbol");
+run("S.resume.sub.idx = 1; S.resume.sub.shadow = 1;" +
+    " S.resume.sub.percept = { 0: true }; render();");
+assert.equal(run("S.resume.sub.idx"), 1,
+  "matching content key keeps phoneme progress");
+assert.equal(run("S.resume.sub.shadow"), 1,
+  "matching content key keeps phoneme shadow count");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
