@@ -2122,6 +2122,11 @@ async function pushAll() {
      sent: keep them pending (and queue a follow-up) instead of marking
      everything synced and stranding them on this device. */
   delete meta.cloudDeleted; /* an explicit upload re-enables cloud sync */
+  /* A landed upload also ends a local-deletion hold: the fresh local
+     progress just became the cloud copy, so keeping localDeleted would
+     block every later cloud-side change from downloading (other device
+     learns + uploads -> decided download, refused as local-deleted). */
+  delete meta.localDeleted;
   delete meta.syncHold; delete meta.foreignLocal;
   meta.pending = !!(S._meta && S._meta.updatedAt !== stampAtStart);
   if (meta.pending) syncQueued = true;
@@ -2248,8 +2253,12 @@ async function syncNow(mode) {
            over the cloud copy instead of asking the user to choose. */
         if (row && decision.reason === "in-sync") {
           m2.lastSyncedCloudUpdatedAt = row.updated_at;
-          /* Identical copies: nothing to protect, the hold is moot. */
-          delete m2.syncHold; delete m2.foreignLocal; syncConflict = null;
+          /* Identical copies: nothing to protect, the holds are moot —
+             deletion holds included, or a stale one blocks the next
+             genuine upload/download after sync already re-established. */
+          delete m2.syncHold; delete m2.foreignLocal;
+          delete m2.cloudDeleted; delete m2.localDeleted;
+          syncConflict = null;
         }
         if (uid) m2.userId = uid;
         setSyncMeta(m2);
