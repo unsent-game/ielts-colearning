@@ -22,16 +22,26 @@
       anonKey: String(config.SUPABASE_ANON_KEY || "").trim()
     };
   }
-  /* Does this local state hold real progress worth protecting? */
+  /* Does this local state hold real progress worth protecting? A profile
+     set up before any learning counts too: registering, choosing a
+     nickname/avatar or switching visibility to public, then logging in
+     on a new phone used to read the cloud copy as "both empty", never
+     pull the profile, and the first lesson's upload then overwrote the
+     cloud nickname/avatar (and public back to private) with defaults. */
   function hasProgress(state) {
     if (!state) return false;
     if (state.started || state.seeded) return true;
     if ((state.activityDates || []).length) return true;
     var st = state.stats || {};
     if (st.quizAttempts || st.gameAttempts) return true;
-    return Object.keys(state.lessonsProgress || {}).some(function (d) {
+    if (Object.keys(state.lessonsProgress || {}).some(function (d) {
       return (state.lessonsProgress[d].doneSteps || []).length > 0;
-    });
+    })) return true;
+    var p = state.profile || {};
+    return !!((typeof p.nickname === "string" && p.nickname.trim()) ||
+      (typeof p.bio === "string" && p.bio.trim()) ||
+      (typeof p.avatar === "string" && p.avatar) ||
+      p.visibility === "public");
   }
   function ts(v) { var n = v ? Date.parse(v) : NaN; return isNaN(n) ? null : n; }
 
