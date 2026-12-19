@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.61");
-assert.ok(sw.includes("shuo-yingyu-v1.2.61"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.62");
+assert.ok(sw.includes("shuo-yingyu-v1.2.62"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-71");
-  assert.ok(index.includes("?v=1.2.61") && sw.includes("?v=1.2.61"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-72");
+  assert.ok(index.includes("?v=1.2.62") && sw.includes("?v=1.2.62"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2389,3 +2389,19 @@ console.log("enter-key-forms 1.2.60 regressions ok");
     "visually-hidden input is not display:none");
 }
 console.log("avatar-pick-ios 1.2.61 regressions ok");
+
+/* import-pick-ios 1.2.62: backup restore had the same iOS bug as the
+   avatar pick (1.2.61) — a button programmatic-clicked a hidden
+   (display:none) file input, so on iPhone 从备份文件恢复进度 could not
+   open the file picker at all. Visible label + visually-hidden input. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes('<label class="btn-like" for="import-input">从备份文件恢复进度</label>'),
+    "import button is a label bound to the file input");
+  assert.ok(app.includes('<input type="file" id="import-input" class="visually-hidden-input" accept=".json,application/json">'),
+    "import input visually hidden, accept json kept");
+  assert.ok(!app.includes('data-act="import-file"') &&
+            !app.includes('getElementById("import-input").click()'),
+    "no hidden input / programmatic click left for import pick");
+}
+console.log("import-pick-ios 1.2.62 regressions ok");

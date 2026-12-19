@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.61"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.62"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -866,5 +866,18 @@ assert.ok(html().includes('<input type="file" id="avatar-input" class="visually-
   "avatar input not hidden attribute");
 assert.ok(!html().includes('data-act="avatar-pick"'),
   "no programmatic-click avatar button left");
+
+// Import pick on iOS (1.2.62): backup restore programmatic-clicked a
+// hidden file input, same as the avatar bug — iPhone could not pick a
+// backup file. Records page must render a label bound to a
+// visually-hidden (not hidden/display:none) input.
+run("navigate({ name: 'records' }, { tab: true })");
+assert.ok(html().includes('<label class="btn-like" for="import-input">从备份文件恢复进度</label>'),
+  "import pick label bound to input");
+assert.ok(html().includes('<input type="file" id="import-input" class="visually-hidden-input" accept=".json,application/json">') &&
+          !html().includes('id="import-input" accept=".json,application/json" hidden'),
+  "import input not hidden attribute");
+assert.ok(!html().includes('data-act="import-file"'),
+  "no programmatic-click import button left");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
