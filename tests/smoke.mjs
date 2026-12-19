@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.58");
-assert.ok(sw.includes("shuo-yingyu-v1.2.58"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.59");
+assert.ok(sw.includes("shuo-yingyu-v1.2.59"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-68");
-  assert.ok(index.includes("?v=1.2.58") && sw.includes("?v=1.2.58"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-69");
+  assert.ok(index.includes("?v=1.2.59") && sw.includes("?v=1.2.59"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2308,3 +2308,24 @@ console.log("cross-day-foreground 1.2.57 regressions ok");
     "keep-cache probe does not create an empty cache");
 }
 console.log("update-precache-race 1.2.58 regressions ok");
+
+/* avatar-image-guard 1.2.59: a transparent PNG avatar composited onto
+   JPEG's black background (black-box avatar), a huge photo file was
+   decoded whole with no size cap (tab freeze/OOM on the phone, same
+   hazard the backup import already guards), and a null canvas context
+   threw inside onload with no message at all. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("function processAvatar"),
+    app.indexOf("let syncTimer"));
+  assert.ok(seg.includes("file.size > 20 * 1024 * 1024"),
+    "oversized avatar file rejected before decode");
+  assert.ok(seg.indexOf("file.size") < seg.indexOf("new Image"),
+    "size check runs before any image decode");
+  assert.ok(seg.includes('fillStyle = "#ffffff"') &&
+            seg.indexOf("fillRect") < seg.indexOf("drawImage"),
+    "white background painted before drawImage so transparency is not black");
+  assert.ok(seg.includes("if (!ctx") && seg.includes("img.width"),
+    "null context / zero-size image fail with a message, not silently");
+}
+console.log("avatar-image-guard 1.2.59 regressions ok");
