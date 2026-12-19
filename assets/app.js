@@ -2367,11 +2367,19 @@ function act(name, b, e) {
           try { localStorage.setItem("ielts7-auth-email", email); } catch (e) {}
           if (name === "auth-forgot") {
             await account.forgotPassword(email);
+            /* Done with the password box: do not let input preservation
+               refill it on the re-render below. */
+            const pwEl = document.getElementById("auth-password");
+            if (pwEl) pwEl.value = "";
             authMsg = "重置密码邮件已发到 " + email + "，点邮件里的链接设置新密码。没收到看一下垃圾邮件箱。";
           } else if (name === "auth-register") {
             if (password.length < 6) throw new Error("密码至少 6 位");
             const r = await account.register(email, password);
-            if (r.needsConfirm) authMsg = "注册成功！请去邮箱 " + email + " 点确认链接，然后回来登录。";
+            if (r.needsConfirm) {
+              const pwEl = document.getElementById("auth-password");
+              if (pwEl) pwEl.value = "";
+              authMsg = "注册成功！请去邮箱 " + email + " 点确认链接，然后回来登录。";
+            }
             else { authMsg = "注册并登录成功，正在同步进度…"; await syncNow("auto");
               authBusy = false; navigate({ name: "mine" }, { tab: true }); return; }
           } else {
@@ -2403,7 +2411,10 @@ function act(name, b, e) {
       (async () => {
         try {
           if (pw.length < 6) throw new Error("新密码至少 6 位");
-          await account.changePassword(pw); authMsg = "密码已修改。";
+          await account.changePassword(pw);
+          const pwEl = document.getElementById("new-password");
+          if (pwEl) pwEl.value = "";
+          authMsg = "密码已修改。";
         } catch (e) { authMsg = "改密码没成功：" + e.message; }
         render();
       })(); } break;
@@ -2689,15 +2700,37 @@ const PRESERVE_INPUTS = ["auth-email", "auth-password", "review-input", "pattern
   "quiz-input", "dict-input", "spell-input", "recall-input",
   "profile-nickname", "profile-bio", "note-w0", "note-w1", "note-w2",
   "note-pattern", "note-cause", "new-password"];
+/* Which page/question the on-screen inputs belong to. Preserving by id
+   alone carried a correct pattern sentence into the substitution box
+   (the one sentence that must differ from it) and into the next
+   pattern; preserving only into an empty field also meant edits to
+   prefilled profile/email fields — including clearing them — were
+   overwritten by the old saved value on a background re-render.
+   Retry counters (tries/qWrong/…) are deliberately excluded so a
+   wrong answer keeps the typed text for fixing. */
+let lastInputContext = null;
+function inputContextKey() {
+  const s = S.resume && S.resume.sub ? S.resume.sub : {};
+  return [view.name, view.id, view.day, view.stepIdx, s.idx, s.stage,
+    s.phase, s.qIdx, s.seg, s.pos, s.currentQ, s.batchOffset, s.mode,
+    s.secondRound ? 1 : "", s.queueDate, s.currentTerm,
+    s.current && s.current.id,
+    s.words && s.words[s.idx],
+    s.retest && s.retest.pos].join("|");
+}
 function render() {
   clearTimeout(gameTimer);
   if (!CONTENT) return;
   /* A background re-render (sync finish, no-sound banner, update check)
-     must not wipe what the user is typing. */
+     must not wipe what the user is typing — but only within the same
+     page/question context, where the typed value (even empty) wins
+     over whatever the renderer prefilled. The context is compared
+     after rendering because step renderers themselves initialise or
+     prune the breakpoint fields it is built from. */
   const typed = {};
   for (const id of PRESERVE_INPUTS) {
     const el = document.getElementById(id);
-    if (el && el.value) typed[id] = el.value;
+    if (el) typed[id] = el.value;
   }
   if (document.body && document.body.classList) {
     document.body.classList.toggle("flow-focus", view.name === "flow");
@@ -2729,10 +2762,14 @@ function render() {
        listening: renderListening, reading: renderReading, quiz: renderQuiz, game: renderGame,
        notes: renderNotes })[key]();
   }
-  for (const id in typed) {
-    const el = document.getElementById(id);
-    if (el && !el.value) el.value = typed[id];
+  const context = inputContextKey();
+  if (context === lastInputContext) {
+    for (const id in typed) {
+      const el = document.getElementById(id);
+      if (el) el.value = typed[id];
+    }
   }
+  lastInputContext = context;
 }
 
 /* ---------- cloud update ---------- */
