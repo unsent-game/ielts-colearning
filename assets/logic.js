@@ -213,7 +213,15 @@
        the spelled-out form, day 157 did not). Currency symbols and
        thousands commas likewise: "£450" / "1,000" vs the stored
        "450 pounds" / "1000". */
+    /* Slash is a separator like ";" and "," (the stored accept is
+       "am / is", so "am/is" must pass too), and a glued letter-digit
+       token is the same answer spaced out: the stored mnemonic
+       "task2 first plan 5 minutes write 32 check 3" rejected both
+       "task 2 ..." and "task two ...". */
     s = String(s == null ? "" : s)
+      .replace(/[/\\]/g, " ")
+      .replace(/([a-zA-Z])(\d)/g, "$1 $2")
+      .replace(/(\d)([a-zA-Z])/g, "$1 $2")
       .replace(/£\s*(\d[\d,]*)/g, "$1 pounds")
       .replace(/\$\s*(\d[\d,]*)/g, "$1 dollars")
       .replace(/€\s*(\d[\d,]*)/g, "$1 euros")
