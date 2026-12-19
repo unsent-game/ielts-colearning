@@ -263,6 +263,29 @@ for (const s of sets) {
   }
 }
 
+// apostrophe-less-answer 1.3.5: six pattern back-translations stored
+// the answer without its apostrophe ("we didnt cook at home",
+// "dont be afraid of mistakes", ...). Typing the correct didn't /
+// don't / mustn't / doesn't canonicalizes to did not / do not /
+// must not / does not and never matched the stored didnt/dont, so
+// the right answer was graded wrong and, after two tries, the app
+// taught the misspelling as "the answer". No stored answer/accept
+// may carry an apostrophe-less contraction.
+{
+  const BAD = /\b(dont|didnt|cant|wont|isnt|arent|wasnt|werent|doesnt|havent|hasnt|hadnt|wouldnt|couldnt|shouldnt|mustnt)\b/i;
+  const check = (v, where) => {
+    if (typeof v === "string" && BAD.test(v))
+      fail(`${where}：标准答案漏撇号 ${JSON.stringify(v)}，打对的缩写会被判错`);
+  };
+  for (const l of lessons) for (const pat of asArray(l?.patterns))
+    asArray(pat?.backTranslation?.answers).forEach((a) =>
+      check(a, `第 ${l.day} 课句型回译`));
+  for (const s of sets) for (const q of asArray(s?.questions)) {
+    check(q?.answer, `quiz 第 ${s.day} 套 题 id=${q?.id}`);
+    asArray(q?.accept).forEach((a) => check(a, `quiz 第 ${s.day} 套 题 id=${q?.id} accept`));
+  }
+}
+
 // ---------- 统计与结论 ----------
 const fmtSize = (p) => {
   try {

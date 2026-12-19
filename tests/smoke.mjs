@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.4");
-assert.ok(sw.includes("shuo-yingyu-v1.3.4"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.5");
+assert.ok(sw.includes("shuo-yingyu-v1.3.5"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-105");
-  assert.ok(index.includes("?v=1.3.4") && sw.includes("?v=1.3.4"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-106");
+  assert.ok(index.includes("?v=1.3.5") && sw.includes("?v=1.3.5"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3266,3 +3266,31 @@ console.log("quiz-synonym-distractor 1.3.3 regressions ok");
     "Day 1 translate stored only the full form");
 }
 console.log("contraction-spelling-grading 1.3.4 regressions ok");
+
+/* apostrophe-less-answer 1.3.5: six pattern back-translations stored
+   didnt/mustnt/dont/doesnt, so the correctly typed contraction (or
+   its expansion) graded wrong and the revealed "answer" taught the
+   misspelling. Stored answers now carry the apostrophe; the
+   content-integrity scan guards the whole bank. */
+{
+  const BAD = /\b(dont|didnt|cant|wont|isnt|arent|wasnt|werent|doesnt|havent|hasnt|hadnt|wouldnt|couldnt|shouldnt|mustnt)\b/i;
+  const lessonsDoc = JSON.parse(fs.readFileSync(
+    path.join(root, "content/lessons.json"), "utf8"));
+  for (const l of lessonsDoc.lessons) for (const pat of l.patterns || [])
+    for (const a of pat.backTranslation?.answers || [])
+      assert.ok(!BAD.test(a), `day ${l.day} back-translation answer: ${a}`);
+  for (const s of quiz.sets) for (const q of s.questions) {
+    assert.ok(!BAD.test(q.answer || ""), `quiz ${q.id} answer`);
+    for (const a of q.accept || [])
+      assert.ok(!BAD.test(a), `quiz ${q.id} accept: ${a}`);
+  }
+  const d31 = lessonsDoc.lessons[30].patterns
+    .find(p => /didn't/.test(p.pattern));
+  assert.ok(d31.backTranslation.answers
+    .some(a => L.sameAnswer(a, "We didn't cook at home.")),
+    "day 31 correct contraction now passes");
+  assert.ok(d31.backTranslation.answers
+    .some(a => L.sameAnswer(a, "we did not cook at home")),
+    "day 31 expansion now passes");
+}
+console.log("apostrophe-less-answer 1.3.5 regressions ok");
