@@ -166,7 +166,7 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.67"])
+for (const t of ["我的", "个人主页", "登录 / 注册账号", "隐私设置", "版本 1.2.68"])
   assert.ok(html().includes(t), "mine has " + t);
 for (const sub of ["profile", "account", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
@@ -1057,5 +1057,33 @@ listeners.storage({ key: "ielts7-state-v1",
   oldValue: run("__baseRaw"), newValue: run("__staleRaw") });
 assert.equal(run("S.profile.nickname"), "新窗口学完",
   "stale window overwrite (older base) is not adopted");
+
+// Skip/toggle double-tap (1.2.68): the no-sound skip buttons re-render in
+// the same spot for the next audio question, so a double-tap skipped TWO
+// questions; toggle buttons (voice) flipped twice back to the old value.
+run("S = freshState(); S.started = true; S.quizDone = {}; S.wrong = [];" +
+    "view = { name: 'flow', day: 1, stepIdx: 6 };" +
+    "S.resume = { day: 1, stepIdx: 6, sub: { ids: [9, 10], idx: 0, score: 0," +
+    " skipped: 0, feedback: null, currentQ: 9 } };" +
+    "lastTap = { at: 0, x: null, y: null }; render();");
+run("act('quiz-skip-audio', { dataset: {} }," +
+    " { detail: 1, clientX: 200, clientY: 700 })");
+assert.equal(run("S.resume.sub.idx"), 1, "first skip tap skips one question");
+run("S.resume.sub.currentQ = 10;" +
+    "act('quiz-skip-audio', { dataset: {} }," +
+    " { detail: 1, clientX: 202, clientY: 702 })");
+assert.equal(run("S.resume.sub.idx"), 1,
+  "same-spot double-tap does not skip a second question");
+run("act('quiz-skip-audio', { dataset: {} }," +
+    " { detail: 1, clientX: 200, clientY: 300 })");
+assert.equal(run("S.resume.sub.idx"), 2,
+  "deliberate skip tap elsewhere still skips");
+run("S.voice = 'en-GB'; view = { name: 'mine' }; navStack = [];" +
+    "lastTap = { at: 0, x: null, y: null }; render();");
+run("act('voice', { dataset: {} }, { detail: 1, clientX: 200, clientY: 500 })");
+assert.equal(run("S.voice"), "en-US", "first voice tap switches accent");
+run("act('voice', { dataset: {} }, { detail: 1, clientX: 201, clientY: 501 })");
+assert.equal(run("S.voice"), "en-US",
+  "same-spot double-tap does not flip the accent back");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

@@ -163,8 +163,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.67");
-assert.ok(sw.includes("shuo-yingyu-v1.2.67"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.68");
+assert.ok(sw.includes("shuo-yingyu-v1.2.68"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -447,8 +447,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-77");
-  assert.ok(index.includes("?v=1.2.67") && sw.includes("?v=1.2.67"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-78");
+  assert.ok(index.includes("?v=1.2.68") && sw.includes("?v=1.2.68"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2514,3 +2514,23 @@ console.log("import-vs-sync 1.2.66 regressions ok");
     "adoption is a state replacement: in-flight/queued sync superseded");
 }
 console.log("multi-tab 1.2.67 regressions ok");
+
+/* skip-toggle-double-tap 1.2.68: no-sound skip buttons re-render in the
+   same spot for the next audio question, so a double-tap skipped two
+   questions; toggle buttons flipped twice back; a double-tap on
+   游客模式/开始学习 landed on the next page's start/game-mode button. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const locked = app.slice(app.indexOf("const TAP_LOCKED"),
+    app.indexOf("];", app.indexOf("const TAP_LOCKED")));
+  for (const name of ["quiz-skip-audio", "review-skip-audio", "listen-defer",
+                      "review-submit", "review-giveup", "quiz-submit",
+                      "game-mode", "game-switch", "game-spell-submit",
+                      "vocab-reveal", "start", "welcome-guest", "welcome-login",
+                      "voice", "phonetic-toggle", "vocab-how", "quiz-review",
+                      "auth-toggle-password", "export", "rest-continue",
+                      "resource"])
+    assert.ok(locked.includes('"' + name + '"'),
+      name + " double-tap locked");
+}
+console.log("skip-toggle-double-tap 1.2.68 regressions ok");
