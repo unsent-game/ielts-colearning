@@ -652,6 +652,36 @@
     });
     return out;
   }
+  /* Long listening texts (up to 487 chars) spoken as one utterance stall
+     mid-sentence in Chrome (~15s remote-voice bug), worse at slow speed,
+     so the tail was never heard. Split into sentence-sized chunks
+     (<=140 chars, merging neighbours so short lines stay one chunk) and
+     let speak() queue them; words are never lost or reordered. */
+  function speechChunks(text) {
+    var MAX = 140;
+    var s = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+    if (s.length <= MAX) return [s];
+    var sentences = s.match(/[^.!?]+[.!?]+["'”’)]*|[^.!?]+$/g) || [s];
+    var pieces = [];
+    sentences.forEach(function (sent) {
+      sent = sent.trim();
+      while (sent.length > MAX) {
+        var cut = sent.lastIndexOf(", ", MAX);
+        if (cut < 40) cut = sent.lastIndexOf(" ", MAX);
+        if (cut < 1) cut = MAX;
+        pieces.push(sent.slice(0, cut + (sent[cut] === "," ? 1 : 0)).trim());
+        sent = sent.slice(cut + 1).trim();
+      }
+      if (sent) pieces.push(sent);
+    });
+    var chunks = [], cur = "";
+    pieces.forEach(function (p) {
+      if (cur && (cur + " " + p).length > MAX) { chunks.push(cur); cur = p; }
+      else cur = cur ? cur + " " + p : p;
+    });
+    if (cur) chunks.push(cur);
+    return chunks.length ? chunks : [s];
+  }
   function validateNote(note) {
     /* Full-width English from a Chinese IME (ｈｅｌｌｏ) is still English. */
     var words = (note.hardWords || []).map(function (w) { return foldWidth(w).trim(); });
@@ -667,7 +697,7 @@
   }
   var api = { INTERVALS: INTERVALS, REVIEW_CAP: REVIEW_CAP, QUIZ_COUNT: QUIZ_COUNT,
     todayStr: todayStr, addDays: addDays, reschedule: reschedule, normalize: normalize,
-    normalizeEmail: normalizeEmail,
+    normalizeEmail: normalizeEmail, speechChunks: speechChunks,
     gradeAnswer: gradeAnswer, synonymAccepts: synonymAccepts, meaningOverlap: meaningOverlap, sameAnswer: sameAnswer, skeletonOk: skeletonOk, capForTier: capForTier,
     quizCountForTier: quizCountForTier,
     vocabCountFor: vocabCountFor, reviewAnswerFor: reviewAnswerFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,
