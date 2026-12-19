@@ -2898,6 +2898,10 @@ function bindUpdateFallback() {
    controllerchange handler does not race it with a second reload. */
 let updateReloading = false;
 async function checkUpdate() {
+  /* A click already driving the update reload owns the banner:
+     re-binding here (foreground resume / SW installed) re-enabled
+     the button mid-update and swapped in the fallback handler. */
+  if (updateReloading) return;
   bindUpdateFallback();
   try {
     const res = await fetchTimeout(contentUrl("version.json"), { cache: "no-store" }, 8000);
@@ -2922,14 +2926,30 @@ async function checkUpdate() {
       const btn = document.getElementById("update-btn");
       btn.disabled = false; btn.textContent = "点此更新";
       btn.onclick = async () => {
-        if (btn.disabled) return;
+        if (btn.disabled || updateReloading) return;
         btn.disabled = true; btn.textContent = "更新中…";
         updateReloading = true;
         try {
           if ("serviceWorker" in navigator) {
             const reg = await navigator.serviceWorker.getRegistration();
             if (reg) {
-              await reg.update().catch(() => {});
+              /* reg.update() can hang on a hung network; the cache-busting
+                 reload below is the real update path, so cap the wait. */
+              await Promise.race([reg.update().catch(() => {}),
+                new Promise(r => setTimeout(r, 8000))]);
+              /* A just-found worker is still installing (precaching),
+                 not waiting yet: give it a bounded chance to finish so
+                 SKIP_WAITING and the new precache are actually ready. */
+              const installing = reg.installing;
+              if (installing && installing.state !== "installed" &&
+                  installing.state !== "redundant") {
+                await Promise.race([
+                  new Promise(r => installing.addEventListener("statechange", () => {
+                    if (installing.state === "installed" ||
+                        installing.state === "redundant") r();
+                  })),
+                  new Promise(r => setTimeout(r, 8000))]);
+              }
               if (reg.waiting) {
                 const changed = new Promise(r =>
                   navigator.serviceWorker.addEventListener("controllerchange", r, { once: true }));
@@ -2943,12 +2963,25 @@ async function checkUpdate() {
                the offline lessons, so a network drop during the update
                reload left nothing to open, and it deleted other apps'
                caches on the same origin too. Versioned asset URLs make
-               the kept cache safe. */
+               the kept cache safe. But only drop the current shell
+               once the new precache really holds one: if the new
+               worker is still installing (or its precache failed),
+               the keep cache is missing/empty and deleting now risks
+               the same nothing-to-open reload. Keeping the old cache
+               is safe, and the new worker's activate cleans stale
+               caches when it takes over. */
             if (window.caches) {
               const keep = "shuo-yingyu-v" + remote.appVersion;
-              for (const k of await caches.keys())
-                if (k.startsWith("shuo-yingyu-") && k !== keep)
-                  await caches.delete(k);
+              const names = await caches.keys();
+              let keepReady = false;
+              if (names.includes(keep)) {
+                const keepCache = await caches.open(keep);
+                keepReady = !!(await keepCache.match("index.html"));
+              }
+              if (keepReady)
+                for (const k of names)
+                  if (k.startsWith("shuo-yingyu-") && k !== keep)
+                    await caches.delete(k);
             }
           }
         } catch (e) { /* still reload below */ }
