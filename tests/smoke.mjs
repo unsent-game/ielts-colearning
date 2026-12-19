@@ -178,8 +178,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.86");
-assert.ok(sw.includes("shuo-yingyu-v1.2.86"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.87");
+assert.ok(sw.includes("shuo-yingyu-v1.2.87"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -462,8 +462,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-96");
-  assert.ok(index.includes("?v=1.2.86") && sw.includes("?v=1.2.86"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-97");
+  assert.ok(index.includes("?v=1.2.87") && sw.includes("?v=1.2.87"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -2954,3 +2954,75 @@ console.log("junk-number-coercion 1.2.85 regressions ok");
     "profile is fetched before cloud state is applied");
 }
 console.log("profile-pull-failure 1.2.86 regressions ok");
+
+/* stale-access-token-401 1.2.87: local expiry is not proof the server
+   still accepts the token — a slow device clock thinks an expired
+   token is valid, so every sync failed with a raw "JWT expired" and
+   never refreshed until the device clock caught up. A 401 now forces
+   one refresh and retries once; an account switch mid-flight must
+   never retry under the other account. */
+{
+  const valid = () => JSON.stringify({ access_token: "stale",
+    refresh_token: "ref1", expires_at: Math.floor(Date.now() / 1000) + 3600,
+    user: { id: "u1", email: "a@b.c" } });
+  const mk = (store, fetch) => Account.createAccount(
+    { SUPABASE_URL: "https://abcd1234.supabase.co", SUPABASE_ANON_KEY: "anon" },
+    { storage: { getItem: k => store.get(k) ?? null,
+                 setItem: (k, v) => store.set(k, v),
+                 removeItem: k => store.delete(k) }, fetch });
+  const okRefresh = { ok: true, status: 200, text: async () => JSON.stringify(
+    { access_token: "fresh", refresh_token: "ref2", expires_in: 3600,
+      user: { id: "u1", email: "a@b.c" } }) };
+  const jwt401 = { ok: false, status: 401, text: async () =>
+    JSON.stringify({ message: "JWT expired" }) };
+  // 401 on a locally-valid token: refresh once, retry, succeed.
+  let store = new Map([["ielts7-session-v1", valid()]]);
+  let refreshes = 0;
+  let acct = mk(store, async (url, opts) => {
+    if (url.includes("grant_type=refresh_token")) { refreshes++; return okRefresh; }
+    return opts.headers.Authorization === "Bearer stale" ? jwt401
+      : { ok: true, status: 200, text: async () => "[]" };
+  });
+  assert.equal(await acct.pullState(), null,
+    "401 on locally-valid token refreshes and retries");
+  assert.equal(refreshes, 1, "exactly one forced refresh");
+  // Refresh itself rejected: Chinese expired message, session cleared.
+  store = new Map([["ielts7-session-v1", valid()]]);
+  acct = mk(store, async url => url.includes("grant_type=refresh_token")
+    ? { ok: false, status: 400, text: async () =>
+        JSON.stringify({ error_code: "refresh_token_not_found" }) }
+    : jwt401);
+  await assert.rejects(acct.pullState(), /登录已过期/,
+    "rejected forced refresh reports expired login in Chinese");
+  assert.ok(!store.get("ielts7-session-v1"),
+    "rejected forced refresh clears the session");
+  // Account switched in another window during the 401: no retry under it.
+  store = new Map([["ielts7-session-v1", valid()]]);
+  let dataCalls = 0;
+  acct = mk(store, async (url, opts) => {
+    if (url.includes("grant_type=refresh_token")) return okRefresh;
+    dataCalls++;
+    store.set("ielts7-session-v1", JSON.stringify({ access_token: "other",
+      refresh_token: "refX", expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user: { id: "u2", email: "x@y.z" } }));
+    return jwt401;
+  });
+  await assert.rejects(acct.pullState(), /登录已过期/,
+    "account switch mid-401 does not retry");
+  assert.equal(dataCalls, 1, "no data call under the other account");
+  // Concurrent 401s share the one forced refresh.
+  store = new Map([["ielts7-session-v1", valid()]]);
+  refreshes = 0;
+  acct = mk(store, async (url, opts) => {
+    if (url.includes("grant_type=refresh_token")) {
+      refreshes++; await new Promise(r => setTimeout(r, 20)); return okRefresh;
+    }
+    return opts.headers.Authorization === "Bearer stale" ? jwt401
+      : { ok: true, status: 200, text: async () => "[]" };
+  });
+  const rs = await Promise.allSettled([acct.pullState(), acct.pullProfile()]);
+  assert.ok(rs.every(r => r.status === "fulfilled"),
+    "concurrent 401 retries both succeed");
+  assert.equal(refreshes, 1, "concurrent forced refresh deduped");
+}
+console.log("stale-access-token-401 1.2.87 regressions ok");
