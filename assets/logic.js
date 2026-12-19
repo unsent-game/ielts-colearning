@@ -58,6 +58,15 @@
   function normalizeEmail(s) {
     return foldWidth(s).replace(/。/g, ".").replace(/\s+/g, "").toLowerCase();
   }
+  /* Same IME trap in the password box: registering with a full-width
+     password (ａｂｃ１２３) succeeded, then the half-width abc123 was
+     rejected as a wrong password — the dots look identical. Fold
+     width (and drop zero-width marks) at register, login and
+     change-password alike; case and spaces are part of the password
+     and stay untouched. */
+  function normalizePassword(s) {
+    return foldWidth(s);
+  }
   function normalize(s) {
     return foldWidth(s).toLowerCase()
       .replace(/[’‘]/g, "'")
@@ -697,7 +706,8 @@
   }
   var api = { INTERVALS: INTERVALS, REVIEW_CAP: REVIEW_CAP, QUIZ_COUNT: QUIZ_COUNT,
     todayStr: todayStr, addDays: addDays, reschedule: reschedule, normalize: normalize,
-    normalizeEmail: normalizeEmail, speechChunks: speechChunks,
+    normalizeEmail: normalizeEmail, normalizePassword: normalizePassword,
+    speechChunks: speechChunks,
     gradeAnswer: gradeAnswer, synonymAccepts: synonymAccepts, meaningOverlap: meaningOverlap, sameAnswer: sameAnswer, skeletonOk: skeletonOk, capForTier: capForTier,
     quizCountForTier: quizCountForTier,
     vocabCountFor: vocabCountFor, reviewAnswerFor: reviewAnswerFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,

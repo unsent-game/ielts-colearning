@@ -2467,7 +2467,7 @@ function renderAccount() {
       你的进度、错题、笔记只有你自己的账号能看，别人看不到。不想注册也没关系，不登录照样学，只是进度只存在这台手机里。</p>
       <label class="field"><span>邮箱</span><input type="email" id="auth-email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" inputmode="email" placeholder="you@example.com" value="${esc(savedEmail)}"></label>
       <label class="field"><span>密码（至少 6 位）</span><span class="auth-pass-wrap">
-      <input type="password" id="auth-password" autocomplete="current-password">
+      <input type="password" id="auth-password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
       <button type="button" class="auth-pass-toggle" data-act="auth-toggle-password">显示</button></span></label>
       <div class="row"><button class="btn-teal" data-act="auth-login">登录</button>
       <button data-act="auth-register">第一次用，注册账号</button></div>
@@ -2509,7 +2509,7 @@ function privacyCard(user) {
     ${user ? `<div class="row"><button data-act="delete-cloud" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-cloud" ? "正在删除…" : "删除云端存的进度"}</button>
     <button data-act="delete-local" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-local" ? "正在删除…" : "删除本机数据"}</button></div>
     <label class="field"><span>修改密码（新密码至少 6 位）</span>
-    <input type="password" id="new-password" autocomplete="new-password" enterkeyhint="done" ${authBusy ? "disabled" : ""}></label>
+    <input type="password" id="new-password" autocomplete="new-password" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" ${authBusy ? "disabled" : ""}></label>
     <div class="row"><button data-act="auth-change-password" ${authBusy ? "disabled" : ""}>${authBusy ? "正在处理…" : "修改密码"}</button>
     <button data-act="auth-logout-all" ${authBusy ? "disabled" : ""}>退出所有设备登录</button></div>`
     : `<div class="row"><button data-act="delete-local" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-local" ? "正在删除…" : "删除本机数据"}</button></div>`}
@@ -3084,7 +3084,7 @@ function act(name, b, e) {
     case "auth-register": case "auth-login": case "auth-forgot": {
       if (authBusy) break;
       const email = L.normalizeEmail(document.getElementById("auth-email").value);
-      const password = document.getElementById("auth-password").value;
+      const password = L.normalizePassword(document.getElementById("auth-password").value);
       authBusy = true;
       document.querySelectorAll("[data-act^='auth-']").forEach(x => { x.disabled = true; });
       if (b) b.textContent = "正在处理…";
@@ -3147,7 +3147,7 @@ function act(name, b, e) {
     case "auth-change-password": {
       if (authBusy) break;
       const pwEl0 = document.getElementById("new-password");
-      const pw = pwEl0 ? pwEl0.value : "";
+      const pw = L.normalizePassword(pwEl0 ? pwEl0.value : "");
       if (pw.length < 6) { authMsg = "改密码没成功：新密码至少 6 位"; render(); break; }
       authBusy = true;
       if (b) { b.disabled = true; b.textContent = "正在修改…"; }
@@ -3158,7 +3158,7 @@ function act(name, b, e) {
           const pwEl = document.getElementById("new-password");
           /* Clear only the submitted value: a newer edit typed after
              navigating away and back must not be wiped by this success. */
-          if (pwEl && pwEl.value === pw) pwEl.value = "";
+          if (pwEl && L.normalizePassword(pwEl.value) === pw) pwEl.value = "";
           authMsg = "密码已修改。";
         } catch (e) { authMsg = "改密码没成功：" + e.message; }
         authBusy = false; render();
