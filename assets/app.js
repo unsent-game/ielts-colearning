@@ -251,11 +251,11 @@ function speak(text, slow, onDone) {
     const wasSpeaking = speechSynthesis.speaking || speechSynthesis.pending;
     speechSynthesis.cancel();
     speechSynthesis.resume(); /* iOS leaves the queue paused after calls */
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = S.voice; u.rate = slow ? 0.6 : 0.92;
+    /* Queue sentence-sized chunks: one long utterance stalls mid-sentence
+       in Chrome, so the tail of long listening texts was never heard. */
+    const chunks = L.speechChunks(text);
     const v = pickVoice();
-    if (v) u.voice = v;
-    let done = false, started = false;
+    let done = false, started = false, ended = 0;
     const finish = ok => { if (!done && seq === speakSeq) { done = true;
       const wasNoSound = noSound;
       noSound = !ok; /* a successful play clears the no-sound banner */
@@ -266,19 +266,34 @@ function speak(text, slow, onDone) {
          user just kept tapping a dead button. Bedtime renders itself. */
       if (CONTENT && !bedtimeState.playing &&
           ((ok && wasNoSound) || (!ok && !wasNoSound))) render(); } };
-    u.onstart = () => { started = true; };
-    u.onend = () => finish(true);
-    u.onerror = e => finish(e && e.error === "interrupted" ? started : false);
-    setTimeout(() => { if (!done && !started && !speechSynthesis.speaking) finish(false); }, 4000);
+    const utterances = chunks.map(chunk => {
+      const u = new SpeechSynthesisUtterance(chunk);
+      u.lang = S.voice; u.rate = slow ? 0.6 : 0.92;
+      if (v) u.voice = v;
+      u.onstart = () => { started = true; };
+      u.onend = () => { if (++ended >= utterances.length) finish(true); };
+      u.onerror = e => {
+        if (e && e.error === "interrupted") { if (started && seq !== speakSeq) return;
+          if (++ended >= utterances.length) finish(started); return; }
+        /* A real failure: drop the queued remainder instead of speaking
+           on behind the no-sound banner. */
+        if (seq === speakSeq) { try { speechSynthesis.cancel(); } catch (err) {} }
+        finish(false);
+      };
+      return u;
+    });
+    setTimeout(() => { if (!done && !started && !speechSynthesis.speaking &&
+      !speechSynthesis.pending) finish(false); }, 4000);
     /* Some engines fire onstart then never onend/onerror: without a cap the
        bedtime loop (and any onDone chain) hangs forever on "播放中…".
        Generous per-character budget so real long reads are not cut off. */
     setTimeout(() => { if (!done) finish(started); },
       10000 + String(text || "").length * (slow ? 450 : 320));
     /* iOS drops an utterance spoken in the same tick as cancel(); the seq
-       guard stops a superseded delayed utterance speaking out of turn. */
-    if (wasSpeaking) setTimeout(() => { if (seq === speakSeq) speechSynthesis.speak(u); }, 60);
-    else speechSynthesis.speak(u);
+       guard stops superseded delayed utterances speaking out of turn. */
+    const queueAll = () => utterances.forEach(u => speechSynthesis.speak(u));
+    if (wasSpeaking) setTimeout(() => { if (seq === speakSeq) queueAll(); }, 60);
+    else queueAll();
   } catch (e) { if (seq === speakSeq) { noSound = true; if (onDone) onDone(false);
     if (CONTENT && !bedtimeState.playing) render(); } }
 }
