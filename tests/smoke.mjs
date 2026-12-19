@@ -178,8 +178,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.2.87");
-assert.ok(sw.includes("shuo-yingyu-v1.2.87"), "SW cache bumped");
+assert.equal(version.appVersion, "1.2.88");
+assert.ok(sw.includes("shuo-yingyu-v1.2.88"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -462,8 +462,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.19-97");
-  assert.ok(index.includes("?v=1.2.87") && sw.includes("?v=1.2.87"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.19-98");
+  assert.ok(index.includes("?v=1.2.88") && sw.includes("?v=1.2.88"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3026,3 +3026,38 @@ console.log("profile-pull-failure 1.2.86 regressions ok");
   assert.equal(refreshes, 1, "concurrent forced refresh deduped");
 }
 console.log("stale-access-token-401 1.2.87 regressions ok");
+
+/* profile-only-sync 1.2.88: a profile set up before any learning is real
+   user data. It used to count as "no progress", so logging in on a new
+   phone decided both-empty, never pulled nickname/avatar/visibility,
+   and the first lesson's upload overwrote them with defaults. */
+{
+  const base = { started: false, activityDates: [], stats: {},
+    lessonsProgress: {} };
+  const prof = p => ({ ...base, profile: { nickname: "", bio: "",
+    avatar: "", visibility: "private", ...p } });
+  assert.ok(!Sync.hasProgress(prof({})), "default profile is not progress");
+  assert.ok(!Sync.hasProgress(prof({ nickname: "  " })),
+    "blank nickname is not progress");
+  for (const p of [{ nickname: "小明" }, { bio: "冲雅思" },
+                   { avatar: "data:image/jpeg;base64,AAAA" },
+                   { visibility: "public" }])
+    assert.ok(Sync.hasProgress(prof(p)),
+      "profile-only state counts: " + JSON.stringify(p));
+  // New phone, empty local, profile-only cloud -> download, not both-empty.
+  assert.equal(Sync.decideSync({ localHasProgress: false,
+    cloudHasState: Sync.hasProgress(prof({ nickname: "小明",
+      visibility: "public" })),
+    cloudUpdatedAt: "2026-12-19T00:00:00Z", localUpdatedAt: null,
+    lastSyncedCloudUpdatedAt: null, sameState: false }).action, "download",
+    "profile-only cloud downloads to a fresh phone");
+  // Guest learning progress meeting a profile-only cloud must ask, not
+  // silently upload over the nickname/avatar/public setting.
+  assert.equal(Sync.decideSync({ localHasProgress: true,
+    cloudHasState: Sync.hasProgress(prof({ nickname: "小明" })),
+    cloudUpdatedAt: "2026-12-19T00:00:00Z",
+    localUpdatedAt: "2026-12-19T01:00:00Z",
+    lastSyncedCloudUpdatedAt: null, sameState: false }).action, "conflict",
+    "guest progress vs profile-only cloud asks instead of overwriting");
+}
+console.log("profile-only-sync 1.2.88 regressions ok");
