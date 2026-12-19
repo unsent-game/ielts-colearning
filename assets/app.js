@@ -2319,8 +2319,13 @@ function act(name, b, e) {
      speak() cancelled the first) — the requirement was met without
      ever shadowing. Same for bedtime-toggle (start+stop in one
      double-tap) and notes-save (second tap lands on the celebrate
-     page's back button). */
-  const TAP_LOCKED = ["read-opt", "read-next", "listen-opt", "listen-phase",
+     page's back button). Page-changing taps belong here too: ← 返回
+     sits in the same top-left spot on every sub-page, so a double-tap
+     in a two-level page (账号 -> 个人主页) went back two levels at
+     once, and a menu double-tap could land on the next page's menu
+     button and jump one page further than tapped. */
+  const TAP_LOCKED = ["back", "nav",
+    "read-opt", "read-next", "listen-opt", "listen-phase",
     "listen-dict", "listen-play", "listen-shadow",
     "vocab-retest", "vocab-quiz", "vocab-spell",
     "vocab-example-shadow", "vocab-shadow-slow", "vocab-shadow-normal",
