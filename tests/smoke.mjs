@@ -5384,3 +5384,33 @@ console.log("firstly-wards 1.3.86 regressions ok");
     "she Saturday down"), "sat never folds to Saturday");
 }
 console.log("calendar-abbrev 1.3.87 regressions ok");
+/* for-example-instance 1.3.88: "for example" (d71/d171) and
+   "for instance" (d147/d168) are both taught terms for 例如 and
+   both appear in back-translations / quiz fill, but typing one
+   where the other is stored graded wrong; the written
+   abbreviation "e.g." (taught in the d137 example) likewise.
+   Only the whole phrase folds: "an example" vs "an instance"
+   and the plural "for examples" stay distinct/wrong. */
+{
+  const pairs = [
+    ["for example many students cycle to school",
+     "for instance many students cycle to school"],
+    ["for instance", "for example"],
+    ["For example, many students cycle to school.",
+     "E.g. many students cycle to school."],
+    ["for example", "e.g."],
+    ["for instance staff save two hours a day",
+     "e.g. staff save two hours a day"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "an example" }, "an instance"),
+    "bare example/instance never fold");
+  assert.ok(!L.gradeAnswer({ answer: "for example" }, "for examples"),
+    "plural for examples stays wrong");
+  assert.ok(!L.gradeAnswer({ answer: "for example" }, "for instancex"),
+    "glued instancex stays wrong");
+}
+console.log("for-example-instance 1.3.88 regressions ok");
