@@ -1596,4 +1596,20 @@ assert.ok(!html().includes("blob:hello-clip"),
   "vocab clip does not show under a phoneme card");
 run("recUrl = null; recUrlKey = null;");
 
+// Recall countdown ticks (1.3.31): the "还剩约 15 秒" line was static
+// text, so it still said 15 seconds right up to the sudden timeout.
+run("S = freshState(); S.started = true;" +
+    "S.lessonsProgress = { 1: { doneSteps: ['vocab'] } }; S.carryVocab = [];" +
+    "view = { name: 'flow', day: 1, stepIdx: 7 };" +
+    "S.resume = { day: 1, stepIdx: 7, sub: { mode: 'recall'," +
+    " queue: ['hello'], pos: 0, done: 0," +
+    " opts: ['hello','hi','goodbye'], optsFor: 0," +
+    " deadline: Date.now() + 5200 } }; render();");
+assert.ok(html().includes('id="recall-clock"'), "recall clock element present");
+assert.ok(html().includes("还剩约 6 秒"), "recall clock shows real seconds left");
+run("updateRecallClock(Date.now() + 3200)");
+assert.ok(run("document.getElementById('recall-clock').textContent")
+  .includes("还剩约 4 秒"), "recall clock ticks down without re-render");
+run("clearTimeout(gameTimer); stopRecallTick();");
+
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.30");
-assert.ok(sw.includes("shuo-yingyu-v1.3.30"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.31");
+assert.ok(sw.includes("shuo-yingyu-v1.3.31"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-131");
-  assert.ok(index.includes("?v=1.3.30") && sw.includes("?v=1.3.30"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-132");
+  assert.ok(index.includes("?v=1.3.31") && sw.includes("?v=1.3.31"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -1843,7 +1843,7 @@ console.log("bedtime-listening-unlearned 1.2.36 regressions ok");
   assert.ok(app.includes('["phoneme-next", "vocab-next", "vocab-word-done"].includes(name)') &&
     app.includes("stopRecording();"),
     "advancing past the record card stops the mic");
-  assert.ok(app.includes("if (document.hidden) { clearTimeout(gameTimer); stopRecording();"),
+  assert.ok(app.includes("if (document.hidden) { clearTimeout(gameTimer); stopRecallTick(); stopRecording();"),
     "backgrounding stops the mic");
   assert.ok(app.includes("REC_MAX_MS = 60000") &&
     app.includes("recTimer = setTimeout"),
@@ -3929,3 +3929,18 @@ console.log("recording-clip-card 1.3.29 regressions ok");
     "curly/straight apostrophe duplicates still rejected");
 }
 console.log("notes-curly-apostrophe 1.3.30 regressions ok");
+
+/* recall-countdown 1.3.31: the 15-second recall round showed a static
+   "还剩约 15 秒" line that never ticked, so the timeout grading arrived
+   with no visible warning. The clock line now updates in place and
+   the ticker stops on answer / re-render / backgrounding. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes('id="recall-clock"'), "recall clock element");
+  assert.ok(app.includes("function updateRecallClock(deadline)"),
+    "recall clock updater");
+  assert.ok(app.includes("recallTick = setInterval("), "recall ticker armed");
+  assert.ok(app.includes("clearTimeout(gameTimer); stopRecallTick();"),
+    "ticker stops with the round timer");
+}
+console.log("recall-countdown 1.3.31 regressions ok");
