@@ -133,7 +133,7 @@ function renderWelcome() {
     </section>`;
   bind();
 }
-let noSound = false, bedtimeTimer = null, gameTimer = null, recallTick = null, readingTick = null, recorder = null, recChunks = [], recUrl = null, recUrlKey = null;
+let noSound = false, bedtimeTimer = null, bedtimeTick = null, gameTimer = null, recallTick = null, readingTick = null, recorder = null, recChunks = [], recUrl = null, recUrlKey = null;
 /* The recall round's seconds-left line must actually count down: it
    was static text, still reading "还剩约 15 秒" right up to the
    sudden timeout grading. Tick only that line (a full re-render
@@ -154,6 +154,26 @@ function updateRecallClock(deadline) {
    only that line, like the recall clock. */
 function stopReadingTick() {
   if (readingTick) { clearInterval(readingTick); readingTick = null; }
+}
+/* Same trap on the bedtime clock: picking 20 minutes showed a static
+   "20:00", then playback replaced it with just the current word, so
+   how much time was left (and when it would auto-stop) was invisible.
+   Tick only that line, like the recall/reading clocks. */
+function clearBedtimeTick() {
+  if (bedtimeTick) { clearInterval(bedtimeTick); bedtimeTick = null; }
+}
+function bedtimeClockText() {
+  if (!bedtimeState.playing) return bedtimeState.minutes + ":00";
+  const left = Math.max(0, Math.ceil((bedtimeState.endsAt - Date.now()) / 1000));
+  const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, "0");
+  return (bedtimeState.label ? "▶ " + bedtimeState.label : "播放中…") +
+    " · 还剩 " + mm + ":" + ss;
+}
+function updateBedtimeClock() {
+  const el = document.getElementById("bedtime-clock");
+  if (!el) return;
+  const text = bedtimeClockText();
+  if (el.textContent !== text) el.textContent = text;
 }
 function updateReadingClock(readAt, needSec) {
   const el = document.getElementById("reading-clock");
@@ -2096,7 +2116,7 @@ function bedtimeList() {
      learned — a fresh user must not hear unlearned hello/hi tonight. */
   return { items, maskedCount: dueItems().length };
 }
-let bedtimeState = { playing: false, idx: 0, minutes: 20, endsAt: 0 };
+let bedtimeState = { playing: false, idx: 0, minutes: 20, endsAt: 0, label: "" };
 function renderBedtime() {
   const { items, maskedCount } = bedtimeList();
   $app.innerHTML = soundBanner() + `<div class="card">
@@ -2106,7 +2126,7 @@ function renderBedtime() {
     ${items.length ? `<p>今晚会循环播放 ${items.length} 条你学过的词句。选听多久：</p>
       <div class="choice-row">${[10, 20, 30].map(m =>
         `<button data-act="bedtime-min" data-min="${m}" class="${bedtimeState.minutes === m ? "on" : ""}">${m} 分钟</button>`).join("")}</div>
-      <div class="timer" id="bedtime-clock">${bedtimeState.playing ? "播放中…" : bedtimeState.minutes + ":00"}</div>
+      <div class="timer" id="bedtime-clock">${esc(bedtimeClockText())}</div>
       <div class="row"><button class="btn-teal" data-act="bedtime-toggle">${bedtimeState.playing ? "停止" : "开始循环播放"}</button></div>
       <details><summary>今晚清单（${items.length} 条）</summary>
       ${items.map(i => `<div class="seg">${esc(i.label)}</div>`).join("")}</details>`
@@ -2114,14 +2134,24 @@ function renderBedtime() {
        <button class="big-start primary" data-act="back">返回，继续学习</button>`}
     </div>`;
   bind();
+  if (bedtimeState.playing) {
+    clearBedtimeTick();
+    bedtimeTick = setInterval(() => {
+      if (view.name !== "bedtime" || !bedtimeState.playing) {
+        clearBedtimeTick(); return;
+      }
+      updateBedtimeClock();
+    }, 500);
+    if (bedtimeTick && bedtimeTick.unref) bedtimeTick.unref();
+  }
 }
 function bedtimeLoop(items) {
   if (!bedtimeState.playing) return;
   if (Date.now() >= bedtimeState.endsAt) { bedtimeState.playing = false; render(); return; }
   const item = items[bedtimeState.idx % items.length];
   bedtimeState.idx++;
-  const clock = document.getElementById("bedtime-clock");
-  if (clock) clock.textContent = "▶ " + item.label;
+  bedtimeState.label = item.label;
+  updateBedtimeClock();
   speak(item.text, true, ok => {
     if (!bedtimeState.playing) return;
     if (!ok) { bedtimeState.playing = false; noSound = true; render(); return; }
@@ -3036,8 +3066,10 @@ const ENTER_NEXT = { "auth-email": "auth-password",
   "note-w0": "note-w1", "note-w1": "note-w2", "note-w2": "note-pattern",
   "note-pattern": "note-cause" };
 function stopBedtime() {
+  clearBedtimeTick();
   if (!bedtimeState.playing) return;
-  bedtimeState.playing = false; clearTimeout(bedtimeTimer);
+  bedtimeState.playing = false; bedtimeState.label = "";
+  clearTimeout(bedtimeTimer);
   speakSeq++; /* the cancelled utterance must not report 没声音 afterwards */
   if ("speechSynthesis" in window) speechSynthesis.cancel();
 }
@@ -3628,7 +3660,7 @@ function inputContextKey() {
     s.retest && s.retest.pos].join("|");
 }
 function render() {
-  clearTimeout(gameTimer); stopRecallTick(); stopReadingTick();
+  clearTimeout(gameTimer); stopRecallTick(); stopReadingTick(); clearBedtimeTick();
   if (!CONTENT) return;
   renderedOnDate = L.todayStr();
   /* A background re-render (sync finish, no-sound banner, update check)
@@ -3981,7 +4013,7 @@ async function boot() {
     });
     document.addEventListener("visibilitychange", () => {
       /* Backgrounded/locked: the mic must not keep recording either. */
-      if (document.hidden) { clearTimeout(gameTimer); stopRecallTick(); stopReadingTick(); stopRecording(); return; }
+      if (document.hidden) { clearTimeout(gameTimer); stopRecallTick(); stopReadingTick(); clearBedtimeTick(); stopRecording(); return; }
       /* Frozen in the background while another window studied: storage
          events may have been missed, so re-read before any tap can
          save this window's stale copy over the newer progress. */
