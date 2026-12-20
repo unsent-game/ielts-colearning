@@ -4160,3 +4160,20 @@ console.log("renamed-backup 1.3.42 regressions ok");
     "look-back renders the passage segments");
 }
 console.log("reading-lookback 1.3.43 regressions ok");
+
+/* countdown-resume 1.3.44: hiding the page stopped the reading/bedtime
+   countdown tick intervals, but the visibility-resume branch only
+   re-rendered the recall game — both countdown lines stayed frozen at
+   the pre-switch seconds after an app switch / screen lock. Resume
+   must re-render those two screens (readAt/endsAt preserved). */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const vis = app.slice(app.indexOf('"visibilitychange"'),
+    app.indexOf('"visibilitychange"') + 2400);
+  assert.ok(vis.includes('view.name === "bedtime"') &&
+            vis.includes('STEPS[view.stepIdx][0] === "reading"'),
+    "foreground resume re-renders reading/bedtime countdown screens");
+  assert.ok(vis.includes("stopReadingTick(); clearBedtimeTick();"),
+    "backgrounding still stops the countdown ticks");
+}
+console.log("countdown-resume 1.3.44 regressions ok");

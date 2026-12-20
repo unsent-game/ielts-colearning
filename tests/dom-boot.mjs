@@ -25,7 +25,7 @@ const documentStub = {
   getElementById: id => (els[id] = els[id] || new El(id)),
   querySelectorAll: () => [],
   querySelector: () => null,
-  addEventListener: () => {},
+  addEventListener: (name, fn) => { listeners["doc:" + name] = fn; },
   createElement: () => new El(),
   hidden: false,
   body: new El("body"),
@@ -1887,3 +1887,39 @@ assert.ok(html().includes("回看短文"),
   "reading question phase offers passage look-back");
 assert.ok(html().includes("Li Ming is happy"),
   "look-back contains the passage text");
+
+// Countdown ticks survive an app switch (1.3.44): hiding the page stops
+// the reading/bedtime tick intervals, but coming back never re-armed
+// them, so both countdown lines stayed frozen at the pre-switch seconds
+// until some other tap happened to re-render.
+run("S = freshState(); S.started = true;" +
+    "view = { name: 'flow', day: 1, stepIdx: 5 };" +
+    "S.resume = { day: 1, stepIdx: 5, sub: { seg: 0, qIdx: 0," +
+    " readAt: Date.now() - 1000 } }; save(); render();");
+assert.ok(html().includes("约 7 秒后"), "reading clock before app switch");
+assert.notEqual(run("readingTick"), null, "reading tick armed before hide");
+run("document.hidden = true; __vis = null;");
+listeners["doc:visibilitychange"]();
+assert.equal(run("readingTick"), null, "reading tick stopped while hidden");
+run("S.resume.sub.readAt = Date.now() - 6000; save();" +
+    "document.hidden = false;");
+listeners["doc:visibilitychange"]();
+assert.ok(html().includes("约 2 秒后"),
+  "reading clock refreshes on return from app switch");
+assert.notEqual(run("readingTick"), null, "reading tick re-armed on return");
+run("stopReadingTick();");
+run("S = freshState(); S.started = true;" +
+    "S.lessonsProgress = { 1: { doneSteps: ['vocab'] } }; S.carryVocab = [];" +
+    "bedtimeState = { playing: true, idx: 0, minutes: 20," +
+    " endsAt: Date.now() + 19 * 60000 + 30000, label: 'hello' };" +
+    "view = { name: 'bedtime' }; save(); render();");
+assert.ok(html().includes("还剩 19:3"), "bedtime clock before app switch");
+run("document.hidden = true;");
+listeners["doc:visibilitychange"]();
+assert.equal(run("bedtimeTick"), null, "bedtime tick stopped while hidden");
+run("bedtimeState.endsAt = Date.now() + 65000; document.hidden = false;");
+listeners["doc:visibilitychange"]();
+assert.ok(/还剩 1:0[45]/.test(html()),
+  "bedtime clock refreshes on return from app switch");
+assert.notEqual(run("bedtimeTick"), null, "bedtime tick re-armed on return");
+run("stopBedtime(); bedtimeState.label = '';");
