@@ -1575,4 +1575,25 @@ assert.equal(run("S.resume.sub.current.id"), "weak:goodbye",
 assert.equal(run("S.weak.hello.nextDate"), run("L.todayStr()"),
   "practiced item stays due (not rescheduled by practice)");
 
+// Recording clip belongs to its card (1.3.29): a clip recorded on hello
+// (or the first symbol) used to stay in the player under the next word /
+// symbol, so comparing playback against the card on screen compared
+// against the previous card's word.
+run("S = freshState(); S.started = true; S.phonemeOffset = 0;" +
+    "recUrl = 'blob:hello-clip'; recUrlKey = 'vocab:hello';" +
+    "view = { name: 'flow', day: 1, stepIdx: 2 };" +
+    "S.resume = { day: 1, stepIdx: 2, sub: { words: ['hello', 'goodbye']," +
+    " idx: 0, phase: 2, shadowSlow: 0, shadowNormal: 0 } }; render();");
+assert.ok(html().includes("blob:hello-clip"),
+  "clip shows on the word it was recorded on");
+run("S.resume.sub.idx = 1; render();");
+assert.ok(html().includes("goodbye") && !html().includes("blob:hello-clip"),
+  "previous word's clip does not show under the next word");
+run("view = { name: 'flow', day: 1, stepIdx: 1 };" +
+    "S.resume = { day: 1, stepIdx: 1, sub: { idx: 1, shadow: 0," +
+    " batchOffset: 0, percept: {} } }; render();");
+assert.ok(!html().includes("blob:hello-clip"),
+  "vocab clip does not show under a phoneme card");
+run("recUrl = null; recUrlKey = null;");
+
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
