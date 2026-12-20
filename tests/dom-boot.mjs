@@ -1876,3 +1876,14 @@ assert.ok(html().includes('accept=".json,.txt,application/json,text/plain"'),
   "renamed .txt backup is pickable in the file picker");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
+
+// Reading look-back (1.3.43): question phase hid the passage while the
+// hint said go back and look; the English text must be reachable again.
+run("S = freshState(); S.started = true;" +
+    "view = { name: 'flow', day: 1, stepIdx: 5 };" +
+    "S.resume = { day: 1, stepIdx: 5, sub: { seg: 6, qIdx: 0, qWrong: 1 } };" +
+    "render();");
+assert.ok(html().includes("回看短文"),
+  "reading question phase offers passage look-back");
+assert.ok(html().includes("Li Ming is happy"),
+  "look-back contains the passage text");

@@ -4147,3 +4147,16 @@ console.log("superseded-queued-sync 1.3.41 regressions ok");
     "content validation still runs after BOM strip");
 }
 console.log("renamed-backup 1.3.42 regressions ok");
+
+/* reading-lookback 1.3.43: the reading question phase hid the passage
+   entirely while its own hint said "回去看看那一段" — there was nowhere
+   to go back to, so a beginner had to answer from memory or guess twice
+   until the answer was revealed. Offer a collapsed look-back of the
+   English text (no Chinese translation, so it stays a reading task). */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("回看短文"), "reading questions offer passage look-back");
+  assert.ok(app.includes("rd.segments.map(g =>"),
+    "look-back renders the passage segments");
+}
+console.log("reading-lookback 1.3.43 regressions ok");
