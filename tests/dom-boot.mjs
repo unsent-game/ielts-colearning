@@ -1647,9 +1647,14 @@ assert.ok(run("document.getElementById('reading-clock').textContent")
 run("stopReadingTick();");
 
 // Bedtime countdown ticks (1.3.33): playback showed only the current
-// word, never how much of the chosen minutes was left.
+// word, never how much of the chosen minutes was left. Day-1 ledger
+// dueDates are fixed calendar dates, so push them into the future or
+// this test rots as real time passes them (it did on 2026-12-21, when
+// hi came due and every Day-1 word was masked out of bedtime).
 run("S = freshState(); S.started = true;" +
     "S.lessonsProgress = { 1: { doneSteps: ['vocab'] } }; S.carryVocab = [];" +
+    "for (const x of CONTENT.ledger) if (x.learnedDay === 1)" +
+    " S.reviewSchedule[x.id] = { nextDate: L.addDays(L.todayStr(), 30) };" +
     "bedtimeState = { playing: true, idx: 0, minutes: 20," +
     " endsAt: Date.now() + 19 * 60000 + 30000, label: 'hello' };" +
     "view = { name: 'bedtime' }; render();");
@@ -1659,6 +1664,20 @@ run("bedtimeState.endsAt = Date.now() + 65000; updateBedtimeClock();");
 assert.ok(run("document.getElementById('bedtime-clock').textContent")
   .includes("还剩 1:05"), "bedtime clock ticks down without re-render");
 run("stopBedtime(); bedtimeState.label = '';");
+
+// Bedtime empty because everything learned is due (1.3.67): the empty
+// state used to say 先学完今天的新词 even when the words were already
+// learned and only waiting on today's review test — contradicting the
+// masked-count line right above it.
+run("S = freshState(); S.started = true;" +
+    "S.lessonsProgress = { 1: { doneSteps: ['vocab'] } }; S.carryVocab = [];" +
+    "for (const w of CONTENT.lessons[0].vocab)" +
+    " S.weak[w.term] = { term: w.term, nextDate: L.todayStr() };" +
+    "view = { name: 'bedtime' }; render();");
+assert.ok(html().includes("先把今天的复习测完"),
+  "all-due bedtime empty state points at the review test");
+assert.ok(!html().includes("先学完今天的新词"),
+  "all-due bedtime empty state does not claim words are unlearned");
 
 // Buffer estimate (1.3.35): overview must quote focused minutes plus
 // the 30-50% distraction buffer, splittable — not focused time alone.
@@ -1910,6 +1929,9 @@ assert.notEqual(run("readingTick"), null, "reading tick re-armed on return");
 run("stopReadingTick();");
 run("S = freshState(); S.started = true;" +
     "S.lessonsProgress = { 1: { doneSteps: ['vocab'] } }; S.carryVocab = [];" +
+    /* Same date-rot guard as the 1.3.33 bedtime clock test above. */
+    "for (const x of CONTENT.ledger) if (x.learnedDay === 1)" +
+    " S.reviewSchedule[x.id] = { nextDate: L.addDays(L.todayStr(), 30) };" +
     "bedtimeState = { playing: true, idx: 0, minutes: 20," +
     " endsAt: Date.now() + 19 * 60000 + 30000, label: 'hello' };" +
     "view = { name: 'bedtime' }; save(); render();");
