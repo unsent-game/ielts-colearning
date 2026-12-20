@@ -3843,8 +3843,8 @@ console.log("storage-full-banner 1.3.25 regressions ok");
 {
   assert.ok(app.includes("Practice round left overnight"),
     "overnight practice rolls into today's fresh due queue");
-  assert.ok(app.includes("s.queueDate < L.todayStr()"),
-    "only a genuinely earlier practice round rolls over");
+  assert.ok(app.includes("s.queueDate !== L.todayStr()"),
+    "a practice round stamped any day but today rolls over (1.3.77)");
 }
 console.log("overnight-second-round 1.3.26 regressions ok");
 
@@ -5047,3 +5047,16 @@ console.log("fraction-unit-symbols 1.3.75 regressions ok");
     "photo is not phone");
 }
 console.log("clipped-word-forms 1.3.76 regressions ok");
+
+/* future-queue-date 1.3.77: a review breakpoint synced/imported from a
+   fast-clock device (or left open while the clock was corrected back)
+   carries a queueDate in the future. The non-practice merge already
+   treats any non-today stamp as stale, but finishing the practice
+   second round only rolled into today's fresh due queue for a stamp
+   in the past — a future stamp ended the step and skipped everything
+   due today for a whole extra day, same as the overnight case. */
+{
+  assert.ok(app.includes("s.secondRound && s.queueDate && s.queueDate !== L.todayStr()"),
+    "future-stamped practice round also rolls into today's fresh due queue");
+}
+console.log("future-queue-date 1.3.77 regressions ok");

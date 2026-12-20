@@ -1596,6 +1596,28 @@ assert.equal(run("S.resume.sub.current.id"), "weak:goodbye",
 assert.equal(run("S.weak.hello.nextDate"), run("L.todayStr()"),
   "practiced item stays due (not rescheduled by practice)");
 
+// Future queueDate (1.3.77): same practice round stamped by a fast-clock
+// device / imported backup. Finishing it must not end the step and skip
+// today's due items — any stamp that is not today is a stale queue.
+run("S = freshState(); S.started = true; S.phonemeOffset = 0; S.wrong = [];" +
+    "S.weak = { hello: { term: 'hello', meaning: '你好', phonetic: ''," +
+    "  status: 'active', streak: 0, stage: 0, wrongCount: 1, correctCount: 0," +
+    "  nextDate: L.todayStr() }," +
+    " goodbye: { term: 'goodbye', meaning: '再见', phonetic: ''," +
+    "  status: 'active', streak: 0, stage: 0, wrongCount: 1, correctCount: 0," +
+    "  nextDate: L.todayStr() } };" +
+    "S.resume = { day: 1, stepIdx: 0, sub: { idx: 1, again: []," +
+    " secondRound: true, deferred: 0," +
+    " queueDate: L.addDays(L.todayStr(), 2)," +
+    " queue: [{ kind: 'weak', id: 'weak:hello'," +
+    "   data: { term: 'hello', meaning: '你好' } }] } };" +
+    "view = { name: 'flow', day: 1, stepIdx: 0 };" +
+    "navStack = [{ name: 'home' }]; render();");
+assert.deepEqual(run("S.resume.sub.queue.map(x => x.id)"), ["weak:goodbye"],
+  "finishing future-stamped practice rolls into today's fresh due queue");
+assert.equal(run("S.resume.sub.queueDate"), run("L.todayStr()"),
+  "future stamp replaced with today");
+
 // Recording clip belongs to its card (1.3.29): a clip recorded on hello
 // (or the first symbol) used to stay in the player under the next word /
 // symbol, so comparing playback against the card on screen compared
