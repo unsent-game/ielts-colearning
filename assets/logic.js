@@ -153,6 +153,13 @@
        two words. Only these recognized compounds, never arbitrary
        glued spacing (astudent, everyday vs every day stay distinct). */
     rmb: "yuan", cny: "yuan",
+    /* "twice" is "two times" everywhere it is stored (d46 "take
+       this medicine twice a day", d34 vocab, d157 "twice as many",
+       dictation "been twice with my family"), but writing the
+       spelled-out form graded wrong. "once" is NOT mapped here:
+       bare "once" can mean "formerly" (d60 "Once, there was a
+       small village"); only its rate form folds, in canon below. */
+    twice: "2 times",
     /* Unit abbreviations are the same answer spelled out: the day60
        dictation "five kilometres" rejected "5 km", and the day40
        vocab 公斤 (kilo) rejected "kg". */
@@ -322,9 +329,17 @@
          Only a rate context folds (frequency/currency/duration word
          before the period), so a bare "waiting a day" or "took her
          a month" stays distinct from "per". */
-      .replace(/\b(times|twice|once|pounds|dollars|euros|yuan|hours|minutes) (?:a|per) (day|week|month|year|hour|kilo)\b/g,
+      /* Rate "once a week/month" is "one time a week/month" (and
+         the slash form "once/month"); fold before the rate rule,
+         whose word list gains singular "time" for the spelled-out
+         form. Bare "once" (formerly) never reaches this. */
+      .replace(/\bonce (?:a|per) (day|week|month|year|hour)\b/g,
+        "1 time per $1")
+      .replace(/\bonce (day|week|month|year|hour)\b/g,
+        "1 time per $1")
+      .replace(/\b(times|time|twice|once|pounds|dollars|euros|yuan|hours|minutes) (?:a|per) (day|week|month|year|hour|kilo)\b/g,
         "$1 per $2")
-      .replace(/\b(times|twice|once|pounds|dollars|euros|yuan|hours|minutes) (day|week|month|year|hour|kilo)\b/g,
+      .replace(/\b(times|time|twice|once|pounds|dollars|euros|yuan|hours|minutes) (day|week|month|year|hour|kilo)\b/g,
         "$1 per $2")
       /* Clock readings: stored answers use the British form
          ("half past ten" d10 dictation, "half past six" d10
