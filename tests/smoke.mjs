@@ -5414,3 +5414,38 @@ console.log("calendar-abbrev 1.3.87 regressions ok");
     "glued instancex stays wrong");
 }
 console.log("for-example-instance 1.3.88 regressions ok");
+/* although-though 1.3.89: "although" is a taught term (d71/d143) and
+   stored in back-translations (d71/d132/d140/d143/d161/d162), the
+   d71 translate and the d143 fill ("______ it rained, the match
+   continued"), but the equally standard conjunction "though" /
+   "even though" in the same slot graded wrong and landed in the
+   wrong book. Only conjunction-position though folds (followed by
+   its clause, or the bare fill answer): sentence-final adverb
+   though ("I did not like the old one, though.", dictation) and
+   "as though" (= as if) never fold, so writing "although" there
+   stays wrong. */
+{
+  const pairs = [
+    ["Although he was tired, he finished the work.",
+     "Though he was tired, he finished the work."],
+    ["Although he was tired, he finished the work.",
+     "Even though he was tired, he finished the work."],
+    ["although the task was difficult the team finished it on time",
+     "though the task was difficult the team finished it on time"],
+    ["although", "though"],
+    ["although", "even though"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "I did not like the old one, though." },
+    "I did not like the old one, although."),
+    "sentence-final though is not although");
+  assert.ok(!L.gradeAnswer({ answer: "he acted as though he knew" },
+    "he acted as although he knew"), "as though never folds");
+  assert.ok(!L.gradeAnswer({ answer: "although it rained" },
+    "because it rained"), "although is not because");
+}
+console.log("although-though 1.3.89 regressions ok");
