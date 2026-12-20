@@ -558,7 +558,7 @@ console.log("claude-final-five 1.2.3 regressions ok");
   // Floor of 4 never exceeds a tiny lesson's vocab.
   assert.equal(L.vocabCountFor({ vocab: [1,2], vocabTierCounts: { "60": 2 } }, 50), 2,
     "backlog floor capped by lesson size");
-  assert.ok(app.includes("S.carryVocab = carry; save();"), "carry queue always saved");
+  assert.ok(app.includes("S.carryVocab = carry; S.carryVocabDays = carryDays; save();"), "carry queue always saved");
   assert.ok(!app.includes("if (rest.length) { S.carryVocab = rest;"), "stale-carry branch gone");
 }
 console.log("carry-vocab 1.2.4 regressions ok");
@@ -1906,7 +1906,7 @@ console.log("import-confirm 1.2.39 regressions ok");
    word, and an in-flight retest rebuilt. Functional coverage in dom-boot. */
 {
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
-  assert.ok(app.includes("const knownWords = s.words.filter"),
+  assert.ok(app.includes("const knownWords = knownIdx.map"),
     "stale vocab words pruned from breakpoint");
   assert.ok(app.includes("s.idx = knownWords.indexOf(curTerm)"),
     "idx stays on the same surviving word");
@@ -4361,3 +4361,31 @@ console.log("speech-chunk-hard-cut 1.3.53 regressions ok");
   });
 }
 console.log("phoneme-distractor-ambiguous 1.3.54 regressions ok");
+
+/* duplicate-term-sense 1.3.55: 357 terms recur in a later lesson with
+   a new sense (book 书 day13 -> 预订 day43, table 桌子 -> 表格 day115,
+   left 左边 -> 离开了 day32, one 一 -> 替代名词 day146), but the vocab
+   step resolved every term to its first lesson entry, so the new
+   sense was never taught while that lesson's quiz tested it. Queued
+   and in-step words now carry their source lesson day. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const sync = fs.readFileSync(path.join(root, "assets/sync.js"), "utf8");
+  assert.ok(app.includes("function vocabEntry(term, day)"),
+    "vocab entries resolve by source lesson day");
+  assert.ok(app.includes("carryVocabDays") && app.includes("s.wordDays"),
+    "carry queue and vocab breakpoint keep source days");
+  assert.ok(!app.includes("plan.words.map(t => allVocab.find"),
+    "lesson vocab no longer resolves to first entry");
+  assert.ok(sync.includes("function dayArray") &&
+    sync.includes('"carryVocabDays"'),
+    "sanitize keeps aligned source days (junk -> 0, never shifted)");
+  const byTerm = {};
+  for (const l of lessons.lessons)
+    for (const w of l.vocab) (byTerm[w.term] = byTerm[w.term] || []).push(w);
+  const multiSense = Object.values(byTerm).filter(a =>
+    new Set(a.map(w => w.meaning)).size > 1).length;
+  assert.ok(multiSense >= 100,
+    "content really has many multi-sense terms: " + multiSense);
+}
+console.log("duplicate-term-sense 1.3.55 regressions ok");

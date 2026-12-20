@@ -2097,3 +2097,36 @@ assert.ok(html().includes("继续学习") || html().includes("开始学习"),
   "flow with a junk step index falls back home instead of crashing");
 assert.equal(run("S.resume && S.resume.day"), 1,
   "valid breakpoint survives a junk view");
+
+// Duplicate-term sense (1.3.55): 357 terms recur in later lessons with
+// a new sense (book 书 day13 -> 预订 day43, table 桌子 -> 表格 day115),
+// but the vocab step resolved every term to its FIRST lesson entry, so
+// day43 taught book=书 with the old example while its quiz tested 预订.
+run("S = freshState(); S.started = true;" +
+    "view = { name: 'flow', day: 43, stepIdx: 2 };" +
+    "S.resume = { day: 43, stepIdx: 2, sub: {} }; render();" +
+    "S.resume.sub.idx = S.resume.sub.words.indexOf('book');" +
+    "S.resume.sub.phase = 3; S.resume.sub.revealed = true; render();");
+assert.ok(html().includes("预订（房间、票）"),
+  "day43 vocab teaches book in this lesson's sense （预订）");
+assert.ok(!html().includes("意思：<b>书</b>"),
+  "day43 vocab does not teach the day13 sense （书）");
+// A carried-over word keeps its source lesson's sense too: book queued
+// from day43 and taught in a later lesson is still 预订， not 书.
+run("S = freshState(); S.started = true;" +
+    "S.carryVocab = ['book']; S.carryVocabDays = [43];" +
+    "view = { name: 'flow', day: 44, stepIdx: 2 };" +
+    "S.resume = { day: 44, stepIdx: 2, sub: {} }; render();" +
+    "S.resume.sub.phase = 3; S.resume.sub.revealed = true; render();");
+assert.equal(run("S.resume.sub.words[0]"), "book",
+  "carried book is taught first in the next lesson");
+assert.ok(html().includes("预订（房间、票）"),
+  "carried book keeps its day43 sense （预订）");
+// Source days survive sanitize (backup/cloud/other window), aligned
+// with their terms; junk days drop to the fallback instead of shifting.
+assert.equal(run("(() => { const st = Sync.sanitizeState(" +
+  "{ carryVocab: ['book','table'], carryVocabDays: [43,'x']," +
+  "  resume: { day: 43, stepIdx: 2, sub: { words: ['book'], wordDays: [43] } } }," +
+  " freshState()); return JSON.stringify([st.carryVocabDays," +
+  " st.resume.sub.wordDays]); })()"), "[[43,0],[43]]",
+  "carry/word source days survive sanitize, junk becomes fallback 0");
