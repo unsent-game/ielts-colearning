@@ -4115,3 +4115,19 @@ console.log("queued-pull-restore 1.3.39 regressions ok");
   assert.ok(app.includes("登录账号变了"), "paused queued sync explains itself");
 }
 console.log("queued-sync-account 1.3.40 regressions ok");
+
+/* superseded-queued-sync 1.3.41: a queued explicit tap replaced by a
+   later one (用云端进度 then 删除云端数据) resolved with the replacing
+   run's result, so its handler overwrote the deletion message with a
+   false "已用云端进度覆盖本机". Waiters must remember their mode and
+   only report success when their own mode actually ran. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("syncWaiters.push({ resolve, reject, mode })"),
+    "queued sync waiter remembers which tap it was");
+  assert.ok(app.includes('const ranFor = w => w.mode === "auto" || w.mode === qMode'),
+    "only the mode that actually ran may report success");
+  assert.ok(app.includes("ranFor(w) ? w.reject(e) : w.resolve(false)"),
+    "superseded waiter does not inherit the replacing run's failure");
+}
+console.log("superseded-queued-sync 1.3.41 regressions ok");
