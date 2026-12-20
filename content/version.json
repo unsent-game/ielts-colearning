@@ -1,1 +1,1 @@
-{"appVersion":"1.3.67","contentVersion":"2026.12.21-168","notes":"修了睡前听力一个误导提示：学过的词今天都要先复习测试时，以前会让你先学新词；现在会明确说先测完今天的复习。你的学习进度不变。","updatedAt":"2026-12-21"}
+{"appVersion":"1.3.68","contentVersion":"2026.12.21-169","notes":"修了日期听写判分：写 7th April、the seventh of April 或 April 7，现在和 7 April 一样算对，不会再误记错题。你的学习进度不变。","updatedAt":"2026-12-21"}
