@@ -302,6 +302,40 @@
          passed while "45 per cent" graded wrong. A bare "cent"
          (currency) is untouched. */
       .replace(/\bper cent\b/g, "percent")
+      /* Clock readings: stored answers use the British form
+         ("half past ten" d10 dictation, "half past six" d10
+         back-translation, "half past nine" d17 dictation) but the
+         digital reading ("ten thirty", "10:30" — the colon already
+         became a space) graded wrong. Fold half/quarter past/to
+         and the H fifteen/thirty/forty-five readings to "H MM";
+         "eleven o'clock" is also just "eleven". Only real clock
+         hours 1-12 fold, and a bare "half"/"quarter"/"o'clock"
+         (not a clock) is untouched. This runs before
+         numbersToDigits so "ten thirty" is not read as year 1030. */
+      .replace(/\b(?:a )?quarter (past|to) (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})\b/g,
+        function (m, dir, hour) {
+          var h = NUM_SMALL[hour] != null ? NUM_SMALL[hour] : Number(hour);
+          if (!(h >= 1 && h <= 12)) return m;
+          return dir === "past" ? h + " 15"
+            : (h === 1 ? 12 : h - 1) + " 45";
+        })
+      .replace(/\bhalf past (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})\b/g,
+        function (m, hour) {
+          var h = NUM_SMALL[hour] != null ? NUM_SMALL[hour] : Number(hour);
+          return h >= 1 && h <= 12 ? h + " 30" : m;
+        })
+      .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2}) (fifteen|thirty|forty five)\b/g,
+        function (m, hour, minute) {
+          var h = NUM_SMALL[hour] != null ? NUM_SMALL[hour] : Number(hour);
+          if (!(h >= 1 && h <= 12)) return m;
+          return h + " " + { fifteen: 15, thirty: 30,
+            "forty five": 45 }[minute];
+        })
+      .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2}) o'clock\b/g,
+        function (m, hour) {
+          var h = NUM_SMALL[hour] != null ? NUM_SMALL[hour] : Number(hour);
+          return h >= 1 && h <= 12 ? String(h) : m;
+        })
       /* The glued letter-digit split above turned "1st" into "1 st";
          rejoin digit ordinals (any suffix rejoins, so "1th" still
          differs from "1st"), and fold compound ordinals left as
@@ -394,12 +428,31 @@
     var accepted = [question.answer].concat(question.accept || []);
     return accepted.some(function (a) { return canon(a) === got; });
   }
+  /* A clock fragment in a skeleton ("it is half past", day10) has no
+     hour of its own, so canon leaves it unfolded while a finished
+     sentence folds to "it is 6 30" — the skeleton then never matched
+     its own standard answer, and writing the digital reading in the
+     substitution step failed the same way. The fragment matches
+     either its literal words or a folded hour+minute pair. */
+  function clockFragmentMinute(skel) {
+    for (var i = 0; i + 1 < skel.length; i++) {
+      if (skel[i] === "half" && skel[i + 1] === "past") return "30";
+      if (skel[i] === "quarter" && skel[i + 1] === "past") return "15";
+      if (skel[i] === "quarter" && skel[i + 1] === "to") return "45";
+    }
+    return null;
+  }
   function skeletonOk(sentence, skeleton) {
     var words = canon(sentence).split(" ");
     skeleton = canon((skeleton || []).join(" ")).split(" ").filter(Boolean);
     var i = 0;
     for (var k = 0; k < words.length && i < skeleton.length; k++) {
-      if (words[k] === skeleton[i]) i++;
+      if ((skeleton[i] === "half" || skeleton[i] === "quarter") &&
+          (skeleton[i + 1] === "past" || skeleton[i + 1] === "to") &&
+          /^\d{1,2}$/.test(words[k]) &&
+          words[k + 1] === clockFragmentMinute(skeleton.slice(i, i + 2))) {
+        i += 2; k++; /* folded "6 30" covers "half past" */
+      } else if (words[k] === skeleton[i]) i++;
     }
     return i === skeleton.length;
   }
@@ -415,7 +468,20 @@
   function skeletonSentenceOk(sentence, skeleton) {
     var words = canon(sentence).split(" ").filter(Boolean);
     var skel = canon((skeleton || []).join(" ")).split(" ").filter(Boolean);
-    return words.length > skel.length && skeletonOk(sentence, skeleton);
+    /* A folded clock ("it is 6 30", 4 tokens) is one token shorter
+       than its unfolded skeleton ("it is half past", 4) plus the
+       hour the learner supplied, so the fragment counts one less
+       when the sentence really carries the folded time; a bare
+       "it is half past" has no folded pair and stays a fragment. */
+    var minute = clockFragmentMinute(skel), effective = skel.length;
+    if (minute) {
+      for (var k = 0; k + 1 < words.length; k++) {
+        if (/^\d{1,2}$/.test(words[k]) && words[k + 1] === minute) {
+          effective--; break;
+        }
+      }
+    }
+    return words.length > effective && skeletonOk(sentence, skeleton);
   }
 
   /* What counts as a correct closed-book answer for a ledger entry.
