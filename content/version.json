@@ -1,1 +1,1 @@
-{"appVersion":"1.3.64","contentVersion":"2026.12.20-165","notes":"修了一个拼写判分问题：第166课的词 neighbourhood，写美式拼法 neighborhood 以前会被判错；现在两种拼法都算对。你的学习进度不变。","updatedAt":"2026-12-20"}
+{"appVersion":"1.3.65","contentVersion":"2026.12.20-166","notes":"修了一个拼写判分问题：第60课听写里的 kilometres，写美式拼法 kilometers 以前会被判错；现在两种拼法都算对。你的学习进度不变。","updatedAt":"2026-12-20"}
