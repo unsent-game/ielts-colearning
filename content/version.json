@@ -1,1 +1,1 @@
-{"appVersion":"1.3.72","contentVersion":"2026.12.21-173","notes":"修了频率和价格判分：存的是 twice a day、450 pounds a month，写 twice per day、£450/month、¥8/kg 或 5 km 现在一样算对，不会再误记错题。你的学习进度不变。","updatedAt":"2026-12-21"}
+{"appVersion":"1.3.73","contentVersion":"2026.12.21-174","notes":"修了频率判分：存的是 twice a day、twice as many、once a week，写 two times a day、2 times a day、one time a week 现在一样算对，不会再误记错题。你的学习进度不变。","updatedAt":"2026-12-21"}
