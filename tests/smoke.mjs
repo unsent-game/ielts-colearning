@@ -5344,3 +5344,43 @@ console.log("till-whilst 1.3.85 regressions ok");
     "secondly walking is free"), "firstly fold does not blur the order");
 }
 console.log("firstly-wards 1.3.86 regressions ok");
+
+/* calendar-abbrev 1.3.87: stored answers carry full month/weekday
+   names ("7 April"/"15 March" d173, "in June" d11, "since January"
+   d61, "on Monday"), but the standard written abbreviation
+   ("7 Apr", "in Jun", "on Mon") graded wrong and landed in the
+   wrong book. Fold whole-token abbreviations; "sat"/"sun" stay
+   themselves (past of sit / the sun), and a different date or
+   weekday stays wrong. */
+{
+  const pairs = [
+    ["7 April", "7 Apr"],
+    ["7 April", "Apr 7"],
+    ["7 April", "7th Apr"],
+    ["15 March", "15 Mar."],
+    ["28 March", "28 Mar"],
+    ["My birthday is in June.", "My birthday is in Jun."],
+    ["since January", "since Jan"],
+    ["from January to June", "from Jan to Jun"],
+    ["first of June", "1st of Jun"],
+    ["in December", "in Dec"],
+    ["in September", "in Sept"],
+    ["on Monday", "on Mon"],
+    ["on Tuesday", "on Tues"],
+    ["on Thursday", "on Thurs"],
+    ["on Friday", "on Fri"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "7 April" }, "7 May"),
+    "abbrev fold does not blur the month");
+  assert.ok(!L.gradeAnswer({ answer: "on Monday" }, "on Fri"),
+    "abbrev fold does not blur the weekday");
+  assert.ok(!L.gradeAnswer({ answer: "the sun is hot" },
+    "the Sunday is hot"), "sun never folds to Sunday");
+  assert.ok(!L.gradeAnswer({ answer: "she sat down" },
+    "she Saturday down"), "sat never folds to Saturday");
+}
+console.log("calendar-abbrev 1.3.87 regressions ok");
