@@ -237,7 +237,7 @@ const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
 assert.ok(css.includes("safe-area-inset-top") && css.includes("100dvh"), "safe-area + dvh");
 assert.ok(/input\[type=text\][\s\S]*?font-size:16px/.test(css), "inputs 16px, no iOS zoom");
 assert.ok(css.includes("prefers-color-scheme:dark") && css.includes(".hero"), "dark mode + hero");
-assert.ok(app.includes('accept=".json,application/json"'), "iOS file picker accepts .json");
+assert.ok(app.includes('accept=".json,.txt,application/json,text/plain"'), "iOS file picker accepts .json");
 assert.ok(app.includes("handleAuthCallback") && app.includes("onvoiceschanged"),
   "auth callback + async voices wired");
 assert.ok(app.includes("ielts7-update-dismissed"), "update banner dismiss sticks");
@@ -2420,7 +2420,7 @@ console.log("avatar-pick-ios 1.2.61 regressions ok");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes('<label class="btn-like" for="import-input">从备份文件恢复进度</label>'),
     "import button is a label bound to the file input");
-  assert.ok(app.includes('<input type="file" id="import-input" class="visually-hidden-input" accept=".json,application/json">'),
+  assert.ok(app.includes('<input type="file" id="import-input" class="visually-hidden-input" accept=".json,.txt,application/json,text/plain">'),
     "import input visually hidden, accept json kept");
   assert.ok(!app.includes('data-act="import-file"') &&
             !app.includes('getElementById("import-input").click()'),
@@ -4131,3 +4131,19 @@ console.log("queued-sync-account 1.3.40 regressions ok");
     "superseded waiter does not inherit the replacing run's failure");
 }
 console.log("superseded-queued-sync 1.3.41 regressions ok");
+
+/* renamed-backup 1.3.42: a backup passed through WeChat/QQ or a Windows
+   editor can come back renamed .txt (picker greyed it out under the old
+   .json-only accept) or with a UTF-8 BOM (JSON.parse rejects it), so a
+   good backup was unpickable or reported as "不是备份". Widen accept and
+   strip the BOM; parseBackup validation still guards progress. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes('accept=".json,.txt,application/json,text/plain"'),
+    "renamed .txt backup is pickable");
+  assert.ok(app.includes('JSON.parse(String(text).replace(/^\\uFEFF/, ""))'),
+    "BOM-prefixed backup parses");
+  assert.ok(app.includes("Sync.parseBackup(data, freshState())"),
+    "content validation still runs after BOM strip");
+}
+console.log("renamed-backup 1.3.42 regressions ok");
