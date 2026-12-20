@@ -115,8 +115,10 @@
     /* -tre plurals + kilometre: day60 dictation "five kilometres"
        rejected American "kilometers"; centres/metres/litres occur in
        lesson sentences the same way. */
-    centres: "centers", metres: "meters", litres: "liters",
-    kilometre: "kilometer", kilometres: "kilometers",
+    centres: "centers", metres: "meter", meters: "meter",
+    litres: "liter", liters: "liter",
+    kilometre: "kilometer", kilometres: "kilometer",
+    kilometers: "kilometer",
     programme: "program", programmes: "programs",
     travelled: "traveled", travelling: "traveling",
     cancelled: "canceled", labelled: "labeled", modelled: "modeled",
@@ -162,8 +164,17 @@
     twice: "2 times",
     /* Unit abbreviations are the same answer spelled out: the day60
        dictation "five kilometres" rejected "5 km", and the day40
-       vocab 公斤 (kilo) rejected "kg". */
-    km: "kilometers", kg: "kilo",
+       vocab 公斤 (kilo) rejected "kg". Units canonicalize to the
+       singular, so the abbreviation and the spelled-out form agree
+       at any amount: "1 km" used to fold to "1 kilometers" and miss
+       "one kilometre", "5 kms" / "2 kg" (for "two kilos") / "10
+       mins" (d97 "ten minutes", d178 "two minutes") / "1 hr" (d44
+       "one hour") all graded wrong. "lb(s)" is deliberately NOT
+       mapped to pounds: the d148 rent is money, not weight. */
+    km: "kilometer", kms: "kilometer", kg: "kilo",
+    kilos: "kilo", kilogram: "kilo", kilograms: "kilo",
+    min: "minute", mins: "minute", minutes: "minute",
+    hr: "hour", hrs: "hour", hours: "hour",
     hardworking: "hard working", fulltime: "full time",
     parttime: "part time", selfcontrol: "self control",
     wellbeing: "well being", notetaking: "note taking",
@@ -301,6 +312,12 @@
       .replace(/[¥￥]\s*(\d[\d,]*)/g, "$1 yuan")
       .replace(/(\d[\d,]*)\s*[¥￥]/g, "$1 yuan")
       .replace(/\b(?:rmb|cny)\s*(\d[\d,]*)/gi, "$1 yuan")
+      /* "5 p.m." is "5 pm" (quiz d94 answer "5 pm / station"):
+         without this, normalize turned the dots into spaces and
+         "p m" never matched. Only the dotted form folds, so the
+         verb "am" is untouched. */
+      .replace(/\ba\.m\.?(?![a-z])/gi, "am")
+      .replace(/\bp\.m\.?(?![a-z])/gi, "pm")
       .replace(/£/g, " pounds ").replace(/\$/g, " dollars ")
       .replace(/€/g, " euros ").replace(/[¥￥]/g, " yuan ")
       .replace(/(\d),(?=\d)/g, "$1");
@@ -337,9 +354,9 @@
         "1 time per $1")
       .replace(/\bonce (day|week|month|year|hour)\b/g,
         "1 time per $1")
-      .replace(/\b(times|time|twice|once|pounds|dollars|euros|yuan|hours|minutes) (?:a|per) (day|week|month|year|hour|kilo)\b/g,
+      .replace(/\b(times|time|twice|once|pounds|dollars|euros|yuan|hours|hour|minutes|minute) (?:a|per) (day|week|month|year|hour|kilo)\b/g,
         "$1 per $2")
-      .replace(/\b(times|time|twice|once|pounds|dollars|euros|yuan|hours|minutes) (day|week|month|year|hour|kilo)\b/g,
+      .replace(/\b(times|time|twice|once|pounds|dollars|euros|yuan|hours|hour|minutes|minute) (day|week|month|year|hour|kilo)\b/g,
         "$1 per $2")
       /* Clock readings: stored answers use the British form
          ("half past ten" d10 dictation, "half past six" d10
