@@ -258,6 +258,10 @@
     }
     return out;
   }
+  function ordinalSuffix(n) {
+    if (n % 100 >= 11 && n % 100 <= 13) return "th";
+    return { 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th";
+  }
   function canon(s) {
     /* "40%" and "40 percent" are the same answer (day 109 accepted
        the spelled-out form, day 157 did not). Currency symbols and
@@ -300,6 +304,24 @@
       .replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety) ([1-9])(st|nd|rd|th)\b/g,
         function (m, tens, unit, suffix) {
           return String(NUM_TENS[tens] + Number(unit)) + suffix;
+        })
+      /* A day-of-month next to a month name is the same date with or
+         without its ordinal suffix, in either order: the day173
+         dictation stores "7 April, not 1 April", but "7th April",
+         "the seventh of April" (CANON already folded the word) and
+         American "April 7" all graded wrong. Only a correct suffix
+         for a real day 1-31 folds ("7st April" stays wrong), and
+         month-year ("June 2020") is never reordered. */
+      .replace(/\b(?:the )?(\d{1,2})(st|nd|rd|th) (?:of )?(january|february|march|april|may|june|july|august|september|october|november|december)\b/g,
+        function (m, day, suffix, month) {
+          return ordinalSuffix(Number(day)) === suffix && Number(day) >= 1
+            ? day + " " + month : m;
+        })
+      .replace(/\b(january|february|march|april|may|june|july|august|september|october|november|december) (\d{1,2})(st|nd|rd|th)?\b/g,
+        function (m, month, day, suffix) {
+          var n = Number(day);
+          return n >= 1 && n <= 31 && (!suffix || ordinalSuffix(n) === suffix)
+            ? day + " " + month : m;
         }).split(" ");
     return numbersToDigits(words).join(" ");
   }
