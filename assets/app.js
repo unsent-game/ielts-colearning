@@ -1660,9 +1660,15 @@ function renderReading() {
   } else {
     if (s.qIdx >= rd.questions.length) return flowShell(`<p>短文读完了，问题也答完了 👏</p>`, true);
     const q = rd.questions[s.qIdx];
-    inner += `<h3>问题 ${s.qIdx + 1}/${rd.questions.length}：${esc(q.prompt)}</h3>
+    /* The passage must stay reachable while answering: it used to vanish
+       in the question phase while the hint said "回去看看那一段", leaving
+       nowhere to go back to. Collapsed English-only look-back (no Chinese
+       translation) keeps it a reading task, like IELTS reading. */
+    inner += `<details class="fold"><summary>📖 回看短文</summary>
+      ${rd.segments.map(g => `<div class="seg"><b>${esc(g.en)}</b></div>`).join("")}</details>
+      <h3>问题 ${s.qIdx + 1}/${rd.questions.length}：${esc(q.prompt)}</h3>
       ${presentedOptions(s, s.qIdx, q.options).map(o => `<button class="opt" data-act="read-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
-      ${s.qWrong === 1 ? `<div class="feedback bad">差一点。提示：${esc(q.hint)} 回去看看那一段，再选一次。</div>` : ""}
+      ${s.qWrong === 1 ? `<div class="feedback bad">差一点。提示：${esc(q.hint)} 点上面「回看短文」再看一遍，再选一次。</div>` : ""}
       ${s.qWrong >= 2 ? `<div class="feedback">答案是 <b>${esc(q.answer)}</b>，稍后再练一次，不用担心。点这个正确答案继续就行。</div>` : ""}`;
   }
   flowShell(inner, false);
