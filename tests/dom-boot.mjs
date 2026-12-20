@@ -1990,3 +1990,13 @@ run("S = freshState(); S.started = true; S.phonemeOffset = 0;" +
   assert.equal(run("S.resume.sub.perceptWrong"), false,
     "phoneme pass stays clean after a later wrong tap");
 }
+
+// Game done cap (1.3.48): imported breakpoint done=99 showed
+// "答对了 99 次" for a game that passes at 10.
+run("S = freshState(); S.started = true;" +
+    "view = { name: 'flow', day: 1, stepIdx: 7 };" +
+    "S.resume = { day: 1, stepIdx: 7, sub: { mode: 'spell', done: 99 } }; render();");
+assert.ok(html().includes("答对了 10 次") && !html().includes("99"),
+  "game completion count caps at the 10 target");
+assert.equal(run("S.resume.sub.done"), 10,
+  "game done count is pulled back to target");

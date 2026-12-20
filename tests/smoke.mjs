@@ -4239,3 +4239,13 @@ console.log("skeleton-fragment 1.3.46 regressions ok");
     "phoneme option locked after passing");
 }
 console.log("shadow-count-cap 1.3.47 regressions ok");
+
+/* game-done-cap 1.3.48: an imported/cloud game breakpoint with done
+   past the target (sanitize caps it only at 999) rendered
+   "游戏过关，答对了 99 次" for a 10-correct game. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("s.done = Math.min(target,"),
+    "game correct count capped at target");
+}
+console.log("game-done-cap 1.3.48 regressions ok");
