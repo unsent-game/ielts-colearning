@@ -4920,3 +4920,45 @@ console.log("rate-per-unit 1.3.72 regressions ok");
     "twice a month is not once a month");
 }
 console.log("twice-two-times 1.3.73 regressions ok");
+
+/* unit-abbrev 1.3.74: unit abbreviations/plurals canonicalize to the
+   singular. "1 km" folded to "1 kilometers" and missed "one
+   kilometre"; "5 kms", "2 kg" for "two kilos", "10 mins" (d97 "ten
+   minutes", d178 "two minutes"), "1 hr" (d44 "one hour") and
+   "5 p.m." for the d94 answer "5 pm / station" all graded wrong.
+   "lbs" stays unmapped: the d148 rent pounds are money, not weight. */
+{
+  const pairs = [
+    ["one kilometre", "1 km"],
+    ["Once, I walked five kilometres to school every day.",
+     "Once, I walked 5 kms to school every day."],
+    ["let us take a break for ten minutes",
+     "let us take a break for 10 mins"],
+    ["let us take a break for ten minutes",
+     "let us take a break for 10 min"],
+    ["the flight is delayed by one hour",
+     "the flight is delayed by 1 hr"],
+    ["you need seven or eight hours of sleep",
+     "you need 7 or 8 hrs of sleep"],
+    ["two kilos", "2 kg"],
+    ["two kilos", "2 kilograms"],
+    ["5 pm / station", "5 p.m. station"],
+    ["meet at 7 am", "meet at 7 a.m."],
+    ["two hours a day", "2 hrs per day"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "ten minutes" }, "20 mins"),
+    "different minutes still rejected");
+  assert.ok(!L.gradeAnswer({ answer: "5 pm" }, "5 a.m."),
+    "am is not pm");
+  assert.ok(!L.gradeAnswer(
+    { answer: "the rent is 450 pounds a month" },
+    "the rent is 450 lbs a month"),
+    "rent pounds are money, not lbs");
+  assert.ok(L.gradeAnswer({ answer: "I am a student" }, "i am a student"),
+    "verb am untouched by a.m. fold");
+}
+console.log("unit-abbrev 1.3.74 regressions ok");
