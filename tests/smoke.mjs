@@ -4515,3 +4515,36 @@ console.log("cleared-state-sync 1.3.57 regressions ok");
     "小 明", "inner spaces kept");
 }
 console.log("profile-whitespace 1.3.58 regressions ok");
+
+/* wrong-file-backup 1.3.59: parseBackup counted known key names only,
+   so another app's JSON sharing generic keys (profile/notes/stats) or
+   junk-typed fields passed as a backup, sanitized to an empty state,
+   and "restored" over current progress. A real export carries nearly
+   every state field with the right type; require several typed fields. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {},
+    stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0,
+      gameCorrect: 0, byCategory: [] }, quizDone: {}, notes: {},
+    activityDates: [], carryVocab: [], carryVocabDays: [], resume: null,
+    seeded: false, started: false, phonemeOffset: null,
+    hidePhonetic: false, profile: Sync.defaultProfile(),
+    _meta: { updatedAt: null } };
+  assert.equal(Sync.parseBackup({ profile: { name: "x" }, notes: {},
+    stats: {} }, defaults), null,
+    "generic-key JSON from another app is not a backup");
+  assert.equal(Sync.parseBackup({ state: { tier: 1, voice: 2,
+    started: "yes", wrong: {}, weak: [], notes: null } }, defaults), null,
+    "junk-typed fields do not count as a backup");
+  const real = Sync.parseBackup({ exportedAt: "2026-12-20T00:00:00Z",
+    state: { ...defaults, started: true,
+      activityDates: ["2026-12-20"] } }, defaults);
+  assert.ok(real && real.started &&
+    real.activityDates.includes("2026-12-20"),
+    "a real full export still restores");
+  const old = Sync.parseBackup({ tier: "30", voice: "en-GB",
+    lessonsProgress: {}, wrong: [], weak: {}, stats: defaults.stats,
+    notes: {}, activityDates: [], started: true }, defaults);
+  assert.ok(old && old.started, "an old partial-field backup still restores");
+}
+console.log("wrong-file-backup 1.3.59 regressions ok");
