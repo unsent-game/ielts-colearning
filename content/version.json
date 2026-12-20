@@ -1,1 +1,1 @@
-{"appVersion": "1.3.76", "contentVersion": "2026.12.21-177", "notes": "修了缩略词判分：television 和 TV、telephone 和 phone、maths 和 math、advertisement 和 ad、bicycle 和 bike 这类同一个词的两种写法，现在写哪种都算对，不会再误记错题。你的学习进度不变。", "updatedAt": "2026-12-21"}
+{"appVersion":"1.3.77","contentVersion":"2026.12.21-178","notes":"修了复习排期：如果复习断点带着未来日期（手机时钟快过或导入的备份），练完错题后今天到期的复习会被整天跳过；现在会正常接着测今天到期的，不会漏。你的学习进度不变。","updatedAt":"2026-12-21"}
