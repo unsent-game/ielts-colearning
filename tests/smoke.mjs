@@ -4491,3 +4491,27 @@ console.log("auth-error-messages 1.3.56 regressions ok");
     "guest progress still claims an empty cloud");
 }
 console.log("cleared-state-sync 1.3.57 regressions ok");
+
+/* profile-whitespace 1.3.58: an imported/cloud nickname or bio with
+   leading/trailing whitespace (or only whitespace) survived
+   normalizeProfile — the fallback avatar initial was a blank space,
+   the menu showed blanks instead of 我的主页, and 30 leading spaces
+   ate the whole nickname limit so the real name was truncated away.
+   Zero-width characters likewise rendered as an invisible initial.
+   Profile save already trims typed input; normalize must too. */
+{
+  assert.equal(Sync.normalizeProfile({ nickname: "   " }).nickname, "",
+    "whitespace-only nickname becomes empty");
+  assert.equal(Sync.normalizeProfile({ nickname: "\n\nAlice  " }).nickname,
+    "Alice", "nickname edges trimmed");
+  assert.equal(
+    Sync.normalizeProfile({ nickname: " ".repeat(30) + "Alice" }).nickname,
+    "Alice", "leading spaces do not eat the nickname limit");
+  assert.equal(Sync.normalizeProfile({ bio: "\t hello world  " }).bio,
+    "hello world", "bio edges trimmed");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u200BAlice" }).nickname,
+    "Alice", "zero-width space does not become the avatar initial");
+  assert.equal(Sync.normalizeProfile({ nickname: "小 明" }).nickname,
+    "小 明", "inner spaces kept");
+}
+console.log("profile-whitespace 1.3.58 regressions ok");
