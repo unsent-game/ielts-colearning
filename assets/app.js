@@ -1376,12 +1376,22 @@ function howToReadHtml(w) {
 function renderVocab() {
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
   const s = sub();
-  if (!s.words) {
+  if (!s.words || !s.words.length) {
+    /* An imported/cloud breakpoint can carry words:[] (sanitize keeps
+       the empty array): that used to fall through to an empty retest,
+       read "抽测全对" and complete the step without teaching any of
+       this lesson's new words. Rebuild the list like a fresh entry,
+       from the first word (any saved idx/phase belonged to no word). */
+    const emptyVocabWords = Array.isArray(s.words);
     const { words, carry, backlog } = lessonVocab(lesson);
-    s.words = words.map(w => w.term); s.idx = s.idx || 0;
+    s.words = words.map(w => w.term); s.idx = emptyVocabWords ? 0 : (s.idx || 0);
     /* Keep an interrupted word's micro-step: re-entering (or returning from
        an inserted review) must not restart the word from phase 0. */
-    s.phase = s.phase || 0; s.shadowSlow = s.shadowSlow || 0; s.shadowNormal = s.shadowNormal || 0;
+    s.phase = emptyVocabWords ? 0 : (s.phase || 0);
+    s.shadowSlow = emptyVocabWords ? 0 : (s.shadowSlow || 0);
+    s.shadowNormal = emptyVocabWords ? 0 : (s.shadowNormal || 0);
+    if (emptyVocabWords) { s.retest = null; s.exShadow = 0; s.revealed = false;
+      s.guess = ""; s.showHow = false; s.quizOpts = null; s.quizFor = null; }
     s.missed = s.missed || []; if (!s.retest) s.retest = null; s.backlog = backlog;
     /* Always store the new queue, even when empty: otherwise carry words
        just learned stay queued and repeat in every later lesson. */
@@ -1401,7 +1411,19 @@ function renderVocab() {
   if (knownWords.length !== s.words.length) {
     const curTerm = s.words[s.idx];
     s.words = knownWords;
-    if (s.retest) { s.retest = null; s.idx = knownWords.length; }
+    if (!knownWords.length) {
+      /* Every saved word vanished: rebuild this lesson's list instead
+         of completing the step untested on an empty retest. */
+      const rebuilt = lessonVocab(lesson);
+      s.words = rebuilt.words.map(w => w.term);
+      s.idx = 0; s.phase = 0; s.shadowSlow = 0; s.shadowNormal = 0;
+      s.exShadow = 0; s.revealed = false; s.guess = ""; s.showHow = false;
+      s.quizOpts = null; s.quizFor = null; s.quizWrong = false;
+      s.spellWrong = false; s.spellEmpty = false;
+      s.retest = null; s.backlog = rebuilt.backlog;
+      S.carryVocab = rebuilt.carry;
+    }
+    else if (s.retest) { s.retest = null; s.idx = knownWords.length; }
     else if (knownWords.includes(curTerm)) s.idx = knownWords.indexOf(curTerm);
     else {
       s.idx = Math.min(s.idx || 0, knownWords.length);
