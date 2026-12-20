@@ -5228,3 +5228,35 @@ console.log("wh-contractions 1.3.81 regressions ok");
     "would + base verb stays distinct from had");
 }
 console.log("s-has-d-had 1.3.82 regressions ok");
+/* on-the-hour-clock 1.3.83: digital readings folded for half/quarter
+   past ("10:30" = half past ten, 1.3.70) but not on the hour — stored
+   "I get up at six every day" (d42) rejected "at 6:00", "The meeting
+   is at three on Monday" (d41) rejected "at 3:00", and "eleven
+   o'clock" rejected "11:00" / British "11.00". Fold H:00/H.00 (real
+   clock hours only) to the bare hour the o'clock fold produces; a
+   different hour, half past, and a three-decimal figure still fail. */
+{
+  const pairs = [
+    ["I get up at six every day.", "I get up at 6:00 every day."],
+    ["she gets up at six every day", "she gets up at 06:00 every day"],
+    ["The meeting is at three on Monday.", "The meeting is at 3.00 on Monday."],
+    ["My train is at eleven o'clock.", "My train is at 11:00."],
+    ["I usually get up at six.", "I usually get up at 6：00."],
+    ["the shop closes at five pm", "the shop closes at 5:00 pm"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "I get up at six every day." },
+    "I get up at 7:00 every day."), "different hour still rejected");
+  assert.ok(!L.gradeAnswer({ answer: "It is half past ten." },
+    "It is 10:00."), "on the hour is not half past");
+  assert.ok(!L.gradeAnswer({ answer: "at six" }, "at 6:30"),
+    "half past is not on the hour");
+  assert.ok(!L.gradeAnswer({ answer: "six" }, "6.000"),
+    "three-decimal figure is not a clock");
+  assert.ok(!L.gradeAnswer({ answer: "at six" }, "at 18:00"),
+    "24-hour 18:00 is not six");
+}
+console.log("on-the-hour-clock 1.3.83 regressions ok");
