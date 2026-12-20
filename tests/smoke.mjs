@@ -5282,3 +5282,28 @@ console.log("on-the-hour-clock 1.3.83 regressions ok");
     "lots-of fold does not blur the noun");
 }
 console.log("lots-of 1.3.84 regressions ok");
+/* till-whilst 1.3.85: "until" (d41 term, "not until" d105/d145,
+   translate "Not until midnight did the rain stop") rejected the
+   equally standard "till", and "while she was walking..." (d33)
+   rejected British "whilst". Fold both variant conjunctions; a
+   different time/verb after them stays wrong. */
+{
+  const pairs = [
+    ["until", "till"],
+    ["not until", "not till"],
+    ["Not until midnight did the rain stop.",
+     "Not till midnight did the rain stop."],
+    ["while", "whilst"],
+    ["while she was walking it started to rain",
+     "whilst she was walking it started to rain"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "wait until tomorrow" },
+    "wait till Friday"), "till fold does not blur the time");
+  assert.ok(!L.gradeAnswer({ answer: "while she was walking" },
+    "whilst she was running"), "whilst fold does not blur the verb");
+}
+console.log("till-whilst 1.3.85 regressions ok");
