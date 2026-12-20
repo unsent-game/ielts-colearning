@@ -4261,3 +4261,16 @@ console.log("game-done-cap 1.3.48 regressions ok");
     "empty review queue rebuilds from due items");
 }
 console.log("review-deferred-cap 1.3.49 regressions ok");
+
+/* vocab-empty-words 1.3.50: an imported/cloud vocab breakpoint with
+   words:[] (sanitize keeps the empty array), or every word pruned as
+   unknown after a content update, rendered "抽测全对" and completed
+   the step without teaching any of this lesson's new words. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("emptyVocabWords"),
+    "empty vocab word list rebuilds from the lesson");
+  assert.ok(app.includes("!knownWords.length"),
+    "all-pruned vocab word list rebuilds from the lesson");
+}
+console.log("vocab-empty-words 1.3.50 regressions ok");

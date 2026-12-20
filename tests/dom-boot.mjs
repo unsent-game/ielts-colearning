@@ -2016,3 +2016,17 @@ run("S.wrong = [{ id: 'w1', prompt: '姐妹用英语怎么说？', answer: 'sist
     " queueDate: IeltsLogic.todayStr() }; render();");
 assert.ok(html().includes("姐妹用英语怎么说") && !html().includes("9999"),
   "empty review queue rebuilds from today's due items");
+
+// Vocab empty words (1.3.50): imported breakpoint words:[] (or all
+// words pruned as unknown) completed the vocab step untested with
+// "抽测全对", skipping this lesson's new words entirely.
+run("S = freshState(); S.started = true;" +
+    "view = { name: 'flow', day: 1, stepIdx: 2 };" +
+    "S.resume = { day: 1, stepIdx: 2, sub: { words: [], idx: 5, phase: 3 } }; render();");
+assert.ok(html().includes("新词 1/") && !html().includes("抽测全对"),
+  "empty vocab words rebuilds this lesson's word list");
+assert.equal(run("S.resume.sub.idx"), 0,
+  "empty vocab words restarts at the first word");
+run("S.resume.sub = { words: ['no-such-word-xyz'], idx: 0, phase: 0 }; render();");
+assert.ok(html().includes("新词 1/") && !html().includes("抽测全对"),
+  "all-unknown vocab words rebuilds this lesson's word list");
