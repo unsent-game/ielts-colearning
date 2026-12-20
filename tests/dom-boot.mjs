@@ -1784,4 +1784,42 @@ assert.equal(run("S.profile.nickname"), "云端昵称",
 run("account.currentUser = window.__origCurrentUser2;" +
     "authMsg = ''; syncStatus = ''; syncConflict = null;");
 
+// Queued explicit sync must not land on a different account (1.3.40):
+// 删除云端数据 tapped for account u1 queues behind a slow sync; the tab
+// bar stays usable, so the user can log out and into u2 meanwhile. The
+// landing deletion used to delete u2's cloud data (same for queued
+// 上传/恢复). It must pause; with the same account it still runs.
+run("window.__origCurrentUser3 = account.currentUser;" +
+    "window.__uid = 'u1';" +
+    "account.currentUser = () => ({ id: window.__uid, email: 'a@example.com' });" +
+    "__delN = 0; account.deleteCloudState = async () => { __delN++; };" +
+    "account.pullState = () => new Promise(res => {" +
+    "  window.__resolveAutoPull2 = () => res(null); });" +
+    "S = freshState(); S.started = true;" +
+    "S.lessonsProgress = { 1: { doneSteps: ['review'] } };" +
+    "S._meta = { updatedAt: '2026-12-19T00:30:00.000Z' }; save(false);" +
+    "setSyncMeta({ userId: 'u1', pending: true });" +
+    "deleteBusy = ''; syncConflict = null; syncStatus = ''; authMsg = '';" +
+    "view = { name: 'privacy' }; navStack = [{ name: 'mine' }]; render();");
+run("syncNow('auto'); act('delete-cloud', { dataset: {}, textContent: '' })");
+assert.equal(run("syncQueuedMode"), "delete-cloud",
+  "cloud deletion queued behind the in-flight sync");
+run("window.__uid = 'u2'"); // logged out of u1, into u2 while it waited
+run("window.__resolveAutoPull2()");
+await new Promise(r => setTimeout(r, 100));
+assert.equal(run("__delN"), 0,
+  "queued cloud deletion does not delete the new account's cloud data");
+assert.ok(run("authMsg").includes("已暂停"),
+  "paused queued deletion explains itself");
+// Same account the whole time: deletion still goes through.
+run("window.__uid = 'u1'; deleteBusy = ''; syncStatus = ''; authMsg = '';" +
+    "setSyncMeta({ userId: 'u1', pending: true }); render();");
+run("syncNow('auto'); act('delete-cloud', { dataset: {}, textContent: '' })");
+run("window.__resolveAutoPull2()");
+await new Promise(r => setTimeout(r, 100));
+assert.equal(run("__delN"), 1,
+  "queued cloud deletion for the same account still deletes");
+run("deleteBusy = ''; account.currentUser = window.__origCurrentUser3;" +
+    "authMsg = ''; syncStatus = ''; syncConflict = null;");
+
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
