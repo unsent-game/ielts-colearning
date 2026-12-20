@@ -2030,3 +2030,52 @@ assert.equal(run("S.resume.sub.idx"), 0,
 run("S.resume.sub = { words: ['no-such-word-xyz'], idx: 0, phase: 0 }; render();");
 assert.ok(html().includes("新词 1/") && !html().includes("抽测全对"),
   "all-unknown vocab words rebuilds this lesson's word list");
+
+// Overshoot index (1.3.51): an imported/cloud breakpoint whose index
+// is past the end (idx/seg/qIdx=999, sanitize caps only at 999) is
+// impossible from real use (== length is the legit done screen), yet
+// every step treated it as finished and skipped untested.
+run("S = freshState(); S.started = true;" +
+    "S.wrong = [{ id: 'w1', prompt: '姐妹用英语怎么说？', answer: 'sister'," +
+    " explanation: '', status: 'active', nextDate: IeltsLogic.todayStr() }];" +
+    "view = { name: 'flow', day: 1, stepIdx: 0 };" +
+    "S.resume = { day: 1, stepIdx: 0, sub: { queue: [{ kind: 'wrong', id: 'w1'," +
+    " data: S.wrong[0] }], idx: 999, again: [], deferred: 0," +
+    " queueDate: IeltsLogic.todayStr() } }; render();");
+assert.ok(html().includes("姐妹用英语怎么说") && !html().includes("复习测完了"),
+  "review idx past queue end restarts review instead of skipping");
+run("S = freshState(); S.started = true; S.phonemeOffset = 0;" +
+    "view = { name: 'flow', day: 1, stepIdx: 1 };" +
+    "S.resume = { day: 1, stepIdx: 1, sub: { batchOffset: 0, idx: 999," +
+    " shadow: 0, percept: {} } }; render();");
+assert.ok(html().includes("这是第 1 个") && !html().includes("学完了 👏"),
+  "phoneme idx past batch end restarts batch instead of skipping");
+run("S = freshState(); S.started = true;" +
+    "view = { name: 'flow', day: 1, stepIdx: 3 };" +
+    "S.resume = { day: 1, stepIdx: 3, sub: { idx: 999, stage: 0, tries: 0 } }; render();");
+assert.ok(html().includes("句型 1/") && !html().includes("句型都练完了"),
+  "pattern idx past end restarts patterns instead of skipping");
+run("S = freshState(); S.started = true;" +
+    "view = { name: 'flow', day: 1, stepIdx: 4 };" +
+    "S.resume = { day: 1, stepIdx: 4, sub: { phase: 1, qIdx: 999, qWrong: 0 } }; render();");
+assert.ok(html().includes("问题 1/"),
+  "listening qIdx past end restarts questions instead of skipping to text");
+run("S = freshState(); S.started = true;" +
+    "view = { name: 'flow', day: 1, stepIdx: 5 };" +
+    "S.resume = { day: 1, stepIdx: 5, sub: { seg: 999, qIdx: 999 } }; render();");
+assert.ok(html().includes("第 1/") && !html().includes("问题也答完了"),
+  "reading seg past end restarts passage instead of skipping");
+run("S = freshState(); S.started = true;" +
+    "view = { name: 'flow', day: 1, stepIdx: 6 };" +
+    "S.resume = { day: 1, stepIdx: 6, sub: { ids: null, idx: 0 } }; render();" +
+    "S.resume.sub.idx = 999; S.resume.sub.score = 999; render();");
+assert.ok(html().includes("第 1/") && !html().includes("答完了"),
+  "quiz idx past end restarts quiz instead of fake completion");
+assert.equal(run("S.resume.sub.score"), 0,
+  "quiz overshoot reset clears fake score");
+run("S = freshState(); S.started = true;" +
+    "view = { name: 'flow', day: 1, stepIdx: 2 };" +
+    "S.resume = { day: 1, stepIdx: 2, sub: { words: ['hello','goodbye']," +
+    " idx: 2, phase: 0, retest: { order: [0,1], pos: 999, wrong: [] } } }; render();");
+assert.ok(html().includes("最后抽测一下") && !html().includes("抽测全对"),
+  "vocab retest pos past end restarts retest instead of all-correct");
