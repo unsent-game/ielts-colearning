@@ -1843,7 +1843,7 @@ console.log("bedtime-listening-unlearned 1.2.36 regressions ok");
   assert.ok(app.includes('["phoneme-next", "vocab-next", "vocab-word-done"].includes(name)') &&
     app.includes("stopRecording();"),
     "advancing past the record card stops the mic");
-  assert.ok(app.includes("if (document.hidden) { clearTimeout(gameTimer); stopRecallTick(); stopReadingTick(); stopRecording();"),
+  assert.ok(app.includes("if (document.hidden) { clearTimeout(gameTimer); stopRecallTick(); stopReadingTick(); clearBedtimeTick(); stopRecording();"),
     "backgrounding stops the mic");
   assert.ok(app.includes("REC_MAX_MS = 60000") &&
     app.includes("recTimer = setTimeout"),
@@ -3960,3 +3960,19 @@ console.log("recall-countdown 1.3.31 regressions ok");
     "ticker stops on re-render");
 }
 console.log("reading-countdown 1.3.32 regressions ok");
+
+/* bedtime-countdown 1.3.33: bedtime playback showed only the current
+   word on the clock line — picking 20 minutes gave no visible
+   remaining time, so the auto-stop arrived unannounced (same class
+   as the recall/reading clocks). The clock now shows 还剩 m:ss and
+   ticks in place; the ticker stops on re-render / backgrounding. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes('id="bedtime-clock"'), "bedtime clock element");
+  assert.ok(app.includes("function updateBedtimeClock()"),
+    "bedtime clock updater");
+  assert.ok(app.includes("bedtimeTick = setInterval("), "bedtime ticker armed");
+  assert.ok(app.includes("stopReadingTick(); clearBedtimeTick();"),
+    "ticker stops on re-render");
+}
+console.log("bedtime-countdown 1.3.33 regressions ok");
