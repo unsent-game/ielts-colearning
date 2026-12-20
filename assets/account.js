@@ -76,14 +76,25 @@
         return "邮箱或密码不对，请检查后重试（还没账号就先点注册）。";
       if (/email not confirmed/i.test(raw) || code === "email_not_confirmed")
         return "邮箱还没确认：去邮箱点确认链接（看看垃圾邮件），确认后再登录。";
-      if (/already registered|already exists|user_already_exists/i.test(raw + code))
+      if (/already registered|already been registered|already exists|user_already_exists|email_exists/i.test(raw + code))
         return "这个邮箱已经注册过了，直接登录；忘了密码点「忘记密码」。";
-      if (/password should be at least|weak.password/i.test(raw + code))
+      /* Recovery flow: typing the old password as the new one is
+         common, and the raw English left zero-base users stuck. */
+      if (/same_password|different from the old password/i.test(raw + code))
+        return "新密码不能和旧密码一样，换一个没用过的。";
+      if (/password should be at least/i.test(raw))
         return "密码太短，至少 6 位。";
+      if (/weak.password|known to be weak/i.test(raw + code))
+        return "这个密码太弱、太常见了，换一个更难猜的（字母加数字）。";
+      if (/password cannot be longer than|password.*too long/i.test(raw))
+        return "密码太长了，最多 72 位，缩短一点再试。";
       if (/unable to validate email|invalid email|email.*invalid/i.test(raw))
         return "邮箱格式不对，请检查。";
-      if (/rate limit|too many/i.test(raw) || status === 429)
-        return "操作太频繁了，等一分钟再试。";
+      /* Re-requesting a confirmation/reset email inside the server's
+         60s window: not always a 429, so match the wording and code
+         too, not only the status. */
+      if (/rate limit|too many|for security purposes|over_email_send_rate_limit|over_request_rate_limit/i.test(raw + code) || status === 429)
+        return "操作太频繁了，等一分钟再试（上一封邮件可能已经发了，先看一下邮箱和垃圾邮件箱）。";
       if (/signups not allowed/i.test(raw)) return "云端暂时不接受新注册，稍后再试。";
       return raw || ("请求失败（" + status + "）");
     }
