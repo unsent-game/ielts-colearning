@@ -2141,3 +2141,30 @@ run("S = freshState(); S.started = true;" +
     "S.carryVocab = []; S.weak = {}; S.wrong = []; S.resume = null;");
 assert.equal(run("bedtimeList().items[0].label"), "clock",
   "bedtime starts with the most recently learned lesson");
+
+// TTS/recording cross-talk (1.3.61): tapping listen while the mic was
+// still recording recorded the TTS voice into the clip, and starting a
+// recording while TTS was still speaking did the same — the playback
+// comparison then compared against a mix of both voices.
+run("recorder = { state: 'recording', stopped: false," +
+    " stop() { this.state = 'inactive'; this.stopped = true; } };");
+run("speak('hello', false)");
+assert.equal(run("recorder.stopped"), true,
+  "tapping listen stops an in-progress recording first");
+run("recorder = null; recStarting = false;" +
+    "globalThis.speechSynthesis = { speaking: true, pending: false," +
+    " cancelled: false, cancel() { this.cancelled = true; }," +
+    " resume() {}, getVoices: () => [] };" +
+    "__track = { stop() {} };" +
+    "navigator.mediaDevices = { getUserMedia: async () =>" +
+    "  ({ getTracks: () => [__track] }) };" +
+    "globalThis.MediaRecorder = class { constructor() { this.state = 'inactive'; }" +
+    "  start() { this.state = 'recording'; } stop() { this.state = 'inactive'; } };" +
+    "__recBtn = { dataset: { recKey: 'hello' }, textContent: 'x' };" +
+    "document.querySelector = () => __recBtn;");
+await run("toggleRecord(__recBtn)");
+assert.equal(run("speechSynthesis.cancelled"), true,
+  "starting a recording cancels TTS still speaking");
+assert.equal(run("isRecording()"), true, "recording still starts after cancelling TTS");
+run("stopRecording(); recorder = null; document.querySelector = () => null;" +
+    "delete globalThis.speechSynthesis;");

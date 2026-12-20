@@ -4560,3 +4560,17 @@ console.log("wrong-file-backup 1.3.59 regressions ok");
     "bedtime list is newest lesson first");
 }
 console.log("bedtime-newest-first 1.3.60 regressions ok");
+
+/* tts-recording-crosstalk 1.3.61: listen-while-recording and
+   record-while-speaking both fed the TTS voice into the mic clip. */
+{
+  const speakFn = app.slice(app.indexOf("function speak(text, slow, onDone)"),
+    app.indexOf("function playBtns"));
+  assert.ok(speakFn.includes("if (isRecording()) stopRecording();"),
+    "speak stops an in-progress recording");
+  const recFn = app.slice(app.indexOf("async function toggleRecord"),
+    app.indexOf("/* ---------- lesson / queue"));
+  assert.ok(recFn.includes("speechSynthesis.cancel()"),
+    "starting a recording cancels TTS");
+}
+console.log("tts-recording-crosstalk 1.3.61 regressions ok");
