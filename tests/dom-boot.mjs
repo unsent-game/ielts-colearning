@@ -851,6 +851,27 @@ assert.equal(run("bedtimeState.playing"), false,
 assert.equal(run("refreshIfNewDay()"), false,
   "same-day foreground does not re-render again");
 
+// Cross-day resume mid-lesson (1.3.34): left open mid-vocab overnight,
+// the morning foreground refresh only re-rendered the vocab step —
+// today's due review (which startFlow inserts first) was bypassed for
+// the whole remaining lesson, and step content could leak due answers.
+// The refresh must insert the due review, preserving the breakpoint.
+run("S.lessonsProgress = { 1: { doneSteps: ['review', 'phoneme'] } };" +
+    "S.lastReviewDate = L.addDays(L.todayStr(), -1); S.carryVocab = [];" +
+    "S.weak = { zebra: { term: 'zebra', meaning: '斑马', phonetic: ''," +
+    " status: 'active', nextDate: L.todayStr(), stage: 0, streak: 0 } };" +
+    "S.resume = { day: 1, stepIdx: 2, sub: { idx: 3, phase: 4 } };" +
+    "view = { name: 'flow', day: 1, stepIdx: 2 }; render();" +
+    "renderedOnDate = L.addDays(L.todayStr(), -1);");
+assert.equal(run("refreshIfNewDay()"), true, "new day refresh runs");
+assert.equal(run("view.stepIdx"), 0,
+  "cross-day resume inserts due review before continuing the lesson");
+assert.equal(run("S.resume.returnResume.sub.idx"), 3,
+  "interrupted vocab breakpoint preserved across inserted review");
+run("completeStep()");
+assert.equal(run("view.stepIdx"), 2, "after review, back to vocab step");
+assert.equal(run("S.resume.sub.phase"), 4, "vocab phase restored");
+
 // Avatar pick on iOS (1.2.61): tapping 换一张头像照片 did nothing on
 // the boss's iPhone because it programmatic-clicked a hidden file
 // input. The rendered profile must use labels bound to a

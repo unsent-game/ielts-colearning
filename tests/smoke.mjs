@@ -3981,3 +3981,23 @@ console.log("reading-countdown 1.3.32 regressions ok");
     "ticker stops on re-render");
 }
 console.log("bedtime-countdown 1.3.33 regressions ok");
+
+/* cross-day-flow-review 1.3.34: left open mid-lesson overnight, the
+   morning refresh re-rendered the interrupted step directly, bypassing
+   today's due review for the whole remaining lesson (startFlow inserts
+   it, the resume path did not). refreshIfNewDay now inserts the due
+   review first, preserving the breakpoint as returnResume. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("function refreshIfNewDay"),
+    app.indexOf("function refreshIfNewDay") + 400);
+  assert.ok(seg.includes("insertCrossDayReview()"),
+    "new-day refresh inserts due review before resuming mid-lesson");
+  const helper = app.slice(app.indexOf("function insertCrossDayReview"),
+    app.indexOf("function insertCrossDayReview") + 1200);
+  assert.ok(helper.includes("dueItems().length") &&
+            helper.includes("S.lastReviewDate") && helper.includes("L.todayStr()") &&
+            helper.includes("returnResume"),
+    "insertion gated on due items + not-yet-reviewed today, breakpoint kept");
+}
+console.log("cross-day-flow-review 1.3.34 regressions ok");
