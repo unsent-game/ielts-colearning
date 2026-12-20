@@ -3756,10 +3756,31 @@ function render() {
    recompute for today. Same-day calls are no-ops, so returning from
    the share sheet / file picker never rebuilds the page. Yesterday's
    bedtime list stops instead of playing words that became due today. */
+/* Left open mid-lesson overnight, the refresh used to re-render the
+   interrupted step directly: today's due review (which startFlow
+   inserts first) was bypassed for the whole remaining lesson, and the
+   step's own content could leak due answers before their test. Insert
+   the due review first, preserving the breakpoint exactly like
+   startFlow does; completeStep returns to it afterwards. */
+function insertCrossDayReview() {
+  if (view.name !== "flow" || !(view.stepIdx > 0)) return;
+  if (S.resume && S.resume.insertReview) return;
+  const lesson = CONTENT.lessons.find(l => l.day === view.day);
+  const cur = currentLesson();
+  if (!lesson || !cur || cur.day !== lesson.day) return;
+  if (!dueItems().length || S.lastReviewDate === L.todayStr()) return;
+  const prev = S.resume && S.resume.day === lesson.day &&
+    S.resume.stepIdx === view.stepIdx ? S.resume : null;
+  S.resume = { day: lesson.day, stepIdx: 0, sub: {}, insertReview: true,
+    returnStepIdx: view.stepIdx, returnResume: prev };
+  view = { ...view, stepIdx: 0, insertReview: true };
+  save();
+}
 function refreshIfNewDay() {
   if (!CONTENT || !renderedOnDate || renderedOnDate === L.todayStr())
     return false;
   if (bedtimeState.playing) stopBedtime();
+  insertCrossDayReview();
   render();
   return true;
 }
