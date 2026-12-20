@@ -303,6 +303,13 @@ function pickVoice() {
    to raise a false 没听到声音 banner that stayed up while the new one played. */
 let speakSeq = 0;
 function speak(text, slow, onDone) {
+  /* Tapping listen while the mic is still recording fed the TTS voice
+     straight into the clip, so the playback comparison compared
+     against a mix of both voices. End the recording first (its clip
+     is kept), and pause any clip playback for the same reason. */
+  if (isRecording()) stopRecording();
+  const recPlay = document.getElementById("rec-play");
+  if (recPlay && typeof recPlay.pause === "function") recPlay.pause();
   const seq = ++speakSeq;
   if (!("speechSynthesis" in window)) { noSound = true; if (onDone) onDone(false); render(); return; }
   try {
@@ -389,6 +396,14 @@ async function toggleRecord(btn) {
   if (isRecording()) { clearTimeout(recTimer); recTimer = null;
     recorder.stop(); btn.textContent = "🎙 录我的发音"; return; }
   if (recStarting) return;
+  /* Mirror of speak(): starting to record while TTS (or the previous
+     clip) is still playing records that voice into the new clip.
+     Cancel/pause before the mic opens; speakSeq++ so the cancelled
+     utterance cannot report 没声音 afterwards. */
+  speakSeq++;
+  if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
+  const recPlay = document.getElementById("rec-play");
+  if (recPlay && typeof recPlay.pause === "function") recPlay.pause();
   recStarting = true;
   const recKey = btn && btn.dataset ? btn.dataset.recKey : "";
   const seq = ++recSeq;
