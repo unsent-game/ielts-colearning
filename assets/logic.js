@@ -109,6 +109,7 @@
     "he'll": "he will", "she'll": "she will", "we'll": "we will",
     "they'll": "they will", "it'll": "it will",
     "i'd": "i would", "you'd": "you would", "he'd": "he would",
+    "it'd": "it would",
     "she'd": "she would", "we'd": "we would", "they'd": "they would",
     colour: "color", colours: "colors", favourite: "favorite",
     favourites: "favorites", neighbour: "neighbor",
@@ -354,6 +355,30 @@
     if (n % 100 >= 11 && n % 100 <= 13) return "th";
     return { 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th";
   }
+  /* 's before a past participle is has, not is ("She's already
+     finished her work" for the stored "she has already finished her
+     work", "It's been raining"), and 'd before one is had, not would
+     ("I'd finished"). CANON folds them to is/would, so fold back to
+     has/had only in that position (optional already/never/just/not
+     between); "she is tired" (adjective, excluded below) and "I would
+     like" stay themselves, and base-form participles (read/set/run)
+     never trigger the would->had fold, so "I would read it" stays
+     distinct from "I had read it". */
+  var PARTICIPLE = "(?:been|done|gone|seen|made|taken|given|written|" +
+    "spoken|chosen|forgotten|begun|brought|bought|thought|taught|caught|" +
+    "sold|told|found|left|felt|kept|met|paid|said|sent|spent|built|" +
+    "grown|known|shown|drawn|driven|eaten|fallen|flown|worn|won|lost|" +
+    "held|stood|understood|woken|broken|heard|fed|led|hidden|beaten|" +
+    "bitten|blown|thrown|torn|risen|shaken|stolen|frozen|ridden|rung|" +
+    "sung|sunk|swum|" +
+    "(?!(?:tired|married|interested|excited|worried|surprised|pleased|" +
+    "satisfied|bored|scared|used|based|called|named|located)\\b)" +
+    "[a-z]{2,}ed)";
+  var ADV = "((?:(?:already|never|just|ever|recently|also|not|still) ){0,2})";
+  var S_HAS = new RegExp("\\b(he|she|it|that|there|what|who|how|where|" +
+    "when|why|here) is " + ADV + "(" + PARTICIPLE + "|read)\\b", "g");
+  var D_HAD = new RegExp("\\b(i|you|he|she|we|they|it) would " + ADV +
+    "(" + PARTICIPLE + ")\\b", "g");
   function canon(s) {
     /* "40%" and "40 percent" are the same answer (day 109 accepted
        the spelled-out form, day 157 did not). Currency symbols and
@@ -415,7 +440,10 @@
     var words = normalize(s).replace(/%/g, " percent ").split(" ")
       .filter(Boolean).map(function (w) {
       return CANON[w] || w;
-    }).join(" ").replace(/\bcan not\b/g, "cannot")
+    }).join(" ")
+      .replace(S_HAS, "$1 has $2$3")
+      .replace(D_HAD, "$1 had $2$3")
+      .replace(/\bcan not\b/g, "cannot")
       /* Recognized spaced/hyphenated variants of stored glued terms:
          e-mail (email d19/d47), web site (website d80), on-line
          (online d50). Hyphens already became spaces above. */
