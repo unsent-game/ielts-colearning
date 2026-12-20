@@ -178,6 +178,25 @@
     /* "in secs" for the d69 reading "in seconds"; maps straight to
        the plural so it never hits second -> 2nd. */
     sec: "seconds", secs: "seconds",
+    /* Clipped and full forms of the same word: the course itself
+       teaches both (television d27 vocab vs TV d31 pattern, phone
+       d19 vs telephone d88, advertisement d51/d74/d127 vs ad,
+       bike/fridge/photo/exam/plane vocab vs bicycle/refrigerator/
+       photograph/examination/airplane), and maths d38 is American
+       math like colour/color. Typing the other form graded wrong.
+       Plurals map to the clipped plural; distinct words sharing a
+       prefix (television/telephone, ad/add, exam/example) never
+       collide because only whole tokens map. */
+    television: "tv", televisions: "tvs",
+    telephone: "phone", telephones: "phones",
+    advertisement: "ad", advertisements: "ads",
+    bicycle: "bike", bicycles: "bikes",
+    refrigerator: "fridge", refrigerators: "fridges",
+    photograph: "photo", photographs: "photos",
+    examination: "exam", examinations: "exams",
+    airplane: "plane", airplanes: "planes",
+    aeroplane: "plane", aeroplanes: "planes",
+    maths: "math", mathematics: "math",
     hardworking: "hard working", fulltime: "full time",
     parttime: "part time", selfcontrol: "self control",
     wellbeing: "well being", notetaking: "note taking",
