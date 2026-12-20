@@ -5093,3 +5093,41 @@ console.log("future-queue-date 1.3.77 regressions ok");
     "towards is not forward");
 }
 console.log("variant-spellings 1.3.78 regressions ok");
+
+/* title-family-forms 1.3.79: the full/informal form of a stored title
+   or family word graded wrong — "May I speak to Mr Wang, please?"
+   (d58 translation, d43 dictation) rejected "Mister Wang", "I was at
+   my grandma's house" (d26 dictation) rejected "grandmother's", and
+   "This is my mother/father" (d3) rejected mum/mom/dad. Whole-token
+   folds only (possessives included): Ms vs Miss, Mr vs Mrs and
+   mother vs father stay distinct. */
+{
+  const pairs = [
+    ["May I speak to Mr Wang, please?",
+     "May I speak to Mister Wang, please?"],
+    ["I was at my grandma's house.", "I was at my grandmother's house."],
+    ["i am going to visit my grandma tomorrow",
+     "i am going to visit my grandmother tomorrow"],
+    ["my grandpa", "my grandfather"],
+    ["This is my mother.", "This is my mum."],
+    ["This is my mother.", "This is my mom."],
+    ["This is my father.", "This is my dad."],
+    ["my mother's house", "my mum's house"],
+    ["my father's house", "my dad's house"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "May I speak to Ms Chen, please?" },
+    "May I speak to Miss Chen, please?"), "Ms is not Miss");
+  assert.ok(!L.gradeAnswer({ answer: "Mr Wang" }, "Mrs Wang"),
+    "Mr is not Mrs");
+  assert.ok(!L.gradeAnswer({ answer: "mother" }, "father"),
+    "mother is not father");
+  assert.ok(!L.gradeAnswer({ answer: "grandma" }, "grandpa"),
+    "grandma is not grandpa");
+  assert.ok(!L.gradeAnswer({ answer: "miss" }, "mister"),
+    "miss (verb) is not mister");
+}
+console.log("title-family-forms 1.3.79 regressions ok");
