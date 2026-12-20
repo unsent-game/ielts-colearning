@@ -1543,4 +1543,36 @@ run("localStorage.setItem = window.__origSetItem; save(); render();");
 assert.ok(!html().includes("本机存储写不进去了"),
   "storage warning clears after a successful save");
 
+// Overnight second round (1.3.26): leaving mid-second-round (practice
+// re-run of yesterday's wrong answers) and returning today used to skip
+// every item that became due today for a whole extra day — the cross-day
+// merge exempts secondRound, and finishing practice just ended the step
+// with yesterday's stale deferred count. Finishing the practice round
+// must roll into today's fresh due queue (practiced items excluded, they
+// stay due tomorrow), capped as usual.
+run("S = freshState(); S.started = true; S.phonemeOffset = 0; S.wrong = [];" +
+    "S.weak = { hello: { term: 'hello', meaning: '你好', phonetic: ''," +
+    "  status: 'active', streak: 0, stage: 0, wrongCount: 1, correctCount: 0," +
+    "  nextDate: L.todayStr() }," +
+    " goodbye: { term: 'goodbye', meaning: '再见', phonetic: ''," +
+    "  status: 'active', streak: 0, stage: 0, wrongCount: 1, correctCount: 0," +
+    "  nextDate: L.todayStr() } };" +
+    "S.resume = { day: 1, stepIdx: 0, sub: { idx: 1, again: []," +
+    " secondRound: true, deferred: 0," +
+    " queueDate: L.addDays(L.todayStr(), -1)," +
+    " queue: [{ kind: 'weak', id: 'weak:hello'," +
+    "   data: { term: 'hello', meaning: '你好' } }] } };" +
+    "view = { name: 'flow', day: 1, stepIdx: 0 };" +
+    "navStack = [{ name: 'home' }]; render();");
+assert.deepEqual(run("S.resume.sub.queue.map(x => x.id)"), ["weak:goodbye"],
+  "finishing overnight practice rolls into today's fresh due queue");
+assert.equal(run("S.resume.sub.secondRound"), false,
+  "fresh due queue is graded, not practice");
+assert.equal(run("S.resume.sub.queueDate"), run("L.todayStr()"),
+  "fresh due queue stamped today");
+assert.equal(run("S.resume.sub.current.id"), "weak:goodbye",
+  "today's fresh due item is actually presented");
+assert.equal(run("S.weak.hello.nextDate"), run("L.todayStr()"),
+  "practiced item stays due (not rescheduled by practice)");
+
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
