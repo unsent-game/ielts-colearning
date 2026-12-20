@@ -1122,6 +1122,26 @@ function renderReview() {
   }
   if (s.idx >= total) {
     if (s.again && s.again.length) { s.queue = s.again; s.again = []; s.idx = 0; s.secondRound = true; save(); }
+    else if (s.secondRound && s.queueDate && s.queueDate < L.todayStr()) {
+      /* Practice round left overnight: the cross-day merge above exempts
+         secondRound, so finishing practice used to end the step and skip
+         everything that became due today for a whole extra day (with
+         yesterday's stale deferred count). Roll into today's fresh due
+         queue instead, capped as usual; the just-practiced items stay
+         due tomorrow, practice still never reschedules them. */
+      const practiced = new Set(s.queue.map(x => x.kind + ":" + x.id));
+      const fresh = dueItems().filter(it => !practiced.has(it.kind + ":" + it.id));
+      if (fresh.length) {
+        const built = L.buildReviewQueue(fresh);
+        s.queue = built.queue.map(it => ({ kind: it.kind, id: it.id, data: it.data }));
+        s.deferred = built.deferred.length;
+        s.idx = 0; s.again = []; s.secondRound = false;
+        s.queueDate = L.todayStr(); s.feedback = null; s.current = null;
+        save(); return renderReview();
+      }
+      s.secondRound = false; s.queueDate = L.todayStr(); s.deferred = 0; save();
+      return flowShell(`<p>复习测完了，做得好 👏</p>`, true);
+    }
     else return flowShell(`<p>${total ? "复习测完了，做得好 👏" : "今天没有要复习的，直接学新内容。"}</p>
       ${s.deferred ? `<p class="muted">还有 ${s.deferred} 项这次没测，留到下次，不会删，也不会一次全砸给你。</p>` : ""}`, true);
   }
