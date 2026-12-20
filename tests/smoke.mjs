@@ -4293,3 +4293,14 @@ console.log("vocab-empty-words 1.3.50 regressions ok");
   ]) assert.ok(app.includes(guard), "overshoot guard present: " + guard);
 }
 console.log("overshoot-index 1.3.51 regressions ok");
+
+/* bogus-resume-day 1.3.52: resume.day had no upper bound in sanitize,
+   so a breakpoint for a nonexistent lesson (9999) crashed every flow
+   step renderer (lesson undefined) when another window/cloud adopted
+   it mid-flow. render() now falls back home and clears that breakpoint. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("bogusFlowDay"),
+    "render guards flow against a nonexistent lesson day");
+}
+console.log("bogus-resume-day 1.3.52 regressions ok");
