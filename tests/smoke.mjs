@@ -4439,3 +4439,55 @@ console.log("duplicate-term-sense 1.3.55 regressions ok");
     /太长/, "over-long password explained in Chinese");
 }
 console.log("auth-error-messages 1.3.56 regressions ok");
+
+/* cleared-state-sync 1.3.57: clearing the last bit of data (profile-only
+   user removes nickname/avatar and switches back to private, or turns
+   US-voice/hide-phonetics back off) makes hasProgress false, and
+   decideSync treated that side as "never had anything": the cleared
+   phone downloaded the old public profile straight back, and a phone
+   that had not changed re-uploaded the old profile over the cleared
+   cloud copy. With a sync baseline, an emptied side is a real change:
+   it wins when the other side is unchanged, and asks when both moved.
+   No baseline (new phone / guest) keeps the old behaviour. */
+{
+  const T = h => `2026-12-20T${h}:00:00.000Z`;
+  // Cleared locally since baseline, cloud unchanged -> upload the clearing.
+  assert.deepEqual(Sync.decideSync({ cloudHasState: true,
+    cloudUpdatedAt: T("10"), lastSyncedCloudUpdatedAt: T("10"),
+    localUpdatedAt: T("11"), localPending: true,
+    localHasProgress: false, sameState: false }),
+    { action: "upload", reason: "local-changed" },
+    "locally cleared profile uploads instead of resurrecting public");
+  // Cleared locally AND cloud moved since baseline -> ask.
+  assert.equal(Sync.decideSync({ cloudHasState: true,
+    cloudUpdatedAt: T("12"), lastSyncedCloudUpdatedAt: T("10"),
+    localUpdatedAt: T("11"), localPending: true,
+    localHasProgress: false, sameState: false }).action, "conflict",
+    "cleared local vs changed cloud asks");
+  // Fresh phone (no baseline, nothing pending) still downloads.
+  assert.equal(Sync.decideSync({ cloudHasState: true,
+    cloudUpdatedAt: T("10"), lastSyncedCloudUpdatedAt: null,
+    localUpdatedAt: null, localPending: false,
+    localHasProgress: false, sameState: false }).action, "download",
+    "new phone still downloads profile-only cloud");
+  // Cleared in the cloud since baseline, local unchanged -> download.
+  assert.deepEqual(Sync.decideSync({ cloudHasState: false,
+    cloudUpdatedAt: T("11"), lastSyncedCloudUpdatedAt: T("10"),
+    localUpdatedAt: T("10"), localPending: false,
+    localHasProgress: true, sameState: false }),
+    { action: "download", reason: "cloud-changed" },
+    "cloud-side clearing downloads instead of being re-uploaded over");
+  // Cleared in the cloud AND local edited since baseline -> ask.
+  assert.equal(Sync.decideSync({ cloudHasState: false,
+    cloudUpdatedAt: T("11"), lastSyncedCloudUpdatedAt: T("10"),
+    localUpdatedAt: T("12"), localPending: true,
+    localHasProgress: true, sameState: false }).action, "conflict",
+    "cloud clearing vs local edit asks");
+  // Guest progress vs never-synced empty cloud still uploads.
+  assert.equal(Sync.decideSync({ cloudHasState: false,
+    cloudUpdatedAt: T("10"), lastSyncedCloudUpdatedAt: null,
+    localUpdatedAt: T("11"), localPending: true,
+    localHasProgress: true, sameState: false }).action, "upload",
+    "guest progress still claims an empty cloud");
+}
+console.log("cleared-state-sync 1.3.57 regressions ok");
