@@ -256,7 +256,7 @@ function adoptExternalState(raw, oldRaw) {
   if (syncQueued) {
     const waiters = syncWaiters;
     syncQueued = false; syncQueuedMode = null; syncWaiters = [];
-    queuedPullStamp = null;
+    queuedPullStamp = null; queuedSyncUserId = null;
     waiters.forEach(w => w.resolve(false));
   }
   migratePhonemeQueue();
@@ -2262,7 +2262,7 @@ function applyImportedBackup(restored) {
   if (syncQueued) {
     const waiters = syncWaiters;
     syncQueued = false; syncQueuedMode = null; syncWaiters = [];
-    queuedPullStamp = null;
+    queuedPullStamp = null; queuedSyncUserId = null;
     waiters.forEach(w => w.resolve(false));
   }
   if (account.currentUser()) {
@@ -2748,7 +2748,7 @@ function processAvatar(file) {
 }
 let syncTimer = null, syncing = false, syncQueued = false,
   syncQueuedMode = null, syncWaiters = [], stateGen = 0,
-  queuedPullStamp = null;
+  queuedPullStamp = null, queuedSyncUserId = null;
 function scheduleSync() {
   if (!account.configured || !account.currentUser()) return;
   const meta = syncMeta(); meta.pending = true; setSyncMeta(meta);
@@ -2926,7 +2926,7 @@ function deleteLocalNow() {
     : "本机记录已删除。";
   return true;
 }
-function syncNow(mode, pullStamp) {
+function syncNow(mode, pullStamp, expectedUserId) {
   if (!account.configured || !account.currentUser())
     return Promise.resolve(false);
   if (syncing) {
@@ -2948,12 +2948,23 @@ function syncNow(mode, pullStamp) {
     if (mode === "pull")
       queuedPullStamp = (S._meta && S._meta.updatedAt) || "";
     else if (mode !== "auto") queuedPullStamp = null;
+    /* An explicit 上传/恢复/删除 tapped for one account must never land
+       on another: the tab bar stays usable while it queues behind a slow
+       sync, so the user can log out and into a different account
+       meanwhile — the landing deletion then deleted the NEW account's
+       cloud data (queued 上传 likewise pushed the old account's local
+       progress into it). Remember whose tap it was; auto-sync is not
+       bound (it merges whoever is signed in when it runs). */
+    if (mode !== "auto") {
+      const u = account.currentUser();
+      queuedSyncUserId = u ? u.id : "";
+    }
     return new Promise((resolve, reject) =>
       syncWaiters.push({ resolve, reject }));
   }
-  return runSync(mode, pullStamp);
+  return runSync(mode, pullStamp, expectedUserId);
 }
-async function runSync(mode, pullStamp) {
+async function runSync(mode, pullStamp, expectedUserId) {
   lastRunSyncMode = mode;
   if (typeof navigator !== "undefined" && navigator.onLine === false &&
       mode !== "delete-local") {
@@ -2966,6 +2977,13 @@ async function runSync(mode, pullStamp) {
     }
     const meta = syncMeta(); meta.pending = true; setSyncMeta(meta);
     syncStatus = "离线中，改动已排队，联网后自动同步。"; return false;
+  }
+  if (mode !== "auto" && expectedUserId != null &&
+      ((account.currentUser() && account.currentUser().id) || "") !==
+        expectedUserId) {
+    syncStatus = "已暂停：等待时登录账号变了，为免把刚才的操作用到新账号上，这次没有执行。想继续的话回账号页再点一次。";
+    authMsg = syncStatus;
+    return false;
   }
   if (mode === "pull" && pullStamp != null &&
       ((S._meta && S._meta.updatedAt) || "") !== pullStamp) {
@@ -3072,10 +3090,11 @@ async function runSync(mode, pullStamp) {
       const qMode = syncQueuedMode || "auto";
       const waiters = syncWaiters;
       const qPullStamp = qMode === "pull" ? queuedPullStamp : null;
+      const qUserId = qMode !== "auto" ? queuedSyncUserId : null;
       syncQueued = false; syncQueuedMode = null; syncWaiters = [];
-      queuedPullStamp = null;
+      queuedPullStamp = null; queuedSyncUserId = null;
       if (qMode !== "auto") {
-        syncNow(qMode, qPullStamp).then(
+        syncNow(qMode, qPullStamp, qUserId).then(
           ok => waiters.forEach(w => w.resolve(ok)),
           e => waiters.forEach(w => w.reject(e)));
       } else {
