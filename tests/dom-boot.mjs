@@ -1734,4 +1734,54 @@ assert.ok(run("authMsg").includes("本机记录已删除"),
 run("deleteBusy = ''; account.currentUser = window.__origCurrentUser;" +
     "authMsg = ''; syncStatus = '';");
 
+// Queued cloud restore must not wipe newer learning (1.3.39): tapping
+// 从云端恢复/用云端进度 while a slow auto-sync is in flight queues the
+// pull behind it; the tab bar stays usable, so the user can go learn
+// meanwhile. pullAll only guarded edits made while downloading, so the
+// landing restore silently overwrote learning done after the tap. It
+// must pause and ask for a fresh tap. With no edits, restore still works.
+run("window.__origCurrentUser2 = account.currentUser;" +
+    "account.currentUser = () => ({ id: 'u1', email: 'a@example.com' });" +
+    "__pullN = 0;" +
+    "account.pullState = () => { __pullN++;" +
+    "  const row = { updated_at: '2026-12-19T01:00:00.000Z', state: {" +
+    "    started: true, activityDates: [L.addDays(L.todayStr(), -1)]," +
+    "    profile: { nickname: '云端昵称', bio: '', avatar: ''," +
+    "      visibility: 'private' } } };" +
+    "  return __pullN === 1" +
+    "    ? new Promise(res => { window.__resolveAutoPull = () => res(row); })" +
+    "    : Promise.resolve(row); };" +
+    "account.pullProfile = async () => null;" +
+    "S = freshState(); S.started = true;" +
+    "S.lessonsProgress = { 1: { doneSteps: ['review'] } };" +
+    "S._meta = { updatedAt: '2026-12-19T00:30:00.000Z' }; save(false);" +
+    "setSyncMeta({ userId: 'u1', pending: true," +
+    "  lastSyncedCloudUpdatedAt: '2026-12-18T00:00:00.000Z' });" +
+    "syncConflict = null; syncStatus = '';");
+run("syncNow('auto'); act('sync-pull', { dataset: {}, textContent: '' })");
+assert.equal(run("syncQueuedMode"), "pull",
+  "cloud restore queued behind the in-flight sync");
+run("S.lessonsProgress[1].doneSteps.push('vocab'); save();" +
+    "clearTimeout(syncTimer);");
+run("window.__resolveAutoPull()");
+await new Promise(r => setTimeout(r, 100));
+assert.deepEqual(run("S.lessonsProgress[1].doneSteps"), ["review", "vocab"],
+  "queued cloud restore does not wipe learning done after the tap");
+assert.ok(run("syncStatus").includes("恢复已暂停"),
+  "paused restore explains itself and asks for a fresh tap");
+// No edits between tap and landing: restore still works.
+run("__pullN = 0; S = freshState(); S.started = true;" +
+    "S.lessonsProgress = { 1: { doneSteps: ['review'] } };" +
+    "S._meta = { updatedAt: '2026-12-19T00:30:00.000Z' }; save(false);" +
+    "setSyncMeta({ userId: 'u1', pending: true," +
+    "  lastSyncedCloudUpdatedAt: '2026-12-18T00:00:00.000Z' });" +
+    "syncConflict = null; syncStatus = '';");
+run("syncNow('auto'); act('sync-pull', { dataset: {}, textContent: '' })");
+run("window.__resolveAutoPull()");
+await new Promise(r => setTimeout(r, 100));
+assert.equal(run("S.profile.nickname"), "云端昵称",
+  "cloud restore with no intervening edits still restores");
+run("account.currentUser = window.__origCurrentUser2;" +
+    "authMsg = ''; syncStatus = ''; syncConflict = null;");
+
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
