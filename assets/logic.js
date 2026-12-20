@@ -518,6 +518,19 @@
          is stored graded wrong. Only the whole phrase folds, so
          bare "an example" / "an instance" stay distinct. */
       .replace(/\bfor instance\b/g, "for example")
+      /* "although" is a taught term (d71/d143) stored in
+         back-translations, the d71 translate and the d143 fill,
+         but the equally standard conjunction "though" / "even
+         though" in the same slot graded wrong. Only
+         conjunction-position though folds (followed by its clause,
+         or the bare fill answer): sentence-final adverb though
+         ("I did not like the old one, though.", dictation) and
+         "as though" (= as if) never fold. No lookbehind (older
+         iOS Safari), so the preceding "as" is captured instead. */
+      .replace(/\beven though\b/g, "although")
+      .replace(/(^| )(as )?though(?= [a-z])/g,
+        function (m, pre, as) { return as ? m : pre + "although"; })
+      .replace(/^though$/, "although")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
