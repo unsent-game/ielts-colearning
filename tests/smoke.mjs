@@ -5162,3 +5162,35 @@ console.log("title-family-forms 1.3.79 regressions ok");
     "colourful is not colourless");
 }
 console.log("british-inflections 1.3.80 regressions ok");
+/* wh-contractions 1.3.81: what's/here's folded but who's/how's/where's
+   and modal-'ve did not — stored "where is the bank" (d15) rejected
+   "Where's the bank?" and "I would have caught the train" (d101)
+   rejected "I would've caught...". Whole-token folds. */
+{
+  const pairs = [
+    ["where is the bank", "Where's the bank?"],
+    ["If I had left earlier, I would have caught the train.",
+     "If I had left earlier, I would've caught the train."],
+    ["how is your family", "How's your family?"],
+    ["who is that man", "Who's that man?"],
+    ["when is the class", "When's the class?"],
+    ["why is it late", "Why's it late?"],
+    ["There are two windows in my bedroom.",
+     "There're two windows in my bedroom."],
+    ["What are you going to do this weekend?",
+     "What're you going to do this weekend?"],
+    ["you should have told me", "you should've told me"],
+    ["we could have won", "we could've won"],
+    ["it must have rained", "it must've rained"],
+    ["she might have left", "she might've left"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "where is the bank" }, "where is the park"),
+    "where's fold does not blur the noun");
+  assert.ok(!L.gradeAnswer({ answer: "would have caught" }, "would have missed"),
+    "would've fold does not blur the verb");
+}
+console.log("wh-contractions 1.3.81 regressions ok");
