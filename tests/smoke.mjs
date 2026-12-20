@@ -5060,3 +5060,36 @@ console.log("clipped-word-forms 1.3.76 regressions ok");
     "future-stamped practice round also rolls into today's fresh due queue");
 }
 console.log("future-queue-date 1.3.77 regressions ok");
+
+/* variant-spellings 1.3.78: standard variant spellings of answers the
+   course itself stores graded wrong — "Are you OK?" (d6) rejected
+   "okay", the day1 vocab term "goodbye" rejected two-word "good bye",
+   the day92 translation "Thanks for your message" rejected "Thank
+   you for your message" (and the day1 term "thank you" rejected
+   "thanks"), the day60 fill "learned" rejected British "learnt", and
+   "towards"/"afterwards" in lesson sentences rejected the equally
+   standard "toward"/"afterward". Whole-token/phrase folds only:
+   "good night", bare "thank" and "forward" stay distinct. */
+{
+  const pairs = [
+    ["Are you OK?", "Are you okay?"],
+    ["goodbye", "good bye"],
+    ["Thanks for your message. It was great to hear from you.",
+     "Thank you for your message. It was great to hear from you."],
+    ["thank you", "thanks"],
+    ["learned", "learnt"],
+    ["a trend towards online shopping", "a trend toward online shopping"],
+    ["afterwards", "afterward"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "goodbye" }, "good night"),
+    "goodbye is not good night");
+  assert.ok(!L.gradeAnswer({ answer: "thank you" }, "thank"),
+    "bare thank is not thank you");
+  assert.ok(!L.gradeAnswer({ answer: "towards" }, "forward"),
+    "towards is not forward");
+}
+console.log("variant-spellings 1.3.78 regressions ok");
