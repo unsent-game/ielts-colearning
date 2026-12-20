@@ -133,7 +133,7 @@ function renderWelcome() {
     </section>`;
   bind();
 }
-let noSound = false, bedtimeTimer = null, gameTimer = null, recallTick = null, recorder = null, recChunks = [], recUrl = null, recUrlKey = null;
+let noSound = false, bedtimeTimer = null, gameTimer = null, recallTick = null, readingTick = null, recorder = null, recChunks = [], recUrl = null, recUrlKey = null;
 /* The recall round's seconds-left line must actually count down: it
    was static text, still reading "还剩约 15 秒" right up to the
    sudden timeout grading. Tick only that line (a full re-render
@@ -146,6 +146,21 @@ function updateRecallClock(deadline) {
   if (!el) return;
   const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
   const text = `还剩约 ${left} 秒，超时没关系，这个词会再出现。`;
+  if (el.textContent !== text) el.textContent = text;
+}
+/* Same static-countdown trap in the reading step: "约 X 秒后「下一段」
+   按钮会自动出现" was computed once at render and never ticked, so it
+   still promised the full wait right up to the button appearing. Tick
+   only that line, like the recall clock. */
+function stopReadingTick() {
+  if (readingTick) { clearInterval(readingTick); readingTick = null; }
+}
+function updateReadingClock(readAt, needSec) {
+  const el = document.getElementById("reading-clock");
+  if (!el) return;
+  const left = Math.max(1,
+    needSec - Math.floor((Date.now() - readAt) / 1000));
+  const text = `慢慢读这一段，约 ${left} 秒后「下一段」按钮会自动出现。也可以点上面的播放听一遍。`;
   if (el.textContent !== text) el.textContent = text;
 }
 
@@ -1604,8 +1619,21 @@ function renderReading() {
       if (view.name === "flow" && STEPS[view.stepIdx][0] === "reading") render();
     }, left * 1000 + 300);
     inner += left > 0
-      ? `<p class="muted">慢慢读这一段，约 ${left} 秒后「下一段」按钮会自动出现。也可以点上面的播放听一遍。</p>`
+      ? `<p class="muted" id="reading-clock">慢慢读这一段，约 ${left} 秒后「下一段」按钮会自动出现。也可以点上面的播放听一遍。</p>`
       : `<button class="big-start btn-teal sticky-cta" data-act="read-next">${s.seg + 1 >= rd.segments.length ? "读完了，回答问题" : "下一段 →"}</button>`;
+    if (left > 0) {
+      stopReadingTick();
+      const readAtAtArm = s.readAt, segAtArm = s.seg;
+      readingTick = setInterval(() => {
+        const cur = S.resume && S.resume.sub;
+        if (view.name !== "flow" || STEPS[view.stepIdx][0] !== "reading" ||
+            !cur || cur.readAt !== readAtAtArm || cur.seg !== segAtArm) {
+          stopReadingTick(); return;
+        }
+        updateReadingClock(readAtAtArm, needSec);
+      }, 250);
+      if (readingTick && readingTick.unref) readingTick.unref();
+    }
   } else {
     if (s.qIdx >= rd.questions.length) return flowShell(`<p>短文读完了，问题也答完了 👏</p>`, true);
     const q = rd.questions[s.qIdx];
@@ -3600,7 +3628,7 @@ function inputContextKey() {
     s.retest && s.retest.pos].join("|");
 }
 function render() {
-  clearTimeout(gameTimer); stopRecallTick();
+  clearTimeout(gameTimer); stopRecallTick(); stopReadingTick();
   if (!CONTENT) return;
   renderedOnDate = L.todayStr();
   /* A background re-render (sync finish, no-sound banner, update check)
@@ -3953,7 +3981,7 @@ async function boot() {
     });
     document.addEventListener("visibilitychange", () => {
       /* Backgrounded/locked: the mic must not keep recording either. */
-      if (document.hidden) { clearTimeout(gameTimer); stopRecallTick(); stopRecording(); return; }
+      if (document.hidden) { clearTimeout(gameTimer); stopRecallTick(); stopReadingTick(); stopRecording(); return; }
       /* Frozen in the background while another window studied: storage
          events may have been missed, so re-read before any tap can
          save this window's stale copy over the newer progress. */
