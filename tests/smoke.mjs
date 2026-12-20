@@ -4389,3 +4389,53 @@ console.log("phoneme-distractor-ambiguous 1.3.54 regressions ok");
     "content really has many multi-sense terms: " + multiSense);
 }
 console.log("duplicate-term-sense 1.3.55 regressions ok");
+
+/* auth-error-messages 1.3.56: reachable Supabase auth errors leaked raw
+   English to zero-base users: setting the new password equal to the old
+   one (same_password, common in the recovery flow), re-requesting a
+   reset/confirmation email inside the 60s window when the server
+   answers non-429 ("For security purposes..."), the email_exists
+   wording "has already been registered", a known-weak password being
+   misreported as too short, and the 72-char bcrypt limit. */
+{
+  const acctErr = (status, body, seedSession) => {
+    const store = new Map();
+    if (seedSession) store.set("ielts7-session-v1", JSON.stringify({
+      access_token: "tok", refresh_token: "ref",
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user: { id: "u1", email: "a@b.c" } }));
+    return Account.createAccount(
+      { SUPABASE_URL: "https://abcd1234.supabase.co", SUPABASE_ANON_KEY: "anon" },
+      { storage: { getItem: k => store.get(k) ?? null,
+                   setItem: (k, v) => store.set(k, v),
+                   removeItem: k => store.delete(k) },
+        fetch: async () => ({ ok: false, status,
+          text: async () => JSON.stringify(body) }) });
+  };
+  await assert.rejects(
+    acctErr(422, { error_code: "same_password",
+      msg: "New password should be different from the old password." }, true)
+      .changePassword("secret1"),
+    /不能和旧密码一样/, "same password explained in Chinese");
+  await assert.rejects(
+    acctErr(400, { error_code: "over_email_send_rate_limit",
+      msg: "For security purposes, you can only request this after 47 seconds." })
+      .forgotPassword("a@b.c"),
+    /太频繁/, "resend-too-soon explained in Chinese even when not 429");
+  await assert.rejects(
+    acctErr(422, { error_code: "email_exists",
+      msg: "A user with this email address has already been registered" })
+      .register("a@b.c", "secret1"),
+    /已经注册/, "email_exists wording explained in Chinese");
+  await assert.rejects(
+    acctErr(422, { error_code: "weak_password",
+      msg: "Password is known to be weak and easy to guess, please choose a different one." })
+      .register("a@b.c", "password"),
+    /太弱|太常见/, "known-weak password not misreported as too short");
+  await assert.rejects(
+    acctErr(400, { error_code: "validation_failed",
+      msg: "Password cannot be longer than 72 characters" })
+      .register("a@b.c", "x".repeat(80)),
+    /太长/, "over-long password explained in Chinese");
+}
+console.log("auth-error-messages 1.3.56 regressions ok");
