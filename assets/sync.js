@@ -714,12 +714,23 @@
         wid = wid + "-" + n;
       }
       seenWrongId[wid] = 1;
+      var answer = typeof w.answer === "string" ? w.answer : "";
+      /* Options that do not contain the answer (old backup / cloud row
+         whose snapshot drifted) make the review item impossible: every
+         pick is graded wrong, stage resets, and it stays due forever.
+         Drop such options so review falls back to typed input, where
+         the answer is reachable. Duplicates go too. */
+      var seenOpt = {}, options = (Array.isArray(w.options) ? w.options : [])
+        .filter(function (x) {
+          return typeof x === "string" && !seenOpt[x] && (seenOpt[x] = 1);
+        });
+      if (options.length && options.indexOf(answer) < 0) options = [];
       return {
         id: wid,
         prompt: typeof w.prompt === "string" ? w.prompt : "",
         audioText: typeof w.audioText === "string" ? w.audioText : "",
-        options: Array.isArray(w.options) ? w.options.filter(function (x) { return typeof x === "string"; }) : [],
-        answer: typeof w.answer === "string" ? w.answer : "",
+        options: options,
+        answer: answer,
         accept: Array.isArray(w.accept) ? w.accept.filter(function (x) { return typeof x === "string"; }) : [],
         myAnswer: typeof w.myAnswer === "string" ? w.myAnswer : "",
         category: typeof w.category === "string" ? w.category : "",

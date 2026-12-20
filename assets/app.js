@@ -1068,7 +1068,11 @@ function pronunciationReview(d) {
 function reviewPrompt(it) {
   const d = it.data;
   if (it.kind === "wrong") return downgradeIpaWrong(d) ||
-    { prompt: d.prompt, audio: d.audioText, options: d.options,
+    { prompt: d.prompt, audio: d.audioText,
+      /* Snapshot options missing the answer would grade every pick
+         wrong forever; typed input keeps the item answerable. */
+      options: Array.isArray(d.options) && d.options.includes(d.answer)
+        ? d.options : [],
       answer: d.answer, accept: d.accept || [] };
   if (it.kind === "weak") return { prompt: `再试一次，写出英文：「${d.meaning}」`, answer: d.term,
     accept: L.synonymAccepts(CONTENT.lessons.flatMap(l => l.vocab), d.meaning, d.term) };
