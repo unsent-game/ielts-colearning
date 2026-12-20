@@ -4876,3 +4876,47 @@ console.log("yuan-symbol 1.3.71 regressions ok");
     "bare a month is not a rate");
 }
 console.log("rate-per-unit 1.3.72 regressions ok");
+
+/* twice-two-times 1.3.73: "twice" is "two times" (d46 translate +
+   back-translation "take this medicine twice a day", d34 vocab,
+   d157 "twice as many", dictation "been twice with my family") but
+   writing "two times a day" / "2 times a day" / "two times as
+   many" graded wrong; likewise rate "once a week/month" rejected
+   "one time a week". A bare "once" meaning "formerly" ("Once,
+   there was a small village" d60) must NOT fold to "one time". */
+{
+  const pairs = [
+    ["you should take this medicine twice a day",
+     "you should take this medicine two times a day"],
+    ["you should take this medicine twice a day",
+     "you should take this medicine 2 times a day"],
+    ["twice as many students chose science as chose art",
+     "two times as many students chose science as chose art"],
+    ["Yes, I have been twice with my family.",
+     "Yes, I have been two times with my family."],
+    ["twice", "two times"],
+    ["twenty minutes every day is better than three hours once a week",
+     "twenty minutes every day is better than three hours one time a week"],
+    ["meet your supervisor once a month",
+     "meet your supervisor one time a month"],
+    ["meet your supervisor once a month",
+     "meet your supervisor once/month"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(L.skeletonSentenceOk(
+    "two times as many students chose science as chose art",
+    ["twice", "as", "many"]), "skeleton twice accepts two times");
+  assert.ok(!L.gradeAnswer({ answer: "Once, there was a small village." },
+    "One time, there was a small village."),
+    "bare once (formerly) is not one time");
+  assert.ok(!L.gradeAnswer({ answer: "you should take this medicine twice a day" },
+    "you should take this medicine three times a day"),
+    "three times is not twice");
+  assert.ok(!L.gradeAnswer({ answer: "meet your supervisor once a month" },
+    "meet your supervisor twice a month"),
+    "twice a month is not once a month");
+}
+console.log("twice-two-times 1.3.73 regressions ok");
