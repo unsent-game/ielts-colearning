@@ -4304,3 +4304,19 @@ console.log("overshoot-index 1.3.51 regressions ok");
     "render guards flow against a nonexistent lesson day");
 }
 console.log("bogus-resume-day 1.3.52 regressions ok");
+
+/* speech-chunk-hard-cut 1.3.53: a >140-char run with no space/comma
+   (long compound/URL-like token in a listening text) hit the hard-cut
+   fallback, which sliced the remainder from cut+1 and silently dropped
+   the character at the cut — TTS spoke a mangled word. */
+{
+  const token = "a".repeat(200);
+  assert.equal(L.speechChunks(token).join(""), token,
+    "hard cut loses no character");
+  const mixed = "Listen carefully " + "b".repeat(160) + " then answer.";
+  assert.equal(L.speechChunks(mixed).join(" ").replace(/ /g, ""),
+    mixed.replace(/ /g, ""), "mixed long token loses no character");
+  assert.ok(L.speechChunks(token).every(c => c.length <= 140),
+    "hard-cut chunks still cap length");
+}
+console.log("speech-chunk-hard-cut 1.3.53 regressions ok");
