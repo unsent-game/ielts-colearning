@@ -1612,4 +1612,17 @@ assert.ok(run("document.getElementById('recall-clock').textContent")
   .includes("还剩约 4 秒"), "recall clock ticks down without re-render");
 run("clearTimeout(gameTimer); stopRecallTick();");
 
+// Reading countdown ticks (1.3.32): the "约 X 秒后下一段按钮会出现" line
+// was static text, still promising the full wait as the button appeared.
+run("S = freshState(); S.started = true;" +
+    "view = { name: 'flow', day: 1, stepIdx: 5 };" +
+    "S.resume = { day: 1, stepIdx: 5, sub: { seg: 0, qIdx: 0," +
+    " readAt: Date.now() - 1000 } }; render();");
+assert.ok(html().includes('id="reading-clock"'), "reading clock element present");
+assert.ok(html().includes("约 7 秒后"), "reading clock shows real seconds left");
+run("updateReadingClock(Date.now() - 6000, 8)");
+assert.ok(run("document.getElementById('reading-clock').textContent")
+  .includes("约 2 秒后"), "reading clock ticks down without re-render");
+run("stopReadingTick();");
+
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
