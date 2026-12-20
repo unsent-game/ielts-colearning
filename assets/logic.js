@@ -394,6 +394,20 @@
          start "Candidate: I work as ..."; omitting the label is the
          correct dictation. Only the colon form is a label. */
       .replace(/^\s*candidate\s*:\s*/i, "")
+      /* On-the-hour digital clock: "10:30" already folds to the same
+         tokens as half past ten (the colon becomes a space below),
+         but "at 6:00" for the stored "at six" (d42, meeting at three
+         d41) kept a stray "00" and graded wrong, as did British
+         "11.00" for eleven o'clock and the full-width colon/digits a
+         Chinese keyboard makes ("6：00"). Fold H:00/H.00 for real
+         clock hours to the bare hour the o'clock fold below
+         produces, before the colon/dot becomes a space; "6.000"
+         (three decimals), "100.00" and "24:00" never match, and
+         18:00 stays 18, never six. */
+      .replace(/[０-９：]/g, function (c) {
+        return c === "：" ? ":" : String(c.charCodeAt(0) - 0xFF10);
+      })
+      .replace(/\b0?([0-9]|1[0-9]|2[0-3])[:.]00(?!\d)/g, "$1")
       /* Fractions before the slash fold destroys them: "1/3 of the
          homes" for the d121 listening "a third of the homes" (and
          d175 "one third chose"), 1/2 for half, 1/4 for quarter all
