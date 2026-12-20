@@ -4065,3 +4065,19 @@ console.log("dark-mode-icons 1.3.36 regressions ok");
     "no unconditional yank to 我的 after auth");
 }
 console.log("slow-login-yank 1.3.37 regressions ok");
+
+/* queued-delete-local 1.3.38: 删除本机数据 queues behind an in-flight
+   sync on a slow network while the tab bar stays usable; learning done
+   after the tap used to be wiped when the deletion landed. The stamp
+   captured at the tap must be checked before deleting. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("deleteLocalStamp = (S._meta && S._meta.updatedAt)"),
+    "local deletion captures the state stamp at tap time");
+  assert.ok(app.includes('((S._meta && S._meta.updatedAt) || "") !== deleteLocalStamp'),
+    "landing deletion pauses when the state changed after the tap");
+  assert.ok(app.includes("删除已暂停"), "paused deletion explains itself");
+  assert.ok(app.includes("!deleteLocalAborted && view.name === \"privacy\""),
+    "paused deletion stays on the privacy page for a fresh tap");
+}
+console.log("queued-delete-local 1.3.38 regressions ok");
