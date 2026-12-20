@@ -3835,6 +3835,21 @@ function inputContextKey() {
 function render() {
   clearTimeout(gameTimer); stopRecallTick(); stopReadingTick(); clearBedtimeTick();
   if (!CONTENT) return;
+  /* A breakpoint/view for a lesson that does not exist (imported/cloud/
+     other-window resume.day 9999 — sanitize has no content to bound it
+     against, or a junk history stepIdx) crashed every step renderer on
+     the missing lesson. Fall back home; clear only the bogus-day
+     breakpoint itself, a valid one survives a junk view. */
+  const bogusFlowDay = view.name === "flow" &&
+    (!STEPS[view.stepIdx] ||
+     !CONTENT.lessons.some(l => l.day === view.day));
+  if (bogusFlowDay) {
+    if (S.resume && S.resume.day === view.day &&
+        !CONTENT.lessons.some(l => l.day === S.resume.day)) {
+      S.resume = null; save();
+    }
+    view = { name: "home" };
+  }
   renderedOnDate = L.todayStr();
   /* A background re-render (sync finish, no-sound banner, update check)
      must not wipe what the user is typing — but only within the same
