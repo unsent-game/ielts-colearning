@@ -554,6 +554,16 @@ function lessonProgress(day) {
 function currentLesson() {
   return CONTENT.lessons.find(l => lessonProgress(l.day).doneSteps.length < STEPS.length) || null;
 }
+/* Queued carry words with no lesson left to teach them, including a
+   catch-up already in progress (entering it clears the queue into the
+   breakpoint, so the queue alone no longer shows them). */
+function finalCarryPending() {
+  if ((S.carryVocab || []).length) return true;
+  const last = CONTENT.lessons[CONTENT.lessons.length - 1];
+  const r = S.resume;
+  return !!(last && r && r.day === last.day && r.stepIdx === 2 &&
+    r.sub && Array.isArray(r.sub.words) && r.sub.words.length);
+}
 function nextStepIdx(lesson) {
   const done = lessonProgress(lesson.day).doneSteps;
   const i = STEPS.findIndex(([k]) => !done.includes(k));
@@ -649,7 +659,7 @@ function renderHome() {
     <p class="home-greeting">${greetingWord()} 👋</p>`;
   if (!lesson) {
     html += `<h1 class="home-title">🎉 已学课程全部完成</h1>
-      <button class="big-start primary" data-act="start">开始复习</button>
+      <button class="big-start primary" data-act="start">${finalCarryPending() ? "▶ 学完最后排队的词" : "开始复习"}</button>
       <p class="muted home-note">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>`;
   } else {
     const idx = nextStepIdx(lesson);
@@ -796,7 +806,11 @@ function startFlow() {
   const lesson = currentLesson();
   const entry = isTab(view.name) ? view : { name: "home" };
   let target;
-  if (!lesson) { target = { name: "flow", day: CONTENT.lessons[CONTENT.lessons.length - 1].day, stepIdx: 0, reviewOnly: true }; }
+  /* Finished every lesson but carry words are still queued (queued by
+     the last lesson before 1.3.62 taught them all): catch those up in
+     the vocab step first, review-only after that. */
+  if (!lesson) { target = { name: "flow", day: CONTENT.lessons[CONTENT.lessons.length - 1].day,
+    stepIdx: finalCarryPending() ? 2 : 0, reviewOnly: true }; }
   else target = { name: "flow", day: lesson.day, stepIdx: nextStepIdx(lesson) };
   const prog = lesson ? lessonProgress(lesson.day) : {};
   if (lesson && target.stepIdx > 0 && dueItems().length && S.lastReviewDate !== L.todayStr()) {
@@ -1422,7 +1436,6 @@ function vocabEntry(term, day) {
 }
 function lessonVocab(lesson) {
   const backlog = dueItems().length;
-  const count = L.vocabCountFor(lesson, backlog);
   const allVocab = CONTENT.lessons.flatMap(l => l.vocab);
   /* Drop carry terms no longer in any lesson; planVocab caps the total
      (carry first) and returns the exact queue left for next lesson.
@@ -1430,7 +1443,21 @@ function lessonVocab(lesson) {
   const carryIn = (S.carryVocab || []).map((t, i) =>
     ({ t, day: (S.carryVocabDays || [])[i] || 0 }))
     .filter(x => allVocab.some(w => w.term === x.t));
-  const plan = L.planVocab(lesson.vocab.map(w => w.term),
+  /* The carry queue is a permanent one-lesson lag, so on the LAST
+     lesson the normal cap queued its final words (gap…evidence-based)
+     for a next lesson that does not exist: course complete with words
+     never taught. Teach everything remaining there (the breakpoint
+     lets it split across days); if that step was already finished
+     before this fix, catch up on just the queued words. */
+  const isLast = lesson.day >=
+    Math.max(...CONTENT.lessons.map(l => l.day));
+  const vocabDone = ((S.lessonsProgress[lesson.day] || {}).doneSteps || [])
+    .includes("vocab");
+  const catchUpOnly = isLast && vocabDone;
+  const count = isLast ? carryIn.length + lesson.vocab.length
+    : L.vocabCountFor(lesson, backlog);
+  const plan = L.planVocab(
+    catchUpOnly ? [] : lesson.vocab.map(w => w.term),
     carryIn.map(x => x.t), count);
   const sourceDay = t => {
     const carried = carryIn.find(x => x.t === t);
