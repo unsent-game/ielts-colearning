@@ -4081,3 +4081,20 @@ console.log("slow-login-yank 1.3.37 regressions ok");
     "paused deletion stays on the privacy page for a fresh tap");
 }
 console.log("queued-delete-local 1.3.38 regressions ok");
+
+/* queued-pull-restore 1.3.39: 从云端恢复 queues behind an in-flight
+   sync on a slow network while the tab bar stays usable; learning done
+   after the tap used to be overwritten when the restore landed
+   (pullAll only guarded edits during the download itself). The stamp
+   captured when the pull queues must be checked before restoring. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes('queuedPullStamp = (S._meta && S._meta.updatedAt)'),
+    "queued cloud restore captures the state stamp at tap time");
+  assert.ok(app.includes('mode === "pull" && pullStamp != null'),
+    "landing restore pauses when the state changed after the tap");
+  assert.ok(app.includes("恢复已暂停"), "paused restore explains itself");
+  assert.ok(app.includes("syncNow(qMode, qPullStamp)"),
+    "queued pull carries its tap stamp into the landing run");
+}
+console.log("queued-pull-restore 1.3.39 regressions ok");
