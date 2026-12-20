@@ -1573,6 +1573,13 @@ function renderListening() {
   } else if (s.phase === 1) {
     if (s.qIdx >= li.questions.length) { s.phase = 2; save(); return renderListening(); }
     const q = li.questions[s.qIdx];
+    /* Replay must exist before answering, not only after a miss:
+       resuming this breakpoint next day left nothing to hear again,
+       so the learner guessed from stale memory and the miss counted.
+       Buttons only — line text stays hidden until phase 2. */
+    inner += `<p class="muted">忘了刚才听到的？先再听一遍，不扣分。</p>` +
+      li.lines.map((ln, i) =>
+        `<div class="row"><button data-act="listen-play" data-i="${i}">▶ 再听第 ${i + 1} 句</button></div>`).join("");
     inner += `<h3>问题 ${s.qIdx + 1}/${li.questions.length}：${esc(q.prompt)}</h3>
       ${presentedOptions(s, s.qIdx, q.options).map(o => `<button class="opt" data-act="listen-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
       ${s.qWrong === 1 ? `<div class="feedback bad">差一点。提示：${esc(q.hint)} 回去再听一遍，听完再选。</div>
