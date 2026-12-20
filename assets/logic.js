@@ -237,6 +237,23 @@
        "whilst". Only these conjunction forms fold; the noun/verb
        "till" (cash till, till the soil) is never a stored answer. */
     till: "until", "'til": "until", whilst: "while",
+    /* Same adverb-variant family: "firstly" is a taught term (d93)
+       and the d93/d171 translate answers store "Firstly, ...
+       Secondly, ...", but the equally standard "First, ... Second,
+       ..." graded wrong. Map straight to the ordinal digit form
+       first/second already fold to below. "among" (d174) likewise
+       rejected "amongst", and the -wards adverbs stored in lessons
+       (backwards d171, outwards d121, eastwards d159, upward
+       d115/d156) rejected their -ward/-wards twin. "forwards" is
+       deliberately NOT mapped: "look forwards to" is wrong. */
+    firstly: "1st", secondly: "2nd", thirdly: "3rd",
+    fourthly: "4th", fifthly: "5th",
+    amongst: "among", amidst: "amid",
+    backwards: "backward", upwards: "upward",
+    downwards: "downward", inwards: "inward",
+    outwards: "outward", eastwards: "eastward",
+    westwards: "westward", northwards: "northward",
+    southwards: "southward", homewards: "homeward",
     /* Full/informal forms of stored titles and family words: "May I
        speak to Mr Wang" (d58, dictation d43) rejected "Mister Wang",
        "my grandma's house" (d26 dictation) rejected "grandmother's",
