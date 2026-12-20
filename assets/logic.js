@@ -197,6 +197,15 @@
     airplane: "plane", airplanes: "planes",
     aeroplane: "plane", aeroplanes: "planes",
     maths: "math", mathematics: "math",
+    /* Standard variant spellings of stored answers: "Are you OK?"
+       (d6) rejected "okay", "Thanks for your message" (d92) and
+       the day1 term "thank you" rejected each other's form, the
+       day60 fill "learned" rejected British "learnt", and lesson
+       sentences' "towards"/"afterwards" rejected "toward"/
+       "afterward". Whole tokens only ("forward", bare "thank"
+       stay distinct); two-word "good bye" folds in canon below. */
+    okay: "ok", thanks: "thank you", learnt: "learned",
+    towards: "toward", afterwards: "afterward",
     hardworking: "hard working", fulltime: "full time",
     parttime: "part time", selfcontrol: "self control",
     wellbeing: "well being", notetaking: "note taking",
@@ -372,6 +381,8 @@
       /* Recognized spaced/hyphenated variants of stored glued terms:
          e-mail (email d19/d47), web site (website d80), on-line
          (online d50). Hyphens already became spaces above. */
+      /* Day1 vocab "goodbye" is also written "good bye". */
+      .replace(/\bgood bye\b/g, "goodbye")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
