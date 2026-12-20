@@ -4655,3 +4655,29 @@ console.log("neighbourhood-spelling 1.3.64 regressions ok");
     "misspelling still rejected");
 }
 console.log("kilometre-spelling 1.3.65 regressions ok");
+
+/* ordinal-digits 1.3.66: cardinal number words and digits are the same
+   answer ("ten" = "10"), but ordinal words rejected the digit form:
+   typing "2nd floor" for the day43 dictation "second floor", or "1st"
+   for "first" (118 typed occurrences), graded wrong and recorded. */
+{
+  const pairs = [["first", "1st"], ["second", "2nd"], ["third", "3rd"],
+    ["tenth", "10th"], ["twentieth", "20th"], ["twenty-first", "21st"],
+    ["twenty-second", "22nd"], ["twenty-third", "23rd"],
+    ["thirty-first", "31st"]];
+  for (const [word, digit] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: word }, digit), `${digit} accepted for ${word}`);
+    assert.ok(L.gradeAnswer({ answer: digit }, word), `${word} accepted for ${digit}`);
+  }
+  assert.ok(L.sameAnswer(
+    "Yes, breakfast is from seven to nine on the 2nd floor.",
+    "Yes, breakfast is from seven to nine on the second floor."),
+    "day43 dictation accepts 2nd floor");
+  assert.ok(!L.gradeAnswer({ answer: "first" }, "1th"),
+    "wrong ordinal suffix still rejected");
+  assert.ok(!L.gradeAnswer({ answer: "second" }, "2"),
+    "bare cardinal still rejected for ordinal");
+  assert.ok(!L.gradeAnswer({ answer: "first" }, "firstly"),
+    "firstly still rejected for first");
+}
+console.log("ordinal-digits 1.3.66 regressions ok");
