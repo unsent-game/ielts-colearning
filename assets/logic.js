@@ -206,6 +206,21 @@
        stay distinct); two-word "good bye" folds in canon below. */
     okay: "ok", thanks: "thank you", learnt: "learned",
     towards: "toward", afterwards: "afterward",
+    /* Full/informal forms of stored titles and family words: "May I
+       speak to Mr Wang" (d58, dictation d43) rejected "Mister Wang",
+       "my grandma's house" (d26 dictation) rejected "grandmother's",
+       "This is my mother/father" (d3) rejected mum/mom/dad.
+       Possessives map too (the token keeps its apostrophe). Ms/Miss
+       and Mr/Mrs are different titles and never fold into each
+       other; the verb "miss" stays itself. */
+    mister: "mr",
+    grandmother: "grandma", "grandmother's": "grandma's",
+    grandmothers: "grandmas",
+    grandfather: "grandpa", "grandfather's": "grandpa's",
+    grandfathers: "grandpas",
+    mum: "mother", mom: "mother",
+    "mum's": "mother's", "mom's": "mother's",
+    dad: "father", "dad's": "father's",
     hardworking: "hard working", fulltime: "full time",
     parttime: "part time", selfcontrol: "self control",
     wellbeing: "well being", notetaking: "note taking",
