@@ -463,6 +463,11 @@
          (online d50). Hyphens already became spaces above. */
       /* Day1 vocab "goodbye" is also written "good bye". */
       .replace(/\bgood bye\b/g, "goodbye")
+      /* "a lot of" (taught vocab term) and "lots of" (listening
+         d32/d84) are the same quantifier; typed spelling/review
+         graded each form wrong against the other. Bare adverb
+         "a lot" has no "of" and stays itself. */
+      .replace(/\blots of\b/g, "a lot of")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
