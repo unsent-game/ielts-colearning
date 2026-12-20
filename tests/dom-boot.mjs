@@ -1923,3 +1923,15 @@ assert.ok(/还剩 1:0[45]/.test(html()),
   "bedtime clock refreshes on return from app switch");
 assert.notEqual(run("bedtimeTick"), null, "bedtime tick re-armed on return");
 run("stopBedtime(); bedtimeState.label = '';");
+
+// Listening replay before answering (1.3.45): question phase had no
+// replay until after a miss, so a next-day breakpoint resume forced
+// guessing from memory.
+run("S = freshState(); S.started = true;" +
+    "view = { name: 'flow', day: 1, stepIdx: 4 };" +
+    "S.resume = { day: 1, stepIdx: 4, sub: { phase: 1, qIdx: 0, qWrong: 0," +
+    " played: {0:true,1:true,2:true,3:true,4:true,5:true} } }; render();");
+assert.ok(html().includes("再听第 1 句") && html().includes("再听第 6 句"),
+  "listening question phase offers replay of every line before answering");
+assert.ok(!html().includes("My name is Tom"),
+  "replay does not reveal the listening text");

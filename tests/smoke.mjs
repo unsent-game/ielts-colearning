@@ -4177,3 +4177,20 @@ console.log("reading-lookback 1.3.43 regressions ok");
     "backgrounding still stops the countdown ticks");
 }
 console.log("countdown-resume 1.3.44 regressions ok");
+
+/* listening-replay-before-answer 1.3.45: the listening question phase
+   offered no way to hear the lines again until after a wrong answer —
+   resuming the breakpoint next day (or after an interruption) meant
+   answering from stale memory or guessing, and the miss was recorded.
+   Replay buttons must be on the question phase itself, without
+   revealing the line text. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("} else if (s.phase === 1) {"),
+    app.indexOf("} else if (s.phase === 2) {"));
+  assert.ok(seg.includes("再听第") && seg.includes('data-act="listen-play"'),
+    "listening questions offer replay before answering");
+  assert.ok(!seg.includes("ln.en") && !seg.includes("ln.zh"),
+    "replay buttons do not reveal line text");
+}
+console.log("listening-replay-before-answer 1.3.45 regressions ok");
