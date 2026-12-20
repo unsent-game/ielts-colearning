@@ -175,6 +175,9 @@
     kilos: "kilo", kilogram: "kilo", kilograms: "kilo",
     min: "minute", mins: "minute", minutes: "minute",
     hr: "hour", hrs: "hour", hours: "hour",
+    /* "in secs" for the d69 reading "in seconds"; maps straight to
+       the plural so it never hits second -> 2nd. */
+    sec: "seconds", secs: "seconds",
     hardworking: "hard working", fulltime: "full time",
     parttime: "part time", selfcontrol: "self control",
     wellbeing: "well being", notetaking: "note taking",
@@ -300,9 +303,31 @@
          start "Candidate: I work as ..."; omitting the label is the
          correct dictation. Only the colon form is a label. */
       .replace(/^\s*candidate\s*:\s*/i, "")
+      /* Fractions before the slash fold destroys them: "1/3 of the
+         homes" for the d121 listening "a third of the homes" (and
+         d175 "one third chose"), 1/2 for half, 1/4 for quarter all
+         graded wrong. Unicode fraction glyphs (½ from an IME, NFKC
+         would split them) fold the same way. */
+      .replace(/½/g, " half ").replace(/⅓/g, " one third ")
+      .replace(/¼/g, " quarter ").replace(/⅔/g, " two thirds ")
+      .replace(/¾/g, " three quarters ")
+      .replace(/\b1\s*[/⁄]\s*2\b/g, " half ")
+      .replace(/\b1\s*[/⁄]\s*3\b/g, " one third ")
+      .replace(/\b1\s*[/⁄]\s*4\b/g, " quarter ")
+      .replace(/\b2\s*[/⁄]\s*3\b/g, " two thirds ")
+      .replace(/\b3\s*[/⁄]\s*4\b/g, " three quarters ")
       .replace(/[/\\]/g, " ")
       .replace(/([a-zA-Z])(\d)/g, "$1 $2")
       .replace(/(\d)([a-zA-Z])/g, "$1 $2")
+      /* Remaining unit symbols, digit-bound only so a bare letter
+         stays itself: "100 m" (d84 "100 metres", 300m d174),
+         "20 l" (d40 "twenty litres"), "39°" (d46 "thirty-nine
+         degrees"). CANON already folds metres/litres to the same
+         singular meter/liter these produce. */
+      .replace(/\b(\d+) m\b/gi, "$1 meter")
+      .replace(/\b(\d+) l\b/gi, "$1 liter")
+      .replace(/(\d)\s*°\s*c\b/gi, "$1 degrees")
+      .replace(/(\d)\s*°/g, "$1 degrees")
       .replace(/£\s*(\d[\d,]*)/g, "$1 pounds")
       .replace(/\$\s*(\d[\d,]*)/g, "$1 dollars")
       .replace(/€\s*(\d[\d,]*)/g, "$1 euros")
@@ -392,6 +417,14 @@
           var h = NUM_SMALL[hour] != null ? NUM_SMALL[hour] : Number(hour);
           return h >= 1 && h <= 12 ? String(h) : m;
         })
+      /* Fraction articles align with the digit fractions above:
+         stored "a third" (CANON already made it "a 3rd") is the
+         "one third" a typed 1/3 folds to. Runs after the clock
+         folds, so "a quarter past nine" / "a half past" already
+         became a time and never reach here as fractions. */
+      .replace(/\ba 3rd\b/g, "1 3rd")
+      .replace(/\b(?:a|one) half\b/g, "half")
+      .replace(/\b(?:a|one) quarter\b/g, "quarter")
       /* The glued letter-digit split above turned "1st" into "1 st";
          rejoin digit ordinals (any suffix rejoins, so "1th" still
          differs from "1st"), and fold compound ordinals left as
