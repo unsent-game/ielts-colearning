@@ -91,6 +91,17 @@
     "couldn't": "could not", "mustn't": "must not",
     "it's": "it is", "that's": "that is", "there's": "there is",
     "what's": "what is", "here's": "here is", "let's": "let us",
+    /* Same contraction family, previously missing: stored "where is
+       the bank" (d15) rejected "Where's the bank?", and "I would have
+       caught the train" (d101) rejected "I would've caught...".
+       Wh-'s and modal-'ve are unambiguous here (who's = who is, like
+       he's/she's above); there're/what're likewise. */
+    "who's": "who is", "how's": "how is", "where's": "where is",
+    "when's": "when is", "why's": "why is",
+    "there're": "there are", "what're": "what are",
+    "would've": "would have", "could've": "could have",
+    "should've": "should have", "must've": "must have",
+    "might've": "might have",
     "i'm": "i am", "you're": "you are", "we're": "we are",
     "they're": "they are", "he's": "he is", "she's": "she is",
     "i've": "i have", "you've": "you have", "we've": "we have",
