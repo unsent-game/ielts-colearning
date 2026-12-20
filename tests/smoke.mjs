@@ -4677,8 +4677,12 @@ console.log("kilometre-spelling 1.3.65 regressions ok");
     "wrong ordinal suffix still rejected");
   assert.ok(!L.gradeAnswer({ answer: "second" }, "2"),
     "bare cardinal still rejected for ordinal");
-  assert.ok(!L.gradeAnswer({ answer: "first" }, "firstly"),
-    "firstly still rejected for first");
+  /* Superseded 1.3.86: firstly is a taught term (d93) whose stored
+     translate answers accept the standard "First, ... Second, ..."
+     listing form, so firstly now folds to first (see firstly-wards
+     below); a different ordinal still fails. */
+  assert.ok(!L.gradeAnswer({ answer: "first" }, "secondly"),
+    "secondly still rejected for first");
 }
 console.log("ordinal-digits 1.3.66 regressions ok");
 
@@ -5307,3 +5311,36 @@ console.log("lots-of 1.3.84 regressions ok");
     "whilst she was running"), "whilst fold does not blur the verb");
 }
 console.log("till-whilst 1.3.85 regressions ok");
+
+/* firstly-wards 1.3.86: "firstly" is a taught term (d93) and the
+   d93/d171 translate answers store "Firstly, ... Secondly, ...",
+   but the equally standard "First, ... Second, ..." graded wrong;
+   same adverb-variant family: "among" (d174) rejected "amongst",
+   "backwards"/"outwards"/"eastwards" rejected the -ward form and
+   "upward" rejected "upwards". Fold them; "look forward to" must
+   NOT accept "forwards", and a different point/order stays wrong. */
+{
+  const pairs = [
+    ["firstly", "first"],
+    ["Firstly, walking is free. Secondly, it is healthy.",
+     "First, walking is free. Second, it is healthy."],
+    ["this trend has two main causes firstly housing is expensive secondly jobs are insecure",
+     "this trend has two main causes first housing is expensive second jobs are insecure"],
+    ["thirdly", "third"],
+    ["The effect was strongest among residents over sixty years old.",
+     "The effect was strongest amongst residents over sixty years old."],
+    ["point backwards", "point backward"],
+    ["expands outwards", "expands outward"],
+    ["grown eastwards", "grown eastward"],
+    ["The overall trend is upward.", "The overall trend is upwards."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "I look forward to seeing you." },
+    "I look forwards to seeing you."), "forwards stays wrong after look");
+  assert.ok(!L.gradeAnswer({ answer: "firstly walking is free" },
+    "secondly walking is free"), "firstly fold does not blur the order");
+}
+console.log("firstly-wards 1.3.86 regressions ok");
