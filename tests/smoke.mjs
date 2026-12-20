@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.29");
-assert.ok(sw.includes("shuo-yingyu-v1.3.29"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.30");
+assert.ok(sw.includes("shuo-yingyu-v1.3.30"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-130");
-  assert.ok(index.includes("?v=1.3.29") && sw.includes("?v=1.3.29"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-131");
+  assert.ok(index.includes("?v=1.3.30") && sw.includes("?v=1.3.30"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3913,3 +3913,19 @@ console.log("profile-junk-avatar 1.3.28 regressions ok");
     "async onstop does not write the clip into another card's player");
 }
 console.log("recording-clip-card 1.3.29 regressions ok");
+
+/* notes-curly-apostrophe 1.3.30: validateNote folded full-width IME
+   letters but not the curly apostrophe a Chinese keyboard / iOS smart
+   punctuation produces, so writing a course word like can't / o'clock
+   as a hard word (can’t / o’clock) was rejected as "not English" and
+   the notes step could not be finished with that word. The duplicate
+   check must also treat can’t and can't as the same word. */
+{
+  assert.equal(L.validateNote({ hardWords: ["can’t", "o’clock", "hello"],
+    pattern: "I can not go today", cause: "重音放错了位置" }), null,
+    "curly-apostrophe hard words accepted");
+  assert.ok(L.validateNote({ hardWords: ["can’t", "can't", "hello"],
+    pattern: "I can not go today", cause: "重音放错了位置" }),
+    "curly/straight apostrophe duplicates still rejected");
+}
+console.log("notes-curly-apostrophe 1.3.30 regressions ok");
