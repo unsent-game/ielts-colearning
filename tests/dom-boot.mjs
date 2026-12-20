@@ -895,8 +895,8 @@ assert.ok(!html().includes('data-act="avatar-pick"'),
 run("navigate({ name: 'records' }, { tab: true })");
 assert.ok(html().includes('<label class="btn-like" for="import-input">从备份文件恢复进度</label>'),
   "import pick label bound to input");
-assert.ok(html().includes('<input type="file" id="import-input" class="visually-hidden-input" accept=".json,application/json">') &&
-          !html().includes('id="import-input" accept=".json,application/json" hidden'),
+assert.ok(html().includes('<input type="file" id="import-input" class="visually-hidden-input" accept=".json,.txt,application/json,text/plain">') &&
+          !html().includes('id="import-input" accept=".json,.txt,application/json,text/plain" hidden'),
   "import input not hidden attribute");
 assert.ok(!html().includes('data-act="import-file"'),
   "no programmatic-click import button left");
@@ -1855,5 +1855,24 @@ assert.ok(run("authMsg").includes("云端数据已删除"),
   "final message is the deletion that actually happened");
 run("deleteBusy = ''; account.currentUser = window.__origCurrentUser4;" +
     "authMsg = ''; syncStatus = ''; syncConflict = null;");
+
+
+// Renamed/BOM backup (1.3.42): a backup that came back through
+// WeChat/QQ or a Windows editor with a UTF-8 BOM used to fail
+// JSON.parse and be reported as "不是备份" though its content is fine.
+run("account.currentUser = () => null; __alerts = [];" +
+    "S = freshState(); save(false);" +
+    "view = { name: 'records' }; navStack = []; render();" +
+    "__fi = document.getElementById('import-input'); __fi.dataset = {};" +
+    "__importHandler = null;" +
+    "__fi.addEventListener = (n, f) => { __importHandler = f; };" +
+    "bindImportInput();" +
+    "__fi.files = [{ size: 100, text: async () => '\\uFEFF' + __backup('转手备份') }];");
+await run("__importHandler()");
+assert.equal(run("S.profile.nickname"), "转手备份",
+  "BOM-prefixed backup restores instead of false rejection");
+run("view = { name: 'records' }; navStack = []; render();");
+assert.ok(html().includes('accept=".json,.txt,application/json,text/plain"'),
+  "renamed .txt backup is pickable in the file picker");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
