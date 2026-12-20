@@ -342,18 +342,25 @@
      ["shadowSlow", 99], ["shadowNormal", 99], ["exShadow", 99],
      ["done", 999], ["score", 999], ["skipped", 999], ["backlog", 9999],
      ["batchOffset", 9999],
-     ["deferred", 9999], ["qWrong", 99], ["optsFor", 999],
+     ["deferred", 9999], ["qWrong", 99], ["dictWrong", 99], ["optsFor", 999],
      ["quizFor", 999], ["lettersFor", 999]].forEach(function (pair) {
       var n = numField(sub[pair[0]], pair[1]);
       if (n !== null && sub[pair[0]] != null) out[pair[0]] = n;
     });
+    /* qWrong/dictWrong are miss counters now (second miss reveals +
+       records); they used to be booleans, and a legacy true means the
+       one miss it represented. Whitelisting dictWrong as boolean (and
+       never keeping dictRecorded) reset the dictation count and the
+       revealed answer whenever the app was closed mid-dictation. */
+    if (sub.qWrong === true) out.qWrong = 1;
+    if (sub.dictWrong === true) out.dictWrong = 1;
     ["deadline", "readAt"].forEach(function (k) {
       var n = Number(sub[k]);
       if (isFinite(n) && n > 0) out[k] = n;
     });
     ["secondRound", "reviewing", "retaking", "relearn", "revealed", "showHow",
      "perceptWrong", "quizWrong", "spellWrong", "spellEmpty", "spellWarn",
-     "subWrong", "dictWrong", "dictEmpty", "emptyWarn"].forEach(function (k) {
+     "subWrong", "dictRecorded", "dictEmpty", "emptyWarn"].forEach(function (k) {
       if (typeof sub[k] === "boolean") out[k] = sub[k];
     });
     ["guess", "error", "backAnswer", "currentTerm", "skipGuard",
