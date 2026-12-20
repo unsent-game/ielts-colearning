@@ -4249,3 +4249,15 @@ console.log("shadow-count-cap 1.3.47 regressions ok");
     "game correct count capped at target");
 }
 console.log("game-done-cap 1.3.48 regressions ok");
+
+/* review-deferred-cap 1.3.49: an imported/cloud review breakpoint
+   with queue:[] + deferred:9999 (sanitize caps it only at 9999)
+   completed the step untested and read "还有 9999 项这次没测". */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("s.deferred = Math.min(s.deferred || 0, dueItems().length)"),
+    "review deferred count capped at actual due items");
+  assert.ok(app.includes("!s.queue.length && !s.feedback && !s.secondRound"),
+    "empty review queue rebuilds from due items");
+}
+console.log("review-deferred-cap 1.3.49 regressions ok");

@@ -2000,3 +2000,19 @@ assert.ok(html().includes("答对了 10 次") && !html().includes("99"),
   "game completion count caps at the 10 target");
 assert.equal(run("S.resume.sub.done"), 10,
   "game done count is pulled back to target");
+
+// Review deferred cap (1.3.49): imported breakpoint deferred=9999
+// showed "还有 9999 项这次没测"; an empty queue with due items
+// skipped today's review entirely.
+run("S = freshState(); S.started = true;" +
+    "view = { name: 'flow', day: 1, stepIdx: 0 };" +
+    "S.resume = { day: 1, stepIdx: 0, sub: { queue: [], idx: 0, again: []," +
+    " deferred: 9999, queueDate: IeltsLogic.todayStr() } }; render();");
+assert.ok(html().includes("今天没有要复习的") && !html().includes("9999"),
+  "review deferred count never exceeds actual due items");
+run("S.wrong = [{ id: 'w1', prompt: '姐妹用英语怎么说？', answer: 'sister'," +
+    " explanation: '', status: 'active', nextDate: IeltsLogic.todayStr() }];" +
+    "S.resume.sub = { queue: [], idx: 0, again: [], deferred: 9999," +
+    " queueDate: IeltsLogic.todayStr() }; render();");
+assert.ok(html().includes("姐妹用英语怎么说") && !html().includes("9999"),
+  "empty review queue rebuilds from today's due items");
