@@ -455,6 +455,17 @@
     var cut = Math.floor(backlog / 10);
     return Math.max(Math.min(3, base), base - cut * Math.ceil(base / 3));
   }
+  /* Time estimate with the missed-day buffer: focused minutes plus
+     30-50% for distraction/rest, splittable across the day. Quoting
+     focused time alone (75 min as "大概一小时") set the learner up to
+     feel behind. Junk/missing focused values hide the estimate. */
+  function estimateMinutes(focused) {
+    var f = (typeof focused === "number" || typeof focused === "string")
+      ? Number(focused) : NaN;
+    if (!isFinite(f) || f <= 0) return null;
+    f = Math.round(f);
+    return { focused: f, low: Math.ceil(f * 1.3), high: Math.ceil(f * 1.5) };
+  }
   /* Plan one lesson's words: carried-over words first, then this lesson's,
      capped at count; everything past the cap stays queued for next time.
      Deduped, and the returned carry is ALWAYS the new queue (possibly
@@ -717,7 +728,7 @@
     speechChunks: speechChunks,
     gradeAnswer: gradeAnswer, synonymAccepts: synonymAccepts, meaningOverlap: meaningOverlap, sameAnswer: sameAnswer, skeletonOk: skeletonOk, capForTier: capForTier,
     quizCountForTier: quizCountForTier,
-    vocabCountFor: vocabCountFor, reviewAnswerFor: reviewAnswerFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,
+    vocabCountFor: vocabCountFor, estimateMinutes: estimateMinutes, reviewAnswerFor: reviewAnswerFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,
     compareVersion: compareVersion, isNewer: isNewer, shuffle: shuffle,
     PHONEME_PER_DAY: PHONEME_PER_DAY, phonemeQueue: phonemeQueue,
     phonemeBatch: phonemeBatch, inferPhonemeOffset: inferPhonemeOffset,

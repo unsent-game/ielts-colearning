@@ -633,13 +633,13 @@ function renderHome() {
   if (!lesson) {
     html += `<h1 class="home-title">🎉 已学课程全部完成</h1>
       <button class="big-start primary" data-act="start">开始复习</button>
-      <p class="muted home-note">大概一小时左右，累了关掉下次接着学</p>`;
+      <p class="muted home-note">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>`;
   } else {
     const idx = nextStepIdx(lesson);
     html += `<p class="muted home-kicker">今天这一课</p>
       <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
       <button class="big-start primary" data-act="start">${idx ? "▶ 继续学习" : "▶ 开始学习"}</button>
-      <p class="muted home-note">大概一小时左右，累了关掉下次接着学</p>`;
+      <p class="muted home-note">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>`;
   }
   $app.innerHTML = html + `</section>`; bind();
 }
@@ -749,7 +749,8 @@ function renderLessonOverview(day) {
   const cur = currentLesson();
   const [state, stateText] = lessonStatus(l, cur ? cur.day : null);
   const doneSteps = ((S.lessonsProgress || {})[l.day] || {}).doneSteps || [];
-  const mins = l.focusedMinutes && (l.focusedMinutes["60"] || l.focusedMinutes[60]);
+  const est = L.estimateMinutes(l.focusedMinutes &&
+    (l.focusedMinutes["60"] || l.focusedMinutes[60]));
   let action = "";
   if (state === "now")
     action = `<button class="big-start primary" data-act="start">${doneSteps.length ? "▶ 继续学习" : "▶ 开始学习"}</button>`;
@@ -766,7 +767,7 @@ function renderLessonOverview(day) {
       <div class="stat"><b>${(l.patterns || []).length}</b>个句型</div>
       <div class="stat"><b>${state === "now" ? doneSteps.length + "/" + STEPS.length : STEPS.length}</b>${state === "now" ? "已完成步数" : "学习步数"}</div>
     </div>
-    ${mins ? `<p class="muted">预计专注学习约 ${mins} 分钟，累了关掉下次接着学，漏学一天也不会删进度。</p>` : ""}
+    ${est ? `<p class="muted">预计专注学习约 ${est.focused} 分钟，走神休息也算上大概 ${est.low}–${est.high} 分钟，可以拆开学，累了关掉下次接着学，漏学一天也不会删进度。</p>` : ""}
     <p class="muted small">概览只报主题和个数，不提前显示未学单词和答案，免得闭卷复习时提前看到。</p>
     ${action}
     </div>`;
