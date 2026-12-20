@@ -1255,7 +1255,7 @@ function reviewAnswer(given) {
         : cur.kind === "weak" ? S.weak[cur.id.slice(5)] : S.wrong.find(x => x.id === cur.id) };
   let ok;
   if (given === null) ok = false;
-  else if (cur.skeletonWords) ok = L.skeletonOk(given, cur.skeletonWords);
+  else if (cur.skeletonWords) ok = L.skeletonSentenceOk(given, cur.skeletonWords);
   else ok = L.gradeAnswer({ answer: cur.answer, accept: cur.accept || [] }, given);
   /* Second round is practice only: the answer was just shown, so a correct
      re-answer must not cancel the first round's "wrong -> tomorrow". */
@@ -1536,7 +1536,7 @@ function renderPattern() {
   } else {
     inner += `<h3>自己造一句新的</h3><p>${esc(p.substitutionHint)}</p>
       <input type="text" id="pattern-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="换个词，造一句和刚才不一样的">
-      ${s.subWrong ? `<div class="feedback bad">还差一点：句子里要有 ${esc(p.skeleton.join(" "))}，而且不能和刚才那句一模一样。再试试。</div>` : ""}
+      ${s.subWrong ? `<div class="feedback bad">还差一点：句子里要有 ${esc(p.skeleton.join(" "))}，后面还要补上词写成整句，而且不能和刚才那句一模一样。再试试。</div>` : ""}
       <div class="row"><button class="btn-teal" data-act="pattern-sub">写好了</button></div>`;
   }
   flowShell(inner, false);
@@ -3511,7 +3511,7 @@ function act(name, b, e) {
       if (!v.trim()) { s.emptyWarn = true; save(); render(); break; }
       s.emptyWarn = false;
       if (p.backTranslation.answers.some(a => L.sameAnswer(a, v)) ||
-          (s.tries >= 2 && L.skeletonOk(v, p.skeleton))) {
+          (s.tries >= 2 && L.skeletonSentenceOk(v, p.skeleton))) {
         s.backAnswer = v; s.stage = 1; s.tries = 0;
       } else {
         s.tries++;
@@ -3542,7 +3542,7 @@ function act(name, b, e) {
       save(); render(); } break;
     case "pattern-sub": {
       const p = lesson.patterns[s.idx], v = document.getElementById("pattern-input").value;
-      if (L.skeletonOk(v, p.skeleton) && !L.sameAnswer(v, s.backAnswer || "")) {
+      if (L.skeletonSentenceOk(v, p.skeleton) && !L.sameAnswer(v, s.backAnswer || "")) {
         s.idx++; s.stage = 0; s.subWrong = false;
       } else s.subWrong = true;
       save(); render(); } break;

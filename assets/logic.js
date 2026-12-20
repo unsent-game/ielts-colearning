@@ -346,6 +346,20 @@
     }
     return i === skeleton.length;
   }
+  /* Grading a produced sentence needs more than the skeleton itself:
+     "My name is" / "I am" / "Consequently" alone passed the pattern
+     substitution, the post-reveal back-translation and the grammar
+     review as a finished sentence, so a fragment counted as recall
+     and rescheduled the item weeks out. Require at least one word
+     beyond the skeleton (contractions canonicalize on both sides,
+     so "I'm" is still just the skeleton and "I'm happy" passes).
+     skeletonOk stays for content checks, where some standard answers
+     legitimately equal their skeleton. */
+  function skeletonSentenceOk(sentence, skeleton) {
+    var words = canon(sentence).split(" ").filter(Boolean);
+    var skel = canon((skeleton || []).join(" ")).split(" ").filter(Boolean);
+    return words.length > skel.length && skeletonOk(sentence, skeleton);
+  }
 
   /* What counts as a correct closed-book answer for a ledger entry.
      Pronunciation terms look like "/iː/ see · sheep" (example is empty):
@@ -726,7 +740,7 @@
     todayStr: todayStr, addDays: addDays, reschedule: reschedule, normalize: normalize,
     normalizeEmail: normalizeEmail, normalizePassword: normalizePassword,
     speechChunks: speechChunks,
-    gradeAnswer: gradeAnswer, synonymAccepts: synonymAccepts, meaningOverlap: meaningOverlap, sameAnswer: sameAnswer, skeletonOk: skeletonOk, capForTier: capForTier,
+    gradeAnswer: gradeAnswer, synonymAccepts: synonymAccepts, meaningOverlap: meaningOverlap, sameAnswer: sameAnswer, skeletonOk: skeletonOk, skeletonSentenceOk: skeletonSentenceOk, capForTier: capForTier,
     quizCountForTier: quizCountForTier,
     vocabCountFor: vocabCountFor, estimateMinutes: estimateMinutes, reviewAnswerFor: reviewAnswerFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,
     compareVersion: compareVersion, isNewer: isNewer, shuffle: shuffle,
