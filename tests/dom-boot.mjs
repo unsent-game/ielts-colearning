@@ -2130,3 +2130,14 @@ assert.equal(run("(() => { const st = Sync.sanitizeState(" +
   " freshState()); return JSON.stringify([st.carryVocabDays," +
   " st.resume.sub.wordDays]); })()"), "[[43,0],[43]]",
   "carry/word source days survive sanitize, junk becomes fallback 0");
+
+// Bedtime newest-first (1.3.60): the list was built oldest lesson
+// first and playback always starts at index 0, but slow TTS covers
+// only ~130 items in 20 minutes while day 10 already queues 180 —
+// the most recently learned words were never reached at bedtime.
+run("S = freshState(); S.started = true;" +
+    "S.lessonsProgress = { 1: { doneSteps: ['vocab','listening'] }," +
+    " 10: { doneSteps: ['vocab','listening'] } };" +
+    "S.carryVocab = []; S.weak = {}; S.wrong = []; S.resume = null;");
+assert.equal(run("bedtimeList().items[0].label"), "clock",
+  "bedtime starts with the most recently learned lesson");
