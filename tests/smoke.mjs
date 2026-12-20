@@ -4797,3 +4797,32 @@ console.log("per-cent 1.3.69 regressions ok");
     "bare half past fragment still rejected");
 }
 console.log("clock-time 1.3.70 regressions ok");
+
+/* yuan-symbol 1.3.71: canon already folded £/$/€ to pounds/dollars/
+   euros ("£450" = "450 pounds"), but the yuan sign was missing: the
+   day17 dictation stores "That is forty yuan." and typing "¥40" (or
+   the full-width ￥ a Chinese keyboard produces, or "RMB 40") graded
+   wrong and landed in the wrong book. Same money, same answer; a
+   different amount or a different currency still fails. */
+{
+  const pairs = [
+    ["At half past nine. That is forty yuan.",
+     "At half past nine. That is ¥40."],
+    ["At half past nine. That is forty yuan.",
+     "At half past nine. That is ￥40."],
+    ["That is forty yuan.", "That is RMB 40."],
+    ["That is forty yuan.", "That is 40 RMB."],
+    ["That is forty yuan.", "That is CNY 40."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "That is forty yuan." },
+    "That is ¥50."), "different amount still rejected");
+  assert.ok(!L.gradeAnswer({ answer: "That is forty yuan." },
+    "That is £40."), "pounds are not yuan");
+  assert.ok(!L.gradeAnswer({ answer: "That is forty yuan." },
+    "That is forty dollars."), "dollars are not yuan");
+}
+console.log("yuan-symbol 1.3.71 regressions ok");
