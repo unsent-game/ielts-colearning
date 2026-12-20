@@ -1666,4 +1666,30 @@ run("S = freshState(); S.started = true; renderLessonOverview(1);");
 assert.ok(html().includes("预计专注学习约 75 分钟，走神休息也算上大概 98–113 分钟，可以拆开学"),
   "overview shows focused + buffer estimate");
 
+// Slow login must not yank the user away (1.3.37): on a weak signal the
+// login + sync can take seconds, and the guest/back/tab buttons stay
+// usable meanwhile. If the user already left the account page (e.g.
+// started learning as guest), the late success used to navigate to 我的
+// mid-lesson. Staying on the account page still lands on 我的 as before.
+run("S = freshState(); S.started = true; authBusy = false; authMsg = '';" +
+    "window.__origLogin = account.login;" +
+    "account.login = () => new Promise(res => { window.__resolveLogin = res; });" +
+    "view = { name: 'account' }; navStack = [{ name: 'mine' }]; render();");
+els["auth-email"].value = "a@b.com"; els["auth-password"].value = "123456";
+run("act('auth-login', { dataset: {}, textContent: '' })");
+run("navigate({ name: 'home' }, { tab: true })");
+run("window.__resolveLogin({ user: { id: 'u1', email: 'a@b.com' } })");
+await new Promise(r => setTimeout(r, 50));
+assert.equal(viewName(), "home",
+  "late login success does not yank user off the page they moved to");
+assert.equal(run("authBusy"), false, "auth guard released after late login");
+run("account.login = async () => ({ user: { id: 'u1', email: 'a@b.com' } });" +
+    "view = { name: 'account' }; navStack = [{ name: 'mine' }]; render();");
+els["auth-email"].value = "a@b.com"; els["auth-password"].value = "123456";
+run("act('auth-login', { dataset: {}, textContent: '' })");
+await new Promise(r => setTimeout(r, 50));
+assert.equal(viewName(), "mine",
+  "login finished on the account page still lands on 我的");
+run("account.login = window.__origLogin; authMsg = ''; syncStatus = '';");
+
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
