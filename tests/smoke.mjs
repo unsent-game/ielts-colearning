@@ -4274,3 +4274,22 @@ console.log("review-deferred-cap 1.3.49 regressions ok");
     "all-pruned vocab word list rebuilds from the lesson");
 }
 console.log("vocab-empty-words 1.3.50 regressions ok");
+
+/* overshoot-index 1.3.51: an imported/cloud breakpoint index past
+   the end (999) is impossible from real use (== length is the legit
+   done screen) yet completed review/phoneme/pattern/listening/
+   reading/quiz/vocab-retest untested. Each step restarts instead. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  for (const guard of [
+    "s.idx > s.queue.length",
+    "s.idx > batch.items.length",
+    "r.pos > r.order.length",
+    "s.idx > lesson.patterns.length",
+    "s.qIdx > li.questions.length",
+    "s.seg > rd.segments.length",
+    "s.qIdx > rd.questions.length",
+    "s.idx > s.ids.length",
+  ]) assert.ok(app.includes(guard), "overshoot guard present: " + guard);
+}
+console.log("overshoot-index 1.3.51 regressions ok");
