@@ -4094,7 +4094,24 @@ console.log("queued-delete-local 1.3.38 regressions ok");
   assert.ok(app.includes('mode === "pull" && pullStamp != null'),
     "landing restore pauses when the state changed after the tap");
   assert.ok(app.includes("恢复已暂停"), "paused restore explains itself");
-  assert.ok(app.includes("syncNow(qMode, qPullStamp)"),
+  assert.ok(app.includes("syncNow(qMode, qPullStamp, qUserId)"),
     "queued pull carries its tap stamp into the landing run");
 }
 console.log("queued-pull-restore 1.3.39 regressions ok");
+
+/* queued-sync-account 1.3.40: an explicit 上传/恢复/删除 tapped for one
+   account queues behind a slow sync while the tab bar stays usable;
+   logging out and into another account meanwhile used to land the
+   operation on the NEW account (queued 删除云端数据 deleted its cloud
+   data). The tap's account id must be carried and checked. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("queuedSyncUserId = u ? u.id"),
+    "queued explicit sync remembers whose tap it was");
+  assert.ok(app.includes("expectedUserId != null"),
+    "landing explicit sync pauses when the account changed");
+  assert.ok(app.includes("syncNow(qMode, qPullStamp, qUserId)"),
+    "queued sync carries its account id into the landing run");
+  assert.ok(app.includes("登录账号变了"), "paused queued sync explains itself");
+}
+console.log("queued-sync-account 1.3.40 regressions ok");
