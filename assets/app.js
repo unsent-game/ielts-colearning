@@ -1279,7 +1279,7 @@ function renderPhoneme() {
     s.opts = null; s.optsFor = null; s.percept = {}; s.perceptWrong = false;
     save();
   }
-  s.idx = s.idx || 0; s.shadow = s.shadow || 0; s.percept = s.percept || {};
+  s.idx = s.idx || 0; s.shadow = Math.min(2, s.shadow || 0); s.percept = s.percept || {};
   const batch = L.phonemeBatch(CONTENT.lessons, s.batchOffset);
   /* Same positional-breakpoint guard as pattern/listening/reading: if a
      content update changes this batch's symbols mid-step, the saved
@@ -1316,7 +1316,7 @@ function renderPhoneme() {
     <div class="row">${recordUi("phoneme:" + p.symbol + ":" + p.example)}</div>
     ${shadowed ? `<h3>小测一下：点播放听 ${esc(p.example)}，它里面的声音是哪个符号？</h3>
     ${s.opts.map(o => `<button class="opt ${perceptOk && o === p.symbol ? "right" : ""}" data-act="phoneme-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
-    ${s.perceptWrong ? `<div class="feedback bad">差一点点，没关系。再听一遍 ${esc(p.example)}，想想它里面的 ${esc(p.letters || "")} 发什么声音，再选一次。</div>` : ""}
+    ${s.perceptWrong && !perceptOk ? `<div class="feedback bad">差一点点，没关系。再听一遍 ${esc(p.example)}，想想它里面的 ${esc(p.letters || "")} 发什么声音，再选一次。</div>` : ""}
     ${perceptOk ? `<div class="feedback good">✅ 对上了！${correspondenceLine(p)}。</div>
     <button class="big-start btn-teal" data-act="phoneme-next">${s.idx + 1 >= batch.items.length ? "今天的符号学完了" : "下一个符号"}</button>` : ""}`
     : `<p class="muted">先跟着读 2 遍，读完这里会出现一个小测，选对就过。</p>`}`;
@@ -1402,7 +1402,11 @@ function renderVocab() {
      the last micro-step branch with a NaN progress bar and skipped the
      teaching phases for that word; start the word from listen instead. */
   if (!Number.isInteger(s.phase) || s.phase < 0 || s.phase > 6) s.phase = 0;
-  s.shadowSlow = s.shadowSlow || 0; s.shadowNormal = s.shadowNormal || 0;
+  /* Shadow counts cap at their requirement: replaying the sound after
+     reaching 3/3 used to show 4/3 (an imported 99 showed 99/3). */
+  s.shadowSlow = Math.min(3, s.shadowSlow || 0);
+  s.shadowNormal = Math.min(1, s.shadowNormal || 0);
+  s.exShadow = Math.min(2, s.exShadow || 0);
   if (!Number.isInteger(s.idx) || s.idx < 0 || s.idx > words.length) {
     s.idx = 0; s.phase = 0; s.shadowSlow = 0; s.shadowNormal = 0;
     s.exShadow = 0; s.revealed = false; s.guess = ""; s.showHow = false;
@@ -3457,9 +3461,14 @@ function act(name, b, e) {
     case "review-giveup": reviewAnswer(null); break;
     case "review-next": s.idx++; s.feedback = null; save(); render(); break;
     case "phoneme-opt": {
+      /* Already passed this symbol: a later tap on a wrong option used
+         to show 差一点点 next to ✅ 对上了. The pass is locked. */
+      if (s.percept && s.percept[s.idx]) break;
       const batch = L.phonemeBatch(CONTENT.lessons, s.batchOffset);
       const p = batch.items[s.idx];
-      if (p && b.dataset.val === p.symbol) { s.percept[s.idx] = true; s.perceptWrong = false; }
+      if (!p) break;
+      s.percept = s.percept || {};
+      if (b.dataset.val === p.symbol) { s.percept[s.idx] = true; s.perceptWrong = false; }
       else s.perceptWrong = true;
       save(); render(); } break;
     case "phoneme-shadow": {
@@ -3474,9 +3483,9 @@ function act(name, b, e) {
     case "phonetic-toggle": S.hidePhonetic = !S.hidePhonetic; save(); render(); break;
     case "vocab-next": s.phase++; s.revealed = false; save(); render(); break;
     case "vocab-shadow-slow": speak(CONTENT.lessons.flatMap(l => l.vocab).find(w => w.term === s.words[s.idx]).term, true);
-      s.shadowSlow++; save(); render(); break;
+      s.shadowSlow = Math.min(3, (s.shadowSlow || 0) + 1); save(); render(); break;
     case "vocab-shadow-normal": speak(CONTENT.lessons.flatMap(l => l.vocab).find(w => w.term === s.words[s.idx]).term, false);
-      s.shadowNormal++; save(); render(); break;
+      s.shadowNormal = Math.min(1, (s.shadowNormal || 0) + 1); save(); render(); break;
     case "vocab-reveal": { const gi = document.getElementById("recall-input");
       s.guess = gi ? gi.value.trim() : ""; s.revealed = true; save(); render(); } break;
     case "vocab-quiz": {
@@ -3497,7 +3506,7 @@ function act(name, b, e) {
         s.phase = 6; s.spellWrong = false; s.exShadow = 0;
       } else s.spellWrong = true;
       save(); render(); } break;
-    case "vocab-example-shadow": s.exShadow = (s.exShadow || 0) + 1;
+    case "vocab-example-shadow": s.exShadow = Math.min(2, (s.exShadow || 0) + 1);
       speak(CONTENT.lessons.flatMap(l => l.vocab).find(w => w.term === s.words[s.idx]).example, true); save(); render(); break;
     case "vocab-word-done": s.idx++; s.phase = 0; s.shadowSlow = 0; s.shadowNormal = 0;
       s.quizOpts = null; s.exShadow = 0; s.showHow = false; save(); render(); break;
