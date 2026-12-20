@@ -360,6 +360,22 @@
       return { kind: it.kind, id: it.id, data: data };
     }).filter(Boolean);
   }
+  /* Source-lesson days aligned with a term list (carryVocabDays /
+     sub.wordDays): a junk entry must become 0 (unknown source) in
+     place — dropping it like intArray would shift every later day
+     onto the wrong term and teach that term in another lesson's
+     sense. Length is forced to the term list's when known. */
+  function dayArray(v, len) {
+    if (!Array.isArray(v)) return null;
+    var out = v.map(function (x) {
+      var n = numField(x, 9999); return n === null ? 0 : n;
+    });
+    if (typeof len === "number") {
+      out = out.slice(0, len);
+      while (out.length < len) out.push(0);
+    }
+    return out;
+  }
   function sanitizeSub(sub) {
     if (!isPlainObject(sub)) return {};
     var out = {};
@@ -400,6 +416,9 @@
     ["words", "opts", "quizOpts", "missed"].forEach(function (k) {
       var arr = strArray(sub[k]); if (arr) out[k] = arr;
     });
+    var wordDays = dayArray(sub.wordDays,
+      out.words ? out.words.length : undefined);
+    if (wordDays) out.wordDays = wordDays;
     /* queue is overloaded: review items (objects) in step 1, game terms
        (strings) in step 8. Keep it homogeneous or the other step crashes. */
     if (Array.isArray(sub.queue)) {
@@ -453,7 +472,7 @@
     "reading", "quiz", "game", "notes"];
   var STATE_FIELDS = ["tier", "voice", "lessonsProgress", "reviewSchedule",
     "wrong", "weak", "stats", "quizDone", "notes", "activityDates",
-    "carryVocab", "resume", "seeded", "started", "profile", "lastReviewDate",
+    "carryVocab", "carryVocabDays", "resume", "seeded", "started", "profile", "lastReviewDate",
     "phonemeOffset", "hidePhonetic"];
   function sanitizeState(state, defaults) {
     if (!isPlainObject(state)) return null;
@@ -581,6 +600,9 @@
       }).sort();
     }
     var carry = strArray(state.carryVocab); if (carry) out.carryVocab = carry;
+    var carryDays = dayArray(state.carryVocabDays,
+      (out.carryVocab || []).length);
+    if (carryDays) out.carryVocabDays = carryDays;
     /* A malformed breakpoint (sub:"x", stepIdx:99) used to crash every
        later open; only a well-shaped resume survives sanitizing, and its
        sub-state is field-cleaned by sanitizeSub (words:"hello" crashed

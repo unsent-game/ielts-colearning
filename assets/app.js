@@ -188,7 +188,7 @@ function updateReadingClock(readAt, needSec) {
 function freshState() {
   return { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {}, wrong: [], weak: {},
     stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0, gameCorrect: 0, byCategory: [] },
-    quizDone: {}, notes: {}, activityDates: [], carryVocab: [], resume: null, seeded: false, started: false,
+    quizDone: {}, notes: {}, activityDates: [], carryVocab: [], carryVocabDays: [], resume: null, seeded: false, started: false,
     phonemeOffset: null, hidePhonetic: false,
     profile: Sync.defaultProfile(), _meta: { updatedAt: null } };
 }
@@ -1392,16 +1392,42 @@ function renderPhoneme() {
 }
 
 /* ---------- step 3: vocab micro-cycle ---------- */
+/* 357 terms recur in a later lesson with a new sense (book 书 day13 ->
+   预订 day43, table 桌子 -> 表格 day115, left 左边 -> 离开了 day32).
+   Resolving a term to its FIRST lesson entry taught the old sense and
+   example while that lesson's quiz tested the new one. Every queued /
+   in-step word therefore carries its source lesson day (carryVocabDays
+   / sub.wordDays, aligned with the term lists); day 0 = unknown source
+   (old backup) and falls back to the first entry. */
+function vocabEntry(term, day) {
+  const src = day && CONTENT.lessons.find(l => l.day === day);
+  const hit = src && src.vocab.find(w => w.term === term);
+  return hit || CONTENT.lessons.flatMap(l => l.vocab)
+    .find(w => w.term === term) || null;
+}
 function lessonVocab(lesson) {
   const backlog = dueItems().length;
   const count = L.vocabCountFor(lesson, backlog);
   const allVocab = CONTENT.lessons.flatMap(l => l.vocab);
   /* Drop carry terms no longer in any lesson; planVocab caps the total
-     (carry first) and returns the exact queue left for next lesson. */
-  const knownCarry = (S.carryVocab || []).filter(t => allVocab.some(w => w.term === t));
-  const plan = L.planVocab(lesson.vocab.map(w => w.term), knownCarry, count);
-  const words = plan.words.map(t => allVocab.find(w => w.term === t)).filter(Boolean);
-  return { words, carry: plan.carry, count, backlog };
+     (carry first) and returns the exact queue left for next lesson.
+     Source days ride along, filtered in lockstep with their terms. */
+  const carryIn = (S.carryVocab || []).map((t, i) =>
+    ({ t, day: (S.carryVocabDays || [])[i] || 0 }))
+    .filter(x => allVocab.some(w => w.term === x.t));
+  const plan = L.planVocab(lesson.vocab.map(w => w.term),
+    carryIn.map(x => x.t), count);
+  const sourceDay = t => {
+    const carried = carryIn.find(x => x.t === t);
+    if (carried && carried.day) return carried.day;
+    if (lesson.vocab.some(w => w.term === t)) return lesson.day;
+    return carried ? carried.day : 0;
+  };
+  const words = plan.words.map(t => vocabEntry(t, sourceDay(t)))
+    .filter(Boolean);
+  return { words, wordDays: plan.words.map(sourceDay),
+    carry: plan.carry, carryDays: plan.carry.map(sourceDay),
+    count, backlog };
 }
 /* Optional per-word expand: only this word's one key sound, in plain
    words, with a listen button. No symbol memorising, no IPA test. */
@@ -1428,8 +1454,8 @@ function renderVocab() {
        this lesson's new words. Rebuild the list like a fresh entry,
        from the first word (any saved idx/phase belonged to no word). */
     const emptyVocabWords = Array.isArray(s.words);
-    const { words, carry, backlog } = lessonVocab(lesson);
-    s.words = words.map(w => w.term); s.idx = emptyVocabWords ? 0 : (s.idx || 0);
+    const { words, wordDays, carry, carryDays, backlog } = lessonVocab(lesson);
+    s.words = words.map(w => w.term); s.wordDays = wordDays; s.idx = emptyVocabWords ? 0 : (s.idx || 0);
     /* Keep an interrupted word's micro-step: re-entering (or returning from
        an inserted review) must not restart the word from phase 0. */
     s.phase = emptyVocabWords ? 0 : (s.phase || 0);
@@ -1440,7 +1466,7 @@ function renderVocab() {
     s.missed = s.missed || []; if (!s.retest) s.retest = null; s.backlog = backlog;
     /* Always store the new queue, even when empty: otherwise carry words
        just learned stay queued and repeat in every later lesson. */
-    S.carryVocab = carry; save();
+    S.carryVocab = carry; S.carryVocabDays = carryDays; save();
   }
   /* A content update (or an old backup) can leave a word in the breakpoint
      that no lesson contains any more. Render used to filter it out while
@@ -1452,21 +1478,24 @@ function renderVocab() {
      surviving word starts from its first micro-step. A retest in flight
      indexed the old list, so it is rebuilt over the survivors. */
   const allVocab = CONTENT.lessons.flatMap(l => l.vocab);
-  const knownWords = s.words.filter(t => allVocab.some(w => w.term === t));
+  const knownIdx = s.words.map((t, i) => i)
+    .filter(i => allVocab.some(w => w.term === s.words[i]));
+  const knownWords = knownIdx.map(i => s.words[i]);
   if (knownWords.length !== s.words.length) {
     const curTerm = s.words[s.idx];
+    s.wordDays = knownIdx.map(i => (s.wordDays || [])[i] || 0);
     s.words = knownWords;
     if (!knownWords.length) {
       /* Every saved word vanished: rebuild this lesson's list instead
          of completing the step untested on an empty retest. */
       const rebuilt = lessonVocab(lesson);
-      s.words = rebuilt.words.map(w => w.term);
+      s.words = rebuilt.words.map(w => w.term); s.wordDays = rebuilt.wordDays;
       s.idx = 0; s.phase = 0; s.shadowSlow = 0; s.shadowNormal = 0;
       s.exShadow = 0; s.revealed = false; s.guess = ""; s.showHow = false;
       s.quizOpts = null; s.quizFor = null; s.quizWrong = false;
       s.spellWrong = false; s.spellEmpty = false;
       s.retest = null; s.backlog = rebuilt.backlog;
-      S.carryVocab = rebuilt.carry;
+      S.carryVocab = rebuilt.carry; S.carryVocabDays = rebuilt.carryDays;
     }
     else if (s.retest) { s.retest = null; s.idx = knownWords.length; }
     else if (knownWords.includes(curTerm)) s.idx = knownWords.indexOf(curTerm);
@@ -1479,7 +1508,16 @@ function renderVocab() {
     }
     save();
   }
-  const words = s.words.map(t => allVocab.find(w => w.term === t)).filter(Boolean);
+  /* Breakpoint from before source days existed: words belonging to
+     this lesson take this lesson's sense (the old first-entry sense is
+     what made day43 teach book=书）; a retest in flight keeps the sense
+     it was taught with. */
+  if (!s.retest && (!Array.isArray(s.wordDays) ||
+      s.wordDays.length !== s.words.length))
+    s.wordDays = s.words.map(t =>
+      lesson.vocab.some(w => w.term === t) ? lesson.day : 0);
+  const words = s.words.map((t, i) => vocabEntry(t, (s.wordDays || [])[i]))
+    .filter(Boolean);
   if (s.retest) return renderVocabRetest(words, lesson);
   /* An idx that indexes no word (negative/fractional from a bad
      prog.resume, or past the end — idx === length is the legit retest
@@ -1583,6 +1621,7 @@ function renderVocabRetest(words, lesson) {
           status: "active", streak: 0, stage: 0, nextDate: L.addDays(L.todayStr(), 1),
           wrongCount: ((S.weak[t] || {}).wrongCount || 0) + 1, correctCount: (S.weak[t] || {}).correctCount || 0 });
       }
+      s.wordDays = r.wrong.map(i => (s.wordDays || [])[i] || 0);
       s.words = missed; s.idx = 0; s.phase = 0; s.shadowSlow = 0; s.shadowNormal = 0; s.retest = null;
       s.relearn = true; save();
       return flowShell(`<p>抽测里有 ${missed.length} 个没记住：${missed.map(esc).join("、")}。
@@ -3588,19 +3627,19 @@ function act(name, b, e) {
     case "vocab-how": s.showHow = !s.showHow; save(); render(); break;
     case "phonetic-toggle": S.hidePhonetic = !S.hidePhonetic; save(); render(); break;
     case "vocab-next": s.phase++; s.revealed = false; save(); render(); break;
-    case "vocab-shadow-slow": speak(CONTENT.lessons.flatMap(l => l.vocab).find(w => w.term === s.words[s.idx]).term, true);
+    case "vocab-shadow-slow": speak(s.words[s.idx], true);
       s.shadowSlow = Math.min(3, (s.shadowSlow || 0) + 1); save(); render(); break;
-    case "vocab-shadow-normal": speak(CONTENT.lessons.flatMap(l => l.vocab).find(w => w.term === s.words[s.idx]).term, false);
+    case "vocab-shadow-normal": speak(s.words[s.idx], false);
       s.shadowNormal = Math.min(1, (s.shadowNormal || 0) + 1); save(); render(); break;
     case "vocab-reveal": { const gi = document.getElementById("recall-input");
       s.guess = gi ? gi.value.trim() : ""; s.revealed = true; save(); render(); } break;
     case "vocab-quiz": {
-      const w = CONTENT.lessons.flatMap(l => l.vocab).find(x => x.term === s.words[s.idx]);
+      const w = vocabEntry(s.words[s.idx], (s.wordDays || [])[s.idx]);
       if (b.dataset.val === w.meaning) { s.phase = 5; s.quizOpts = null; }
       else s.quizWrong = true;
       save(); render(); } break;
     case "vocab-spell": {
-      const w = CONTENT.lessons.flatMap(l => l.vocab).find(x => x.term === s.words[s.idx]);
+      const w = vocabEntry(s.words[s.idx], (s.wordDays || [])[s.idx]);
       if (!document.getElementById("spell-input").value.trim()) {
         s.spellEmpty = true; save(); render(); break;
       }
@@ -3613,11 +3652,11 @@ function act(name, b, e) {
       } else s.spellWrong = true;
       save(); render(); } break;
     case "vocab-example-shadow": s.exShadow = Math.min(2, (s.exShadow || 0) + 1);
-      speak(CONTENT.lessons.flatMap(l => l.vocab).find(w => w.term === s.words[s.idx]).example, true); save(); render(); break;
+      speak((vocabEntry(s.words[s.idx], (s.wordDays || [])[s.idx]) || {}).example || s.words[s.idx], true); save(); render(); break;
     case "vocab-word-done": s.idx++; s.phase = 0; s.shadowSlow = 0; s.shadowNormal = 0;
       s.quizOpts = null; s.exShadow = 0; s.showHow = false; save(); render(); break;
     case "vocab-retest": {
-      const words = s.words.map(t => CONTENT.lessons.flatMap(l => l.vocab).find(w => w.term === t));
+      const words = s.words.map((t, i) => vocabEntry(t, (s.wordDays || [])[i]));
       const w = words[s.retest.order[s.retest.pos]];
       if (b.dataset.val !== w.meaning) s.retest.wrong.push(s.retest.order[s.retest.pos]);
       s.retest.pos++; s.retest.opts = null; save(); render(); } break;
