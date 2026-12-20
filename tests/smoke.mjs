@@ -5006,3 +5006,44 @@ console.log("unit-abbrev 1.3.74 regressions ok");
     "It is 9:15."), "clock quarter still folds as time");
 }
 console.log("fraction-unit-symbols 1.3.75 regressions ok");
+
+/* clipped-word-forms 1.3.76: the course teaches both forms of the
+   same word in different lessons (television d27 vocab vs TV d31
+   pattern, phone d19 vs telephone d88, maths d38 vs American math,
+   advertisement d51/d74/d127 vs ad, bike/fridge/photo/exam/plane
+   vocab vs bicycle/refrigerator/photograph/examination/airplane),
+   but typing the other form graded wrong and landed in the wrong
+   book. Clipped and full forms canonicalize together, plurals too;
+   different words (television vs telephone, ad vs add, exam vs
+   example) stay distinct. */
+{
+  const pairs = [
+    ["television", "TV"],
+    ["Did you watch TV last night?",
+     "Did you watch television last night?"],
+    ["The telephone was invented more than a hundred years ago.",
+     "The phone was invented more than a hundred years ago."],
+    ["english is as useful as maths",
+     "English is as useful as math."],
+    ["We should ask who benefits from this advertisement.",
+     "We should ask who benefits from this ad."],
+    ["bike", "bicycle"], ["fridge", "refrigerator"],
+    ["photo", "photograph"], ["exam", "examination"],
+    ["plane", "airplane"], ["plane", "aeroplane"],
+    ["advertisements", "ads"], ["photos", "photographs"],
+    ["exams", "examinations"], ["bicycles", "bikes"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "television" }, "telephone"),
+    "television is not telephone");
+  assert.ok(!L.gradeAnswer({ answer: "advertisement" }, "add"),
+    "ad is not add");
+  assert.ok(!L.gradeAnswer({ answer: "exam" }, "example"),
+    "exam is not example");
+  assert.ok(!L.gradeAnswer({ answer: "photo" }, "phone"),
+    "photo is not phone");
+}
+console.log("clipped-word-forms 1.3.76 regressions ok");
