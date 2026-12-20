@@ -2168,3 +2168,42 @@ assert.equal(run("speechSynthesis.cancelled"), true,
 assert.equal(run("isRecording()"), true, "recording still starts after cancelling TTS");
 run("stopRecording(); recorder = null; document.querySelector = () => null;" +
     "delete globalThis.speechSynthesis;");
+
+// Final-lesson carry (1.3.62): the carry queue is a permanent one-lesson
+// lag (day2's 21 words), so the last lesson's vocab step taught the
+// previous carry plus only part of its own list and queued the rest
+// (gap…evidence-based) for a next lesson that does not exist — course
+// complete with 8 words never taught.
+run("S = freshState(); S.started = true;" +
+    "S.carryVocab = ['hello','goodbye']; S.carryVocabDays = [1,1];" +
+    "view = { name: 'flow', day: 180, stepIdx: 2 };" +
+    "S.resume = { day: 180, stepIdx: 2, sub: {} }; render();");
+assert.equal(run("S.carryVocab.length"), 0,
+  "last lesson queues nothing for a nonexistent next lesson");
+assert.ok(run("S.resume.sub.words.includes('evidence-based')"),
+  "last lesson teaches its final vocab word");
+assert.ok(run("S.resume.sub.words.includes('hello')"),
+  "last lesson still teaches carried words first");
+// Already finished the course before this fix, carry still queued:
+// 开始学习 must route to a vocab catch-up of just the queued words,
+// not only review, and must not re-teach the whole last lesson.
+run("S = freshState(); S.started = true;" +
+    "for (const l of CONTENT.lessons) S.lessonsProgress[l.day] =" +
+    "  { doneSteps: STEPS.map(s => s[0]) };" +
+    "S.carryVocab = ['gap','consistent']; S.carryVocabDays = [180,180];" +
+    "S.resume = null; view = { name: 'home' }; startFlow();");
+assert.equal(run("view.stepIdx"), 2,
+  "finished course with queued carry goes to vocab catch-up");
+assert.equal(run("JSON.stringify(S.resume.sub.words)"),
+  JSON.stringify(["gap", "consistent"]),
+  "catch-up teaches only the queued words");
+assert.equal(run("S.carryVocab.length"), 0,
+  "catch-up clears the carry queue");
+// Interrupted catch-up: entering it clears the queue into the
+// breakpoint, so re-entering must still route back to those words.
+run("view = { name: 'home' }; startFlow();");
+assert.equal(run("view.stepIdx"), 2,
+  "interrupted final catch-up resumes instead of dropping its words");
+assert.equal(run("JSON.stringify(S.resume.sub.words)"),
+  JSON.stringify(["gap", "consistent"]),
+  "interrupted catch-up keeps its word list");

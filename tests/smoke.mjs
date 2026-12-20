@@ -4574,3 +4574,16 @@ console.log("bedtime-newest-first 1.3.60 regressions ok");
     "starting a recording cancels TTS");
 }
 console.log("tts-recording-crosstalk 1.3.61 regressions ok");
+
+/* final-lesson-carry 1.3.62: the carry lag queued the last lesson's
+   final words for a nonexistent next lesson. */
+{
+  const lvFn = app.slice(app.indexOf("function lessonVocab(lesson)"),
+    app.indexOf("function howToReadHtml"));
+  assert.ok(lvFn.includes("const isLast =") &&
+    lvFn.includes("catchUpOnly"),
+    "last lesson teaches all remaining words, catch-up is carry-only");
+  assert.ok(app.includes("stepIdx: finalCarryPending() ? 2 : 0"),
+    "finished course routes queued carry to vocab catch-up");
+}
+console.log("final-lesson-carry 1.3.62 regressions ok");
