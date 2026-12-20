@@ -158,7 +158,21 @@
     longterm: "long term", selfdiscipline: "self discipline",
     tradeoff: "trade off", errorfree: "error free",
     selfcorrect: "self correct", selfassurance: "self assurance",
-    selfassessment: "self assessment", evidencebased: "evidence based"
+    selfassessment: "self assessment", evidencebased: "evidence based",
+    /* Ordinal words are the same answer as the digit form, like the
+       cardinal words numbersToDigits already folds ("ten" = "10"):
+       "2nd floor" for the day43 dictation "second floor" graded
+       wrong. Compound ordinals ("twenty-first" -> "twenty 1st") are
+       combined in canon below; a wrong suffix ("1th") stays wrong. */
+    first: "1st", second: "2nd", third: "3rd", fourth: "4th",
+    fifth: "5th", sixth: "6th", seventh: "7th", eighth: "8th",
+    ninth: "9th", tenth: "10th", eleventh: "11th", twelfth: "12th",
+    thirteenth: "13th", fourteenth: "14th", fifteenth: "15th",
+    sixteenth: "16th", seventeenth: "17th", eighteenth: "18th",
+    nineteenth: "19th", twentieth: "20th", thirtieth: "30th",
+    fortieth: "40th", fiftieth: "50th", sixtieth: "60th",
+    seventieth: "70th", eightieth: "80th", ninetieth: "90th",
+    hundredth: "100th", thousandth: "1000th"
   };
   /* Spelled-out numbers are the same answer as digits: six typed
      answers carry digits (500 students d108, between 2010 and 2020
@@ -277,7 +291,16 @@
          (online d50). Hyphens already became spaces above. */
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
-      .replace(/\bon line\b/g, "online").split(" ");
+      .replace(/\bon line\b/g, "online")
+      /* The glued letter-digit split above turned "1st" into "1 st";
+         rejoin digit ordinals (any suffix rejoins, so "1th" still
+         differs from "1st"), and fold compound ordinals left as
+         "twenty 1st" by the CANON map into "21st". */
+      .replace(/\b(\d+) (st|nd|rd|th)\b/g, "$1$2")
+      .replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety) ([1-9])(st|nd|rd|th)\b/g,
+        function (m, tens, unit, suffix) {
+          return String(NUM_TENS[tens] + Number(unit)) + suffix;
+        }).split(" ");
     return numbersToDigits(words).join(" ");
   }
   function sameAnswer(a, b) {
