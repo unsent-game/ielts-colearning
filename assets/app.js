@@ -1192,6 +1192,10 @@ function renderReview() {
       s.idx = 0; s.queueDate = L.todayStr(); save();
     }
   }
+  /* An idx past the queue end is impossible from real use (== length
+     is the legit done screen); an imported/cloud 999 completed the
+     review untested. Restart this queue instead of skipping it. */
+  if (s.idx > s.queue.length) { s.idx = 0; s.feedback = null; s.current = null; save(); }
   const total = s.queue.length;
   if (s.feedback && s.feedback.answer) {
     /* Answered item is already rescheduled (no longer due); show the
@@ -1311,6 +1315,10 @@ function renderPhoneme() {
     s.idx = 0; s.shadow = 0; s.opts = null; s.optsFor = null;
     s.percept = {}; s.perceptWrong = false;
   });
+  if (s.idx > batch.items.length) {
+    s.idx = 0; s.shadow = 0; s.opts = null; s.optsFor = null;
+    s.percept = {}; s.perceptWrong = false; save();
+  }
   if (!batch.items.length)
     return flowShell(`<p>声音符号都学完了 🎉 以后在新词下面点「这个词怎么读」，还能随时回看每个符号对应哪个声音。</p>`, true);
   if (s.idx >= batch.items.length)
@@ -1528,7 +1536,7 @@ function renderVocabRetest(words, lesson) {
     r.pos = 0; r.wrong = []; r.opts = null; r.optsFor = null; save();
   }
   if (!Number.isInteger(r.pos) || r.pos < 0) r.pos = 0;
-  r.pos = Math.min(r.pos, r.order.length);
+  if (r.pos > r.order.length) { r.pos = 0; r.wrong = []; r.opts = null; r.optsFor = null; save(); }
   if (r.pos >= r.order.length) {
     if (r.wrong.length) {
       const missed = r.wrong.map(i => words[i].term);
@@ -1569,6 +1577,10 @@ function renderPattern() {
     s.emptyWarn = false; s.subWrong = false; s.backAnswer = "";
   });
   s.idx = s.idx || 0; s.stage = s.stage || 0; s.tries = s.tries || 0;
+  if (s.idx > lesson.patterns.length) {
+    s.idx = 0; s.stage = 0; s.tries = 0; s.emptyWarn = false;
+    s.subWrong = false; s.backAnswer = ""; save();
+  }
   if (s.idx >= lesson.patterns.length) return flowShell(`<p>句型都练完了 👏 能自己造句，比背单词管用。</p>`, true);
   const p = lesson.patterns[s.idx];
   let inner = `<p class="muted">句型 ${s.idx + 1}/${lesson.patterns.length}</p>
@@ -1610,6 +1622,7 @@ function renderListening() {
   /* Same for dictation: a legacy boolean dictWrong counts as one miss. */
   s.dictWrong = s.dictWrong === true ? 1 : (s.dictWrong || 0);
   s.played = s.played || {}; s.qIdx = s.qIdx || 0; s.shadowed = s.shadowed || {};
+  if (s.qIdx > li.questions.length) { s.qIdx = 0; s.qWrong = 0; s.opts = null; s.optsFor = null; save(); }
   let inner = `<p class="muted">${esc(li.title)} · 第 ${s.phase + 1}/4 小步：${["只听不看字", "回答问题", "看文字跟读", "听写一句"][s.phase]}</p>
 `;
   if (s.phase === 0) {
@@ -1670,6 +1683,12 @@ function renderReading() {
     s.opts = null; s.optsFor = null;
   });
   s.seg = s.seg || 0; s.qIdx = s.qIdx || 0; s.readAt = s.readAt || null;
+  if (s.seg > rd.segments.length) {
+    s.seg = 0; s.qIdx = 0; s.readAt = null; s.qWrong = 0;
+    s.opts = null; s.optsFor = null; save();
+  } else if (s.qIdx > rd.questions.length) {
+    s.qIdx = 0; s.qWrong = 0; s.opts = null; s.optsFor = null; save();
+  }
   let inner = `<p class="muted">${esc(rd.title)} · 第 ${Math.min(s.seg + 1, rd.segments.length)}/${rd.segments.length} 段，慢慢读，不认识的词先猜</p>`;
   if (s.seg < rd.segments.length) {
     const seg = rd.segments[s.seg];
@@ -1823,6 +1842,10 @@ function renderQuiz() {
     s.idx = 0; s.score = 0; s.skipped = 0;
     s.feedback = null; s.currentQ = null; s.emptyWarn = false;
     save();
+  }
+  if (s.idx > s.ids.length) {
+    s.idx = 0; s.score = 0; s.skipped = 0; s.feedback = null;
+    s.currentQ = null; s.emptyWarn = false; save();
   }
   if (s.idx >= s.ids.length) {
     const skipped = Math.min(s.skipped || 0, s.ids.length),
