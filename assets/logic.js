@@ -487,6 +487,11 @@
          verb "am" is untouched. */
       .replace(/\ba\.m\.?(?![a-z])/gi, "am")
       .replace(/\bp\.m\.?(?![a-z])/gi, "pm")
+      /* "e.g." is the written abbreviation of "for example" (the
+         d137 example teaches marking examples with 'e.g.'); without
+         this, normalize turned the dots into spaces and "e g" never
+         matched the stored phrase. Only the dotted form folds. */
+      .replace(/\be\.g\.?(?![a-z])/gi, "for example")
       .replace(/£/g, " pounds ").replace(/\$/g, " dollars ")
       .replace(/€/g, " euros ").replace(/[¥￥]/g, " yuan ")
       .replace(/(\d),(?=\d)/g, "$1");
@@ -507,6 +512,12 @@
          graded each form wrong against the other. Bare adverb
          "a lot" has no "of" and stays itself. */
       .replace(/\blots of\b/g, "a lot of")
+      /* "for example" (d71/d171) and "for instance" (d147/d168) are
+         both taught terms for 例如 and both appear in
+         back-translations / quiz fill; typing one where the other
+         is stored graded wrong. Only the whole phrase folds, so
+         bare "an example" / "an instance" stay distinct. */
+      .replace(/\bfor instance\b/g, "for example")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
