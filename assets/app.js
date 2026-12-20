@@ -2960,7 +2960,7 @@ function syncNow(mode, pullStamp, expectedUserId) {
       queuedSyncUserId = u ? u.id : "";
     }
     return new Promise((resolve, reject) =>
-      syncWaiters.push({ resolve, reject }));
+      syncWaiters.push({ resolve, reject, mode }));
   }
   return runSync(mode, pullStamp, expectedUserId);
 }
@@ -3093,13 +3093,22 @@ async function runSync(mode, pullStamp, expectedUserId) {
       const qUserId = qMode !== "auto" ? queuedSyncUserId : null;
       syncQueued = false; syncQueuedMode = null; syncWaiters = [];
       queuedPullStamp = null; queuedSyncUserId = null;
+      /* A waiter whose queued tap was replaced by a later explicit tap
+         (用云端进度 then 删除云端数据) must not resolve with the
+         replacing run's result: its handler claimed "已用云端进度覆盖
+         本机" over the deletion message — the opposite of what ran.
+         Superseded waiters resolve false (handlers then show the real
+         syncStatus); auto waiters just wanted a sync to happen. */
+      const ranFor = w => w.mode === "auto" || w.mode === qMode;
       if (qMode !== "auto") {
         syncNow(qMode, qPullStamp, qUserId).then(
-          ok => waiters.forEach(w => w.resolve(ok)),
-          e => waiters.forEach(w => w.reject(e)));
+          ok => waiters.forEach(w => w.resolve(ok && ranFor(w))),
+          e => waiters.forEach(w =>
+            ranFor(w) ? w.reject(e) : w.resolve(false)));
       } else {
         if (completed && !syncConflict) scheduleSync();
-        waiters.forEach(w => w.resolve(completed && !syncConflict));
+        waiters.forEach(w =>
+          w.resolve(completed && !syncConflict && ranFor(w)));
       }
     }
   }
