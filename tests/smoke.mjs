@@ -4713,3 +4713,34 @@ console.log("ordinal-digits 1.3.66 regressions ok");
     "month-year is not reordered");
 }
 console.log("date-ordinal 1.3.68 regressions ok");
+
+/* per-cent 1.3.69: stored percentage answers use "%" (day109 pattern
+   45%, day109 dictation 60%, day157 pattern 40%) and "40 percent" was
+   already accepted, but the standard British two-word spelling
+   "45 per cent" (also hyphenated "per-cent") graded wrong and landed
+   in the wrong book. "per cent" is the same word as "percent"; a bare
+   "cent" (currency) and a different figure still fail. */
+{
+  const pairs = [
+    ["women account for 45% of students",
+     "women account for 45 per cent of students"],
+    ["women account for 45% of students",
+     "women account for forty-five per cent of students"],
+    ["Online orders account for 60% of the total now.",
+     "Online orders account for 60 per-cent of the total now."],
+    ["housing accounted for the largest proportion at 40%",
+     "housing accounted for the largest proportion at forty per cent"],
+    ["40 percent", "40 per cent"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "45%" }, "46 per cent"),
+    "different figure still rejected");
+  assert.ok(!L.gradeAnswer({ answer: "one cent" }, "one percent"),
+    "bare cent is not percent");
+  assert.ok(!L.gradeAnswer({ answer: "45 percent" }, "45 cents"),
+    "cents still rejected for percent");
+}
+console.log("per-cent 1.3.69 regressions ok");
