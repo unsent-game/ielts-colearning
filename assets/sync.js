@@ -119,18 +119,39 @@
   function decideSyncInner(input) {
     var local = ts(input.localUpdatedAt), cloud = ts(input.cloudUpdatedAt),
         synced = ts(input.lastSyncedCloudUpdatedAt);
+    var cloudChanged = synced !== null && cloud !== null && cloud !== synced;
+    var localChanged = !!input.localPending ||
+      (local !== null && synced !== null && local !== synced);
     if (!input.cloudHasState || cloud === null) {
-      return input.localHasProgress
-        ? { action: "upload", reason: "cloud-empty" }
-        : { action: "none", reason: "both-empty" };
+      if (!input.localHasProgress)
+        return { action: "none", reason: "both-empty" };
+      /* An emptied cloud row (profile/settings cleared on another
+         device, uploaded as an empty state) is a change, not "never
+         had anything": re-uploading the unchanged local copy used to
+         resurrect the cleared nickname/public visibility. Only with
+         a baseline and a moved cloud timestamp — a guest meeting a
+         never-synced empty cloud still uploads. */
+      if (cloudChanged && localChanged)
+        return { action: "conflict", reason: "both-changed" };
+      if (cloudChanged)
+        return { action: "download", reason: "cloud-changed" };
+      return { action: "upload", reason: "cloud-empty" };
     }
-    if (!input.localHasProgress) return { action: "download", reason: "local-empty" };
+    if (!input.localHasProgress) {
+      /* Same in reverse: clearing the last profile/setting locally
+         makes this side "empty", but with a baseline and a pending
+         edit it is the newest change — downloading used to bring the
+         old public profile straight back. A fresh phone (no
+         baseline, nothing pending) still downloads. */
+      if (synced !== null && localChanged)
+        return cloudChanged
+          ? { action: "conflict", reason: "both-changed" }
+          : { action: "upload", reason: "local-changed" };
+      return { action: "download", reason: "local-empty" };
+    }
     if (input.sameState) return { action: "none", reason: "in-sync" };
     if (synced === null)
       return { action: "conflict", reason: "first-sync-both" };
-    var cloudChanged = cloud !== synced;
-    var localChanged = !!input.localPending ||
-      (local !== null && local !== synced);
     if (cloudChanged && localChanged)
       return { action: "conflict", reason: "both-changed" };
     if (cloudChanged) return { action: "download", reason: "cloud-changed" };
