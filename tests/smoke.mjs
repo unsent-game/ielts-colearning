@@ -5194,3 +5194,37 @@ console.log("british-inflections 1.3.80 regressions ok");
     "would've fold does not blur the verb");
 }
 console.log("wh-contractions 1.3.81 regressions ok");
+/* s-has-d-had 1.3.82: 's also means has and 'd also means had before a
+   past participle, but CANON only folded them to is/would — stored
+   "she has already finished her work" (pattern back-translation)
+   rejected "She's already finished her work", "It has been raining"
+   rejected "It's been raining", "I had finished" rejected "I'd
+   finished". Fold is/would to has/had only before a participle (with
+   optional already/never/just/not between), so "she is tired" /
+   "I would like" stay themselves. */
+{
+  const pairs = [
+    ["she has already finished her work", "She's already finished her work"],
+    ["It has been raining all morning.", "It's been raining all morning."],
+    ["He has tried many kinds of tea.", "He's tried many kinds of tea."],
+    ["She has never travelled alone.", "She's never travelled alone."],
+    ["she has already read twenty books", "she's already read twenty books"],
+    ["There has been a change.", "There's been a change."],
+    ["What has happened?", "What's happened?"],
+    ["I had finished before noon.", "I'd finished before noon."],
+    ["She had been living here since 2020.", "She'd been living here since 2020."],
+    ["she is my sister", "she's my sister"],
+    ["I would like some tea.", "I'd like some tea."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "she is tired" }, "she has tired"),
+    "is + adjective does not fold to has");
+  assert.ok(!L.gradeAnswer({ answer: "she has finished her work" },
+    "she's finished her homework"), "has fold does not blur the noun");
+  assert.ok(!L.gradeAnswer({ answer: "I would read it" }, "I had read it"),
+    "would + base verb stays distinct from had");
+}
+console.log("s-has-d-had 1.3.82 regressions ok");
