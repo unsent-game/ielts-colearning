@@ -4744,3 +4744,56 @@ console.log("date-ordinal 1.3.68 regressions ok");
     "cents still rejected for percent");
 }
 console.log("per-cent 1.3.69 regressions ok");
+
+/* clock-time 1.3.70: stored clock answers use the British form
+   ("It is half past ten." day10 dictation, "it is half past six"
+   day10 back-translation, "At half past nine." day17 dictation),
+   but the equally correct digital reading ("ten thirty", "10:30",
+   "six thirty", "nine thirty") graded wrong and landed in the
+   wrong book. Half/quarter past/to and the H:15/H:30/H:45 readings
+   are the same time; a different time and a bare "half"/"quarter"
+   (not a clock) still fail. */
+{
+  const pairs = [
+    ["It is half past ten.", "It is ten thirty."],
+    ["It is half past ten.", "It is 10:30."],
+    ["it is half past six", "it is six thirty"],
+    ["At half past nine. That is forty yuan.",
+     "At nine thirty. That is forty yuan."],
+    ["It is a quarter past nine.", "It is nine fifteen."],
+    ["It is quarter past nine.", "It is 9:15."],
+    ["It is a quarter to ten.", "It is nine forty-five."],
+    ["It is a quarter to ten.", "It is 9:45."],
+    ["It is a quarter to one.", "It is twelve forty-five."],
+    ["My train is at eleven o'clock.", "My train is at eleven."],
+    ["My train is at eleven o'clock.", "My train is at 11 o'clock."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "It is half past ten." },
+    "It is eleven thirty."), "different time still rejected");
+  assert.ok(!L.gradeAnswer({ answer: "It is half past ten." },
+    "It is ten fifteen."), "wrong minutes still rejected");
+  assert.ok(!L.gradeAnswer({ answer: "half of the students" },
+    "30 of the students"), "bare half is not a clock");
+  assert.ok(!L.gradeAnswer({ answer: "a quarter of the class" },
+    "15 of the class"), "bare quarter is not a clock");
+  assert.ok(!L.gradeAnswer({ answer: "o'clock" }, "eleven"),
+    "bare o'clock keeps its meaning");
+  /* The day10 pattern skeleton is ["it","is","half","past"]: its own
+     standard answer and the digital reading must both pass the
+     substitution-step skeleton check, while the bare fragment
+     "it is half past" is still not a finished sentence. */
+  const skel = ["it", "is", "half", "past"];
+  assert.ok(L.skeletonOk("it is half past six", skel),
+    "day10 skeleton inside its standard answer");
+  assert.ok(L.skeletonSentenceOk("It is half past nine.", skel),
+    "half past substitution sentence ok");
+  assert.ok(L.skeletonSentenceOk("It is six thirty.", skel),
+    "digital reading substitution sentence ok");
+  assert.ok(!L.skeletonSentenceOk("It is half past.", skel),
+    "bare half past fragment still rejected");
+}
+console.log("clock-time 1.3.70 regressions ok");
