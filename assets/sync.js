@@ -744,13 +744,39 @@
     out._meta = isPlainObject(state._meta) ? state._meta : (out._meta || { updatedAt: null });
     return out;
   }
+  /* Plausible type per state field, for recognizing a real backup.
+     Counting key names alone let another app's JSON export that merely
+     shares generic keys (profile/notes/stats) — or junk-typed fields —
+     pass as a backup: it sanitized to an empty state, "restored"
+     successfully, and replaced current progress with nothing. A real
+     export always carries nearly every field with these types (even
+     the oldest ones), so require several of them, correctly typed. */
+  var FIELD_TYPES = { tier: "string", voice: "string",
+    lessonsProgress: "object", reviewSchedule: "object", wrong: "array",
+    weak: "object", stats: "object", quizDone: "object", notes: "object",
+    activityDates: "array", carryVocab: "array", carryVocabDays: "array",
+    resume: "objectOrNull", seeded: "boolean", started: "boolean",
+    profile: "object", lastReviewDate: "string",
+    phonemeOffset: "numberOrNull", hidePhonetic: "boolean" };
+  function fieldTypeOk(k, v) {
+    switch (FIELD_TYPES[k]) {
+      case "array": return Array.isArray(v);
+      case "object": return isPlainObject(v);
+      case "objectOrNull": return v === null || isPlainObject(v);
+      case "numberOrNull": return v === null ||
+        (typeof v === "number" && isFinite(v));
+      default: return typeof v === FIELD_TYPES[k];
+    }
+  }
   function parseBackup(data, defaults) {
     if (!isPlainObject(data)) return null;
     var state = isPlainObject(data.state) ? data.state
       : ("state" in data ? null : data);
     if (!state) return null;
-    var known = STATE_FIELDS.filter(function (k) { return k in state; }).length;
-    if (known < 3) return null; /* not one of our backups: refuse, keep progress */
+    var known = STATE_FIELDS.filter(function (k) {
+      return k in state && fieldTypeOk(k, state[k]);
+    }).length;
+    if (known < 6) return null; /* not one of our backups: refuse, keep progress */
     return sanitizeState(state, defaults);
   }
   var api = { isConfigured: isConfigured, normalizeConfig: normalizeConfig,
