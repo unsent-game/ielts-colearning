@@ -4137,6 +4137,15 @@ async function boot() {
           !S.resume.sub.feedback && S.resume.sub.deadline) {
         S.resume.sub.deadline = Date.now() + 15000; save(); render();
       }
+      /* Hiding stopped the reading/bedtime countdown ticks and nothing
+         re-armed them on return, so both lines stayed frozen at the
+         pre-switch seconds until some other tap re-rendered (the
+         bedtime remaining time included). Re-render just those two
+         screens: readAt/endsAt are preserved, so no wait restarts,
+         and other screens keep any half-typed input untouched. */
+      else if (view.name === "bedtime" ||
+          (view.name === "flow" && STEPS[view.stepIdx][0] === "reading"))
+        render();
     });
     /* Sitting open past Shanghai midnight never fires visibilitychange;
        a cheap minute tick catches the date rollover (no-op same-day). */
