@@ -133,7 +133,7 @@ function renderWelcome() {
     </section>`;
   bind();
 }
-let noSound = false, bedtimeTimer = null, gameTimer = null, recorder = null, recChunks = [], recUrl = null;
+let noSound = false, bedtimeTimer = null, gameTimer = null, recorder = null, recChunks = [], recUrl = null, recUrlKey = null;
 
 function freshState() {
   return { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {}, wrong: [], weak: {},
@@ -320,9 +320,14 @@ function soundBanner() {
 let recStarting = false, recSeq = 0, recTimer = null;
 const REC_MAX_MS = 60000; /* a pronunciation clip, not an open mic */
 function isRecording() { return !!(recorder && recorder.state === "recording"); }
-function recordUi() {
-  return `<button data-act="record">${isRecording() ? "⏹ 停止录音" : "🎙 录我的发音"}</button>
-    <audio id="rec-play" controls ${recUrl ? `src="${recUrl}"` : "hidden"} style="width:100%"></audio>`;
+/* The clip belongs to the card it was recorded on (key = that word /
+   symbol): it used to stay in the player under the next word or symbol,
+   so comparing playback against the card on screen actually compared
+   against the previous card. Same card re-renders keep the clip. */
+function recordUi(key) {
+  const show = recUrl && recUrlKey === key;
+  return `<button data-act="record" data-rec-key="${esc(key || "")}">${isRecording() ? "⏹ 停止录音" : "🎙 录我的发音"}</button>
+    <audio id="rec-play" controls ${show ? `src="${recUrl}"` : "hidden"} style="width:100%"></audio>`;
 }
 function stopRecording() {
   recSeq++;
@@ -334,6 +339,7 @@ async function toggleRecord(btn) {
     recorder.stop(); btn.textContent = "🎙 录我的发音"; return; }
   if (recStarting) return;
   recStarting = true;
+  const recKey = btn && btn.dataset ? btn.dataset.recKey : "";
   const seq = ++recSeq;
   let stream = null, started = false;
   try {
@@ -354,8 +360,15 @@ async function toggleRecord(btn) {
       clearTimeout(recTimer); recTimer = null;
       if (recUrl) URL.revokeObjectURL(recUrl);
       recUrl = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType }));
-      const a = document.getElementById("rec-play"); if (a) { a.src = recUrl; a.hidden = false; }
+      recUrlKey = recKey;
       const b = document.querySelector('[data-act="record"]');
+      /* Advanced to another card while recording: its player must not
+         inherit this clip (recordUi keys it out on the next render,
+         but this direct DOM write would show it right now). */
+      if (b && b.dataset && b.dataset.recKey === recKey) {
+        const a = document.getElementById("rec-play");
+        if (a) { a.src = recUrl; a.hidden = false; }
+      }
       if (b) b.textContent = "🎙 录我的发音";
     };
     rec.onerror = () => { try { rec.stop(); } catch (e) {
@@ -1248,7 +1261,7 @@ function renderPhoneme() {
     ${p.confusable && !S.hidePhonetic ? `<p class="muted">容易混的：${phoneticSmall(p.confusable)}</p>` : ""}
     <h3>跟着读（要出声）</h3>
     <div class="row"><button data-act="phoneme-shadow">我跟读了 1 遍（${s.shadow}/2）</button></div>
-    <div class="row">${recordUi()}</div>
+    <div class="row">${recordUi("phoneme:" + p.symbol + ":" + p.example)}</div>
     ${shadowed ? `<h3>小测一下：点播放听 ${esc(p.example)}，它里面的声音是哪个符号？</h3>
     ${s.opts.map(o => `<button class="opt ${perceptOk && o === p.symbol ? "right" : ""}" data-act="phoneme-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
     ${s.perceptWrong ? `<div class="feedback bad">差一点点，没关系。再听一遍 ${esc(p.example)}，想想它里面的 ${esc(p.letters || "")} 发什么声音，再选一次。</div>` : ""}
@@ -1362,7 +1375,7 @@ function renderVocab() {
     <p>跟着声音一起读：慢速读 3 遍，再正常速度读 1 遍。要出声，读错没关系。</p>
     <div class="row"><button data-act="vocab-shadow-slow">🐢 慢速跟读（${s.shadowSlow}/3）</button>
     <button data-act="vocab-shadow-normal">▶ 正常速跟读（${s.shadowNormal}/1）</button></div>
-    <div class="row">${recordUi()}</div>${howToReadHtml(w)}
+    <div class="row">${recordUi("vocab:" + w.term)}</div>${howToReadHtml(w)}
     ${s.shadowSlow >= 3 && s.shadowNormal >= 1 ? `<button class="big-start btn-teal" data-act="vocab-next">跟读完成，下一步</button>` : ""}`;
   else if (phase === 3) inner += `<div class="term">${esc(w.term)}</div>
     ${s.revealed ? `<p>意思：<b>${esc(w.meaning)}</b></p>
