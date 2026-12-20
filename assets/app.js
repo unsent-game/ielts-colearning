@@ -2228,7 +2228,7 @@ function renderRecords() {
       : "进度只存在这台手机里。"}换手机之前，可以先把进度存成一个备份文件。</p>
     <div class="row"><button data-act="export">把进度存成备份文件</button>
     <label class="btn-like" for="import-input">从备份文件恢复进度</label>
-    <input type="file" id="import-input" class="visually-hidden-input" accept=".json,application/json"></div>
+    <input type="file" id="import-input" class="visually-hidden-input" accept=".json,.txt,application/json,text/plain"></div>
     </details>
     </div>`;
   bind(); bindImportInput();
@@ -2321,7 +2321,12 @@ function bindImportInput() {
           alert("刚才这台手机上的进度或登录账号变了，这份备份没有恢复，你现在的进度没有动。想恢复的话，再选一次这个文件。");
         return;
       }
-      const data = JSON.parse(text);
+      /* A backup that passed through WeChat/QQ or a Windows editor can
+         come back renamed .txt (hence the widened accept above — the
+         picker used to grey it out) or with a UTF-8 BOM, which
+         JSON.parse rejects: a perfectly good backup was reported as
+         "不是备份". Content validation below still guards progress. */
+      const data = JSON.parse(String(text).replace(/^\uFEFF/, ""));
       /* Wrong file must never wipe progress: parseBackup returns null for
          anything that is not recognizably our backup, S stays untouched. */
       const restored = Sync.parseBackup(data, freshState());
