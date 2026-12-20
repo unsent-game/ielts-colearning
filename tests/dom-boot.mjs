@@ -1692,4 +1692,46 @@ assert.equal(viewName(), "mine",
   "login finished on the account page still lands on 我的");
 run("account.login = window.__origLogin; authMsg = ''; syncStatus = '';");
 
+// Queued local deletion must not wipe newer learning (1.3.38): tapping
+// 删除本机数据 while a slow sync is in flight queues the deletion behind
+// it; the tab bar stays usable, so the user can go learn meanwhile. The
+// landing deletion used to wipe that brand-new progress too (pullAll
+// already pauses on edits made while downloading; deletion had no such
+// guard). It must pause and ask for a fresh tap instead. With no edits
+// in between, the deletion still goes through as before.
+run("S = freshState(); S.started = true;" +
+    "S.lessonsProgress = { 1: { doneSteps: ['review'] } };" +
+    "S._meta = { updatedAt: '2026-12-20T00:00:00.000Z' };" +
+    "window.__origCurrentUser = account.currentUser;" +
+    "account.currentUser = () => ({ id: 'u1', email: 'a@b.com' });" +
+    "deleteBusy = ''; syncing = true; syncQueued = false;" +
+    "syncQueuedMode = null; syncWaiters = [];" +
+    "view = { name: 'privacy' }; navStack = [{ name: 'mine' }]; render();");
+run("act('delete-local', { dataset: {}, textContent: '' })");
+assert.equal(run("syncQueuedMode"), "delete-local",
+  "local deletion queued behind the in-flight sync");
+// User goes and learns something new while the deletion waits.
+run("S.lessonsProgress[1].doneSteps.push('vocab'); save();" +
+    "clearTimeout(syncTimer);");
+// The queued deletion now lands.
+await run("syncing = false; syncQueued = false; syncQueuedMode = null;" +
+          "syncWaiters = []; runSync('delete-local')");
+assert.deepEqual(run("S.lessonsProgress[1].doneSteps"), ["review", "vocab"],
+  "queued local deletion does not wipe learning done after the tap");
+assert.ok(run("authMsg").includes("删除已暂停"),
+  "paused deletion explains itself and asks for a fresh tap");
+run("deleteBusy = '';");
+// No edits between tap and landing: deletion still works.
+run("syncing = true; syncQueued = false; syncQueuedMode = null;" +
+    "syncWaiters = []; view = { name: 'privacy' }; render();");
+run("act('delete-local', { dataset: {}, textContent: '' })");
+await run("syncing = false; syncQueued = false; syncQueuedMode = null;" +
+          "syncWaiters = []; runSync('delete-local')");
+assert.equal(run("S.started"), false,
+  "local deletion with no intervening edits still deletes");
+assert.ok(run("authMsg").includes("本机记录已删除"),
+  "completed local deletion still reports success");
+run("deleteBusy = ''; account.currentUser = window.__origCurrentUser;" +
+    "authMsg = ''; syncStatus = '';");
+
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
