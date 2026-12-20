@@ -66,7 +66,10 @@
     var p = state.profile || {};
     return !!((typeof p.nickname === "string" && p.nickname.trim()) ||
       (typeof p.bio === "string" && p.bio.trim()) ||
-      (typeof p.avatar === "string" && p.avatar) ||
+      /* Only an avatar normalizeProfile would keep counts: a junk
+         string from an import/cloud row is not progress worth a
+         sync conflict (it renders as nothing but a broken image). */
+      isValidAvatar(p.avatar) ||
       p.visibility === "public");
   }
   function ts(v) { var n = v ? Date.parse(v) : NaN; return isNaN(n) ? null : n; }
@@ -181,9 +184,34 @@
         continue;
       }
       if (c >= 0xDC00 && c <= 0xDFFF) continue;
+      /* Imported/cloud nickname/bio can carry raw newlines and bidi
+         controls the single-line inputs never produce: newlines break
+         the menu/profile layout, and U+202E & friends spoof text
+         direction on the public profile. Whitespace controls become a
+         space; other C0/C1/bidi controls are dropped. ZWJ/ZWNJ stay
+         (emoji sequences and some scripts need them). */
+      if (c === 0x09 || c === 0x0A || c === 0x0D) { out += " "; count++; continue; }
+      if (c < 0x20 || (c >= 0x7F && c <= 0x9F) ||
+          (c >= 0x202A && c <= 0x202E) || (c >= 0x2066 && c <= 0x2069) ||
+          c === 0x200E || c === 0x200F || c === 0xFEFF) continue;
       out += s[i]; count++;
     }
     return out;
+  }
+  /* The small base64 raster the app itself produces, structurally
+     valid: charset alone let "data:image/png;base64,====" (padding
+     with no data) and mid-payload padding through, which render as a
+     broken <img> instead of the fallback initial. Padding, when
+     present, must be the correct tail of a multiple-of-4 payload;
+     unpadded payloads are fine except the impossible length % 4 == 1. */
+  function isValidAvatar(v) {
+    if (typeof v !== "string" || v.length > 200000) return false;
+    var m = /^data:image\/(?:jpeg|png|webp|gif);base64,([A-Za-z0-9+/]+)(={0,2})$/
+      .exec(v);
+    if (!m) return false;
+    var data = m[1], pad = m[2].length;
+    if (pad) return (data.length + pad) % 4 === 0;
+    return data.length % 4 !== 1;
   }
   function normalizeProfile(p) {
     p = p || {};
@@ -196,9 +224,7 @@
          payload, or >200000 chars that the profiles table rejects — and
          that rejection failed every sync's profile push, so even switching
          visibility back to private never reached the cloud. */
-      avatar: typeof p.avatar === "string" && p.avatar.length <= 200000 &&
-        /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(p.avatar)
-        ? p.avatar : "",
+      avatar: isValidAvatar(p.avatar) ? p.avatar : "",
       visibility: p.visibility === "public" ? "public" : "private"
     };
   }
