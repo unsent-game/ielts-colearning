@@ -214,7 +214,11 @@
       if (c === 0x09 || c === 0x0A || c === 0x0D) { out += " "; count++; continue; }
       if (c < 0x20 || (c >= 0x7F && c <= 0x9F) ||
           (c >= 0x202A && c <= 0x202E) || (c >= 0x2066 && c <= 0x2069) ||
-          c === 0x200E || c === 0x200F || c === 0xFEFF) continue;
+          c === 0x200E || c === 0x200F || c === 0xFEFF ||
+          /* Zero-width space / word joiner / soft hyphen render as
+             nothing: as a nickname's first character they made the
+             fallback avatar initial invisible. */
+          c === 0x200B || c === 0x2060 || c === 0x00AD) continue;
       out += s[i]; count++;
     }
     return out;
@@ -234,11 +238,20 @@
     if (pad) return (data.length + pad) % 4 === 0;
     return data.length % 4 !== 1;
   }
+  /* Trim before truncating (30 leading spaces used to eat the whole
+     nickname limit and truncate the real name away) and again after
+     (edge newlines/tabs become spaces inside cleanText). A
+     whitespace-only nickname otherwise rendered as a blank fallback
+     avatar and blank menu label instead of 我的主页. Typed input is
+     already trimmed on save; imported/cloud copies were not. */
+  function cleanProfileText(v, max) {
+    return cleanText(typeof v === "string" ? v.trim() : v, max).trim();
+  }
   function normalizeProfile(p) {
     p = p || {};
     return {
-      nickname: cleanText(p.nickname, 30),
-      bio: cleanText(p.bio, 120),
+      nickname: cleanProfileText(p.nickname, 30),
+      bio: cleanProfileText(p.bio, 120),
       /* Only the small base64 raster the app itself produces. A loose
          "data:image/" prefix check let an imported/cloud avatar carry a
          quote that broke out of the <img src="..."> attribute, an SVG
