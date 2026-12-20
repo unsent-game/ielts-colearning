@@ -5449,3 +5449,33 @@ console.log("for-example-instance 1.3.88 regressions ok");
     "because it rained"), "although is not because");
 }
 console.log("although-though 1.3.89 regressions ok");
+
+/* in-by-contrast 1.3.90: "in contrast" is a taught term (d111/d134/
+   d147/d168, 相比之下) stored in sentences/back-translations, and
+   "by contrast" is taught with the same gloss (d171), but typing one
+   where the other is stored graded wrong and landed in the wrong
+   book. Only the adverbial folds: "in contrast to last year..."
+   (stored back-translation) takes a complement "by contrast to"
+   cannot take, so that stays wrong. */
+{
+  const pairs = [
+    ["In contrast, rural areas have few buses.",
+     "By contrast, rural areas have few buses."],
+    ["By contrast, private provision remains uneven.",
+     "In contrast, private provision remains uneven."],
+    ["the north is wet in contrast the south is dry",
+     "the north is wet by contrast the south is dry"],
+    ["in contrast", "by contrast"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "in contrast to last year sales fell this year" },
+    "by contrast to last year sales fell this year"),
+    "by contrast to is not in contrast to");
+  assert.ok(!L.gradeAnswer({ answer: "in contrast" }, "in addition"),
+    "in contrast is not in addition");
+}
+console.log("in-by-contrast 1.3.90 regressions ok");
