@@ -1,1 +1,1 @@
-{"appVersion":"1.3.82","contentVersion":"2026.12.21-183","notes":"修了判分：She's already finished（原答案 she has already finished）、It's been raining、I'd finished 这类缩略写法现在都算对，不会记进错题本。你的学习进度不变。","updatedAt":"2026-12-21"}
+{"appVersion":"1.3.83","contentVersion":"2026.12.21-184","notes":"修了判分：整点数字时钟写法也算对了——at 6:00（原答案 at six）、at 3.00、11:00（eleven o'clock）现在都算对，不会记进错题本。你的学习进度不变。","updatedAt":"2026-12-21"}
