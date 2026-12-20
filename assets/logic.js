@@ -112,6 +112,11 @@
     apologise: "apologize", minimise: "minimize", maximise: "maximize",
     utilise: "utilize", analyse: "analyze", centre: "center",
     theatre: "theater", metre: "meter", litre: "liter", fibre: "fiber",
+    /* -tre plurals + kilometre: day60 dictation "five kilometres"
+       rejected American "kilometers"; centres/metres/litres occur in
+       lesson sentences the same way. */
+    centres: "centers", metres: "meters", litres: "liters",
+    kilometre: "kilometer", kilometres: "kilometers",
     programme: "program", programmes: "programs",
     travelled: "traveled", travelling: "traveling",
     cancelled: "canceled", labelled: "labeled", modelled: "modeled",
