@@ -489,7 +489,7 @@ function stepIcon(key, done) {
 /* Hand-drawn Lucide-style line icons (volume-2 / lightbulb), 24px stroke 2. */
 function speakerIcon() {
   return `<svg class="icon-svg" viewBox="0 0 24 24" width="24" height="24" fill="none"
-    stroke="#0B7F6E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>
     <path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></svg>`;
 }
