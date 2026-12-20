@@ -692,8 +692,15 @@
     return chunks.length ? chunks : [s];
   }
   function validateNote(note) {
-    /* Full-width English from a Chinese IME (ｈｅｌｌｏ) is still English. */
-    var words = (note.hardWords || []).map(function (w) { return foldWidth(w).trim(); });
+    /* Full-width English from a Chinese IME (ｈｅｌｌｏ) is still English,
+       and so is the curly apostrophe a Chinese keyboard / iOS smart
+       punctuation makes of can't / o'clock (can’t / o’clock) — those
+       course words were rejected as "not English" and the notes step
+       could not be finished with them. Fold ’‘ to ' before checking
+       (the duplicate check then also sees can’t === can't). */
+    var words = (note.hardWords || []).map(function (w) {
+      return foldWidth(w).replace(/[’‘]/g, "'").trim();
+    });
     if (words.length !== 3 || words.some(function (w) { return !/^[A-Za-z][A-Za-z' -]{1,}$/.test(w); }))
       return "第 1 项：填 3 个英文词，每个词至少 2 个字母。";
     if (new Set(words.map(function (w) { return w.toLowerCase(); })).size !== 3)
