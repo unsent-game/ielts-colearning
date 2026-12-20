@@ -4962,3 +4962,47 @@ console.log("twice-two-times 1.3.73 regressions ok");
     "verb am untouched by a.m. fold");
 }
 console.log("unit-abbrev 1.3.74 regressions ok");
+
+/* fraction-unit-symbols 1.3.75: the slash fold destroyed fractions
+   ("1/3 of the homes" for the d121 listening "a third of the homes",
+   "1/3 chose" for d175 "one third chose", 1/2 for half, 1/4 for
+   quarter all graded wrong), and the remaining unit symbols were
+   missing: "100 m" (d84 "100 metres"), "20 l" (d40 "twenty litres"),
+   "39°" (d46 "thirty-nine degrees") and "in secs" (d69 "in seconds").
+   Single-letter m/l only fold after a digit, so a bare letter or a
+   wrong fraction/amount still grades wrong; the clock "a quarter
+   past nine" must keep folding as a time, not a fraction. */
+{
+  const pairs = [
+    ["That is why a third of the homes must remain affordable.",
+     "That is why 1/3 of the homes must remain affordable."],
+    ["Approximately one third chose public transport.",
+     "Approximately 1/3 chose public transport."],
+    ["Women account for half the workforce.",
+     "Women account for 1/2 the workforce."],
+    ["quarter", "1/4"],
+    ["She broke the school record for the 100 metres.",
+     "She broke the school record for the 100 m."],
+    ["Those living within 300 metres of a park",
+     "Those living within 300m of a park"],
+    ["The car needs twenty litres of fuel.",
+     "The car needs 20 l of fuel."],
+    ["The child has a fever of thirty-nine degrees.",
+     "The child has a fever of 39°."],
+    ["Nowadays, we send messages in seconds.",
+     "Nowadays, we send messages in secs."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "a third of the homes" },
+    "1/2 of the homes"), "different fraction still rejected");
+  assert.ok(!L.gradeAnswer({ answer: "100 metres" }, "200 m"),
+    "different metres still rejected");
+  assert.ok(!L.gradeAnswer({ answer: "twenty litres" }, "20 m"),
+    "metres are not litres");
+  assert.ok(L.gradeAnswer({ answer: "It is a quarter past nine." },
+    "It is 9:15."), "clock quarter still folds as time");
+}
+console.log("fraction-unit-symbols 1.3.75 regressions ok");
