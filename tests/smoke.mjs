@@ -4047,3 +4047,21 @@ console.log("buffer-estimate 1.3.35 regressions ok");
     "native controls follow the colour scheme");
 }
 console.log("dark-mode-icons 1.3.36 regressions ok");
+
+/* slow-login-yank 1.3.37: login/register + sync on a weak signal takes
+   seconds while guest/back/tab buttons stay usable; a late success
+   used to navigate to 我的 unconditionally, yanking the user out of
+   the lesson they had already started. Success now only lands on
+   我的 when still on the account page. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("function finishAuthNav()"),
+    "auth finish navigation helper present");
+  assert.ok(app.includes('if (view.name === "account") navigate({ name: "mine" }'),
+    "only navigate to 我的 when still on account page");
+  assert.equal((app.match(/finishAuthNav\(\); return;/g) || []).length, 2,
+    "both login and register success use the guarded finish");
+  assert.ok(!app.includes('authBusy = false; navigate({ name: "mine" }'),
+    "no unconditional yank to 我的 after auth");
+}
+console.log("slow-login-yank 1.3.37 regressions ok");
