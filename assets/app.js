@@ -3119,6 +3119,16 @@ function bind() {
   bindImportInput();
 }
 let lastTap = { at: 0, x: null, y: null };
+/* Login/register success lands on 我的 — but only if the user is still
+   waiting on the account page. On a weak signal login + sync takes
+   seconds and the guest/back/tab buttons stay usable; a late success
+   used to yank the user out of the lesson they had already started.
+   If they moved on, stay put (authMsg / sync-conflict banner still
+   show on 我的/账号 when they get there). */
+function finishAuthNav() {
+  if (view.name === "account") navigate({ name: "mine" }, { tab: true });
+  else render();
+}
 function act(name, b, e) {
   const s = S.resume ? S.resume.sub : {};
   /* Advancing/grading taps re-render instantly, so the second half of a
@@ -3234,14 +3244,15 @@ function act(name, b, e) {
               authMsg = "注册成功！请去邮箱 " + email + " 点确认链接，然后回来登录。";
             }
             else { authMsg = "注册并登录成功，正在同步进度…"; await syncNow("auto");
-              authBusy = false; navigate({ name: "mine" }, { tab: true }); return; }
+              if (!syncConflict) authMsg = "注册并登录成功。" + syncStatus;
+              authBusy = false; finishAuthNav(); return; }
           } else {
             if (!password) throw new Error("先填密码（还没账号就点注册）");
             await account.login(email, password);
             authMsg = "登录成功，正在同步进度…";
             await syncNow("auto");
             if (!syncConflict) authMsg = "登录成功。" + syncStatus;
-            authBusy = false; navigate({ name: "mine" }, { tab: true }); return;
+            authBusy = false; finishAuthNav(); return;
           }
         } catch (e) { authMsg = "没成功：" + e.message; }
         authBusy = false; render();
