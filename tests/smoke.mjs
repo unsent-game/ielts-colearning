@@ -439,7 +439,7 @@ console.log("claude-polish 1.2.1 regressions ok");
   assert.ok(app.includes("s.again.push({ kind: cur.kind, id: cur.id, data: it.data })"),
     "wrong items reappear same round with data");
   assert.ok(!app.includes('case "tier"'), "no pace switch handler");
-  assert.ok(app.includes("(s.tries >= 2 && L.skeletonOk(v, p.skeleton))"),
+  assert.ok(app.includes("(s.tries >= 2 && L.skeletonSentenceOk(v, p.skeleton))"),
     "pattern empty answer cannot pass");
   assert.ok(app.includes("nowMs - s.readAt > 12 * 3600 * 1000"),
     "reading timer resets after overnight leave");
@@ -4194,3 +4194,32 @@ console.log("countdown-resume 1.3.44 regressions ok");
     "replay buttons do not reveal line text");
 }
 console.log("listening-replay-before-answer 1.3.45 regressions ok");
+
+/* skeleton-fragment 1.3.46: producing only the skeleton words
+   ("My name is" / "I am" / "Consequently") passed pattern substitution,
+   post-reveal back-translation and grammar review as a finished
+   sentence, so a fragment counted as recall. Grading must require at
+   least one word beyond the skeleton; exact standard answers that
+   equal their skeleton still pass via sameAnswer. */
+{
+  assert.ok(!L.skeletonSentenceOk("My name is", ["my", "name", "is"]),
+    "skeleton alone is not a sentence");
+  assert.ok(L.skeletonSentenceOk("My name is Anna.", ["my", "name", "is"]),
+    "completed skeleton sentence passes");
+  assert.ok(!L.skeletonSentenceOk("I'm", ["i", "am"]),
+    "contracted skeleton alone fails");
+  assert.ok(L.skeletonSentenceOk("I'm happy", ["i", "am"]),
+    "contracted completed sentence passes");
+  assert.ok(!L.skeletonSentenceOk("Consequently", ["consequently"]),
+    "single linking word alone fails");
+  assert.ok(L.skeletonSentenceOk("Consequently, sales fell.", ["consequently"]),
+    "linking word in a sentence passes");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("L.skeletonSentenceOk(given, cur.skeletonWords)"),
+    "grammar review grades whole sentences");
+  assert.ok(app.includes("L.skeletonSentenceOk(v, p.skeleton) && !L.sameAnswer"),
+    "pattern substitution grades whole sentences");
+  assert.ok(app.includes("后面还要补上词写成整句"),
+    "substitution hint says to complete the sentence");
+}
+console.log("skeleton-fragment 1.3.46 regressions ok");

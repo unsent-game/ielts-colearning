@@ -1935,3 +1935,21 @@ assert.ok(html().includes("再听第 1 句") && html().includes("再听第 6 句
   "listening question phase offers replay of every line before answering");
 assert.ok(!html().includes("My name is Tom"),
   "replay does not reveal the listening text");
+
+
+// Skeleton fragment (1.3.46): substitution with only the skeleton words
+// must not advance; completing the sentence does.
+run("S = freshState(); S.started = true;" +
+    "view = { name: 'flow', day: 1, stepIdx: 3 };" +
+    "S.resume = { day: 1, stepIdx: 3, sub: { idx: 0, stage: 1, tries: 0," +
+    " backAnswer: 'My name is Tom.' } }; render();");
+els["pattern-input"].value = "My name is";
+run("act('pattern-sub', { dataset: {} })");
+assert.equal(run("S.resume.sub.idx"), 0,
+  "skeleton-only substitution does not advance");
+assert.ok(html().includes("补上词写成整句"),
+  "fragment hint asks for a complete sentence");
+els["pattern-input"].value = "My name is Anna.";
+run("act('pattern-sub', { dataset: {} })");
+assert.equal(run("S.resume.sub.idx"), 1,
+  "completed substitution advances");
