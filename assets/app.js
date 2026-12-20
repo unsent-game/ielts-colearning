@@ -2256,7 +2256,11 @@ function bedtimeList() {
   const masked = new Set(dueMaskTerms());
   const unlearned = unlearnedVocabTerms();
   const items = [];
-  for (const lesson of CONTENT.lessons) {
+  /* Newest lesson first: playback always starts at index 0 and slow
+     TTS covers only ~130 items in 20 minutes, while day 10 already
+     queues 180 — oldest-first meant the words learned most recently
+     (the ones tonight's listening is for) were never reached. */
+  for (const lesson of CONTENT.lessons.slice().reverse()) {
     const done = lessonProgress(lesson.day).doneSteps;
     if (done.includes("vocab") || done.length >= STEPS.length)
       for (const w of lesson.vocab)
