@@ -88,7 +88,7 @@ assert.equal(store.get("ielts7-guest-v1"), "1", "guest choice remembered");
 assert.equal(run("shouldWelcome()"), false, "guest not walled again");
 assert.ok(html().includes("开始学习") || html().includes("继续学习"), "home start button");
 assert.ok(html().includes("今天这一课") && html().includes("home-title"), "today title only");
-assert.ok(html().includes("大概一小时左右，累了关掉下次接着学"), "one small line");
+assert.ok(html().includes("大概一到两个小时，可以拆开学，累了关掉下次接着学"), "one small line");
 for (const banned of ["timeline", "睡前听一听", "登录 / 注册账号", "从文件导入", "第一次用",
                       "少学一点", "多学一点", "正常学", "分钟", "ring", "连续学了", "0/9步"])
   assert.ok(!html().includes(banned), "home decluttered: no " + banned);
@@ -1659,5 +1659,11 @@ run("bedtimeState.endsAt = Date.now() + 65000; updateBedtimeClock();");
 assert.ok(run("document.getElementById('bedtime-clock').textContent")
   .includes("还剩 1:05"), "bedtime clock ticks down without re-render");
 run("stopBedtime(); bedtimeState.label = '';");
+
+// Buffer estimate (1.3.35): overview must quote focused minutes plus
+// the 30-50% distraction buffer, splittable — not focused time alone.
+run("S = freshState(); S.started = true; renderLessonOverview(1);");
+assert.ok(html().includes("预计专注学习约 75 分钟，走神休息也算上大概 98–113 分钟，可以拆开学"),
+  "overview shows focused + buffer estimate");
 
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");

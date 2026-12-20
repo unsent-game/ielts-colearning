@@ -277,7 +277,7 @@ console.log("hidden-banner regression ok");
   assert.ok(!app.includes("少学一点") && !app.includes("多学一点") &&
             !app.includes('data-act="tier"') && !app.includes("STEP_MINUTES"),
     "no pace/minutes choice anywhere (1.2.23)");
-  assert.ok(app.includes("大概一小时左右，累了关掉下次接着学"),
+  assert.ok(app.includes("大概一到两个小时，可以拆开学，累了关掉下次接着学"),
     "one small line under the start button");
   assert.ok(!app.includes("量档") && !app.includes("行级权限（RLS）"),
     "no jargon in UI copy");
@@ -4001,3 +4001,22 @@ console.log("bedtime-countdown 1.3.33 regressions ok");
     "insertion gated on due items + not-yet-reviewed today, breakpoint kept");
 }
 console.log("cross-day-flow-review 1.3.34 regressions ok");
+
+/* buffer-estimate 1.3.35: lessons carry 75 focused minutes but the home
+   line promised "大概一小时左右" and the overview quoted focused time
+   only — no 30-50% distraction buffer, no splittable note (missed-day
+   rule). Estimates now show focused + buffer range. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.deepEqual(L.estimateMinutes(75), { focused: 75, low: 98, high: 113 },
+    "75 focused minutes -> 98-113 with buffer");
+  assert.deepEqual(L.estimateMinutes(82), { focused: 82, low: 107, high: 123 },
+    "82 focused minutes -> 107-123 with buffer");
+  assert.equal(L.estimateMinutes(0), null, "zero estimate hidden");
+  assert.equal(L.estimateMinutes("junk"), null, "junk estimate hidden");
+  assert.equal(L.estimateMinutes(null), null, "missing estimate hidden");
+  assert.ok(app.includes("走神休息也算上大概") && app.includes("可以拆开学"),
+    "overview shows buffer range + splittable");
+  assert.ok(!app.includes("大概一小时左右"), "home no longer understates the lesson");
+}
+console.log("buffer-estimate 1.3.35 regressions ok");
