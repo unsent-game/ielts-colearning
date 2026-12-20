@@ -1527,4 +1527,20 @@ run(`document.getElementById('dict-input').value = ${JSON.stringify(dictAns)}`);
 run("act('listen-dict', { dataset: {} })");
 assert.ok(run("lessonProgress(1).doneSteps.includes('listening')"), "typing revealed dictation completes listening step");
 
+
+// Storage-full warning (1.3.25): when localStorage writes fail (private
+// mode / quota), the warning used to sit as small muted text on the
+// 我的/账号 pages only — a guest learning in private mode never saw it
+// and lost everything on close. It must show on the current page, and
+// clear once a save succeeds again.
+run("window.__origSetItem = localStorage.setItem;" +
+    "localStorage.setItem = (k, v) => { if (k === 'ielts7-state-v1')" +
+    " throw new Error('QuotaExceededError'); return window.__origSetItem(k, v); };" +
+    "save(); render();");
+assert.ok(html().includes("本机存储写不进去了"),
+  "storage failure warning shows on the current page");
+run("localStorage.setItem = window.__origSetItem; save(); render();");
+assert.ok(!html().includes("本机存储写不进去了"),
+  "storage warning clears after a successful save");
+
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
