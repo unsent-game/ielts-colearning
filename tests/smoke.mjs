@@ -5131,3 +5131,34 @@ console.log("variant-spellings 1.3.78 regressions ok");
     "miss (verb) is not mister");
 }
 console.log("title-family-forms 1.3.79 regressions ok");
+
+/* british-inflections 1.3.80: base forms analyse/apologise accepted
+   American spelling, but inflected forms in typed answers did not —
+   dictation "We analysed survey answers" rejected "analyzed", the
+   listening sentence "The manager apologised" rejected "apologized",
+   and colourful/memorised/recognising likewise. Whole-token folds. */
+{
+  const pairs = [
+    ["We analysed survey answers from two hundred students.",
+     "We analyzed survey answers from two hundred students."],
+    ["The manager apologised and sent a worker the next day.",
+     "The manager apologized and sent a worker the next day."],
+    ["a colourful blanket", "a colorful blanket"],
+    ["memorised facts", "memorized facts"],
+    ["more than memorising facts", "more than memorizing facts"],
+    ["to memorise it", "to memorize it"],
+    ["recognising bias", "recognizing bias"],
+    ["they can be generalised", "they can be generalized"],
+    ["what does the clock symbolise", "what does the clock symbolize"],
+    ["standardising culture", "standardizing culture"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "analysed" }, "analyst"),
+    "analysed is not analyst");
+  assert.ok(!L.gradeAnswer({ answer: "colourful" }, "colourless"),
+    "colourful is not colourless");
+}
+console.log("british-inflections 1.3.80 regressions ok");
