@@ -152,6 +152,7 @@
        stored hyphen into a space, so map the glued form to the same
        two words. Only these recognized compounds, never arbitrary
        glued spacing (astudent, everyday vs every day stay distinct). */
+    rmb: "yuan", cny: "yuan",
     hardworking: "hard working", fulltime: "full time",
     parttime: "part time", selfcontrol: "self control",
     wellbeing: "well being", notetaking: "note taking",
@@ -283,8 +284,14 @@
       .replace(/£\s*(\d[\d,]*)/g, "$1 pounds")
       .replace(/\$\s*(\d[\d,]*)/g, "$1 dollars")
       .replace(/€\s*(\d[\d,]*)/g, "$1 euros")
+      /* Yuan was the missing currency: the day17 dictation stores
+         "forty yuan" but "¥40" (and the full-width ￥ from a Chinese
+         keyboard, and "RMB 40" / "CNY 40") graded wrong. */
+      .replace(/[¥￥]\s*(\d[\d,]*)/g, "$1 yuan")
+      .replace(/(\d[\d,]*)\s*[¥￥]/g, "$1 yuan")
+      .replace(/\b(?:rmb|cny)\s*(\d[\d,]*)/gi, "$1 yuan")
       .replace(/£/g, " pounds ").replace(/\$/g, " dollars ")
-      .replace(/€/g, " euros ")
+      .replace(/€/g, " euros ").replace(/[¥￥]/g, " yuan ")
       .replace(/(\d),(?=\d)/g, "$1");
     var words = normalize(s).replace(/%/g, " percent ").split(" ")
       .filter(Boolean).map(function (w) {
