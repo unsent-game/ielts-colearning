@@ -1270,13 +1270,15 @@ function renderReview() {
   }
   if (s.idx >= total) {
     if (s.again && s.again.length) { s.queue = s.again; s.again = []; s.idx = 0; s.secondRound = true; save(); }
-    else if (s.secondRound && s.queueDate && s.queueDate < L.todayStr()) {
+    else if (s.secondRound && s.queueDate && s.queueDate !== L.todayStr()) {
       /* Practice round left overnight: the cross-day merge above exempts
          secondRound, so finishing practice used to end the step and skip
          everything that became due today for a whole extra day (with
          yesterday's stale deferred count). Roll into today's fresh due
          queue instead, capped as usual; the just-practiced items stay
-         due tomorrow, practice still never reschedules them. */
+         due tomorrow, practice still never reschedules them. A future
+         stamp (fast-clock device, imported backup, clock corrected
+         back while open) is the same stale queue, not today. */
       const practiced = new Set(s.queue.map(x => x.kind + ":" + x.id));
       const fresh = dueItems().filter(it => !practiced.has(it.kind + ":" + it.id));
       if (fresh.length) {
