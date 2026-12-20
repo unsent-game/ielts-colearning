@@ -143,6 +143,18 @@
        "be in favour of"), summarise (d116), penalise (d163) and
        subsidise (d163 back-translation) still rejected favor /
        summarize / penalize / subsidize. */
+    /* Inflected forms of the -ise/-yse/-our words above: the base
+       forms folded but "We analysed survey answers" (dictation)
+       rejected "analyzed", "The manager apologised" rejected
+       "apologized", and colourful/memorised/recognising likewise. */
+    analysed: "analyzed", analysing: "analyzing",
+    apologised: "apologized", apologising: "apologizing",
+    colourful: "colorful", colourfully: "colorfully",
+    memorise: "memorize", memorised: "memorized",
+    memorising: "memorizing", recognising: "recognizing",
+    generalised: "generalized", generalise: "generalize",
+    symbolise: "symbolize", symbolised: "symbolized",
+    standardising: "standardizing",
     favour: "favor", favours: "favors",
     summarise: "summarize", summarised: "summarized",
     summarises: "summarizes", summarising: "summarizing",
