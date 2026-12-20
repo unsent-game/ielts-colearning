@@ -987,6 +987,29 @@ function downgradeIpaWrong(d) {
     audio: word, options: options.slice(rot).concat(options.slice(0, rot)),
     answer: meaning, accept: [] };
 }
+/* Sounds of each symbol-queue example word. Distractors picked by fixed
+   queue offsets (+3/+7) sometimes named a sound that is ALSO in the
+   example — boy offered /b/, tour /t/, book /k/, measure /m/, sing
+   /ɪ/, we /iː/ — so a correct hearing was graded wrong and the learner
+   had to guess which of two right symbols the card meant. Both symbol
+   tests below skip any distractor whose sound occurs in the example
+   (diphthong/affricate parts count: /e/ inside day, /ʃ/ inside chair). */
+const PHONEME_EXAMPLE_SOUNDS = {
+  sheep: "ʃiːp", ship: "ʃɪp", bed: "bed", cat: "kæt", car: "kɑː",
+  hot: "hɒt", door: "dɔː", book: "bʊk", food: "fuːd", cup: "kʌp",
+  bird: "bɜːd", about: "əbaʊt", day: "deɪ", my: "maɪ", boy: "bɔɪ",
+  go: "gəʊ", now: "naʊ", here: "hɪə", hair: "heə", tour: "tʊə",
+  pen: "pen", tea: "tiː", dog: "dɒg", fish: "fɪʃ", very: "veri",
+  think: "θɪŋk", this: "ðɪs", see: "siː", zoo: "zuː", she: "ʃiː",
+  measure: "meʒə", chair: "tʃeə", job: "dʒɒb", mother: "mʌðə",
+  nine: "naɪn", sing: "sɪŋ", love: "lʌv", red: "red", we: "wiː",
+  yes: "jes", hello: "hələʊ"
+};
+function symbolInExample(symbol, example) {
+  const sounds = PHONEME_EXAMPLE_SOUNDS[String(example || "").toLowerCase()];
+  const core = String(symbol || "").replace(/\//g, "");
+  return !!sounds && !!core && sounds.includes(core);
+}
 /* Pronunciation ledger entries become symbol <-> word correspondence
    recognition (choose the word), never spelling or IPA dictation. */
 function pronunciationReview(d) {
@@ -997,8 +1020,15 @@ function pronunciationReview(d) {
   if (i < 0) return null;
   const p = queue[i];
   const label = x => `${x.example}（${x.meaning}）`;
-  const others = [queue[(i + 3) % queue.length], queue[(i + 7) % queue.length]]
-    .filter(x => x && x.example !== p.example);
+  /* A distractor word that also contains this sound (here for /ə/)
+     is a second right answer; scan onward for clean distractors. */
+  const others = [];
+  for (let off = 3; others.length < 2 && off < queue.length + 3; off += 4) {
+    const x = queue[(i + off) % queue.length];
+    if (x && x.example !== p.example &&
+        !others.some(o => label(o) === label(x)) &&
+        !symbolInExample(p.symbol, x.example)) others.push(x);
+  }
   const options = [label(p), ...others.map(label)];
   const rot = i % options.length;
   return { prompt: `符号 ${p.symbol} 是哪个词里的声音？听一听，选一个`,
@@ -1326,9 +1356,16 @@ function renderPhoneme() {
   const p = batch.items[s.idx];
   const queue = L.phonemeQueue(CONTENT.lessons);
   const qi = queue.findIndex(x => x.symbol === p.symbol);
-  if (optsStale(s.opts, p.symbol) || s.optsFor !== s.batchOffset + s.idx) {
-    const others = [queue[(qi + 3) % queue.length], queue[(qi + 7) % queue.length]]
-      .filter(x => x && x.symbol !== p.symbol).map(x => x.symbol);
+  /* Cached options from before this guard can still hold a distractor
+     that is also a sound in the example (book -> /k/): regenerate. */
+  if (optsStale(s.opts, p.symbol) || s.optsFor !== s.batchOffset + s.idx ||
+      s.opts.some(o => o !== p.symbol && symbolInExample(o, p.example))) {
+    const others = [];
+    for (let off = 3; others.length < 2 && off < queue.length + 3; off += 4) {
+      const x = queue[(qi + off) % queue.length];
+      if (x && x.symbol !== p.symbol && !others.includes(x.symbol) &&
+          !symbolInExample(x.symbol, p.example)) others.push(x.symbol);
+    }
     s.opts = L.shuffle([p.symbol, ...others]);
     s.optsFor = s.batchOffset + s.idx; save();
   }
