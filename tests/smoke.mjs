@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.25");
-assert.ok(sw.includes("shuo-yingyu-v1.3.25"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.26");
+assert.ok(sw.includes("shuo-yingyu-v1.3.26"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-126");
-  assert.ok(index.includes("?v=1.3.25") && sw.includes("?v=1.3.25"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-127");
+  assert.ok(index.includes("?v=1.3.26") && sw.includes("?v=1.3.26"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3830,3 +3830,15 @@ console.log("sync-same-state-key-order 1.3.24 regressions ok");
     "storage failure no longer hidden in syncStatus");
 }
 console.log("storage-full-banner 1.3.25 regressions ok");
+
+/* overnight-second-round 1.3.26: the cross-day review merge exempts the
+   practice second round, so leaving mid-practice and returning next day
+   skipped everything that became due that day for a whole extra day.
+   Finishing overnight practice must roll into today's fresh due queue. */
+{
+  assert.ok(app.includes("Practice round left overnight"),
+    "overnight practice rolls into today's fresh due queue");
+  assert.ok(app.includes("s.queueDate < L.todayStr()"),
+    "only a genuinely earlier practice round rolls over");
+}
+console.log("overnight-second-round 1.3.26 regressions ok");
