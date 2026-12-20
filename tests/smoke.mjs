@@ -493,7 +493,7 @@ console.log("bug-audit 1.2.1 regressions ok");
   assert.ok(app.indexOf("先点喇叭，听一遍") < app.indexOf("这个词稍后再练一次"),
     "speaker first, practise later");
   // 4 svg icons
-  assert.ok(app.includes("function speakerIcon") && app.includes('stroke="#0B7F6E"'), "volume-2 svg");
+  assert.ok(app.includes("function speakerIcon") && app.includes('stroke="currentColor"'), "volume-2 svg");
   assert.ok(css.includes(".fb-speak{background:#FFFFFF;border:1.5px solid #CFE8E2"), "speaker white/teal border");
   assert.ok(css.includes(".fb-speak:active{transform:scale(.94)}"), "speaker press scale");
   assert.ok(!app.includes("bulbIcon"), "guide bulb removed, plain small line");
@@ -4020,3 +4020,30 @@ console.log("cross-day-flow-review 1.3.34 regressions ok");
   assert.ok(!app.includes("大概一小时左右"), "home no longer understates the lesson");
 }
 console.log("buffer-estimate 1.3.35 regressions ok");
+
+/* dark-mode-icons 1.3.36: in dark mode the step badge / current timeline
+   dot kept their light-mode pale backgrounds (#FFF1E5) while their icon
+   colour switched to the bright dark-mode orange (#FF8A3D) — 2.12:1,
+   nearly invisible at bedtime. The speaker icon likewise hard-coded the
+   light teal (3.34:1 on the dark card), and theme-color stayed light so
+   iPhone chrome showed a pale strip over the dark app. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.ok(css.includes(".tl-dot{background:var(--accent-soft)"),
+    "timeline dot uses themed soft background in dark mode");
+  assert.ok(css.includes(".step-badge{background:var(--orange-soft)"),
+    "step badge uses themed soft background in dark mode");
+  assert.ok(app.includes('stroke="currentColor"') &&
+            !app.includes('stroke="#0B7F6E"'),
+    "speaker icon inherits themed colour");
+  assert.ok(css.includes(".fb-speak{color:var(--accent-text)}"),
+    "speaker button colour is the readable text shade");
+  assert.ok(index.includes('media="(prefers-color-scheme: dark)"') &&
+            index.includes('content="#171512"'),
+    "dark theme-color matches dark background");
+  assert.ok(css.includes("color-scheme:light dark"),
+    "native controls follow the colour scheme");
+}
+console.log("dark-mode-icons 1.3.36 regressions ok");
