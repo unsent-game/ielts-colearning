@@ -4320,3 +4320,44 @@ console.log("bogus-resume-day 1.3.52 regressions ok");
     "hard-cut chunks still cap length");
 }
 console.log("speech-chunk-hard-cut 1.3.53 regressions ok");
+
+/* phoneme-distractor-ambiguous 1.3.54: symbol-test distractors picked
+   by fixed queue offsets (+3/+7) sometimes named a sound also present
+   in the example word (boy -> /b/, tour -> /t/, book -> /k/, measure
+   -> /m/, sing -> /ɪ/, we -> /iː/), so hearing correctly still graded
+   wrong. Both symbol tests must skip in-example distractors, and a
+   cached breakpoint holding one must regenerate its options. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("PHONEME_EXAMPLE_SOUNDS") &&
+    app.includes("function symbolInExample"),
+    "example-sound table guards symbol distractors");
+  assert.ok(app.includes("!symbolInExample(x.symbol, p.example)"),
+    "phoneme percept distractors skip sounds in the example");
+  assert.ok(app.includes("!symbolInExample(p.symbol, x.example)"),
+    "pronunciation review distractors skip words containing the sound");
+  assert.ok(app.includes(
+    "s.opts.some(o => o !== p.symbol && symbolInExample(o, p.example))"),
+    "cached ambiguous phoneme options regenerate");
+  const sounds = eval("(" + app.match(
+    /const PHONEME_EXAMPLE_SOUNDS = (\{[\s\S]*?\n\});/)[1] + ")");
+  const queue = lessons.lessons.flatMap(l => l.phonemes || []);
+  const inEx = (sym, ex) => !!sounds[ex] &&
+    sounds[ex].includes(sym.replace(/\//g, ""));
+  for (const p of queue)
+    assert.ok(sounds[p.example],
+      "example sounds known for " + p.symbol + " " + p.example);
+  queue.forEach((p, i) => {
+    const others = [];
+    for (let off = 3; others.length < 2 && off < queue.length + 3; off += 4) {
+      const x = queue[(i + off) % queue.length];
+      if (x.symbol !== p.symbol && !others.includes(x.symbol) &&
+          !inEx(x.symbol, p.example)) others.push(x.symbol);
+    }
+    assert.equal(others.length, 2,
+      p.symbol + " " + p.example + " still gets two distractors");
+    assert.ok(others.every(o => !inEx(o, p.example)),
+      p.symbol + " " + p.example + " distractors are not in the word");
+  });
+}
+console.log("phoneme-distractor-ambiguous 1.3.54 regressions ok");
