@@ -28,7 +28,8 @@ let view = { name: "home" };
 const TAB_VIEWS = ["home", "courses", "records", "mine"];
 const LS_GUEST = "ielts7-guest-v1";
 let navStack = [], historyDepth = 0, suppressPop = false, authBusy = false,
-  deleteBusy = "", lastRunSyncMode = "";
+  deleteBusy = "", lastRunSyncMode = "", deleteLocalStamp = null,
+  deleteLocalAborted = false;
 function isTab(name) { return TAB_VIEWS.includes(name); }
 function activeTab() {
   if (isTab(view.name)) return view.name;
@@ -2892,6 +2893,19 @@ async function deleteCloudNow() {
   syncStatus = authMsg;
 }
 function deleteLocalNow() {
+  /* The deletion may have queued behind a slow sync while the tab bar
+     stayed usable: learning done after the tap (or a cloud copy the
+     in-flight sync just downloaded) must not be wiped by a decision
+     made before it existed — same pause pullAll gives edits made
+     while downloading. Ask for a fresh tap instead. */
+  if (deleteLocalStamp !== null &&
+      ((S._meta && S._meta.updatedAt) || "") !== deleteLocalStamp) {
+    deleteLocalStamp = null; deleteLocalAborted = true;
+    authMsg = "删除已暂停：等待删除时这台手机上又有了新学习记录，为免把刚学的一起删掉，这次没有删。想删的话回「隐私设置」再点一次。";
+    syncStatus = authMsg;
+    return false;
+  }
+  deleteLocalStamp = null; deleteLocalAborted = false;
   S = freshState();
   /* localDeleted stops the next auto-sync (boot/online) from
      downloading the cloud copy straight back onto this phone;
@@ -2907,6 +2921,7 @@ function deleteLocalNow() {
   authMsg = user
     ? "本机记录已删除，云端进度还在、不会自动拉回来。想恢复去账号页点「从云端恢复」；这台手机不想留登录状态，记得退出登录。"
     : "本机记录已删除。";
+  return true;
 }
 function syncNow(mode) {
   if (!account.configured || !account.currentUser())
@@ -3328,6 +3343,10 @@ function act(name, b, e) {
         : "确定删除这台手机上的全部学习记录吗？账号里云端存的进度不受影响，也不会自动拉回来。建议先存一份备份。"))
         break;
       deleteBusy = name;
+      if (name === "delete-local") {
+        deleteLocalStamp = (S._meta && S._meta.updatedAt) || "";
+        deleteLocalAborted = false;
+      }
       if (b) { b.disabled = true; b.textContent = "正在删除…"; }
       (async () => {
         try {
@@ -3341,7 +3360,7 @@ function act(name, b, e) {
         } catch (e) { authMsg = "删除没成功：" + e.message; }
         deleteBusy = "";
         if (name === "delete-local" && lastRunSyncMode === name &&
-            view.name === "privacy")
+            !deleteLocalAborted && view.name === "privacy")
           navigate({ name: shouldWelcome() ? "welcome" : "mine" }, { tab: true });
         else render();
       })(); } break;
