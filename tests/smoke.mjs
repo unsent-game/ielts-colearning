@@ -4681,3 +4681,35 @@ console.log("kilometre-spelling 1.3.65 regressions ok");
     "firstly still rejected for first");
 }
 console.log("ordinal-digits 1.3.66 regressions ok");
+
+/* date-ordinal 1.3.68: the day173 dictation stores the British date
+   "7 April, not 1 April", but the same date written "7th April",
+   "the seventh of April" or American order "April 7" graded wrong
+   and landed in the wrong book. A day-of-month ordinal next to a
+   month name is the same date; a wrong suffix ("7st April") and a
+   different day still fail, and bare ordinals elsewhere keep their
+   suffix ("2nd floor" is not "2 floor"). */
+{
+  const stored =
+    "Our spring courses begin on Monday, 7 April, not 1 April as printed.";
+  for (const variant of [
+    "Our spring courses begin on Monday, 7th April, not 1st April as printed.",
+    "Our spring courses begin on Monday, seventh April, not first April as printed.",
+    "Our spring courses begin on Monday, the seventh of April, not the first of April as printed.",
+    "Our spring courses begin on Monday, April 7, not April 1 as printed.",
+    "Our spring courses begin on Monday, April 7th, not April 1st as printed."
+  ]) {
+    assert.ok(L.sameAnswer(stored, variant), `date variant accepted: ${variant}`);
+  }
+  assert.ok(!L.sameAnswer(stored,
+    "Our spring courses begin on Monday, 7st April, not 1 April as printed."),
+    "wrong date suffix still rejected");
+  assert.ok(!L.sameAnswer(stored,
+    "Our spring courses begin on Monday, 8 April, not 1 April as printed."),
+    "different day still rejected");
+  assert.ok(!L.sameAnswer("on the second floor", "on the 2 floor"),
+    "bare ordinal outside a date keeps its suffix");
+  assert.ok(!L.sameAnswer("in June 2020", "in 2020 June"),
+    "month-year is not reordered");
+}
+console.log("date-ordinal 1.3.68 regressions ok");
