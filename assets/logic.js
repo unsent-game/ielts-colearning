@@ -296,6 +296,12 @@
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
+      /* British "per cent" (also "per-cent", hyphen already a space)
+         is the same word as "percent": stored answers carry "%"
+         (45% d109, 60% d109 dictation, 40% d157) and "45 percent"
+         passed while "45 per cent" graded wrong. A bare "cent"
+         (currency) is untouched. */
+      .replace(/\bper cent\b/g, "percent")
       /* The glued letter-digit split above turned "1st" into "1 st";
          rejoin digit ordinals (any suffix rejoins, so "1th" still
          differs from "1st"), and fold compound ordinals left as
