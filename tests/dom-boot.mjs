@@ -1625,4 +1625,18 @@ assert.ok(run("document.getElementById('reading-clock').textContent")
   .includes("约 2 秒后"), "reading clock ticks down without re-render");
 run("stopReadingTick();");
 
+// Bedtime countdown ticks (1.3.33): playback showed only the current
+// word, never how much of the chosen minutes was left.
+run("S = freshState(); S.started = true;" +
+    "S.lessonsProgress = { 1: { doneSteps: ['vocab'] } }; S.carryVocab = [];" +
+    "bedtimeState = { playing: true, idx: 0, minutes: 20," +
+    " endsAt: Date.now() + 19 * 60000 + 30000, label: 'hello' };" +
+    "view = { name: 'bedtime' }; render();");
+assert.ok(html().includes('id="bedtime-clock"'), "bedtime clock element present");
+assert.ok(html().includes("还剩 19:3"), "bedtime clock shows real time left");
+run("bedtimeState.endsAt = Date.now() + 65000; updateBedtimeClock();");
+assert.ok(run("document.getElementById('bedtime-clock').textContent")
+  .includes("还剩 1:05"), "bedtime clock ticks down without re-render");
+run("stopBedtime(); bedtimeState.label = '';");
+
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
