@@ -531,6 +531,13 @@
       .replace(/(^| )(as )?though(?= [a-z])/g,
         function (m, pre, as) { return as ? m : pre + "although"; })
       .replace(/^though$/, "although")
+      /* "in contrast" (d111/d134/d147/d168) and "by contrast" (d171)
+         are both taught for 相比之下 and both stored in sentences /
+         back-translations, but typing one where the other is stored
+         graded wrong. Only the adverbial folds: "in contrast to
+         last year..." takes a complement "by contrast to" cannot
+         take, so that form never folds and stays wrong. */
+      .replace(/\bby contrast\b(?! to\b)/g, "in contrast")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
