@@ -153,6 +153,10 @@
        two words. Only these recognized compounds, never arbitrary
        glued spacing (astudent, everyday vs every day stay distinct). */
     rmb: "yuan", cny: "yuan",
+    /* Unit abbreviations are the same answer spelled out: the day60
+       dictation "five kilometres" rejected "5 km", and the day40
+       vocab 公斤 (kilo) rejected "kg". */
+    km: "kilometers", kg: "kilo",
     hardworking: "hard working", fulltime: "full time",
     parttime: "part time", selfcontrol: "self control",
     wellbeing: "well being", notetaking: "note taking",
@@ -309,6 +313,19 @@
          passed while "45 per cent" graded wrong. A bare "cent"
          (currency) is untouched. */
       .replace(/\bper cent\b/g, "percent")
+      /* Rates: stored answers use the "a" form ("twice a day" d46,
+         "450 pounds a month" d148, "eight yuan a kilo" d40, "three
+         times a week" d39, "two hours a day" d162) but "twice per
+         day" / "450 pounds per month" / "8 yuan per kilo" graded
+         wrong, as did the slash form ("£450/month", "¥8/kg" — the
+         slash already became a space, leaving "450 pounds month").
+         Only a rate context folds (frequency/currency/duration word
+         before the period), so a bare "waiting a day" or "took her
+         a month" stays distinct from "per". */
+      .replace(/\b(times|twice|once|pounds|dollars|euros|yuan|hours|minutes) (?:a|per) (day|week|month|year|hour|kilo)\b/g,
+        "$1 per $2")
+      .replace(/\b(times|twice|once|pounds|dollars|euros|yuan|hours|minutes) (day|week|month|year|hour|kilo)\b/g,
+        "$1 per $2")
       /* Clock readings: stored answers use the British form
          ("half past ten" d10 dictation, "half past six" d10
          back-translation, "half past nine" d17 dictation) but the
