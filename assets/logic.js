@@ -230,6 +230,13 @@
        stay distinct); two-word "good bye" folds in canon below. */
     okay: "ok", thanks: "thank you", learnt: "learned",
     towards: "toward", afterwards: "afterward",
+    /* Same variant family: "until" is a taught term (d41, "not
+       until" d105/d145, translate "Not until midnight did the rain
+       stop") but the equally standard "till" / "not till" graded
+       wrong, and "while she was walking..." (d33) rejected British
+       "whilst". Only these conjunction forms fold; the noun/verb
+       "till" (cash till, till the soil) is never a stored answer. */
+    till: "until", "'til": "until", whilst: "while",
     /* Full/informal forms of stored titles and family words: "May I
        speak to Mr Wang" (d58, dictation d43) rejected "Mister Wang",
        "my grandma's house" (d26 dictation) rejected "grandmother's",
