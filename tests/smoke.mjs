@@ -4826,3 +4826,53 @@ console.log("clock-time 1.3.70 regressions ok");
     "That is forty dollars."), "dollars are not yuan");
 }
 console.log("yuan-symbol 1.3.71 regressions ok");
+
+/* rate-per-unit 1.3.72: rate answers store the "a" form ("twice a
+   day" d46, "450 pounds a month" d148, "eight yuan a kilo" d40,
+   "three times a week" d39/d77) but the equally correct "per" form
+   ("twice per day", "450 pounds per month", "8 yuan per kilo") and
+   the slash form ("¥8/kg", "£450/month") graded wrong; the day60
+   dictation "five kilometres" likewise rejected "5 km", and the
+   day40 vocab 公斤 rejected "kg". Only a rate context folds (a bare
+   "waiting a day" / "took her a month" is not a rate and stays
+   distinct from "per"), and a different rate/unit still fails. */
+{
+  const pairs = [
+    ["you should take this medicine twice a day",
+     "you should take this medicine twice per day"],
+    ["the rent is 450 pounds a month including utilities",
+     "the rent is 450 pounds per month including utilities"],
+    ["the rent is six hundred pounds a month",
+     "the rent is £600/month"],
+    ["Eight yuan a kilo. How many do you want?",
+     "8 yuan per kilo. How many do you want?"],
+    ["Eight yuan a kilo. How many do you want?",
+     "¥8/kg. How many do you want?"],
+    ["I usually run in the morning, three times a week.",
+     "I usually run in the morning, three times per week."],
+    ["staff save two hours a day", "staff save two hours per day"],
+    ["Once, I walked five kilometres to school every day.",
+     "Once, I walked 5 km to school every day."],
+    ["kilo", "kg"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "you should take this medicine twice a day" },
+    "you should take this medicine twice a week"),
+    "different rate period still rejected");
+  assert.ok(!L.gradeAnswer({ answer: "the rent is 450 pounds a month" },
+    "the rent is 450 pounds per year"),
+    "per year is not per month");
+  assert.ok(!L.gradeAnswer({ answer: "Once, I walked five kilometres to school." },
+    "Once, I walked six km to school."),
+    "different distance still rejected");
+  assert.ok(!L.gradeAnswer({ answer: "Waiting a day can prevent impulse buying." },
+    "Waiting per day can prevent impulse buying."),
+    "bare a day is not a rate");
+  assert.ok(!L.gradeAnswer({ answer: "it took her a month to recover" },
+    "it took her per month to recover"),
+    "bare a month is not a rate");
+}
+console.log("rate-per-unit 1.3.72 regressions ok");
