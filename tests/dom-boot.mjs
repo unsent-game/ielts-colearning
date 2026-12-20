@@ -1822,4 +1822,38 @@ assert.equal(run("__delN"), 1,
 run("deleteBusy = ''; account.currentUser = window.__origCurrentUser3;" +
     "authMsg = ''; syncStatus = ''; syncConflict = null;");
 
+// Superseded queued sync must not claim success (1.3.41): 用云端进度
+// queues behind a slow sync, then 删除云端数据 replaces it (latest tap
+// wins). The pull waiter used to resolve with the deletion's result, so
+// its handler overwrote the deletion message with a false
+// "已用云端进度覆盖本机" — the opposite of what just happened.
+run("window.__origCurrentUser4 = account.currentUser;" +
+    "account.currentUser = () => ({ id: 'u1', email: 'a@example.com' });" +
+    "__delN2 = 0; account.deleteCloudState = async () => { __delN2++; };" +
+    "account.pushState = async () => ({ updated_at: '2026-12-19T02:00:00.000Z' });" +
+    "account.pushProfile = async () => null;" +
+    "account.pullState = () => new Promise(res => {" +
+    "  window.__resolveAutoPull3 = () => res(null); });" +
+    "S = freshState(); S.started = true;" +
+    "S.lessonsProgress = { 1: { doneSteps: ['review'] } };" +
+    "S._meta = { updatedAt: '2026-12-19T00:30:00.000Z' }; save(false);" +
+    "setSyncMeta({ userId: 'u1', pending: true });" +
+    "deleteBusy = ''; syncConflict = null; syncStatus = ''; authMsg = '';" +
+    "view = { name: 'privacy' }; navStack = [{ name: 'mine' }]; render();");
+run("syncNow('auto'); act('sync-use-cloud', { dataset: {}, textContent: '' })");
+assert.equal(run("syncQueuedMode"), "pull",
+  "cloud restore queued behind the in-flight sync");
+run("act('delete-cloud', { dataset: {}, textContent: '' })");
+assert.equal(run("syncQueuedMode"), "delete-cloud",
+  "later deletion tap replaces the queued restore");
+run("window.__resolveAutoPull3()");
+await new Promise(r => setTimeout(r, 100));
+assert.equal(run("__delN2"), 1, "the replacing deletion actually ran");
+assert.ok(!run("authMsg").includes("已用云端进度覆盖本机"),
+  "superseded restore does not claim it restored");
+assert.ok(run("authMsg").includes("云端数据已删除"),
+  "final message is the deletion that actually happened");
+run("deleteBusy = ''; account.currentUser = window.__origCurrentUser4;" +
+    "authMsg = ''; syncStatus = ''; syncConflict = null;");
+
 console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
