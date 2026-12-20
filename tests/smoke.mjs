@@ -4548,3 +4548,15 @@ console.log("profile-whitespace 1.3.58 regressions ok");
   assert.ok(old && old.started, "an old partial-field backup still restores");
 }
 console.log("wrong-file-backup 1.3.59 regressions ok");
+
+/* bedtime-newest-first 1.3.60: bedtimeList built oldest lesson first
+   and playback starts at index 0, but slow TTS covers only ~130 items
+   in 20 minutes while day 10 already queues 180, so the most recently
+   learned words were never reached at bedtime. */
+{
+  const bedFn = app.slice(app.indexOf("function bedtimeList()"),
+    app.indexOf("let bedtimeState"));
+  assert.ok(bedFn.includes("CONTENT.lessons.slice().reverse()"),
+    "bedtime list is newest lesson first");
+}
+console.log("bedtime-newest-first 1.3.60 regressions ok");
