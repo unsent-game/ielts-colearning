@@ -4223,3 +4223,19 @@ console.log("listening-replay-before-answer 1.3.45 regressions ok");
     "substitution hint says to complete the sentence");
 }
 console.log("skeleton-fragment 1.3.46 regressions ok");
+
+/* shadow-count-cap 1.3.47: replaying the shadow sound after reaching
+   the required count pushed the counter past its denominator (4/3),
+   and a wrong phoneme tap after passing showed both feedbacks. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("s.shadowSlow = Math.min(3,"),
+    "slow shadow count capped");
+  assert.ok(app.includes("s.shadowNormal = Math.min(1,"),
+    "normal shadow count capped");
+  assert.ok(app.includes("s.exShadow = Math.min(2,"),
+    "example shadow count capped");
+  assert.ok(app.includes("s.percept && s.percept[s.idx]"),
+    "phoneme option locked after passing");
+}
+console.log("shadow-count-cap 1.3.47 regressions ok");
