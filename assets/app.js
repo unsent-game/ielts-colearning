@@ -133,7 +133,21 @@ function renderWelcome() {
     </section>`;
   bind();
 }
-let noSound = false, bedtimeTimer = null, gameTimer = null, recorder = null, recChunks = [], recUrl = null, recUrlKey = null;
+let noSound = false, bedtimeTimer = null, gameTimer = null, recallTick = null, recorder = null, recChunks = [], recUrl = null, recUrlKey = null;
+/* The recall round's seconds-left line must actually count down: it
+   was static text, still reading "还剩约 15 秒" right up to the
+   sudden timeout grading. Tick only that line (a full re-render
+   every second could rebuild the options under the player's finger). */
+function stopRecallTick() {
+  if (recallTick) { clearInterval(recallTick); recallTick = null; }
+}
+function updateRecallClock(deadline) {
+  const el = document.getElementById("recall-clock");
+  if (!el) return;
+  const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  const text = `还剩约 ${left} 秒，超时没关系，这个词会再出现。`;
+  if (el.textContent !== text) el.textContent = text;
+}
 
 function freshState() {
   return { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {}, wrong: [], weak: {},
@@ -1924,7 +1938,7 @@ function renderGame() {
     }
     const left = Math.max(0, Math.ceil((s.deadline - nowMs) / 1000));
     inner += `<div class="term" style="font-size:26px">「${esc(w.meaning)}」</div>
-      <p class="muted">还剩约 ${left} 秒，超时没关系，这个词会再出现。</p>` +
+      <p class="muted" id="recall-clock">还剩约 ${left} 秒，超时没关系，这个词会再出现。</p>` +
       s.opts.map(o => `<button class="opt" data-act="game-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
     clearTimeout(gameTimer);
     const deadlineAtArm = s.deadline;
@@ -1934,6 +1948,16 @@ function renderGame() {
         sub().deadline = Date.now() + 15000; save(); render();
       } else gameAnswer(null);
     }, Math.max(0, s.deadline - Date.now()));
+    stopRecallTick();
+    recallTick = setInterval(() => {
+      const cur = S.resume && S.resume.sub;
+      if (view.name !== "flow" || STEPS[view.stepIdx][0] !== "game" ||
+          !cur || cur.feedback || cur.deadline !== deadlineAtArm) {
+        stopRecallTick(); return;
+      }
+      updateRecallClock(deadlineAtArm);
+    }, 250);
+    if (recallTick && recallTick.unref) recallTick.unref();
   } else {
     const letters = w.term.replace(/[^a-z]/gi, "").split("");
     /* Stale tiles from an older breakpoint (content update / imported
@@ -1961,7 +1985,7 @@ function renderGame() {
 function gameAnswer(given) {
   const s = sub();
   if (s.feedback) return;
-  clearTimeout(gameTimer);
+  clearTimeout(gameTimer); stopRecallTick();
   const pool = gamePool();
   const w = pool.find(x => x.term === s.currentTerm);
   /* Letter tiles strip non-letters (don't -> dont, well-known -> wellknown),
@@ -3576,7 +3600,7 @@ function inputContextKey() {
     s.retest && s.retest.pos].join("|");
 }
 function render() {
-  clearTimeout(gameTimer);
+  clearTimeout(gameTimer); stopRecallTick();
   if (!CONTENT) return;
   renderedOnDate = L.todayStr();
   /* A background re-render (sync finish, no-sound banner, update check)
@@ -3929,7 +3953,7 @@ async function boot() {
     });
     document.addEventListener("visibilitychange", () => {
       /* Backgrounded/locked: the mic must not keep recording either. */
-      if (document.hidden) { clearTimeout(gameTimer); stopRecording(); return; }
+      if (document.hidden) { clearTimeout(gameTimer); stopRecallTick(); stopRecording(); return; }
       /* Frozen in the background while another window studied: storage
          events may have been missed, so re-read before any tap can
          save this window's stale copy over the newer progress. */
