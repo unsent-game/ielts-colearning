@@ -4635,3 +4635,23 @@ console.log("review-options-missing-answer 1.3.63 regressions ok");
     "misspelling still rejected");
 }
 console.log("neighbourhood-spelling 1.3.64 regressions ok");
+
+/* kilometre-spelling 1.3.65: Day 60 dictation is "Once, I walked five
+   kilometres to school every day." — CANON had metre/litre/centre
+   singulars but no kilometre(s) and no -tre plurals, so typing the
+   American "kilometers" in dictation was graded wrong and recorded. */
+{
+  const pairs = [["kilometre", "kilometer"], ["kilometres", "kilometers"],
+    ["centres", "centers"], ["metres", "meters"], ["litres", "liters"]];
+  for (const [uk, us] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: uk }, us), `${us} accepted for ${uk}`);
+    assert.ok(L.gradeAnswer({ answer: us }, uk), `${uk} accepted for ${us}`);
+  }
+  assert.ok(L.sameAnswer(
+    "Once, I walked five kilometers to school every day.",
+    "Once, I walked five kilometres to school every day."),
+    "day60 dictation accepts American kilometers");
+  assert.ok(!L.gradeAnswer({ answer: "kilometres" }, "kilometrs"),
+    "misspelling still rejected");
+}
+console.log("kilometre-spelling 1.3.65 regressions ok");
