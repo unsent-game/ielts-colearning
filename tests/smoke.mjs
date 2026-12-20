@@ -5260,3 +5260,25 @@ console.log("s-has-d-had 1.3.82 regressions ok");
     "24-hour 18:00 is not six");
 }
 console.log("on-the-hour-clock 1.3.83 regressions ok");
+/* lots-of 1.3.84: "a lot of" is a taught vocab term and "lots of"
+   appears in listening lines (d32 photos, d84 water), but the two
+   standard forms graded each other wrong in typed spelling/review.
+   Fold both to one form; bare adverb "a lot" and a different noun
+   stay distinct. */
+{
+  const pairs = [
+    ["a lot of", "lots of"],
+    ["We have a lot of rice at home.", "We have lots of rice at home."],
+    ["I took lots of photos.", "I took a lot of photos."],
+    ["drink lots of water", "drink a lot of water"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "we laughed a lot" }, "we laughed lots of"),
+    "bare adverb a lot is not lots of");
+  assert.ok(!L.gradeAnswer({ answer: "a lot of rice" }, "lots of water"),
+    "lots-of fold does not blur the noun");
+}
+console.log("lots-of 1.3.84 regressions ok");
