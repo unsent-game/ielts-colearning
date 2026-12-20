@@ -2345,7 +2345,13 @@ function renderBedtime() {
       <div class="row"><button class="btn-teal" data-act="bedtime-toggle">${bedtimeState.playing ? "停止" : "开始循环播放"}</button></div>
       <details><summary>今晚清单（${items.length} 条）</summary>
       ${items.map(i => `<div class="seg">${esc(i.label)}</div>`).join("")}</details>`
-    : `<p>今晚还没有能听的——先学完今天的新词，这里就会有你学过的词句可以循环听。</p>
+    : maskedCount
+      /* Learned words exist but every one is due today: telling the
+         user to learn today's new words first is wrong — the review
+         test is what unlocks tonight's list. */
+      ? `<p>今晚还没有能听的——你学过的词句今天都要先复习测试，先把今天的复习测完，这里就会有词句可以循环听。</p>
+       <button class="big-start primary" data-act="back">返回，继续学习</button>`
+      : `<p>今晚还没有能听的——先学完今天的新词，这里就会有你学过的词句可以循环听。</p>
        <button class="big-start primary" data-act="back">返回，继续学习</button>`}
     </div>`;
   bind();
