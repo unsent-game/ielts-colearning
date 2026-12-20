@@ -1953,3 +1953,40 @@ els["pattern-input"].value = "My name is Anna.";
 run("act('pattern-sub', { dataset: {} })");
 assert.equal(run("S.resume.sub.idx"), 1,
   "completed substitution advances");
+
+// Shadow-count cap + phoneme answer lock (1.3.47): extra shadow taps
+// (replaying the sound) pushed the counter past its denominator
+// (4/3, 3/2), and tapping a wrong phoneme option after the correct
+// one showed "差一点点" and "✅ 对上了" at the same time.
+run("S = freshState(); S.started = true;" +
+    "view = { name: 'flow', day: 1, stepIdx: 2 };" +
+    "S.resume = { day: 1, stepIdx: 2, sub: { words: ['hello'], idx: 0," +
+    " phase: 2, shadowSlow: 3, shadowNormal: 1, exShadow: 2 } }; render();");
+run("act('vocab-shadow-slow', { dataset: {} });" +
+    "act('vocab-shadow-normal', { dataset: {} })");
+assert.equal(run("S.resume.sub.shadowSlow"), 3,
+  "slow shadow count caps at 3/3 on replay taps");
+assert.equal(run("S.resume.sub.shadowNormal"), 1,
+  "normal shadow count caps at 1/1 on replay taps");
+assert.ok(html().includes("慢速跟读（3/3）") && !html().includes("4/3"),
+  "shadow counter never shows past its denominator");
+run("S.resume.sub.phase = 6; render();" +
+    "act('vocab-example-shadow', { dataset: {} })");
+assert.equal(run("S.resume.sub.exShadow"), 2,
+  "example shadow count caps at 2/2 on replay taps");
+run("S = freshState(); S.started = true; S.phonemeOffset = 0;" +
+    "view = { name: 'flow', day: 1, stepIdx: 1 };" +
+    "S.resume = { day: 1, stepIdx: 1, sub: { batchOffset: 0, idx: 0," +
+    " shadow: 2, percept: {} } }; render();");
+{
+  const sym = run("L.phonemeBatch(CONTENT.lessons, 0).items[0].symbol");
+  run(`act('phoneme-opt', { dataset: { val: ${JSON.stringify(sym)} } })`);
+  assert.ok(html().includes("对上了"), "phoneme correct pick passes");
+  const wrong = run("S.resume.sub.opts.find(o => o !== " +
+    JSON.stringify(sym) + ")");
+  run(`act('phoneme-opt', { dataset: { val: ${JSON.stringify(wrong)} } })`);
+  assert.ok(html().includes("对上了") && !html().includes("差一点点"),
+    "wrong tap after phoneme pass shows no contradictory feedback");
+  assert.equal(run("S.resume.sub.perceptWrong"), false,
+    "phoneme pass stays clean after a later wrong tap");
+}
