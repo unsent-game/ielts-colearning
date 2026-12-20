@@ -256,6 +256,7 @@ function adoptExternalState(raw, oldRaw) {
   if (syncQueued) {
     const waiters = syncWaiters;
     syncQueued = false; syncQueuedMode = null; syncWaiters = [];
+    queuedPullStamp = null;
     waiters.forEach(w => w.resolve(false));
   }
   migratePhonemeQueue();
@@ -2261,6 +2262,7 @@ function applyImportedBackup(restored) {
   if (syncQueued) {
     const waiters = syncWaiters;
     syncQueued = false; syncQueuedMode = null; syncWaiters = [];
+    queuedPullStamp = null;
     waiters.forEach(w => w.resolve(false));
   }
   if (account.currentUser()) {
@@ -2745,7 +2747,8 @@ function processAvatar(file) {
   img.src = URL.createObjectURL(file);
 }
 let syncTimer = null, syncing = false, syncQueued = false,
-  syncQueuedMode = null, syncWaiters = [], stateGen = 0;
+  syncQueuedMode = null, syncWaiters = [], stateGen = 0,
+  queuedPullStamp = null;
 function scheduleSync() {
   if (!account.configured || !account.currentUser()) return;
   const meta = syncMeta(); meta.pending = true; setSyncMeta(meta);
@@ -2923,7 +2926,7 @@ function deleteLocalNow() {
     : "本机记录已删除。";
   return true;
 }
-function syncNow(mode) {
+function syncNow(mode, pullStamp) {
   if (!account.configured || !account.currentUser())
     return Promise.resolve(false);
   if (syncing) {
@@ -2937,12 +2940,20 @@ function syncNow(mode) {
        syncNow wait for the queued run, not just the current one. */
     syncQueued = true;
     if (mode !== "auto" || !syncQueuedMode) syncQueuedMode = mode;
+    /* A queued 从云端恢复 must remember the state it was tapped on:
+       pullAll only guards edits made while downloading, so learning
+       done while the restore waited behind a slow sync used to be
+       silently overwritten when it landed (same pause as queued
+       删除本机数据). The latest explicit tap re-stamps / clears it. */
+    if (mode === "pull")
+      queuedPullStamp = (S._meta && S._meta.updatedAt) || "";
+    else if (mode !== "auto") queuedPullStamp = null;
     return new Promise((resolve, reject) =>
       syncWaiters.push({ resolve, reject }));
   }
-  return runSync(mode);
+  return runSync(mode, pullStamp);
 }
-async function runSync(mode) {
+async function runSync(mode, pullStamp) {
   lastRunSyncMode = mode;
   if (typeof navigator !== "undefined" && navigator.onLine === false &&
       mode !== "delete-local") {
@@ -2955,6 +2966,11 @@ async function runSync(mode) {
     }
     const meta = syncMeta(); meta.pending = true; setSyncMeta(meta);
     syncStatus = "离线中，改动已排队，联网后自动同步。"; return false;
+  }
+  if (mode === "pull" && pullStamp != null &&
+      ((S._meta && S._meta.updatedAt) || "") !== pullStamp) {
+    syncStatus = "恢复已暂停：等待恢复时这台手机上又有了新记录，为免把新记录覆盖掉，这次没有恢复。想恢复的话回账号页再点一次「从云端恢复」。";
+    return false;
   }
   syncing = true;
   const genAtStart = stateGen;
@@ -3055,9 +3071,11 @@ async function runSync(mode) {
     if (syncQueued) {
       const qMode = syncQueuedMode || "auto";
       const waiters = syncWaiters;
+      const qPullStamp = qMode === "pull" ? queuedPullStamp : null;
       syncQueued = false; syncQueuedMode = null; syncWaiters = [];
+      queuedPullStamp = null;
       if (qMode !== "auto") {
-        syncNow(qMode).then(
+        syncNow(qMode, qPullStamp).then(
           ok => waiters.forEach(w => w.resolve(ok)),
           e => waiters.forEach(w => w.reject(e)));
       } else {
