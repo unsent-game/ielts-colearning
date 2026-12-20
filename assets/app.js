@@ -1931,7 +1931,10 @@ function renderGame() {
       <button data-act="game-mode" data-mode="spell">🔤 点字母拼词<br><span class="muted small">练拼写</span></button>
       <button data-act="game-mode" data-mode="recall">⏱ 15秒选词<br><span class="muted small">有点挑战</span></button></div>`, false);
   }
-  s.done = s.done || 0;
+  /* Cap at the target: an imported/cloud breakpoint can carry done
+     past it (sanitize only caps at 999) and the pass screen read
+     "答对了 99 次" for a 10-correct game. */
+  s.done = Math.min(target, Math.max(0, s.done || 0));
   if (s.done >= target) return flowShell(`<p>游戏过关，答对了 ${s.done} 次 🎉</p>`, true);
   const pool = gamePool();
   s.pos = Math.max(0, s.pos || 0);
