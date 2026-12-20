@@ -702,9 +702,13 @@
       while (sent.length > MAX) {
         var cut = sent.lastIndexOf(", ", MAX);
         if (cut < 40) cut = sent.lastIndexOf(" ", MAX);
-        if (cut < 1) cut = MAX;
+        /* Hard cut (no space/comma to break on): the remainder starts
+           AT the cut, not after it — slice(cut + 1) dropped the
+           character there and TTS spoke a mangled word. */
+        var hard = cut < 1;
+        if (hard) cut = MAX;
         pieces.push(sent.slice(0, cut + (sent[cut] === "," ? 1 : 0)).trim());
-        sent = sent.slice(cut + 1).trim();
+        sent = sent.slice(hard ? cut : cut + 1).trim();
       }
       if (sent) pieces.push(sent);
     });
