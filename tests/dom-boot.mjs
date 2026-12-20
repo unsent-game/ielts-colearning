@@ -2207,3 +2207,19 @@ assert.equal(run("view.stepIdx"), 2,
 assert.equal(run("JSON.stringify(S.resume.sub.words)"),
   JSON.stringify(["gap", "consistent"]),
   "interrupted catch-up keeps its word list");
+
+// Review options missing the answer (1.3.63): a due wrong item whose
+// snapshot options exclude the answer must render typed input, not
+// options that can only be graded wrong.
+run("S = freshState(); S.started = true;" +
+    "S.wrong = [{ id: 'w-bad-opts', prompt: '姐妹用英语怎么说？'," +
+    "  options: ['brother','mother','father'], answer: 'sister'," +
+    "  accept: [], audioText: '', myAnswer: 'brother', category: '词汇'," +
+    "  explanation: '', stage: 0, nextDate: L.todayStr()," +
+    "  wrongCount: 1, status: 'active' }];" +
+    "view = { name: 'flow', day: 1, stepIdx: 0 };" +
+    "S.resume = { day: 1, stepIdx: 0, sub: {} }; render();");
+assert.ok(html().includes('id="review-input"'),
+  "answerless options fall back to typed review input");
+assert.ok(!html().includes('data-act="review-opt"'),
+  "no impossible review options are rendered");

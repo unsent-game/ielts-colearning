@@ -4587,3 +4587,34 @@ console.log("tts-recording-crosstalk 1.3.61 regressions ok");
     "finished course routes queued carry to vocab catch-up");
 }
 console.log("final-lesson-carry 1.3.62 regressions ok");
+
+/* review-options-missing-answer 1.3.63: a wrong-book snapshot whose
+   options do not contain the answer (old backup / drifted cloud row)
+   graded every review pick wrong forever. Sanitize drops such options
+   (typed input instead) and reviewPrompt guards in-memory state too. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {},
+    stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0,
+      gameCorrect: 0, byCategory: [] }, quizDone: {}, notes: {},
+    activityDates: [], carryVocab: [], carryVocabDays: [], resume: null,
+    seeded: false, started: false, phonemeOffset: null,
+    hidePhonetic: false, profile: Sync.defaultProfile(),
+    _meta: { updatedAt: null } };
+  const bad = Sync.sanitizeState({ wrong: [{ id: "w1",
+    prompt: "姐妹用英语怎么说？", options: ["brother", "mother", "father"],
+    answer: "sister", status: "active", nextDate: "2026-12-20" }] },
+    defaults);
+  assert.deepEqual(bad.wrong[0].options, [],
+    "options without the answer are dropped for typed review");
+  const good = Sync.sanitizeState({ wrong: [{ id: "w2",
+    prompt: "姐妹用英语怎么说？",
+    options: ["brother", "sister", "sister"],
+    answer: "sister", status: "active", nextDate: "2026-12-20" }] },
+    defaults);
+  assert.deepEqual(good.wrong[0].options, ["brother", "sister"],
+    "valid options kept, duplicates removed");
+  assert.ok(app.includes("d.options.includes(d.answer)"),
+    "reviewPrompt guards snapshot options in memory too");
+}
+console.log("review-options-missing-answer 1.3.63 regressions ok");
