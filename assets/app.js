@@ -1176,6 +1176,22 @@ function renderReview() {
     }
     save();
   }
+  /* An empty queue is not "nothing due" when items are due today: an
+     imported/cloud breakpoint (or pruning every queued item) left
+     queue:[] with today's queueDate, so the step completed untested
+     and the stale deferred count (sanitize caps it only at 9999)
+     read "还有 9999 项这次没测". Rebuild from today's due items,
+     capped as usual. secondRound is exempt: its practiced items stay
+     due by design, and rebuilding would loop the practice forever. */
+  if (!s.queue.length && !s.feedback && !s.secondRound) {
+    const due = dueItems();
+    if (due.length) {
+      const built = L.buildReviewQueue(due);
+      s.queue = built.queue.map(it => ({ kind: it.kind, id: it.id, data: it.data }));
+      s.deferred = built.deferred.length;
+      s.idx = 0; s.queueDate = L.todayStr(); save();
+    }
+  }
   const total = s.queue.length;
   if (s.feedback && s.feedback.answer) {
     /* Answered item is already rescheduled (no longer due); show the
@@ -1207,8 +1223,13 @@ function renderReview() {
       s.secondRound = false; s.queueDate = L.todayStr(); s.deferred = 0; save();
       return flowShell(`<p>复习测完了，做得好 👏</p>`, true);
     }
-    else return flowShell(`<p>${total ? "复习测完了，做得好 👏" : "今天没有要复习的，直接学新内容。"}</p>
+    else {
+      /* Deferred items are exactly the ones still due, so the count
+         can never exceed today's due list (junk breakpoint: 9999). */
+      s.deferred = Math.min(s.deferred || 0, dueItems().length);
+      return flowShell(`<p>${total ? "复习测完了，做得好 👏" : "今天没有要复习的，直接学新内容。"}</p>
       ${s.deferred ? `<p class="muted">还有 ${s.deferred} 项这次没测，留到下次，不会删，也不会一次全砸给你。</p>` : ""}`, true);
+    }
   }
   const ref = s.queue[s.idx];
   const it = dueItems().find(x => x.kind === ref.kind && String(x.id) === String(ref.id)) ||
