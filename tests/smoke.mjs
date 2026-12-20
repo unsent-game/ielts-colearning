@@ -179,8 +179,8 @@ assert.equal(L.addDays("2026-03-01", -1), "2026-02-28");
 // CONTENT_BASE_URL filled for native cloud updates
 assert.ok(configJs.includes('CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/"'),
   "native shell cloud content host set");
-assert.equal(version.appVersion, "1.3.27");
-assert.ok(sw.includes("shuo-yingyu-v1.3.27"), "SW cache bumped");
+assert.equal(version.appVersion, "1.3.28");
+assert.ok(sw.includes("shuo-yingyu-v1.3.28"), "SW cache bumped");
 // Auth: redirect_to on signup/recover, callback hash, Chinese errors
 {
   const calls = [];
@@ -463,8 +463,8 @@ console.log("bug-audit 1.2.1 regressions ok");
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(version.contentVersion, "2026.12.20-128");
-  assert.ok(index.includes("?v=1.3.27") && sw.includes("?v=1.3.27"), "version strings synced");
+  assert.equal(version.contentVersion, "2026.12.20-129");
+  assert.ok(index.includes("?v=1.3.28") && sw.includes("?v=1.3.28"), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
   assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
@@ -3861,3 +3861,37 @@ console.log("overnight-second-round 1.3.26 regressions ok");
   assert.equal(legacy.dictWrong, 1, "legacy boolean dictWrong counts as one miss");
 }
 console.log("dictation-count-persist 1.3.27 regressions ok");
+
+/* profile-junk-avatar 1.3.28: normalizeProfile only checked the avatar
+   charset, so an imported/cloud avatar like "data:image/png;base64,===="
+   (padding with no data, or padding mid-payload) passed and rendered as a
+   broken <img> instead of the fallback initial — and hasProgress counted
+   any non-empty avatar string as progress worth a sync conflict.
+   Nickname/bio likewise kept raw newlines and bidi controls from an
+   imported/cloud profile, which break the menu/profile layout and can
+   spoof text direction on the public profile. */
+{
+  for (const bad of ["data:image/png;base64,====",
+                     "data:image/png;base64,A",
+                     "data:image/png;base64,AB=C",
+                     "data:image/png;base64,AB==CD",
+                     "data:image/png;base64,"])
+    assert.equal(Sync.normalizeProfile({ avatar: bad }).avatar, "",
+      "malformed base64 avatar rejected: " + bad);
+  const okPng = "data:image/png;base64,iVBORw0KGgo=";
+  assert.equal(Sync.normalizeProfile({ avatar: okPng }).avatar, okPng,
+    "well-formed png avatar kept");
+  assert.equal(Sync.hasProgress({ profile: { avatar: "not-an-image" } }),
+    false, "junk avatar alone is not progress");
+  assert.equal(Sync.hasProgress({ profile: { avatar: okPng } }), true,
+    "real avatar still counts as progress");
+  const p = Sync.normalizeProfile({
+    nickname: "小\n明\u202Eabc", bio: "你好\r\n世界\u2066x" });
+  assert.ok(!/[\n\r\u202A-\u202E\u2066-\u2069]/.test(p.nickname),
+    "nickname control/bidi chars stripped");
+  assert.ok(!/[\n\r\u202A-\u202E\u2066-\u2069]/.test(p.bio),
+    "bio control/bidi chars stripped");
+  assert.ok(p.nickname.includes("小") && p.nickname.includes("明"),
+    "nickname text itself kept");
+}
+console.log("profile-junk-avatar 1.3.28 regressions ok");
