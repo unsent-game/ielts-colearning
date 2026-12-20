@@ -254,6 +254,21 @@
     outwards: "outward", eastwards: "eastward",
     westwards: "westward", northwards: "northward",
     southwards: "southward", homewards: "homeward",
+    /* Calendar abbreviations are the same date: stored answers
+       carry full month/weekday names ("7 April" and "15 March"
+       d173, "in June" d11, "since January" d61, "on Monday"),
+       but the standard written abbreviation ("7 Apr", "in Jun",
+       "on Mon") graded wrong. Whole tokens only; "sat"/"sun" are
+       deliberately NOT mapped (sat = past of sit, sun = the sun),
+       and "may" is already the full month name. The date-reorder
+       fold below then also accepts "Apr 7" / "7th Apr". */
+    jan: "january", feb: "february", mar: "march", apr: "april",
+    jun: "june", jul: "july", aug: "august", sep: "september",
+    sept: "september", oct: "october", nov: "november",
+    dec: "december",
+    mon: "monday", tue: "tuesday", tues: "tuesday",
+    wed: "wednesday", thu: "thursday", thur: "thursday",
+    thurs: "thursday", fri: "friday",
     /* Full/informal forms of stored titles and family words: "May I
        speak to Mr Wang" (d58, dictation d43) rejected "Mister Wang",
        "my grandma's house" (d26 dictation) rejected "grandmother's",
