@@ -2079,3 +2079,21 @@ run("S = freshState(); S.started = true;" +
     " idx: 2, phase: 0, retest: { order: [0,1], pos: 999, wrong: [] } } }; render();");
 assert.ok(html().includes("最后抽测一下") && !html().includes("抽测全对"),
   "vocab retest pos past end restarts retest instead of all-correct");
+
+// Bogus resume day (1.3.52): sanitizeState allows any resume.day >= 1,
+// so an imported/cloud/other-window breakpoint for a lesson that does
+// not exist (day 9999) moved a window sitting in the flow onto that
+// day and every step renderer crashed on the missing lesson.
+run("S = freshState(); S.started = true;" +
+    "view = { name: 'flow', day: 9999, stepIdx: 2 };" +
+    "S.resume = { day: 9999, stepIdx: 2, sub: {} }; render();");
+assert.ok(html().includes("继续学习") || html().includes("开始学习"),
+  "flow on a nonexistent lesson day falls back home instead of crashing");
+assert.equal(run("S.resume"), null,
+  "bogus-day breakpoint is cleared so it cannot re-crash");
+run("view = { name: 'flow', day: 1, stepIdx: 99 };" +
+    "S.resume = { day: 1, stepIdx: 2, sub: {} }; render();");
+assert.ok(html().includes("继续学习") || html().includes("开始学习"),
+  "flow with a junk step index falls back home instead of crashing");
+assert.equal(run("S.resume && S.resume.day"), 1,
+  "valid breakpoint survives a junk view");
