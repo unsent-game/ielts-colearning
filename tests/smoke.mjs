@@ -4618,3 +4618,20 @@ console.log("final-lesson-carry 1.3.62 regressions ok");
     "reviewPrompt guards snapshot options in memory too");
 }
 console.log("review-options-missing-answer 1.3.63 regressions ok");
+
+/* neighbourhood-spelling 1.3.64: Day 166 teaches the vocab term
+   "neighbourhood", but the CANON map only had neighbour/neighbours —
+   typing the American "neighborhood" in the spell step / typed review
+   was graded wrong and the word landed in the weak list. */
+{
+  const pairs = [["neighbourhood", "neighborhood"],
+    ["neighbourhoods", "neighborhoods"]];
+  for (const [uk, us] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: uk }, us), `${us} accepted for ${uk}`);
+    assert.ok(L.gradeAnswer({ answer: us }, uk), `${uk} accepted for ${us}`);
+    assert.ok(L.sameAnswer(us, uk), `spell step accepts ${us} for ${uk}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "neighbourhood" }, "neighborhod"),
+    "misspelling still rejected");
+}
+console.log("neighbourhood-spelling 1.3.64 regressions ok");
