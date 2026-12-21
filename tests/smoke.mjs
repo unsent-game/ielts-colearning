@@ -7003,3 +7003,34 @@ console.log("admit-concede regressions ok");
     "times table (maths) stays distinct from schedule");
 }
 console.log("schedule-timetable regressions ok");
+{
+  assert.ok(L.gradeAnswer(
+    { answer: "The title tells you the topic." },
+    "The heading tells you the topic."),
+    "heading counts for title");
+  assert.ok(L.gradeAnswer(
+    { answer: "This heading covers the whole paragraph, not just one detail." },
+    "This title covers the whole paragraph, not just one detail."),
+    "title counts for heading");
+  assert.ok(L.gradeAnswer(
+    { answer: "The headline says it will rain." },
+    "The title says it will rain."),
+    "title counts for headline");
+  assert.ok(L.gradeAnswer(
+    { answer: "A dramatic headline may exaggerate a small event." },
+    "A dramatic heading may exaggerate a small event."),
+    "heading counts for headline");
+  assert.ok(L.gradeAnswer({ answer: "headings" }, "titles"),
+    "titles counts for headings");
+  assert.ok(L.gradeAnswer({ answer: "title" }, "headline"),
+    "bare headline counts for title");
+  assert.ok(!L.gradeAnswer(
+    { answer: "We are heading home." },
+    "We are title home."),
+    "heading (going) stays distinct from title");
+  assert.ok(!L.gradeAnswer(
+    { answer: "The book is titled Hope." },
+    "The book is heading Hope."),
+    "titled stays distinct from heading");
+}
+console.log("title-heading-headline regressions ok");
