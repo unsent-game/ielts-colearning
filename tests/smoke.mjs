@@ -45,7 +45,7 @@ assert.ok(day4.patterns.some(p => p.pattern.includes("These are my parents")));
 const day4quiz = quiz.sets.find(x => x.day === 4);
 assert.deepEqual(day4quiz.questions.map(q => q.id),
   Array.from({ length: 20 }, (_, i) => 51 + i), "Day4 quiz ids 51-70");
-assert.equal(manifest.name, "说英语");
+assert.equal(manifest.name, "起步说");
 assert.ok(manifest.icons.length >= 3);
 for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(root, icon.src)), icon.src);
 assert.equal(initial.state.stats.quizAttempts, 10);
@@ -428,7 +428,7 @@ console.log("import-validation 1.2.1 regressions ok");
   assert.ok(css.includes("html,body{margin:0;padding:0;background:#F5F6FA;min-height:100vh;min-height:100dvh}"),
     "cool ground everywhere");
   assert.ok(!index.includes("version-line"), "no footer version on home");
-  assert.ok(app.includes('class="version-small">说英语 · 版本 '), "version small print on mine page");
+  assert.ok(app.includes('class="version-small">起步说 · 版本 '), "version small print on mine page");
 }
 console.log("claude-polish 1.2.1 regressions ok");
 
@@ -6642,3 +6642,21 @@ console.log("probably-likely regressions ok");
     "discuss about stays wrong");
 }
 console.log("essay-discuss-examine regressions ok");
+
+/* native-rename 1.3.147: the 1.3.146 rename to 起步说 missed the
+   native shells — iOS CFBundleDisplayName still said 说英语 and the
+   Android launcher label still said 零基础冲雅思7.0, so installed
+   packages would show the old name on the home screen. README too. */
+{
+  const readText = p => fs.readFileSync(path.join(root, p), "utf8");
+  assert.ok(/CFBundleDisplayName<\/key>\s*<string>起步说<\/string>/.test(
+    readText("ios/App/App/Info.plist")), "iOS display name is 起步说");
+  const strings = readText("android/app/src/main/res/values/strings.xml");
+  assert.ok(strings.includes('<string name="app_name">起步说</string>'),
+    "Android app_name is 起步说");
+  assert.ok(strings.includes('<string name="title_activity_main">起步说</string>'),
+    "Android title is 起步说");
+  assert.ok(!readText("README.md").includes("说英语"), "README renamed");
+  assert.equal(JSON.parse(readText("capacitor.config.json")).appName, "起步说");
+}
+console.log("native-rename regressions ok");
