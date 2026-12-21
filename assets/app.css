@@ -1431,3 +1431,76 @@ body::before{content:"";position:fixed;inset:-200px -80px;z-index:-1;
   .tabbar button .tab-icon{color:#D6D6E8}}
 @media (prefers-reduced-transparency:reduce){.tabbar{background:var(--card)}}
 @media (prefers-contrast:more){.tabbar{background:var(--card)}}
+
+/* --- pass 20: top bar joins the clear-glass standard + whole-app
+   depth (boss 12:42 video + 12:43 home AND subpages deep redo).
+   Gap: tab bar went clear with a sliding lens (pass 18/19) but the
+   top bar stayed a full-width frosted strip (alpha .42->.82) and
+   content cards stayed .58 milky, so home/courses/records/mine
+   still read as white cards on a tinted ground, not glass over
+   light. Fix: top bar becomes a floating clear capsule inset like
+   the tab bar (content slides under it and shows through, specular
+   rim all round, scroll still dissolves/deepens it so position is
+   never lost); card glass drops to .46 so sky/lavender/pink ambient
+   actually shows through on every page; muted text deepens one step
+   (#596579, 4.87:1 on the clearest card over strongest lavender)
+   so clarity never costs legibility; large titles step up with
+   negative tracking and roomier rhythm (Apple/Things hierarchy by
+   type+space, not colour blocks). Primary buttons stay solid. */
+:root{--glass-card:rgba(255,255,255,.46);--glass-card-strong:rgba(255,255,255,.62);
+  --muted:#596579;--faint:#596579}
+.topbar{top:calc(env(safe-area-inset-top) + 8px);z-index:20;
+  margin:8px 12px 0;border-radius:28px;border:1px solid rgba(255,255,255,.65);
+  padding:10px 20px;
+  background:linear-gradient(180deg,
+    rgba(255,255,255,calc(.30 + var(--scroll-p)*.34)),
+    rgba(255,255,255,calc(.14 + var(--scroll-p)*.30)));
+  -webkit-backdrop-filter:saturate(2.4) blur(calc(10px + var(--scroll-p)*10px)) brightness(1.08);
+  backdrop-filter:saturate(2.4) blur(calc(10px + var(--scroll-p)*10px)) brightness(1.08);
+  box-shadow:0 calc(10px + var(--scroll-p)*14px) calc(32px + var(--scroll-p)*20px)
+      rgba(28,25,80,calc(.10 + var(--scroll-p)*.12)),
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(255,255,255,.45),
+    inset 1px 0 0 rgba(255,255,255,.55),
+    inset -1px 0 0 rgba(255,255,255,.55)}
+.topbar::after{display:none}
+.brand{font-size:20px;font-weight:800}
+main{padding:18px 20px 8px}
+.home-head{margin:14px 2px 20px}
+.home-v2 .home-greeting{font-size:34px;line-height:1.12}
+.page-title{font-size:34px;line-height:1.15;margin:14px 2px 4px}
+.home-hero{border-radius:36px;padding:30px 26px 26px}
+.home-v2 .home-title{font-size:36px;line-height:1.22}
+.card{border-radius:28px}
+.home-tile{border-radius:28px;min-height:88px}
+.catalog-lesson{
+  background:linear-gradient(150deg,rgba(255,255,255,.26),rgba(255,255,255,0) 45%),
+    rgba(255,255,255,.48)}
+.update-banner{top:calc(env(safe-area-inset-top) + 84px)}
+@media (prefers-color-scheme:dark){
+  :root{--glass-card:rgba(255,255,255,.07);--glass-card-strong:rgba(255,255,255,.11);
+    --muted:#B4B4CC;--faint:#9A9AB4}
+  .topbar{background:linear-gradient(180deg,
+      rgba(38,36,72,calc(.30 + var(--scroll-p)*.34)),
+      rgba(18,18,40,calc(.16 + var(--scroll-p)*.30)));
+    border-color:rgba(255,255,255,.28);
+    box-shadow:0 calc(10px + var(--scroll-p)*14px) calc(32px + var(--scroll-p)*20px)
+        rgba(0,0,0,calc(.35 + var(--scroll-p)*.25)),
+      inset 0 1px 0 rgba(255,255,255,.38),
+      inset 0 -1px 0 rgba(255,255,255,.14),
+      inset 1px 0 0 rgba(255,255,255,.18),
+      inset -1px 0 0 rgba(255,255,255,.18)}
+  .catalog-lesson{
+    background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,0) 45%),
+      rgba(255,255,255,.08)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .topbar{background:rgba(248,249,253,.94)}
+  @media (prefers-color-scheme:dark){.topbar{background:rgba(10,10,26,.94)}}}
+@media (prefers-reduced-transparency:reduce){
+  .topbar{background:var(--card);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .catalog-lesson{background:var(--card)}}
+@media (prefers-contrast:more){
+  .topbar{background:var(--card);border-color:var(--muted);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .catalog-lesson{background:var(--card);border-color:var(--muted)}}
