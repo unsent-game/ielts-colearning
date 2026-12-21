@@ -7402,3 +7402,48 @@ console.log("need-require regressions ok");
       `intransitive/adjectival stays wrong: ${input}`);
 }
 console.log("finish-complete regressions ok");
+
+/* problem-issue: both taught for 问题 (problem d90 "Traffic is a big
+   problem in this city", issue d106 "Housing is a major issue in
+   big cities"), and the d103 quiz already accepts the issue form
+   beside the stored problem form, but typing one where the other
+   is stored graded wrong. Only the problem sense folds: a maths
+   problem, the polite "No problem", "What seems to be the
+   problem?" and the bare terms stay distinct. */
+{
+  const ok = [
+    ["Traffic is a big problem in this city.",
+     "Traffic is a big issue in this city."],
+    ["Housing is a major issue in big cities.",
+     "Housing is a major problem in big cities."],
+    ["This problem stems from a lack of investment.",
+     "This issue stems from a lack of investment."],
+    ["Air pollution is a serious problem.",
+     "Air pollution is a serious issue."],
+    ["Air pollution is a problem in big cities.",
+     "Air pollution is an issue in big cities."],
+    ["The growth of the population has caused housing problems.",
+     "The growth of the population has caused housing issues."],
+    ["What is the biggest social issue in our city?",
+     "What is the biggest social problem in our city?"],
+    ["Childcare is a separate policy issue.",
+     "Childcare is a separate policy problem."],
+  ];
+  for (const [answer, input] of ok)
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `problem/issue counts: ${input}`);
+  const bad = [
+    ["Can you solve this maths problem?",
+     "Can you solve this maths issue?"],
+    ["No problem. We can have dinner another day.",
+     "No issue. We can have dinner another day."],
+    ["What seems to be the problem?",
+     "What seems to be the issue?"],
+    ["problem", "issue"],
+    ["issue", "problem"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `maths/no/bare stays wrong: ${input}`);
+}
+console.log("problem-issue regressions ok");
