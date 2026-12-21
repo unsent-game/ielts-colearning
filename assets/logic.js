@@ -816,6 +816,39 @@
       .replace(/\b(dr|mr|mrs|ms|miss) ([a-z]+) (is|was)( not)? available\b/g, "$1 $2 $3$4 free")
       .replace(/\b(am|is|are|was|were|isn't|aren't|wasn't|weren't) (i|you|he|she|we|they) available\b/g, "$1 $2 free")
       .replace(/\b(is|was|isn't|wasn't) (dr|mr|mrs|ms|miss) ([a-z]+) available\b/g, "$1 $2 $3 free")
+      /* "answer" (d13 答案；回答, d47 "We answer customers'
+         questions every day", d104/d108 "refused to answer the
+         question" / "answered ten questions") and "reply"
+         (d58/d65/d91 回复/回答 "She replied to my message
+         quickly", "He replied that he agreed", "Please reply
+         before Friday", back-translation "reply soon") are the
+         same respond verb, but typing one where the other is
+         stored graded wrong. Only the verb folds: "reply to X"
+         is "answer X" (the to drops), and reply before a
+         that-clause or a time/manner adverbial is answer there.
+         The noun ("your answer", "check your answer", "waited
+         for a reply"), the bare terms, "answer for harmful
+         decisions" （负责） and phone "didn't answer" cannot
+         swap and stay distinct; ungrammatical "reply customers'
+         questions" (no to) never folds either. */
+      .replace(/\b(reply|replies|replied|replying) to\b/g,
+        function (m, verb) {
+          return { reply: "answer", replies: "answers",
+            replied: "answered", replying: "answering" }[verb];
+        })
+      .replace(/\b(reply|replies|replied|replying)(?= (?:that|before|soon|quickly|immediately|today|tonight|tomorrow|now|politely|briefly|in writing|by)\b)/g,
+        function (m, verb) {
+          return { reply: "answer", replies: "answers",
+            replied: "answered", replying: "answering" }[verb];
+        })
+      .replace(/\b(did|do|does) (i|you|he|she|we|they) reply$/g,
+        "$1 $2 answer")
+      .replace(/\b(please|can|could|will|would|must|should|to) reply$/g,
+        "$1 answer")
+      .replace(/\b(i|you|he|she|we|they) (replied|replies)$/g,
+        function (m, subj, verb) {
+          return subj + " " + (verb === "replied" ? "answered" : "answers");
+        })
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
          first" (d167, 起初 "At first, I found it extremely
