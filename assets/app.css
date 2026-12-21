@@ -3126,3 +3126,67 @@ details.fold.step-fold>summary{min-height:56px;display:flex;
   .tabbar{background:var(--card);border-color:var(--muted);
     -webkit-backdrop-filter:none;backdrop-filter:none}
   @media (prefers-color-scheme:dark){.topbar{background:#000}}}
+
+/* --- pass 56: teardown — records + mine section/icon system and
+   chrome material legibility. Live check 1.3.202 (all four tabs):
+   pass 55 made the tab bar so clear that saturated icons/text under
+   it read as purple/pink smudges over the nav icons, selected lens
+   was white-on-white held only by a heavy glow, unselected tabs
+   near-black; records empty states were huge white boards with
+   text in the left third; menu icon tiles jumped sky/violet/
+   purple/pink by nth-child (rainbow, against the one-indigo rule).
+   Tear down: iOS material weight goes back up (tab bar alpha
+   .72/.62, blur 22 — content still layers under, no longer smears),
+   lens becomes an indigo-tinted pill (state without reading),
+   unselected tabs system grey; records/mine section titles lose
+   the saturated icon tile (22pt title + right count, Apple Music),
+   empty state one compact row with soft-tint icon, every row icon
+   tile one indigo family. Glass = layering + state only. --- */
+.tabbar{background:linear-gradient(180deg,
+    rgba(255,255,255,calc(.72 + var(--scroll-abs)*.08)),
+    rgba(255,255,255,calc(.60 + var(--scroll-abs)*.08)));
+  -webkit-backdrop-filter:saturate(1.8) blur(22px) brightness(1.04);
+  backdrop-filter:saturate(1.8) blur(22px) brightness(1.04);
+  border:1px solid rgba(60,60,67,.10);
+  box-shadow:0 8px 28px rgba(16,24,40,.14),inset 0 1px 0 rgba(255,255,255,.65)}
+.tabbar button,.tabbar button .tab-icon{color:#667085}
+.tab-lens{background:linear-gradient(180deg,rgba(124,108,240,.20),rgba(79,70,229,.14));
+  border:1px solid rgba(79,70,229,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.topbar{background:rgba(242,242,247,calc(.78 + var(--scroll-p)*.20))}
+/* records + mine: section titles without saturated tiles */
+.group-title .ui-icon,.mine-group-title .ui-icon{display:none}
+.group-title,.mine-group-title{margin:32px 4px 10px}
+.menu-list>* .ui-icon,details.fold>summary .ui-icon{
+  background:#4F46E5;color:#fff}
+.menu-list>*:nth-child(n) .ui-icon{background:#4F46E5}
+/* empty state: one compact row, soft tint, text fills the row */
+td.empty-cell{grid-template-columns:36px 1fr;column-gap:14px;
+  padding:16px 0!important;align-items:center}
+td.empty-cell .ui-icon{width:36px;height:36px;border-radius:10px;
+  background:#ECEBFF;color:#4F46E5}
+td.empty-cell b{font-size:17px}
+td.empty-cell span{font-size:15px;max-width:none}
+.group-card{padding:2px 20px}
+.fold-arrow,.menu-arrow{color:#98A2B3;font-size:22px}
+@media (prefers-color-scheme:dark){
+  .tabbar{background:linear-gradient(180deg,
+      rgba(44,44,52,calc(.72 + var(--scroll-abs)*.08)),
+      rgba(28,28,36,calc(.62 + var(--scroll-abs)*.08)));
+    border-color:rgba(255,255,255,.12);
+    box-shadow:0 8px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14)}
+  .tabbar button,.tabbar button .tab-icon{color:#A6A6C0}
+  .tab-lens{background:linear-gradient(180deg,rgba(157,143,255,.30),rgba(124,108,240,.20));
+    border-color:rgba(157,143,255,.30);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.20)}
+  .topbar{background:rgba(0,0,0,calc(.78 + var(--scroll-p)*.20))}
+  td.empty-cell .ui-icon{background:#23204D;color:#B3A8FF}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .tabbar{background:rgba(255,255,255,.96)}
+  @media (prefers-color-scheme:dark){.tabbar{background:rgba(32,32,42,.96)}}}
+@media (prefers-reduced-transparency:reduce){
+  .tabbar{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){
+  .tabbar{background:var(--surface);border-color:var(--muted);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .tabbar button,.tabbar button .tab-icon{color:var(--body)}}
