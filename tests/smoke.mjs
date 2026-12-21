@@ -7093,3 +7093,34 @@ console.log("sw-privacy-offline regressions ok");
     "way stays distinct from method");
 }
 console.log("method-approach regressions ok");
+
+/* disadvantage-drawback: "disadvantage" (d72/d164 缺点；劣势) and
+   "drawback" (d162 缺点；不利之处) are taught in parallel stored
+   examples ("The main disadvantage is the noise." / "A major
+   drawback is the cost of childcare."), plus stored quiz answers
+   "benefits and drawbacks" / "the advantages outweigh the
+   disadvantages", but typing one where the other is stored graded
+   wrong and landed in the wrong book. */
+{
+  assert.ok(L.gradeAnswer(
+    { answer: "The main disadvantage is the noise." },
+    "The main drawback is the noise."),
+    "drawback counts for disadvantage");
+  assert.ok(L.gradeAnswer(
+    { answer: "A major drawback is the cost of childcare." },
+    "A major disadvantage is the cost of childcare."),
+    "disadvantage counts for drawback");
+  assert.ok(L.gradeAnswer(
+    { answer: "Globalisation has both benefits and drawbacks." },
+    "Globalisation has both benefits and disadvantages."),
+    "disadvantages counts in benefits-and-drawbacks");
+  assert.ok(L.gradeAnswer(
+    { answer: "In conclusion, the advantages outweigh the disadvantages." },
+    "In conclusion, the advantages outweigh the drawbacks."),
+    "drawbacks counts in outweigh-the-disadvantages");
+  assert.ok(L.gradeAnswer({ answer: "disadvantage" }, "drawback"),
+    "bare drawback counts for disadvantage");
+  assert.ok(!L.gradeAnswer({ answer: "disadvantage" }, "advantage"),
+    "advantage stays distinct from disadvantage");
+}
+console.log("disadvantage-drawback regressions ok");
