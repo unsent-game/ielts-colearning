@@ -851,34 +851,55 @@
         })
       /* "suggest" (d138/d139 表明 "The data suggest a link",
          "Studies suggest that sleep improves memory", quiz
-         d140/d141 "The evidence suggests that...") and
-         "indicate" (d141 表明；指示 "The figures indicate a
-         slow recovery", d139 vocab "evidence indicates") are
-         the same hedging verb after an evidence-like subject,
-         but typing one where the other is stored graded wrong.
-         Only that use folds onto suggest: person "suggested
-         leaving / suggested that we leave" （建议， d65/d104),
-         "suggest solutions" (d137), the bare terms and
+         d140/d141 "The evidence suggests that..."), "indicate"
+         (d141 表明；指示 "The figures indicate a slow
+         recovery", d139 vocab "evidence indicates"),
+         "demonstrate" (d134 表明；证明 "The results
+         demonstrate a clear link between sleep and memory") and
+         evidence-subject "show"/"illustrate" (d115 "The chart
+         shows how spending changed", d117 "The survey showed
+         bias", d135 stored answer "Research shows that sleep
+         matters whereas...") are the same 表明 verb after an
+         evidence-like subject, but typing one where another is
+         stored graded wrong. Only that use folds onto suggest:
+         person "suggested leaving / suggested that we leave"
+         （建议， d65/d104), "suggest solutions" (d137), physical
+         show ("museum shows old things", "show your boarding
+         pass", "channel shows the news", "guide showed us the
+         castle"), person demonstrate/illustrate ("use examples
+         to illustrate your points" d112), the bare terms and
          direction "the sign indicates the exit" （指示） cannot
          swap and stay distinct. */
-      .replace(/\b(evidence|data|results|figures|studies|research|trend|source|letter|analysis|findings|statistics|numbers|report)( however)? (indicates|indicate|indicated|indicating)\b/g,
+      .replace(/\b(evidence|data|results|figures|studies|research|trend|source|letter|analysis|findings|statistics|numbers|report|chart|charts|graph|graphs|table|tables|diagram|survey|surveys|experiment|experiments|case)( however)? (indicates|indicate|indicated|indicating|demonstrates|demonstrate|demonstrated|demonstrating|shows|show|showed|showing|illustrates|illustrate|illustrated|illustrating)\b/g,
         function (m, subj, however, verb) {
           return subj + (however || "") + " " +
             { indicates: "suggests", indicate: "suggest",
-              indicated: "suggested", indicating: "suggesting" }[verb];
+              indicated: "suggested", indicating: "suggesting",
+              demonstrates: "suggests", demonstrate: "suggest",
+              demonstrated: "suggested", demonstrating: "suggesting",
+              shows: "suggests", show: "suggest",
+              showed: "suggested", showing: "suggesting",
+              illustrates: "suggests", illustrate: "suggest",
+              illustrated: "suggested", illustrating: "suggesting" }[verb];
         })
-      .replace(/\b(word|phrase) ([a-z]+) (indicates|indicated)\b/g,
+      .replace(/\b(evidence|data|results|figures|studies|research|findings|statistics|report|chart|graph|table|survey|experiment) (has|have|had) (shown|demonstrated|indicated|illustrated)\b/g,
+        "$1 $2 suggested")
+      .replace(/\b(word|phrase) ([a-z]+) (indicates|indicated|demonstrates|demonstrated|shows|showed)\b/g,
         function (m, subj, adj, verb) {
           return subj + " " + adj + " " +
-            (verb === "indicates" ? "suggests" : "suggested");
+            (/(?:indicates|demonstrates|shows)$/.test(verb)
+              ? "suggests" : "suggested");
         })
-      .replace(/\bit (indicates|indicated) that\b/g,
+      .replace(/\bit (indicates|indicated|demonstrates|demonstrated|shows|showed) that\b/g,
         function (m, verb) {
-          return "it " + (verb === "indicates" ? "suggests" : "suggested") + " that";
+          return "it " + (/(?:indicates|demonstrates|shows)$/.test(verb)
+            ? "suggests" : "suggested") + " that";
         })
-      .replace(/\b(what|how) (does|did) the (evidence|data|research) indicate\b/g,
+      .replace(/\bit (has|have|had) (shown|demonstrated|indicated) that\b/g,
+        "it $1 suggested that")
+      .replace(/\b(what|how) (does|did) the (evidence|data|research|chart|graph|table|diagram|survey|report) (?:indicate|demonstrate|show|illustrate)\b/g,
         "$1 $2 the $3 suggest")
-      .replace(/\b(uses|use|used) ([a-z]+ )?to indicate\b/g,
+      .replace(/\b(uses|use|used) ([a-z]+ )?to (?:indicate|demonstrate|show)\b/g,
         "$1 $2to suggest")
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
