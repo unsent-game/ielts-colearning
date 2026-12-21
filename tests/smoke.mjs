@@ -6557,3 +6557,47 @@ console.log("advice-recommendation regressions ok");
     "bare hence is not therefore");
 }
 console.log("besides-hence-clause regressions ok");
+
+/* probably-likely 1.3.143: "probably" (d35/d68/d89, 很可能) and
+   adverbial "likely" (d139, same gloss) are the same prediction
+   adverb in the stored pattern "It will probably rain tomorrow"
+   (d89 pattern + quiz + listening), but typing "It will likely
+   rain tomorrow" graded wrong. Only the adverbial use folds:
+   "Prices are likely to rise" (d89/d139), "more likely to" and
+   bare "likely" keep their form, so "probably to rise" stays
+   wrong, and "unlikely" stays distinct. */
+{
+  const pairs = [
+    ["It will probably rain tomorrow.",
+     "It will likely rain tomorrow."],
+    ["People will probably work fewer hours each week.",
+     "People will likely work fewer hours each week."],
+    ["I will probably visit my grandparents.",
+     "I will likely visit my grandparents."],
+    ["She is probably at home now.",
+     "She is likely at home now."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "Prices are likely to rise." },
+    "Prices are probably to rise."),
+    "likely to does not fold to probably to");
+  assert.ok(!L.gradeAnswer(
+    { answer: "People are more likely to recycle." },
+    "People are more probably to recycle."),
+    "more likely to does not fold");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Rain is likely tomorrow." },
+    "Rain is probably tomorrow."),
+    "adjectival likely does not fold");
+  assert.ok(!L.gradeAnswer({ answer: "likely" }, "probably"),
+    "bare likely is not probably");
+  assert.ok(!L.gradeAnswer(
+    { answer: "It will probably rain." },
+    "It will unlikely rain."),
+    "unlikely stays distinct");
+}
+console.log("probably-likely regressions ok");
