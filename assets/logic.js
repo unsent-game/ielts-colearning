@@ -557,11 +557,22 @@
          ("prices rose consequently demand fell") graded wrong.
          Only the adverbial folds: "as a result of an ageing
          population" takes a complement "therefore of" cannot take,
-         so that form never folds. "hence" is not folded: its only
-         taught example is "hence the delay", where "therefore the
-         delay" does not work. */
+         so that form never folds. Clausal "hence" (d113, 因此） is
+         the same connector ("Hence, we should walk more often",
+         "hence, demand fell"), but its taught example is the noun
+         fragment "hence the delay", where "therefore the delay"
+         does not work: fold only when a clause follows, never a
+         trailing noun fragment or a bare "hence". */
       .replace(/\bconsequently\b/g, "therefore")
       .replace(/\bas a result\b(?! of\b)/g, "therefore")
+      .replace(/\bhence\b/g, function (m, offset, whole) {
+        var rest = whole.slice(offset + m.length);
+        if (!/^ [a-z]/.test(rest)) return m;
+        if (/^ (?:the|a|an|this|that|his|her|their|my|your|its) [a-z]+(?: (?:in|on|of|for|to|with)(?: the)? [a-z]+)?$/.test(rest))
+          return m;
+        if (/^ [a-z]+$/.test(rest)) return m;
+        return "therefore";
+      })
       /* "however" (d71/d93/d147, 然而) and "nevertheless"
          (d111/d147/d171, 尽管如此；然而) are both taught contrast
          connectors, and the d111 pattern hint itself says 换 however
@@ -589,6 +600,15 @@
          buses") must not accept "furthermore" either, so a following
          clause word is required and "to" never folds. */
       .replace(/\bin addition\b(?! to\b)(?= [a-z])/g, "furthermore")
+      /* Adverbial "Besides, ..." (d71, gloss 此外；而且） is the
+         same connector ("Besides, it is cheap"), but the taught
+         example is prepositional "Besides English, she speaks
+         French" and readings use "besides testing/illness": fold
+         only before a clause subject (pronoun / there), so
+         "furthermore English" stays wrong and bare "besides"
+         does not fold. */
+      .replace(/\bbesides(?= (?:i|you|he|she|it|we|they|there)\b)/g,
+        "furthermore")
       /* "rarely" (d39/d105/d145, 很少；难得) and "seldom"
          (d105/d145, same gloss) are the same frequency adverb, and
          the d105 pattern hint itself says 换 seldom, but typing one
