@@ -2705,20 +2705,23 @@ function renderResource(id) {
   const dueTerms = dueMaskTerms();
   const masked = L.maskContent(r.content, dueTerms);
   const html = masked.split("\n").map(line => {
-    if (line.startsWith("## ")) return `<h3>${esc(line.slice(3))}</h3>`;
+    if (line.startsWith("## ")) return `<h3 class="res-h">${esc(line.slice(3))}</h3>`;
     if (line.startsWith("EN: ")) {
       const en = line.slice(4);
-      return `<div class="seg"><b>${esc(en)}</b>
-        <div class="row"><button data-act="speak" data-text="${esc(en)}" data-slow="1">${inlineIcon("slow")}慢速</button>
-        <button data-act="speak" data-text="${esc(en)}">▶ 正常速</button></div></div>`;
+      return `<div class="res-en"><b>${esc(en)}</b>
+        <div class="res-speak"><button data-act="speak" data-text="${esc(en)}" data-slow="1">${inlineIcon("slow")}慢速</button>
+        <button data-act="speak" data-text="${esc(en)}">${inlineIcon("volume")}正常速</button></div></div>`;
     }
-    if (line.startsWith("- ")) return `<p>· ${esc(line.slice(2))}</p>`;
-    return line.trim() ? `<p>${esc(line)}</p>` : "";
+    if (line.startsWith("- ")) return `<p class="res-li">${esc(line.slice(2))}</p>`;
+    return line.trim() ? `<p class="res-p">${esc(line)}</p>` : "";
   }).join("");
-  $app.innerHTML = `<div class="card">
-    ${backHeader("课程详情")}
-    <p class="muted">${esc(L.maskInline(r.stage, dueTerms))}</p>
-    <h2>${esc(L.maskInline(r.title, dueTerms))}</h2><p class="muted">${esc(L.maskInline(r.note, dueTerms))}<br>${esc(L.maskInline(r.freeNote || "", dueTerms))}</p>${html}</div>`;
+  $app.innerHTML = `${backHeader("")}
+    <p class="lesson-kicker">${esc(L.maskInline(r.stage, dueTerms))}</p>
+    <h1 class="page-title lesson-title">${esc(L.maskInline(r.title, dueTerms))}</h1>
+    <p class="page-lede">${esc(L.maskInline(r.note, dueTerms))}</p>
+    <article class="res-card">${html}
+      ${r.freeNote ? `<p class="res-source">${esc(L.maskInline(r.freeNote, dueTerms))}</p>` : ""}
+    </article>`;
   bind();
 }
 

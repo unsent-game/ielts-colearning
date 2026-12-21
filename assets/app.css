@@ -2740,3 +2740,28 @@ td.empty-cell .ui-icon{border-radius:12px}
   margin:16px 4px 0}
 @media (max-width:420px){
   .lesson-stat b{font-size:24px}}
+
+/* --- pass 48: teardown — resource detail. Old: one card, muted
+   paragraph wall, seg boxes. New iOS reading skeleton: back row,
+   13 indigo kicker, 34 title, lede, one white document card,
+   20 section heads, 17/1.65 body, hairline list rows, EN lines as
+   grouped rows with quiet text speak buttons. Glass top/tab only. */
+.res-card{background:var(--surface);border-radius:20px;
+  box-shadow:var(--card-shadow);padding:8px 20px 20px;margin:16px 0 0}
+.res-h{font-size:20px;font-weight:700;letter-spacing:-.01em;
+  color:var(--ink);margin:22px 0 8px}
+.res-h:first-child{margin-top:14px}
+.res-p{font-size:17px;line-height:1.65;color:var(--body);margin:0 0 12px}
+.res-li{font-size:17px;line-height:1.6;color:var(--body);margin:0;
+  padding:12px 0 12px 18px;position:relative;
+  border-top:1px solid var(--hair)}
+.res-li::before{content:"";position:absolute;left:2px;top:22px;
+  width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.res-en{padding:14px 0;border-top:1px solid var(--hair)}
+.res-en b{display:block;font-size:18px;line-height:1.5;color:var(--ink)}
+.res-speak{display:flex;gap:8px;margin-top:10px}
+.res-speak button{min-height:48px;padding:0 16px;border:0;border-radius:12px;
+  background:var(--accent-soft);color:var(--accent-text);
+  font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.res-source{font-size:13px;line-height:1.55;color:var(--muted);
+  margin:18px 0 0;padding-top:14px;border-top:1px solid var(--hair)}
