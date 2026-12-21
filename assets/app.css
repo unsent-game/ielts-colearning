@@ -2621,3 +2621,89 @@ td.empty-cell .ui-icon{border-radius:12px}
 @media (max-width:420px){
   .bedtime-card .timer{font-size:48px}
   .welcome-head{padding-top:3vh}}
+
+/* --- pass 45: boss 22:57 teardown round — account / profile /
+   privacy / legal pages, the last old-style cards. They were one
+   bordered card with a paragraph wall, stacked boxed inputs and
+   cramped button rows. Tear down to iOS Settings skeleton: lede
+   under the back row, white grouped card (r20, 20pt padding),
+   form fields as inset grouped rows (label left, borderless input
+   right, hairline between), actions stacked full-width with one
+   solid indigo primary and plain-text ghost links, privacy choice
+   as an iOS segmented control, profile stats as hairline columns,
+   legal text at 17/1.65 with 20pt section titles. Glass stays on
+   top/tab bars only; one indigo family; no orange, no emoji. --- */
+.acct-lede{margin:0 2px 16px}
+.acct-card,.privacy-page,.profile-page,.legal-page{background:var(--surface);
+  border:none;border-radius:20px;box-shadow:var(--card-shadow);
+  padding:20px;margin:0}
+.acct-card>p.muted,.privacy-page>p{font-size:15px;line-height:1.6;
+  color:var(--muted);margin:0 0 16px}
+.privacy-page>p b{color:var(--ink)}
+.privacy-page h3,.profile-page h3{font-size:20px;font-weight:700;
+  letter-spacing:-.01em;color:var(--ink);margin:0 0 12px}
+.profile-page h3{margin-top:24px}
+/* grouped form rows: label left, input right, hairlines */
+.acct-card label.field,.privacy-page label.field,.profile-page label.field{
+  display:flex;align-items:center;gap:12px;margin:0;padding:6px 0;
+  border-bottom:1px solid var(--hair)}
+.acct-card label.field>span:first-child,.privacy-page label.field>span:first-child,
+.profile-page label.field>span:first-child{flex:0 0 96px;margin:0;
+  font-size:17px;font-weight:500;color:var(--ink);line-height:1.35}
+.acct-card label.field input,.privacy-page label.field input,
+.profile-page label.field input{flex:1;min-width:0;min-height:48px;
+  border:none;background:transparent;box-shadow:none;padding:8px 0;
+  font-size:17px;color:var(--ink);text-align:left}
+.acct-card .auth-pass-wrap{flex:1;min-width:0;display:block}
+.acct-card .auth-pass-wrap input{width:100%}
+.acct-card label.field input:focus,.privacy-page label.field input:focus,
+.profile-page label.field input:focus{outline:none}
+.acct-card label.field:focus-within,.privacy-page label.field:focus-within,
+.profile-page label.field:focus-within{border-bottom-color:#4F46E5}
+/* actions: stacked, one solid primary, rest quiet grouped rows */
+.acct-card .row,.privacy-page .row,.profile-page .row,.legal-page .row{
+  flex-direction:column;gap:10px;margin:16px 0 0}
+.acct-card .row button,.privacy-page .row button,.profile-page .row button,
+.legal-page .row button,.profile-page .row label.btn-like{
+  width:100%;min-height:52px;border-radius:14px;font-size:17px;font-weight:600}
+.acct-card button.btn-teal,.profile-page button.btn-teal{
+  background:#4F46E5;border-color:#4F46E5;color:#fff;box-shadow:none}
+.acct-card .row button:not(.btn-teal):not(.ghost),
+.privacy-page .row button,.profile-page .row button:not(.btn-teal),
+.profile-page .row label.btn-like,.legal-page .row button{
+  background:var(--surface-2);border-color:transparent;color:var(--ink);
+  box-shadow:none}
+.acct-card button.ghost{background:transparent;border:none;box-shadow:none;
+  color:var(--accent-text);font-weight:600;min-height:48px}
+.acct-card .profile-head,.profile-page .profile-head{gap:14px;margin:0 0 4px}
+.acct-card .profile-head b{font-size:22px;font-weight:700;color:var(--ink)}
+.acct-card .feedback,.privacy-page .feedback{border-radius:14px;
+  font-size:15px;line-height:1.55;margin:0 0 16px}
+.privacy-seg{margin:4px 0 16px}
+/* profile: hairline stat columns, no boxes */
+.profile-page .stat-grid{gap:0;margin:20px 0 0;padding-top:16px;
+  border-top:1px solid var(--hair);flex-wrap:nowrap}
+.profile-page .stat-grid .stat{flex:1;min-width:0;border:none;border-radius:0;
+  background:none;padding:0 8px;text-align:center;font-size:13px;
+  color:var(--muted);line-height:1.4}
+.profile-page .stat-grid .stat+.stat{border-left:1px solid var(--hair)}
+.profile-page .stat b{font-size:28px;font-weight:700;color:var(--ink);
+  font-variant-numeric:tabular-nums;margin-bottom:2px}
+.profile-page h1{font-size:28px;font-weight:700;letter-spacing:-.02em;
+  color:var(--ink);margin:0}
+.profile-page .profile-head p{font-size:15px;line-height:1.5;
+  color:var(--muted);margin:4px 0 0}
+/* legal: readable document type */
+.legal-page{font-size:17px;line-height:1.65;color:var(--body)}
+.legal-page h3{font-size:20px;font-weight:700;color:var(--ink);
+  letter-spacing:-.01em;margin:24px 0 8px}
+.legal-page h3:first-of-type{margin-top:8px}
+.legal-page p{margin:0 0 12px}
+.legal-page b{color:var(--ink)}
+@media (prefers-color-scheme:dark){
+  .acct-card button.btn-teal,.profile-page button.btn-teal{
+    background:#5B54E8;border-color:#5B54E8}}
+@media (max-width:420px){
+  .acct-card label.field>span:first-child,
+  .privacy-page label.field>span:first-child,
+  .profile-page label.field>span:first-child{flex-basis:84px;font-size:16px}}

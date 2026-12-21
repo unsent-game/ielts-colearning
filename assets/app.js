@@ -2929,7 +2929,7 @@ function renderLegal(kind) {
   };
   const [title, body] = pages[kind] || pages.about;
   $app.innerHTML = backHeader(title) +
-    `<div class="card legal-text">${body}</div>`;
+    `<div class="card legal-text legal-page">${body}</div>`;
   bind();
 }
 
@@ -2937,7 +2937,9 @@ function renderAccount() {
   const user = account.currentUser();
   const meta = syncMeta();
   const savedEmail = (() => { try { return localStorage.getItem("ielts7-auth-email") || ""; } catch (e) { return ""; } })();
-  let html = backHeader("账号") + `<div class="card">
+  let html = backHeader("账号") + `<div class="acct-page">
+    <p class="page-lede acct-lede">${user ? "进度存到云端，换手机也不丢。" : "登录后进度存到云端，换手机也不丢；不登录也能学。"}</p>
+    <div class="card acct-card">
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     ${syncStatus ? `<p class="muted">${esc(syncStatus)}</p>` : ""}`;
   if (!account.configured) {
@@ -2973,19 +2975,18 @@ function renderAccount() {
       <button data-act="nav" data-view="privacy">隐私设置</button>
       <button data-act="auth-logout" ${authBusy ? "disabled" : ""}>${authBusy ? "正在处理…" : "退出登录"}</button></div>`;
   }
-  html += `</div>`;
+  html += `</div></div>`;
   $app.innerHTML = html; bind();
 }
 function privacyCard(user) {
   const pr = profile();
-  return `<div class="card"><h3>隐私设置</h3>
+  return `<div class="card privacy-page"><h3>谁能看到什么</h3>
     <p><b>谁能看到我的学习记录？</b>只有你自己。进度、答题、错题、笔记都锁在你的账号里，
     别人登录他的账号也看不到你的。软件里没有广告追踪，也不会把你的记录分享给任何人。</p>
     <p><b>我的主页别人能看吗？现在是：${pr.visibility === "public" ? "公开" : "私密（仅自己可见，默认）"}</b><br>
     <span class="muted">就算选公开，别人也只能看到昵称、头像、简介和学了多少天。
     邮箱、错题、笔记、答题记录永远只有你自己能看。</span></p>
-    <div class="row"><button data-act="profile-visibility" data-v="private" class="${pr.visibility === "private" ? "primary" : ""}">私密（仅自己）</button>
-    <button data-act="profile-visibility" data-v="public" class="${pr.visibility === "public" ? "primary" : ""}">公开主页摘要</button></div>
+    <div class="choice-row bedtime-seg privacy-seg" role="group" aria-label="主页可见范围"><button data-act="profile-visibility" data-v="private" class="${pr.visibility === "private" ? "on" : ""}">私密（仅自己）</button><button data-act="profile-visibility" data-v="public" class="${pr.visibility === "public" ? "on" : ""}">公开主页摘要</button></div>
     <p class="muted">进度备份文件在「记录」页里导出和恢复。</p>
     ${user ? `<div class="row"><button data-act="delete-cloud" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-cloud" ? "正在删除…" : "删除云端存的进度"}</button>
     <button data-act="delete-local" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-local" ? "正在删除…" : "删除本机数据"}</button></div>
@@ -2998,7 +2999,7 @@ function privacyCard(user) {
 }
 function renderProfile() {
   const pr = profile(), st = statsSummary(), user = account.currentUser();
-  $app.innerHTML = backHeader("个人主页") + `<div class="card">
+  $app.innerHTML = backHeader("个人主页") + `<div class="card profile-page">
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     <div class="profile-head"><label class="avatar-pick" for="avatar-input"
       aria-label="点头像换照片">${avatarHtml(96)}<span class="avatar-hint">点头像换照片</span></label><div>
