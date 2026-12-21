@@ -686,6 +686,16 @@
          前者） and adjectival "previous" are different words and
          never fold. */
       .replace(/\bformerly\b/g, "previously")
+      /* "nowadays" (d69, 如今 "Nowadays, people shop online") and
+         "currently" (d102, 目前；现在 "Currently I can only order
+         coffee") are the same present-time adverb at the edges of
+         a clause, but typing one where the other is stored graded
+         wrong. Only clause-initial/final "nowadays" folds: mid-
+         clause "She is currently working in another city" cannot
+         take "nowadays", and the bare words keep their own gloss
+         （如今 vs 目前）, so neither of those folds. */
+      .replace(/^nowadays(?= [a-z])/, "currently")
+      .replace(/ nowadays$/, " currently")
       /* "chiefly" (d106) and "primarily" (d165) are taught with
          the identical gloss 主要地 in parallel passive examples
          ("The delay was chiefly caused by traffic" / "The change
