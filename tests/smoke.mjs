@@ -6844,3 +6844,40 @@ console.log("gallery-weak-meaning regressions ok");
     "scene sentence gives plural-only nouns no article");
 }
 console.log("gallery-retired-weak regressions ok");
+
+/* "congestion" (d121, 交通拥堵) and "heavy traffic" (d172, same gloss)
+   are the same noun phrase in parallel stored examples ("Traffic
+   congestion wastes time..." / "Heavy traffic delays buses..."), but
+   typing one where the other is stored graded wrong. The fixed
+   compounds "congestion charge(s)/charging" and "heavy traffic jam"
+   are not interchangeable and stay distinct. */
+{
+  assert.ok(L.gradeAnswer(
+    { answer: "Traffic congestion wastes time and increases air pollution." },
+    "Heavy traffic wastes time and increases air pollution."),
+    "heavy traffic counts for traffic congestion");
+  assert.ok(L.gradeAnswer(
+    { answer: "Heavy traffic delays buses every morning." },
+    "Traffic congestion delays buses every morning."),
+    "traffic congestion counts for heavy traffic");
+  assert.ok(L.gradeAnswer(
+    { answer: "Reliable public transport can reduce congestion in growing cities." },
+    "Reliable public transport can reduce heavy traffic in growing cities."),
+    "heavy traffic counts for bare congestion");
+  assert.ok(L.gradeAnswer({ answer: "congestion" }, "heavy traffic"),
+    "bare heavy traffic counts for congestion");
+  assert.ok(L.gradeAnswer({ answer: "heavy traffic" }, "congestion"),
+    "bare congestion counts for heavy traffic");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Governments should implement congestion charges gradually." },
+    "Governments should implement heavy traffic charges gradually."),
+    "congestion charges stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "congestion" }, "heavy traffic jam"),
+    "heavy traffic jam stays distinct");
+  assert.ok(!L.gradeAnswer({ answer: "traffic" }, "congestion"),
+    "bare traffic stays distinct");
+  assert.ok(!L.gradeAnswer({ answer: "heavy" }, "congestion"),
+    "bare heavy stays distinct");
+}
+console.log("congestion-heavy-traffic regressions ok");
