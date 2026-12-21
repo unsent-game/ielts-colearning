@@ -649,6 +649,17 @@
          where the other is stored graded wrong. "late" （迟到）
          is a different word and never folds. */
       .replace(/\blately\b/g, "recently")
+      /* "chiefly" (d106) and "primarily" (d165) are taught with
+         the identical gloss 主要地 in parallel passive examples
+         ("The delay was chiefly caused by traffic" / "The change
+         is primarily driven by urbanisation"), and stored
+         back-translations use "mainly because ..." the same way,
+         but typing one where another is stored graded wrong.
+         All three are the same "mainly" adverb taking no
+         complement, so "chiefly"/"mainly" fold to "primarily";
+         adjectival "primary"/"chief" and "mostly" (for the most
+         part, "mostly peaceful") stay distinct. */
+      .replace(/\b(?:chiefly|mainly)\b/g, "primarily")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
