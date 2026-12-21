@@ -781,6 +781,16 @@
       .replace(/^eventually(?= [a-z])/, "finally")
       .replace(/ eventually(?= [a-z])/g, " finally")
       .replace(/ eventually$/, " finally")
+      /* "in fact" (d71, 事实上 "In fact, the shop closes early",
+         reading "In fact, it was the best picnic") and "actually"
+         (d96, 其实；实际上 "Actually, I prefer tea to coffee") are
+         the same truth adverb in a clause, but typing one where
+         the other is stored graded wrong. Only the in-clause
+         adverb folds (initial/medial/final); the bare terms keep
+         their own gloss nuance and stay distinct. */
+      .replace(/^in fact(?= [a-z])/, "actually")
+      .replace(/ in fact(?= [a-z])/g, " actually")
+      .replace(/ in fact$/, " actually")
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
          first" (d167, 起初 "At first, I found it extremely
