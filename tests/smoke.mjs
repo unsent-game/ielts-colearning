@@ -6476,3 +6476,36 @@ console.log("conclusion-summary regressions ok");
     "adjective influential is not impact");
 }
 console.log("impact-influence regressions ok");
+
+/* advice-recommendation 1.3.141: "advice" (d64) and "recommendation"
+   (d144) are taught with the identical gloss 建议 in parallel stored
+   examples ("take his advice" / "Her recommendation is that..."),
+   but typing one where the other is stored graded wrong and landed
+   in the wrong book. Only the noun folds (plural and the countable
+   "a recommendation" -> uncountable "advice" included); the verbs
+   "advise"/"recommend" stay distinct ("recommend a course" is not
+   "advise a course"). */
+{
+  const pairs = [
+    ["If I were you, I would take his advice.",
+     "If I were you, I would take his recommendation."],
+    ["Her recommendation is that the course be shortened.",
+     "Her advice is that the course be shortened."],
+    ["I will send the recommendation now.",
+     "I will send the advice now."],
+    ["advice", "recommendation"],
+    ["advice", "a recommendation"],
+    ["some advice", "some recommendations"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "I recommend this course." }, "I advise this course."),
+    "verb recommend does not fold to advise");
+  assert.ok(!L.gradeAnswer(
+    { answer: "He advised me to wait." }, "He recommended me to wait."),
+    "verb advise does not fold to recommend");
+}
+console.log("advice-recommendation regressions ok");
