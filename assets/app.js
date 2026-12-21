@@ -4667,6 +4667,14 @@ async function boot() {
       lens.style.width = btn.offsetWidth + "px";
       target = btn.offsetLeft;
       if (instant || x === null) { x = target; v = 0; paint(); return; }
+      /* Already settled on this tab: do not kick. The settle path
+         removes .tinting, which the MutationObserver sees and calls
+         sync() again — kicking here looped rAF forever and froze
+         the page after every tab switch (caught in live drag
+         verification, pass 23). */
+      if (Math.abs(target - x) < 0.5 && Math.abs(v) < 6 && !pressed) {
+        x = target; v = 0; paint(); return;
+      }
       kick();
     }
     function sync(instant) {
