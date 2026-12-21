@@ -672,9 +672,15 @@
       var weakByTerm = {};
       Object.keys(out.weak).forEach(function (t) {
         var w = out.weak[t];
-        w.term = typeof w.term === "string" && w.term ? w.term : t;
-        w.meaning = typeof w.meaning === "string" ? w.meaning : "";
-        w.phonetic = typeof w.phonetic === "string" ? w.phonetic : "";
+        /* Whitespace-only term/meaning are truthy strings: a blank term
+           came due with a blank answer nobody could ever type, and a
+           blank meaning slipped past the dueItems no-meaning guard as
+           an unanswerable 「 」 prompt — both rescheduled forever.
+           Trim, drop blank terms, blank meaning stays "" (never due). */
+        w.term = (typeof w.term === "string" && w.term.trim() ? w.term : t).trim();
+        if (!w.term) return;
+        w.meaning = typeof w.meaning === "string" ? w.meaning.trim() : "";
+        w.phonetic = typeof w.phonetic === "string" ? w.phonetic.trim() : "";
         if (["active", "conquered", "retired"].indexOf(w.status) < 0) w.status = "active";
         ["streak", "wrongCount", "correctCount"].forEach(function (k) {
           var n = numValue(w[k]); w[k] = isFinite(n) && n >= 0 ? Math.floor(n) : 0;
@@ -714,24 +720,30 @@
         wid = wid + "-" + n;
       }
       seenWrongId[wid] = 1;
-      var answer = typeof w.answer === "string" ? w.answer : "";
+      /* Same whitespace trap as weak: prompt/answer "  " are truthy, so
+         the item came due blank and unanswerable forever. Trimming also
+         lets padded options contain the (trimmed) answer again. */
+      var answer = typeof w.answer === "string" ? w.answer.trim() : "";
       /* Options that do not contain the answer (old backup / cloud row
          whose snapshot drifted) make the review item impossible: every
          pick is graded wrong, stage resets, and it stays due forever.
          Drop such options so review falls back to typed input, where
          the answer is reachable. Duplicates go too. */
       var seenOpt = {}, options = (Array.isArray(w.options) ? w.options : [])
+        .map(function (x) { return typeof x === "string" ? x.trim() : x; })
         .filter(function (x) {
-          return typeof x === "string" && !seenOpt[x] && (seenOpt[x] = 1);
+          return typeof x === "string" && x && !seenOpt[x] && (seenOpt[x] = 1);
         });
       if (options.length && options.indexOf(answer) < 0) options = [];
       return {
         id: wid,
-        prompt: typeof w.prompt === "string" ? w.prompt : "",
+        prompt: typeof w.prompt === "string" ? w.prompt.trim() : "",
         audioText: typeof w.audioText === "string" ? w.audioText : "",
         options: options,
         answer: answer,
-        accept: Array.isArray(w.accept) ? w.accept.filter(function (x) { return typeof x === "string"; }) : [],
+        accept: Array.isArray(w.accept) ? w.accept
+          .map(function (x) { return typeof x === "string" ? x.trim() : x; })
+          .filter(function (x) { return typeof x === "string" && x; }) : [],
         myAnswer: typeof w.myAnswer === "string" ? w.myAnswer : "",
         category: typeof w.category === "string" ? w.category : "",
         explanation: typeof w.explanation === "string" ? w.explanation : "",
