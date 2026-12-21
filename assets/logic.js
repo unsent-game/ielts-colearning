@@ -686,6 +686,23 @@
          "perhaps"; stronger "probably" （很可能） and adjective
          "possible" stay distinct. */
       .replace(/\bpossibly\b/g, "perhaps")
+      /* "in conclusion" (d147, 总之；最后), "in summary" (d171,
+         总之；概括而言), "to conclude" (d112) and "to summarise"
+         (d116, CANON already folds it to "summarize") are the same
+         sentence-opening summariser in parallel stored examples
+         ("In conclusion, small habits create large change" /
+         "In summary, the policy has been beneficial" / "To
+         conclude, both sides have merit" / "To summarise, we
+         support the motion"), but typing one where another is
+         stored graded wrong. "in summary" folds wherever the
+         adverbial sits (not "in summary form"); the "to" forms
+         only fold sentence-initially or bare, so verb "we need to
+         conclude the meeting" and bare nouns "summary" /
+         "conclusion" stay distinct. */
+      .replace(/\bin summary\b(?! form\b)(?= [a-z])/g, "in conclusion")
+      .replace(/^to (?:conclude|summarize)(?= [a-z])/, "in conclusion")
+      .replace(/^(?:in summary|to conclude|to summarize)$/,
+        "in conclusion")
       /* "put off" (d98, 推迟） and "postpone" (d103, same gloss)
          are the same transitive verb in parallel stored examples
          ("Do not put off your homework" / "The meeting had to be
