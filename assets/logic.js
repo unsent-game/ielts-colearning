@@ -822,6 +822,42 @@
             : suf === "ed" ? "transformed"
             : suf === "ing" ? "transforming" : "transform";
         })
+      /* "be against" (d72) and "oppose" (d111) are taught with the
+         identical gloss 反对 in parallel examples ("He is against
+         building the road" / "Many residents oppose the new road",
+         pattern "others oppose it"), but typing one where the other
+         is stored graded wrong. The be-against / be-opposed-to /
+         be-opposing forms fold onto the agreeing oppose verb form,
+         negatives included ("are not against" = "do not oppose");
+         "weigh benefits against risks", the passive "was opposed
+         by residents", "against the law/wall" and adjectival
+         "opposing views" stay distinct. */
+      .replace(/\b(?:am|are) not (strongly |firmly |totally |completely )?(?:against(?!(?: the (?:law|rules|wall))\b)|opposed to|opposing(?!(?: views?|teams?|sides?|party|parties|forces|army|camp)\b))\b/g,
+        "do not $1oppose")
+      .replace(/\bis not (strongly |firmly |totally |completely )?(?:against(?!(?: the (?:law|rules|wall))\b)|opposed to|opposing(?!(?: views?|teams?|sides?|party|parties|forces|army|camp)\b))\b/g,
+        "does not $1oppose")
+      .replace(/\b(?:was|were) not (strongly |firmly |totally |completely )?(?:against(?!(?: the (?:law|rules|wall))\b)|opposed to|opposing(?!(?: views?|teams?|sides?|party|parties|forces|army|camp)\b))\b/g,
+        "did not $1oppose")
+      .replace(/\bis (strongly |firmly |totally |completely )?(?:against(?!(?: the (?:law|rules|wall))\b)|opposed to|opposing(?!(?: views?|teams?|sides?|party|parties|forces|army|camp)\b))\b/g,
+        "$1opposes")
+      .replace(/\b(?:am|are|be) (strongly |firmly |totally |completely )?(?:against(?!(?: the (?:law|rules|wall))\b)|opposed to|opposing(?!(?: views?|teams?|sides?|party|parties|forces|army|camp)\b))\b/g,
+        "$1oppose")
+      .replace(/\b(?:was|were) (strongly |firmly |totally |completely )?(?:against(?!(?: the (?:law|rules|wall))\b)|opposed to|opposing(?!(?: views?|teams?|sides?|party|parties|forces|army|camp)\b))\b/g,
+        "$1opposed")
+      .replace(/\bbeen (strongly |firmly |totally |completely )?(?:against(?!(?: the (?:law|rules|wall))\b)|opposed to)\b/g,
+        "been $1opposing")
+      /* The 's=has fold above already turned "he is (not) opposed
+         to ..." into "he has (not) opposed to ..."; fold that back
+         onto the present verb form (a genuine "has opposed" never
+         takes "to"). */
+      .replace(/\bhas not (strongly |firmly |totally |completely )?opposed to\b/g,
+        "does not $1oppose")
+      .replace(/\bhas (strongly |firmly |totally |completely )?opposed to\b/g,
+        "$1opposes")
+      .replace(/\b(has|have|had) (strongly |firmly |totally |completely )?opposed\b(?! to\b)/g,
+        "$1 been $2opposing")
+      .replace(/\bbeing (strongly |firmly |totally |completely )?(?:against(?!(?: the (?:law|rules|wall))\b)|opposed to)\b/g,
+        "$1opposing")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
