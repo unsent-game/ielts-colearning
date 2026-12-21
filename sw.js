@@ -1,12 +1,12 @@
 /* Service worker: versioned shell cache + network-first content (cloud updates).
    Bump CACHE_VERSION whenever the app shell changes; content updates only need
    content/version.json + the changed content JSON on the host. */
-const CACHE_VERSION = "shuo-yingyu-v1.3.167";
+const CACHE_VERSION = "shuo-yingyu-v1.3.168";
 const CACHE_PREFIX = "shuo-yingyu-";
 const CORE = [
-  ".", "index.html", "manifest.json",
-  "assets/app.css?v=1.3.167", "assets/logic.js?v=1.3.167", "assets/sync.js?v=1.3.167",
-  "assets/config.js?v=1.3.167", "assets/account.js?v=1.3.167", "assets/app.js?v=1.3.167",
+  ".", "index.html", "manifest.json", "privacy.html", "terms.html",
+  "assets/app.css?v=1.3.168", "assets/logic.js?v=1.3.168", "assets/sync.js?v=1.3.168",
+  "assets/config.js?v=1.3.168", "assets/account.js?v=1.3.168", "assets/app.js?v=1.3.168",
   "content/lessons.json", "content/quiz.json", "content/version.json"
 ];
 /* Icons are nice-to-have offline; one missing icon must not kill the whole
@@ -100,10 +100,17 @@ self.addEventListener("fetch", event => {
         headers: { "Content-Type": "application/json" } })));
     return;
   }
-  /* Navigations: network-first, fall back to cached shell offline / on 5xx. */
+  /* Navigations: network-first, fall back to the cached page offline /
+     on 5xx. The privacy/terms pages are real documents (the public
+     privacy URL), not app routes: falling back to the shell for them
+     showed the study home page where the policy should be. Only app
+     navigations fall back to index.html. */
   if (event.request.mode === "navigate") {
+    const page = url.pathname.split("/").pop();
+    const fallbackPage = page === "privacy.html" || page === "terms.html"
+      ? page : "index.html";
     event.respondWith(networkFirst(event.request,
-      () => caches.match("index.html"), null, null));
+      () => caches.match(fallbackPage), null, null));
     return;
   }
   /* Shell assets: cache-first. */
