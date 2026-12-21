@@ -952,3 +952,40 @@ td .inline-icon{margin-right:0;color:var(--muted)}
 .home-v2 .home-title{letter-spacing:-.02em}
 .home-tiles{margin-top:16px}
 .home-tile{min-height:84px}
+
+/* --- pass 11: course catalog joins the glass depth + cool top bar ---
+   Gap vs Apple Music/Fitness lists: catalog rows were the last .72
+   milky-white surface (pass 8 only reached .card/.menu-item), so the
+   course page read flat next to the home hero; the light top bar
+   still carried a warm-cream tint (253,251,246) against the cool
+   indigo ambient. Fix: catalog rows drop to a .60 sheen glass so
+   sky/lavender/pink ambient shows through and current (accent-soft)
+   vs queued (receded) vs done states separate at a glance — glass
+   doing state work, not decoration; top bar tint goes cool white so
+   the floating layer matches the light behind it while scrolling.
+   No new blur layers (fixed ambient behind rows). Contrast on .60
+   over strongest lavender glow: ink ~15.7:1, accent-text ~7:1;
+   queued name/state lifted muted->body so small text stays >4.5:1
+   at the receded opacity. Dark: faint sheen only, no white wash. */
+:root{--glass-top-bg:rgba(248,249,253,.58)}
+.catalog-lesson{
+  background:linear-gradient(150deg,rgba(255,255,255,.30),rgba(255,255,255,0) 45%),rgba(255,255,255,.60);
+  box-shadow:0 8px 24px rgba(28,25,80,.08),inset 0 1px 0 var(--glass-rim),
+    inset 0 -1px 0 rgba(16,24,40,.05);
+  transition:transform .18s var(--ease),box-shadow .25s var(--ease)}
+.catalog-lesson:active{transform:scale(.99);
+  box-shadow:0 3px 12px rgba(28,25,80,.10),inset 0 1px 0 var(--glass-rim)}
+.catalog-lesson.now{box-shadow:0 10px 26px rgba(79,70,229,.18),
+  inset 0 1px 0 var(--glass-rim),inset 0 -1px 0 rgba(79,70,229,.14)}
+.catalog-lesson.queued{opacity:.8}
+.catalog-lesson.queued .catalog-name{color:var(--body)}
+.catalog-lesson.queued .catalog-state{color:var(--body)}
+@media (prefers-color-scheme:dark){
+  .catalog-lesson{
+    background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,0) 45%),rgba(255,255,255,.10);
+    box-shadow:0 8px 24px rgba(0,0,0,.30),inset 0 1px 0 var(--glass-rim)}
+  .catalog-lesson.now{background:var(--accent-soft)}}
+@media (prefers-reduced-transparency:reduce){
+  .catalog-lesson{background:var(--card)}}
+@media (prefers-contrast:more){
+  .catalog-lesson{background:var(--card);border-color:var(--muted)}}
