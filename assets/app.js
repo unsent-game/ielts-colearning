@@ -738,12 +738,18 @@ function renderHome() {
     const next = CONTENT.lessons.find(l => l.day === lesson.day + 1);
     html += `<div class="home-hero">
       <div class="home-hero-top"><span class="day-pill">DAY ${lesson.day}</span>
-        <span class="home-hero-meta">${(lesson.vocab || []).length} 个新词 · ${STEPS.length} 步</span></div>
+        <span class="home-hero-meta">${done ? "正在学" : "今天开始"}</span></div>
       <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
+      <div class="home-stats">
+        <div><b>${(lesson.vocab || []).length}</b><span>个新词</span></div>
+        <div><b>${(lesson.patterns || []).length}</b><span>个句型</span></div>
+        <div><b>${done}/${STEPS.length}</b><span>已完成步数</span></div>
+      </div>
       <div class="step-dots" aria-label="已完成 ${done} / ${STEPS.length} 步">${dots}</div>
-      <p class="home-step-line">${done ? `已学完 ${done} 步，接着第 ${idx + 1} 步` : "从第 1 步开始，一步一步来"} · 大概一到两个小时，可拆开学</p>
+      <p class="home-step-line">${done ? `下一步 · ${STEPS[idx][1].replace(/^第\d步 /, "")}` : "从第 1 步开始，一步一步来"}<small>大概一到两个小时，可以拆开学，累了关掉下次接着学</small></p>
       <button class="big-start primary" data-act="start">${idx ? "继续学习" : "开始学习"}</button>
     </div>
+    <h2 class="section-title home-section">今晚和明天</h2>
     <div class="home-tiles">
       <button class="home-tile" data-act="nav" data-view="bedtime">
         <span class="tile-icon moon">${bareIcon("moon",22)}</span>
