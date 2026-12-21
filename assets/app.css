@@ -1057,3 +1057,22 @@ td .inline-icon{margin-right:0;color:var(--muted)}
 @media (prefers-contrast:more){
   .flow-card,.opt{background:var(--card);border-color:var(--muted)}
   .flow-card.has-sheet .opt:not(.right):not(.wrong){opacity:1}}
+
+/* --- liquid glass pass 13: feedback sheet stays usable on short screens.
+   The sheet is the focusing layer: cap it so the question context stays
+   visible above it, let only the explanation scroll, and pin the solid
+   next button to the sheet's bottom edge so it is never below the fold.
+   No new blur layer; button stays solid, glass does the focusing. --- */
+.feedback-sheet{display:flex;flex-direction:column;overflow:hidden;
+  max-height:min(78dvh,calc(100dvh - env(safe-area-inset-bottom) - 24px))}
+.feedback-sheet>*{flex:none}
+.feedback-sheet .fb-note{flex:0 1 auto;overflow-y:auto;min-height:0;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.feedback-sheet .big-start{flex:none;position:sticky;bottom:0;
+  box-shadow:0 -10px 24px rgba(28,25,80,.10),0 12px 28px rgba(79,70,229,.28)}
+@media (max-height:700px){
+  .feedback-sheet{padding:18px 20px}
+  .fb-title{font-size:18px}
+  .fb-answer{font-size:26px}
+  .fb-note{font-size:15px;margin-bottom:12px}
+  .feedback-sheet .big-start{min-height:52px;padding:14px 20px}}
