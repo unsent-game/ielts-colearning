@@ -4498,14 +4498,14 @@ async function boot() {
       root.style.setProperty("--scroll-y", Math.min(y, 1200).toFixed(1) + "px");
       root.style.setProperty("--scroll-vel", vel.toFixed(3));
       root.style.setProperty("--scroll-abs", Math.abs(vel).toFixed(3));
-      root.style.setProperty("--sheen", (0.5 + 0.5 * Math.sin(y / 240)).toFixed(3));
+      root.style.setProperty("--sheen", (0.5 + 0.5 * Math.sin(y / 140)).toFixed(3));
     }
     function frame(t) {
       raf = 0;
       const dt = lastT ? Math.min(50, t - lastT) : 16;
       lastT = t;
-      vel += (targetVel - vel) * 0.35;
-      targetVel *= Math.pow(0.86, dt / 16.7);
+      vel += (targetVel - vel) * 0.5;
+      targetVel *= Math.pow(0.92, dt / 16.7);
       if (Math.abs(targetVel) < 0.01) targetVel = 0;
       if (Math.abs(vel) < 0.01 && !targetVel) vel = 0;
       apply();
@@ -4518,7 +4518,7 @@ async function boot() {
     }
     window.addEventListener("scroll", () => {
       const y = window.scrollY || 0;
-      targetVel = clamp((y - lastY) / 26, -1, 1);
+      targetVel = clamp((y - lastY) / 18, -1, 1);
       lastY = y;
       kick();
     }, { passive: true });
