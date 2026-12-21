@@ -3700,9 +3700,13 @@ function renderPhoto() {
     return "";
   }).join("");
   const sceneTerms = [...new Set(labels.map(l => l.term))];
+  /* Plural-only dict nouns take no article: "a skis / a scissors"
+     would teach wrong grammar in the sentence meant as the model. */
+  const GALLERY_NO_ARTICLE = new Set(["skis", "scissors"]);
   const scene = sceneTerms.length
     ? "In this photo, I can see " + sceneTerms.map(t =>
-        (/^[aeiou]/i.test(t) ? "an " : "a ") + t).join(", ") + "."
+        GALLERY_NO_ARTICLE.has(t) ? t
+          : (/^[aeiou]/i.test(t) ? "an " : "a ") + t).join(", ") + "."
     : "";
   let html = backHeader("照片翻译") +
     (galleryMsg ? `<div class="feedback">${esc(galleryMsg)}</div>` : "") +
@@ -3740,7 +3744,13 @@ function renderPhoto() {
     html += `<h2 class="gallery-day">照片里的词 · ${labels.length}</h2><div class="menu-list gallery-labels">` +
       labels.map((lb, i) => {
         const info = galleryLabelInfo(lb);
-        const inWeak = !!(S.weak[info.term] && S.weak[info.term].meaning);
+        const weakRec = S.weak[info.term];
+        /* A retired word ("记住了，不用再测", never due again) is NOT
+           in review: showing 已在复习中 disabled meant a word the user
+           wants to relearn from this photo could never come back. */
+        const inWeak = !!(weakRec && weakRec.meaning &&
+          weakRec.status !== "retired");
+        const retiredWeak = !!(weakRec && weakRec.status === "retired");
         return `<div class="gallery-label">
           <div class="gallery-label-main">
             <p class="gallery-label-en">${esc(info.term)}
@@ -3754,7 +3764,7 @@ function renderPhoto() {
           <div class="gallery-label-btns">
             <button class="gallery-icon-btn" data-act="gallery-speak" data-text="${esc(info.term)}" aria-label="读 ${esc(info.term)}">${bareIcon("volume", 20)}</button>
             ${info.ex ? `<button class="gallery-chip-btn" data-act="gallery-speak" data-text="${esc(info.ex)}">读例句</button>` : ""}
-            <button class="gallery-chip-btn" data-act="gallery-add-weak" data-idx="${i}" ${inWeak ? "disabled" : ""}>${inWeak ? "已在复习中" : "加入生词复习"}</button>
+            <button class="gallery-chip-btn" data-act="gallery-add-weak" data-idx="${i}" ${inWeak ? "disabled" : ""}>${inWeak ? "已在复习中" : retiredWeak ? "重新加入复习" : "加入生词复习"}</button>
             <button class="gallery-chip-btn" data-act="gallery-label-edit" data-idx="${i}">改</button>
             <button class="gallery-chip-btn danger" data-act="gallery-label-del" data-idx="${i}">删标签</button>
           </div></div>`;
@@ -4483,6 +4493,16 @@ function act(name, b, e) {
           nextDate: L.addDays(L.todayStr(), 1) };
         save();
         galleryMsg = `「${info.term}」已加入生词复习，明天会在复习里出现。`;
+      } else if (S.weak[info.term].status === "retired") {
+        /* Explicitly re-adding a retired word revives it: back to
+           active from stage 0, due tomorrow, counts kept. */
+        const w = S.weak[info.term];
+        w.status = "active"; w.stage = 0; w.streak = 0;
+        w.meaning = info.zh;
+        if (info.ipa) w.phonetic = info.ipa;
+        w.nextDate = L.addDays(L.todayStr(), 1);
+        save();
+        galleryMsg = `「${info.term}」重新加入生词复习，明天会在复习里出现。`;
       } else if (!S.weak[info.term].meaning) {
         /* Heal a blank-meaning entry created before this guard. */
         S.weak[info.term].meaning = info.zh;
@@ -4531,6 +4551,9 @@ function act(name, b, e) {
         photo.labels[galleryForm.editIdx] = label;
       } else photo.labels.push(label);
       galleryForm = { en: "", zh: "", x: null, y: null, editIdx: -1 };
+      /* Clear the live inputs too: PRESERVE_INPUTS would otherwise
+         restore the just-saved word and invite a duplicate add. */
+      if (enEl) enEl.value = ""; if (zhEl) zhEl.value = "";
       galleryMsg = label.zh
         ? `已加上「${term}」（${label.zh}）。点喇叭听发音，也可以加入生词复习。`
         : `已加上「${term}」。这个词不在自动词库里，点「改」补上中文后，才能加入生词复习。`;
