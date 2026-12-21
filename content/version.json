@@ -1,1 +1,1 @@
-{"appVersion": "1.3.164", "contentVersion": "2026.12.21-265", "notes": "修复判分：title、heading、headline 都是「标题」，题目只给「标题」时写哪个都算对（之前写另一个会被判错记错题）；heading 表示「前往」时仍按原词判。你的学习进度不变。", "updatedAt": "2026-12-21"}
+{"appVersion": "1.3.165", "contentVersion": "2026.12.21-266", "notes": "课程、记录、我的三页推倒重排：去掉紫色大卡，改苹果健身式白卡摘要、Apple Music 式列表和 iOS 设置式分组行，空状态变紧凑，底部留白加大不压底栏。你的学习进度不变。", "updatedAt": "2026-12-21"}
