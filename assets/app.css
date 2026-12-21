@@ -2523,3 +2523,101 @@ details.fold>summary .ui-icon,.menu-list .ui-icon{width:32px;height:32px;border-
 @media (max-width:420px){
   .group-card td:first-child,.fold td:first-child{min-width:72px}
   .records-hero .hero-stats b,.mine-hero .hero-stats b{font-size:24px}}
+
+/* pass 43: screenshot self-check on live 1.3.177 — empty-state text
+   sat centred in its column with a wide gap from the icon and the
+   description as bold/dark as the title (hierarchy lost); mine
+   first menu row avatar was a solid circle against square tiles.
+   Force left alignment tight to the icon, description muted/regular,
+   menu avatar squared to match the 32pt tiles. */
+td.empty-cell{justify-items:start;text-align:left}
+td.empty-cell b{text-align:left;font-weight:600}
+td.empty-cell span{text-align:left;font-weight:400;color:var(--muted)}
+td.empty-cell .ui-icon{border-radius:12px}
+.menu-list .avatar,.menu-list .avatar-fallback{width:32px;height:32px;
+  border-radius:8px;flex:none}
+
+/* --- pass 44: boss 22:57 teardown round — bedtime + welcome pages.
+   Bedtime was one card with a paragraph wall, glass timer capsule,
+   pill choices and left-bar seg rows; welcome was a centred icon,
+   two-line sub and buttons floating mid-screen with dead space
+   below. Tear down to iOS system skeleton: bedtime = 34pt large
+   title + white summary card (13pt kicker, big tabular clock, iOS
+   segmented duration control, one solid play button), playlist as
+   grouped fold rows, tips as grouped list; welcome = Apple-style
+   onboarding (flat indigo squircle, 34pt title, grouped feature
+   rows with 32pt tiles, actions anchored to the bottom). Glass
+   stays on top/tab bars only; one indigo family; no orange, no
+   emoji; primary buttons solid. --- */
+.bedtime-card{background:var(--surface);border-radius:20px;
+  box-shadow:var(--card-shadow);padding:20px;margin:16px 0 0}
+.bedtime-kicker{font-size:13px;font-weight:700;letter-spacing:.06em;
+  color:var(--accent-text);text-align:center}
+.bedtime-card .timer{display:block;width:auto;min-width:0;margin:10px 0 4px;
+  padding:0;border:none;background:none;box-shadow:none;border-radius:0;
+  font-size:56px;font-weight:700;line-height:1.1;text-align:center;
+  letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.bedtime-seg{display:flex;gap:2px;margin:16px 0 0;padding:2px;
+  background:var(--surface-2);border-radius:12px}
+.bedtime-seg button{flex:1;min-height:48px;padding:10px 4px;border:none;
+  border-radius:10px;background:transparent;font-size:15px;font-weight:600;
+  color:var(--body)}
+.bedtime-seg button.on{background:var(--surface);color:var(--ink);
+  box-shadow:0 2px 8px rgba(16,24,40,.14),0 0 0 .5px rgba(16,24,40,.06)}
+.bedtime-play{margin-top:16px}
+.bedtime-masked{margin:14px 0 0;font-size:15px;line-height:1.5;
+  color:var(--muted);text-align:center}
+.bedtime-list{margin-top:16px}
+.bedtime-rows{padding:4px 0 8px}
+.bedtime-row{padding:13px 0;font-size:17px;line-height:1.45;color:var(--ink);
+  border-bottom:1px solid var(--hair)}
+.bedtime-row:last-child{border-bottom:none}
+.bedtime-tips{padding:4px 20px}
+.bedtime-tip{display:flex;align-items:center;gap:12px;min-height:56px;
+  padding:10px 0;font-size:17px;line-height:1.45;color:var(--ink);
+  border-bottom:1px solid var(--hair)}
+.bedtime-tip:last-child{border-bottom:none}
+.bedtime-tip .ui-icon{width:32px;height:32px;border-radius:8px;flex:none}
+.bedtime-empty{background:var(--surface);border-radius:20px;
+  box-shadow:var(--card-shadow);padding:28px 20px 20px;margin:16px 0 0;
+  text-align:center}
+.bedtime-empty .ui-icon{width:56px;height:56px;border-radius:16px;margin:0 auto}
+.bedtime-empty b{display:block;margin:16px 0 6px;font-size:20px;
+  font-weight:700;color:var(--ink)}
+.bedtime-empty p{margin:0 auto 20px;max-width:420px;font-size:15px;
+  line-height:1.55;color:var(--muted)}
+/* welcome: Apple onboarding skeleton, actions bottom-anchored */
+.welcome{min-height:calc(100dvh - 40px);display:flex;flex-direction:column;
+  justify-content:flex-start;text-align:center;padding:8px 0 4px}
+.welcome-head{padding-top:6vh}
+.welcome-icon{width:88px;height:88px;margin:0 auto 20px;border-radius:24px;
+  background:linear-gradient(150deg,#6D5DF0,#4F46E5);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 16px 36px rgba(79,70,229,.30)}
+.welcome h1{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:0;
+  color:var(--ink)}
+.welcome-sub{font-size:17px;line-height:1.5;color:var(--muted);
+  margin:10px auto 0;max-width:420px}
+.welcome-features{background:var(--surface);border-radius:20px;
+  box-shadow:var(--card-shadow);padding:4px 20px;margin:36px 0 0;
+  text-align:left}
+.welcome-feature{display:flex;align-items:center;gap:14px;min-height:72px;
+  padding:12px 0;border-bottom:1px solid var(--hair)}
+.welcome-feature:last-child{border-bottom:none}
+.welcome-feature .ui-icon{width:32px;height:32px;border-radius:8px;flex:none}
+.welcome-feature b{display:block;font-size:17px;font-weight:600;
+  color:var(--ink);line-height:1.35}
+.welcome-feature small{display:block;font-size:15px;color:var(--muted);
+  line-height:1.4;margin-top:1px}
+.welcome-actions{margin-top:auto;padding-top:32px}
+.welcome-guest{display:block;width:100%;margin-top:6px;background:transparent;
+  border:none;color:var(--accent-text);font-size:17px;font-weight:600;
+  min-height:52px;text-decoration:none}
+.welcome-note{color:var(--muted);font-size:13px;line-height:1.55;
+  margin:8px auto 0;max-width:440px}
+@media (prefers-color-scheme:dark){
+  .bedtime-seg button.on{box-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .welcome-icon{box-shadow:0 16px 36px rgba(124,108,240,.35)}}
+@media (max-width:420px){
+  .bedtime-card .timer{font-size:48px}
+  .welcome-head{padding-top:3vh}}
