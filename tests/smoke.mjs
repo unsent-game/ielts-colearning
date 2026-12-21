@@ -7949,3 +7949,53 @@ console.log("frequently-often regressions ok");
       `non-person free/available stays wrong: ${input}`);
 }
 console.log("free-available regressions ok");
+
+/* answer-reply: "answer" (d13 答案；回答, d47 "We answer customers'
+   questions every day", d104/d108 "refused to answer the question" /
+   "answered ten questions") and "reply" (d58/d65/d91 回复/回答
+   "She replied to my message quickly", "He replied that he agreed",
+   "Please reply before Friday", back-translation "reply soon") are
+   the same respond verb, but typing one where the other is stored
+   graded wrong. Only the verb folds (reply to X = answer X, reply
+   that/soon/before... = answer that/soon/before...): the noun
+   "your answer / check your answer / waited for a reply", the bare
+   terms, "answer for harmful decisions" （负责） and phone "didn't
+   answer" cannot swap and stay distinct. */
+{
+  const ok = [
+    ["Please reply before Friday.", "Please answer before Friday."],
+    ["Please answer before Friday.", "Please reply before Friday."],
+    ["She replied to my message quickly.", "She answered my message quickly."],
+    ["He replied that he agreed.", "He answered that he agreed."],
+    ["I would be grateful if you could reply soon.",
+     "I would be grateful if you could answer soon."],
+    ["We answer customers' questions every day.",
+     "We reply to customers' questions every day."],
+    ["He refused to answer the question.",
+     "He refused to reply to the question."],
+    ["Each participant answered ten questions.",
+     "Each participant replied to ten questions."],
+    ["What did you reply?", "What did you answer?"],
+  ];
+  for (const [answer, input] of ok)
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `answer/reply counts: ${input}`);
+  const bad = [
+    ["reply", "answer"],
+    ["answer", "reply"],
+    ["Your answer is right.", "Your reply is right."],
+    ["Check your answer at the end.", "Check your reply at the end."],
+    ["People waited weeks for a reply.",
+     "People waited weeks for an answer."],
+    ["Someone must answer for harmful decisions.",
+     "Someone must reply for harmful decisions."],
+    ["I called you twice, but you didn't answer.",
+     "I called you twice, but you didn't reply."],
+    ["We answer customers' questions every day.",
+     "We reply customers' questions every day."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `noun/bare answer/reply stays wrong: ${input}`);
+}
+console.log("answer-reply regressions ok");
