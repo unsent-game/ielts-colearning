@@ -5587,3 +5587,34 @@ console.log("result-connectors 1.3.92 regressions ok");
     "nevertheless is not therefore");
 }
 console.log("however-nevertheless 1.3.93 regressions ok");
+
+/* moreover-furthermore 1.3.94: "furthermore" (d111/d134/d147, 此外；
+   而且) and "moreover" (d147, 而且；此外) are taught in the same
+   discourse-marker lesson, whose reading says "Furthermore and
+   moreover add a second supporting point", but typing one where the
+   other is stored (vocab recall — the reversed gloss order defeats
+   synonymAccepts — and sentences like the d147 example) graded wrong
+   and landed in the wrong book. "moreover" is only ever this
+   connector, so it folds to "furthermore". "in addition" is NOT
+   folded: "in addition to buses, the city has a metro" (d147 fill)
+   takes a complement "moreover to buses" cannot take. */
+{
+  const pairs = [
+    ["furthermore", "moreover"],
+    ["the plan is cheap furthermore it is easy to start",
+     "The plan is cheap; moreover, it is easy to start."],
+    ["she is experienced moreover she speaks three languages",
+     "She is experienced; furthermore, she speaks three languages."],
+    ["furthermore the policy would reduce costs for families",
+     "Moreover, the policy would reduce costs for families."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "in addition" }, "moreover"),
+    "moreover is not in addition (in addition to buses)");
+  assert.ok(!L.gradeAnswer({ answer: "furthermore" }, "however"),
+    "furthermore is not however");
+}
+console.log("moreover-furthermore 1.3.94 regressions ok");
