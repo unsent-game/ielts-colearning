@@ -2387,15 +2387,21 @@ function renderNotes() {
   }
   while (s.draft.hardWords.length < 3) s.draft.hardWords.push("");
   const d = s.draft;
-  flowShell(`<p>照着填就行，写得简单没关系。填的时候会自动保存，关掉也不会丢。</p>
-    <h3>1. 今天最难记的 3 个英文词</h3>
-    ${[0, 1, 2].map(i => `<input type="text" id="note-w${i}" value="${esc(d.hardWords[i])}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="比如 goodbye" enterkeyhint="next" style="margin:4px 0">`).join("")}
-    <h3>2. 今天学的一句英文（整句）</h3>
-    <input type="text" id="note-pattern" value="${esc(d.pattern)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="比如 My name is Tom" enterkeyhint="next">
-    <h3>3. 今天错的一道题，为什么错？</h3>
-    <textarea id="note-cause" rows="3" placeholder="比如：重音记错了，下次先听再读">${esc(d.cause)}</textarea>
+  flowShell(`<p class="notes-lede">照着填就行，写得简单没关系。填的时候会自动保存，关掉也不会丢。</p>
+    <section class="notes-card">
+      <div class="notes-head"><span class="notes-num">1</span><h3>今天最难记的 3 个英文词</h3></div>
+      ${[0, 1, 2].map(i => `<div class="notes-row"><span class="notes-idx">${i + 1}</span><input type="text" id="note-w${i}" value="${esc(d.hardWords[i])}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="比如 goodbye" enterkeyhint="next" aria-label="难记的词 ${i + 1}"></div>`).join("")}
+    </section>
+    <section class="notes-card">
+      <div class="notes-head"><span class="notes-num">2</span><h3>今天学的一句英文（整句）</h3></div>
+      <div class="notes-row"><input type="text" id="note-pattern" value="${esc(d.pattern)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="比如 My name is Tom" enterkeyhint="next" aria-label="今天学的一句英文"></div>
+    </section>
+    <section class="notes-card">
+      <div class="notes-head"><span class="notes-num">3</span><h3>今天错的一道题，为什么错？</h3></div>
+      <div class="notes-row notes-row-area"><textarea id="note-cause" rows="3" placeholder="比如：重音记错了，下次先听再读" aria-label="今天错的一道题，为什么错">${esc(d.cause)}</textarea></div>
+    </section>
     ${s.error ? `<div class="feedback bad">${esc(s.error)}</div>` : ""}
-    <button class="big-start primary sticky-cta" data-act="notes-save">保存笔记，完成今天 </button>`, false);
+    <button class="big-start primary sticky-cta notes-save" data-act="notes-save">保存笔记，完成今天</button>`, false);
   for (const id of ["note-w0", "note-w1", "note-w2", "note-pattern", "note-cause"]) {
     const el = document.getElementById(id);
     el.addEventListener("input", () => {
