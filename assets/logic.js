@@ -934,6 +934,21 @@
       .replace(/\btimetables?\b/g, function (m) {
         return m === "timetables" ? "schedules" : "schedule";
       })
+      /* "title" (d95/d153, 标题）, "heading" (d153, 标题） and
+         "headline" (d127, 标题） are taught with the same gloss in
+         parallel stored examples ("The title tells you the topic."
+         / "This heading covers the whole paragraph" / "The
+         headline says it will rain."), and the quiz prompts give
+         only 标题 with no context to pick between them, but typing
+         one where another is stored graded wrong. Only the noun
+         folds, plural included; verb "heading home/to ..." （前往）
+         and "titled" stay distinct. */
+      .replace(/\bheadings\b/g, "titles")
+      .replace(/\bheading\b(?! (?:home|to|for|towards|toward|back|out|into|north|south|east|west)\b)/g,
+        "title")
+      .replace(/\bheadlines?\b/g, function (m) {
+        return m === "headlines" ? "titles" : "title";
+      })
       /* "deal with" (d90) and "handle" (d103) are taught with the
          identical gloss 处理；应对 in parallel stored examples ("How
          do you deal with stress?" / "Complaints should be handled
