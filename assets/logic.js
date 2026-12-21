@@ -886,6 +886,18 @@
       .replace(/\btraffic congestion\b/g, "congestion")
       .replace(/\bheavy traffic\b(?! (?:charge|charges|charging|jam|jams)\b)/g,
         "congestion")
+      /* "usually" (d24/d39, 通常） and "generally" (d139, 通常；
+         大体上） are taught with the same gloss in parallel stored
+         examples ("We usually have dinner at seven." / "People
+         generally prefer shorter journeys.", "City hotels are
+         usually more expensive." / "Prevention is generally
+         cheaper than treatment."), but typing one where the other
+         is stored graded wrong. "generally" folds to "usually";
+         the fixed opener "generally speaking" is not
+         interchangeable, so a following "speaking" blocks the fold,
+         and other frequency adverbs (sometimes/always) stay
+         distinct. */
+      .replace(/\bgenerally\b(?! speaking\b)/g, "usually")
       /* "deal with" (d90) and "handle" (d103) are taught with the
          identical gloss 处理；应对 in parallel stored examples ("How
          do you deal with stress?" / "Complaints should be handled
