@@ -652,6 +652,10 @@ console.log("carry-vocab 1.2.4 regressions ok");
   /* Resource pass 48: back row + kicker + large title + document card. */
   assert.ok(app.includes('class="res-card"') && css.includes(".res-li::before"),
     "resource detail document skeleton");
+  /* Notes pass 49: three grouped form cards, borderless rows. */
+  assert.ok(app.includes('class="notes-card"') &&
+            css.includes(".notes-row:focus-within"),
+    "notes step grouped form skeleton");
   assert.ok(css.includes("body.flow-focus .topbar"), "flow focus hides chrome");
   assert.ok(app.includes("if (s.feedback) return; /* double-tap"), "review double-tap guard");
   assert.ok(app.includes("s.emptyWarn = true"), "empty answer not graded wrong");
