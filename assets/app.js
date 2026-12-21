@@ -5354,7 +5354,7 @@ async function boot() {
       if (x === null) return;
       const lag = target === null ? 0 : target - x;
       const stretch = reduced ? 0 :
-        Math.min(0.38, Math.abs(lag) / 240 + Math.abs(v) / 2400);
+        Math.min(0.22, Math.abs(lag) / 320 + Math.abs(v) / 3200);
       const growX = pressed ? 1.05 : 1, growY = pressed ? 1.12 : 1;
       const px = x.toFixed(1) + "px";
       const psx = (growX + stretch).toFixed(3);
@@ -5397,7 +5397,7 @@ async function boot() {
            Settling after release/click: softer with bounce, the
            gesture's velocity hands straight into the spring. */
         const omega = dragging ? 24 : 17;
-        const zeta = dragging ? 0.86 : 0.78;
+        const zeta = dragging ? 1.0 : 0.78;
         const steps = 3, h = dt / steps;
         for (let i = 0; i < steps; i++) {
           v += (omega * omega * (target - x) - 2 * zeta * omega * v) * h;
@@ -5428,7 +5428,7 @@ async function boot() {
     }
     function goTo(btn, instant) {
       if (!btn || !btn.offsetWidth) return;
-      lens.style.width = btn.offsetWidth + "px";
+      lens.style.width = (btn.offsetWidth - 16) + "px";
       target = btn.offsetLeft;
       if (instant || x === null) { x = target; v = 0; paint(); return; }
       /* Already settled on this tab: do not kick. The settle path
@@ -5478,7 +5478,7 @@ async function boot() {
         const rect = bar.getBoundingClientRect();
         const rel = e.clientX - rect.left;
         const c = clamp(rel, cs[0].c, cs[cs.length - 1].c);
-        lens.style.width = cs[0].w + "px";
+        lens.style.width = (cs[0].w - 16) + "px";
         target = c - cs[0].w / 2; /* lens centre glued to finger */
         kick();
       });
@@ -5496,7 +5496,7 @@ async function boot() {
         if (cancelled) { sync(false); return; }
         /* Momentum projection: snap where the flick is heading,
            not merely where the finger lifted. */
-        const lc = x + cs[0].w / 2 + clamp(v * 0.14, -90, 90);
+        const lc = x + cs[0].w / 2 + clamp(v * 0.10, -48, 48);
         let best = cs[0], bestD = 1e9;
         for (const it of cs) {
           const d = Math.abs(lc - it.c);
