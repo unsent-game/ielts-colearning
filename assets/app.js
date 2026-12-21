@@ -34,7 +34,7 @@ function isTab(name) { return TAB_VIEWS.includes(name); }
 function activeTab() {
   if (isTab(view.name)) return view.name;
   if (["flow", "welcome"].includes(view.name)) return null;
-  /* Sub-pages entered from more than one tab (图库/睡前听力 from both
+  /* Sub-pages entered from more than one tab (睡前听力 from both
      学习 and 我的) must light the tab the user actually came from —
      a fixed mapping lit 学习 even when entered from 我的 (boss
      screenshot self-check 2026-12-21). Walk the nav stack back to
@@ -43,7 +43,7 @@ function activeTab() {
   for (let i = navStack.length - 1; i >= 0; i--) {
     if (isTab(navStack[i].name)) return navStack[i].name;
   }
-  if (["gallery", "photo", "bedtime"].includes(view.name)) return "home";
+  if (view.name === "bedtime") return "home";
   if (["resource", "lesson"].includes(view.name)) return "courses";
   if (["account", "profile", "privacy", "privacy-policy", "terms", "about"]
       .includes(view.name)) return "mine";
@@ -741,10 +741,6 @@ function renderHome() {
       <button class="home-tile" data-act="nav" data-view="bedtime">
         <span class="tile-icon moon">${bareIcon("moon",22)}</span>
         <span class="tile-text"><b>睡前听一听</b><small>只听学过的，定好时间自动关</small></span>
-        <span class="menu-arrow">›</span></button>
-      <button class="home-tile" data-act="nav" data-view="gallery">
-        <span class="tile-icon gallery">${bareIcon("image",22)}</span>
-        <span class="tile-text"><b>图库 · 拍照学英语</b><small>拍下身边的东西，识别物品学英文</small></span>
         <span class="menu-arrow">›</span></button>
       ${next ? `<div class="home-tile static">
         <span class="tile-icon sun">${bareIcon("sun",22)}</span>
@@ -2809,10 +2805,6 @@ function renderMine() {
       <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}<span>${user ? "账号" : "登录 / 注册账号"}<small>${esc(accountLine)}</small></span><span class="menu-arrow">›</span></button>
       <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置<small>${pr.visibility === "public" ? "主页摘要公开" : "私密，仅自己可见（默认）"}</small></span><span class="menu-arrow">›</span></button>
     </div>
-    <h2 class="group-title mine-group-title">学习工具</h2>
-    <div class="menu-list">
-      <button class="menu-item" data-act="nav" data-view="gallery">${uiIcon("image")}<span>图库<small>拍照存本机，识别物品学英文</small></span><span class="menu-arrow">›</span></button>
-    </div>
     <h2 class="group-title mine-group-title">关于与隐私</h2>
     <div class="menu-list legal-list">
       <button class="legal-link" data-act="nav" data-view="privacy-policy">${uiIcon("doc")}<span>隐私政策<small>收集什么、存在哪里、怎么删</small></span><span class="menu-arrow">›</span></button>
@@ -2846,8 +2838,7 @@ function renderLegal(kind) {
       <h3>我们收集什么</h3>
       <p>· <b>账号邮箱</b>：你注册/登录时填写的邮箱，只用来登录和找回密码，永远不会公开显示。<br>
       · <b>学习数据</b>：学习进度、答题记录、错题、笔记、复习安排，以及你自己填写的昵称、头像、简介。<br>
-      不登录用游客模式时，以上学习数据只存在你这台设备里，不上传。<br>
-      · <b>图库照片</b>：你在「图库」里拍或选的照片只存在这台设备的本机存储里，<b>默认不上传服务器</b>，也不会同步到账号；识别在本机进行。第一次识别需要联网下载约 40MB 的免费识别模型，下载的是模型、不是你的照片。删掉照片会同时删掉它上面的标签；清除浏览器/应用数据也会清掉图库。</p>
+      不登录用游客模式时，以上学习数据只存在你这台设备里，不上传。<br></p>
       <h3>存在哪里（云同步）</h3>
       <p>登录后，学习数据会通过云服务 <b>Supabase</b> 同步到你的账号下，这样换手机也能接着学。
       数据按账号隔离，只有你自己的账号能读写；本应用没有广告追踪，也不会把你的记录卖给或分享给第三方做营销。</p>
@@ -3756,7 +3747,7 @@ function renderPhoto() {
   let html = backHeader("照片翻译") +
     (galleryMsg ? `<div class="feedback">${esc(galleryMsg)}</div>` : "") +
     `<div class="gallery-stage" id="gallery-stage">
-       <img src="${photo.dataUrl}" alt="图库照片">
+       <img src="${photo.dataUrl}" alt="照片">
        ${boxes}
        ${galleryForm.x != null && galleryForm.editIdx < 0
          ? `<span class="gallery-pin pending" style="left:${galleryForm.x}%;top:${galleryForm.y}%"></span>` : ""}
@@ -4721,8 +4712,7 @@ function render() {
   else if (view.name === "home") renderHome();
   else if (view.name === "courses") renderCourses();
   else if (view.name === "bedtime") renderBedtime();
-  else if (view.name === "gallery") renderGallery();
-  else if (view.name === "photo") renderPhoto();
+  else if (view.name === "gallery" || view.name === "photo") renderHome();
   else if (view.name === "records") renderRecords();
   else if (view.name === "mine") renderMine();
   else if (view.name === "account") renderAccount();
