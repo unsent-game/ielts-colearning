@@ -791,6 +791,16 @@
       .replace(/^in fact(?= [a-z])/, "actually")
       .replace(/ in fact(?= [a-z])/g, " actually")
       .replace(/ in fact$/, " actually")
+      /* "often" (d24/d39, 经常 "He often visits his grandma") and
+         "frequently" (d168 example "Young people tend to change
+         jobs more frequently") are the same frequency adverb in a
+         clause, but typing one where the other is stored graded
+         wrong. Only the in-clause adverb folds
+         (initial/medial/final, including "more frequently"); the
+         bare target word stays distinct. */
+      .replace(/^frequently(?= [a-z])/, "often")
+      .replace(/ frequently(?= [a-z])/g, " often")
+      .replace(/ frequently$/, " often")
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
          first" (d167, 起初 "At first, I found it extremely
