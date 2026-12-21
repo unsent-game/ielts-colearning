@@ -706,6 +706,21 @@
          "perhaps"; stronger "probably" （很可能） and adjective
          "possible" stay distinct. */
       .replace(/\bpossibly\b/g, "perhaps")
+      /* "probably" (d35/d68/d89, 很可能) and adverbial "likely"
+         (d139, same gloss) are the same prediction adverb in the
+         stored pattern "It will probably rain tomorrow" (d89
+         pattern, quiz and listening), but typing "It will likely
+         rain tomorrow" graded wrong. Only the adverbial use
+         folds: after will/would before a verb, or after a be-verb
+         before a place preposition ("She is likely at home",
+         d68 probably example). Adjectival "Prices are likely to
+         rise" (d89/d139), "more likely to", "Rain is likely
+         tomorrow" and bare "likely" keep their form, so
+         "probably to rise" stays wrong; "unlikely" is a
+         different word and never folds. */
+      .replace(/\b(will|would) likely (?=[a-z])/g, "$1 probably ")
+      .replace(/\b(is|are|was|were) likely (?=(?:at|in|on|near|inside|outside|behind|under|over|with|without)\b)/g,
+        "$1 probably ")
       /* "in conclusion" (d147, 总之；最后), "in summary" (d171,
          总之；概括而言), "to conclude" (d112) and "to summarise"
          (d116, CANON already folds it to "summarize") are the same
