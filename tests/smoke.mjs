@@ -6219,3 +6219,49 @@ console.log("perspective-point-of-view regressions ok");
     "handle with care is not deal with care");
 }
 console.log("deal-with-handle regressions ok");
+
+/* tackle-address: "tackle" and "address" are taught side by side in
+   d113 and d163 with the identical gloss 处理；应对（问题） in parallel
+   examples, but swapping them graded wrong. Only the verb with a
+   problem-like object (or passive) folds; the noun "address" （地址）,
+   speaking to an audience and addressing a letter stay distinct. */
+{
+  const pairs = [
+    ["Governments must tackle air pollution.",
+     "Governments must address air pollution."],
+    ["We need to address the housing shortage.",
+     "We need to tackle the housing shortage."],
+    ["Cities must tackle air pollution at its source.",
+     "Cities must address air pollution at its source."],
+    ["Schools can address the shortage through vocational courses.",
+     "Schools can tackle the shortage through vocational courses."],
+    ["Policy must address poverty, not just crime.",
+     "Policy must tackle poverty, not just crime."],
+    ["How could cost be addressed?", "How could cost be tackled?"],
+    ["Addressing a counterargument strengthens an essay.",
+     "Tackling a counterargument strengthens an essay."],
+    ["To address this, governments could act.",
+     "To tackle this, governments could act."],
+    ["She addresses the problem directly.",
+     "She tackles the problem directly."],
+    ["They addressed the issue last year.",
+     "They tackled the issue last year."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "Do not tell your address to a stranger." },
+    "Do not tell your tackle to a stranger."),
+    "noun address （地址） is not tackle");
+  assert.ok(!L.gradeAnswer(
+    { answer: "She addressed the audience warmly." },
+    "She tackled the audience warmly."),
+    "addressing an audience is not tackling it");
+  assert.ok(!L.gradeAnswer(
+    { answer: "He addressed a letter to his teacher." },
+    "He tackled a letter to his teacher."),
+    "addressing a letter is not tackling it");
+}
+console.log("tackle-address regressions ok");
