@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const www = join(root, "www");
 
-const FILES = ["index.html", "manifest.json", "sw.js"];
+const FILES = ["index.html", "manifest.json", "sw.js", "privacy.html", "terms.html"];
 const DIRS = ["assets", "content", "icons"];
 
 rmSync(www, { recursive: true, force: true });
