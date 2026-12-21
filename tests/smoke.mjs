@@ -1474,8 +1474,8 @@ console.log("phoneme-batch-guard 1.2.22 regressions ok");
   assert.ok(!/分钟|少学|多学|正常学/.test(homeFn), "home: no pace/minutes copy");
   const mineFn = app.slice(app.indexOf("function renderMine()"),
     app.indexOf("function renderPrivacy()"));
-  assert.equal((mineFn.match(/class="menu-item"/g) || []).length, 4,
-    "mine: profile/account/privacy + gallery rows");
+  assert.equal((mineFn.match(/class="menu-item"/g) || []).length, 3,
+    "mine: profile/account/privacy rows, gallery removed");
   assert.ok(mineFn.includes("声音与版本") && mineFn.includes('class="mine-hero"'),
     "mine: profile hero + sound/version folded");
   const recFn = app.slice(app.indexOf("function renderRecords()"),
@@ -6783,26 +6783,25 @@ console.log("rise-increase regressions ok");
 }
 console.log("decline-decrease-fall regressions ok");
 
-/* 图库 (boss 2026-12-21): photos stay on-device (IndexedDB), model is
-   lazy + consented, manual labels + weak-word queue wired. */
+/* 图库 removed (boss 2026-12-21 23:04): no home tile, no 我的 entry,
+   no gallery/photo route, no gallery copy in privacy; stored photos
+   are NOT deleted (IndexedDB code + weak-word review stay intact). */
 {
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
-  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
-  for (const needle of ["renderGallery", "renderPhoto", "qibushuo-gallery",
-    "gallery-camera", "capture=\"environment\"", "gallery-pick",
-    "Xenova/detr-resnet-50", "约 40MB", "不上传",
-    "gallery-add-weak", "gallery-label-save", "gallery-photo-del",
-    "图库 · 拍照学英语"])
-    assert.ok(app.includes(needle), "gallery wiring: " + needle);
-  assert.equal((app.match(/^\["[a-z ]+",/gm) || []).length >= 80, true,
-    "gallery dictionary covers the 80 model classes");
-  assert.ok(css.includes(".gallery-grid") && css.includes(".gallery-box"),
-    "gallery styles present");
+  assert.ok(!app.includes('data-view="gallery"'), "no gallery entry anywhere");
+  assert.ok(!app.includes("图库 · 拍照学英语") && !app.includes("学习工具"),
+    "no gallery copy on home/mine");
+  assert.ok(app.includes('view.name === "gallery" || view.name === "photo") renderHome()'),
+    "old gallery/photo history falls back home, page unreachable");
+  assert.ok(!app.includes("renderGallery();") && !app.includes("renderPhoto();"),
+    "gallery pages are not routed");
+  assert.ok(app.includes("qibushuo-gallery") && app.includes("gallery-add-weak"),
+    "stored photo data + weak review preserved, only hidden");
   const privacy = fs.readFileSync(path.join(root, "privacy.html"), "utf8");
-  assert.ok(privacy.includes("图库照片") && privacy.includes("不上传服务器"),
-    "privacy page discloses on-device gallery");
+  assert.ok(!privacy.includes("图库"), "privacy page has no gallery copy");
+  assert.ok(!app.includes("图库照片"), "in-app privacy has no gallery copy");
 }
-console.log("gallery regressions ok");
+console.log("gallery-removed regressions ok");
 
 /* Gallery manual label outside the 80-class dict with no Chinese filled
    in (form says zh is optional/auto-filled) must not join weak review:
