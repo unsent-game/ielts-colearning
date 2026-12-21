@@ -5996,3 +5996,29 @@ console.log("certainly-definitely 1.3.116 regressions ok");
     "noun postponement stays distinct");
 }
 console.log("put-off-postpone 1.3.120 regressions ok");
+
+/* mock-exam-test 1.3.121: "mock exam" (d140) and "mock test" (d179)
+   are taught with the identical gloss 模拟考试 in parallel stored
+   examples, but swapping them graded wrong. A bare "test"/"exam"
+   and "the real test" stay distinct. */
+{
+  const pairs = [
+    ["A mock exam reveals timing problems before the real test.",
+     "A mock test reveals timing problems before the real test."],
+    ["Take two full mock tests under timed conditions.",
+     "Take two full mock exams under timed conditions."],
+    ["mock test", "mock exam"],
+    ["Seven days before, take a full timed mock test.",
+     "Seven days before, take a full timed mock exam."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "before the real test" }, "before the real exam"),
+    "real test is not mock exam");
+  assert.ok(!L.gradeAnswer({ answer: "mock test" }, "test"),
+    "bare test is not mock test");
+}
+console.log("mock-exam-test 1.3.121 regressions ok");
