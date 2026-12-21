@@ -670,6 +670,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
             css.includes(".step-line-en{font-size:20px"),
     "pattern/listening step skeleton");
   /* Reading+quiz+game pass 53: grouped rows/options, solid feedback primary. */
+  assert.ok(css.includes("pass 55") && css.includes(".topbar{width:100%"), "pass 55 chrome teardown");
   assert.ok(css.includes("pass 54") && app.includes("step-symbol-card") && app.includes("复习 ${s.idx + 1}/${total} 项"), "pass 54 review+phoneme teardown");
   assert.ok(app.includes('class="step-read-en"') && app.includes('class="step-question"') &&
             app.includes('class="vocab-group step-modes"') &&
