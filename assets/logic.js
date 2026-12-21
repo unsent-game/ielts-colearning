@@ -606,6 +606,16 @@
          complement, so "likewise" folds to "similarly"; "conversely"
          （相反地， same lesson) and "on the other hand" stay distinct. */
       .replace(/\blikewise\b/g, "similarly")
+      /* "hardly" and "scarcely" are taught together in d105 and d145
+         with the identical gloss 几乎不；刚……就 (examples "Hardly
+         had I sat down when the phone rang." / "Scarcely had we sat
+         down when the phone rang."), but typing one where the other
+         is stored (d145 back-translation, example recall) graded
+         wrong. Both are the same negative adverb with the same
+         inversion, so "scarcely" folds to "hardly"; "barely"
+         （几乎不；勉强， d105) is not folded: "barely passed" means
+         just passed, the opposite of "hardly passed". */
+      .replace(/\bscarcely\b/g, "hardly")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
