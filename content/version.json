@@ -1,1 +1,1 @@
-{"appVersion": "1.3.177", "contentVersion": "2026.12.22-278", "notes": "记录和我的页面排版大改：照 iOS 系统软件的分组列表重排。你的学习进度不变。", "updatedAt": "2026-12-22"}
+{"appVersion": "1.3.178", "contentVersion": "2026.12.22-279", "notes": "判分修复：previously 和 formerly 都是「以前」，互换写法不再判错。你的学习进度不变。", "updatedAt": "2026-12-22"}
