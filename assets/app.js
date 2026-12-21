@@ -669,7 +669,9 @@ function dueItems() {
     items.push({ kind: "wrong", id: w.id, nextDate: w.nextDate, data: w });
   for (const t in S.weak) { const w = S.weak[t];
     /* Retired words stay retired even if a stale date rides along. */
-    if (w.status !== "retired" && w.nextDate && w.nextDate <= today)
+    /* A weak word with no meaning (gallery manual label added before
+       the zh guard) cannot be tested: the prompt would be 「」. */
+    if (w.status !== "retired" && w.meaning && w.nextDate && w.nextDate <= today)
       items.push({ kind: "weak", id: "weak:" + t, nextDate: w.nextDate, data: w }); }
   /* The ledger is the shared co-learning ledger and grows every day,
      but a learner who is behind (missed a day, still on Day1) has not
@@ -3738,7 +3740,7 @@ function renderPhoto() {
     html += `<h2 class="gallery-day">照片里的词 · ${labels.length}</h2><div class="menu-list gallery-labels">` +
       labels.map((lb, i) => {
         const info = galleryLabelInfo(lb);
-        const inWeak = !!S.weak[info.term];
+        const inWeak = !!(S.weak[info.term] && S.weak[info.term].meaning);
         return `<div class="gallery-label">
           <div class="gallery-label-main">
             <p class="gallery-label-en">${esc(info.term)}
@@ -4467,12 +4469,28 @@ function act(name, b, e) {
       const photo = galleryPhoto(view.id); if (!photo) break;
       const lb = (photo.labels || [])[+b.dataset.idx]; if (!lb) break;
       const info = galleryLabelInfo(lb);
+      /* Manual label outside the 80-class dict with zh left blank
+         (the form calls zh optional/auto-filled): joining review
+         would create meaning:"" and tomorrow's prompt 「写出英文：「」」
+         is impossible to answer. Ask for the meaning first. */
+      if (!info.zh) {
+        galleryMsg = `「${info.term}」还没有中文意思，先点「改」补上中文，再加入生词复习——不然复习时只会看到一个空题目。`;
+        render(); break;
+      }
       if (!S.weak[info.term]) {
         S.weak[info.term] = { term: info.term, phonetic: info.ipa, meaning: info.zh,
           status: "active", streak: 0, stage: 0, wrongCount: 0, correctCount: 0,
           nextDate: L.addDays(L.todayStr(), 1) };
         save();
         galleryMsg = `「${info.term}」已加入生词复习，明天会在复习里出现。`;
+      } else if (!S.weak[info.term].meaning) {
+        /* Heal a blank-meaning entry created before this guard. */
+        S.weak[info.term].meaning = info.zh;
+        if (!S.weak[info.term].phonetic) S.weak[info.term].phonetic = info.ipa;
+        if (!S.weak[info.term].nextDate)
+          S.weak[info.term].nextDate = L.addDays(L.todayStr(), 1);
+        save();
+        galleryMsg = `「${info.term}」的中文意思补好了，已在生词复习里。`;
       }
       render();
     } break;
@@ -4513,7 +4531,9 @@ function act(name, b, e) {
         photo.labels[galleryForm.editIdx] = label;
       } else photo.labels.push(label);
       galleryForm = { en: "", zh: "", x: null, y: null, editIdx: -1 };
-      galleryMsg = `已加上「${term}」${label.zh ? "（" + label.zh + "）" : ""}。点喇叭听发音，也可以加入生词复习。`;
+      galleryMsg = label.zh
+        ? `已加上「${term}」（${label.zh}）。点喇叭听发音，也可以加入生词复习。`
+        : `已加上「${term}」。这个词不在自动词库里，点「改」补上中文后，才能加入生词复习。`;
       gallerySavePhoto(photo).then(() => render()).catch(() => render());
     } break;
     case "gallery-photo-del": {
