@@ -6881,3 +6881,34 @@ console.log("gallery-retired-weak regressions ok");
     "bare heavy stays distinct");
 }
 console.log("congestion-heavy-traffic regressions ok");
+{
+  assert.ok(L.gradeAnswer(
+    { answer: "Prevention is generally cheaper than treatment." },
+    "Prevention is usually cheaper than treatment."),
+    "usually counts for generally");
+  assert.ok(L.gradeAnswer(
+    { answer: "People generally prefer shorter journeys." },
+    "People usually prefer shorter journeys."),
+    "usually counts for generally (prefer)");
+  assert.ok(L.gradeAnswer(
+    { answer: "We usually have dinner at seven." },
+    "We generally have dinner at seven."),
+    "generally counts for usually");
+  assert.ok(L.gradeAnswer(
+    { answer: "City hotels are usually more expensive." },
+    "City hotels are generally more expensive."),
+    "generally counts for usually (hotels)");
+  assert.ok(L.gradeAnswer({ answer: "usually" }, "generally"),
+    "bare generally counts for usually");
+  assert.ok(L.gradeAnswer({ answer: "generally" }, "usually"),
+    "bare usually counts for generally");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Generally speaking, cities are warmer." },
+    "Usually speaking, cities are warmer."),
+    "generally speaking stays distinct");
+  assert.ok(!L.gradeAnswer({ answer: "usually" }, "sometimes"),
+    "sometimes stays distinct");
+  assert.ok(!L.gradeAnswer({ answer: "generally" }, "always"),
+    "always stays distinct");
+}
+console.log("usually-generally regressions ok");
