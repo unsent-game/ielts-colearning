@@ -7344,3 +7344,57 @@ console.log("finally-in-the-end regressions ok");
       `to-infinitive stays wrong: ${input}`);
 }
 console.log("need-require regressions ok");
+
+/* finish-complete: both taught for 完成 (finish "Finish your homework
+   first" / "I had finished my homework before dinner", complete
+   d154 "Complete the summary using words from the passage" /
+   "Please complete the questionnaire online"), and each swaps into
+   the other's transitive slot, but typing one where the other is
+   stored graded wrong. Intransitive/adjectival uses are not
+   interchangeable and stay wrong: finish early / class finishes /
+   before you finish / finished building / finish line, and
+   brief but complete / complete assimilation. */
+{
+  const ok = [
+    ["I had finished my homework before dinner.",
+     "I had completed my homework before dinner."],
+    ["Complete the summary using words from the passage.",
+     "Finish the summary using words from the passage."],
+    ["Please complete the questionnaire online.",
+     "Please finish the questionnaire online."],
+    ["Finish your homework first.", "Complete your homework first."],
+    ["She has already finished her homework.",
+     "She has already completed her homework."],
+    ["finish", "complete"],
+    ["complete", "finish"],
+    ["The finished product is packaged for sale.",
+     "The completed product is packaged for sale."],
+    ["Yes, we have two meetings and a report to finish.",
+     "Yes, we have two meetings and a report to complete."],
+    ["She insisted that the report be finished on Friday.",
+     "She insisted that the report be completed on Friday."],
+  ];
+  for (const [answer, input] of ok)
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `finish/complete counts: ${input}`);
+  const bad = [
+    ["If we finish early, we can watch a film.",
+     "If we complete early, we can watch a film."],
+    ["Class finishes at three thirty.",
+     "Class completes at three thirty."],
+    ["Check the word count before you finish.",
+     "Check the word count before you complete."],
+    ["They have finished building the bridge.",
+     "They have completed building the bridge."],
+    ["Day 180 is a milestone, not the finish line.",
+     "Day 180 is a milestone, not the complete line."],
+    ["Keep the summary brief but complete.",
+     "Keep the summary brief but finish."],
+    ["Demanding complete assimilation wastes skills.",
+     "Demanding finish assimilation wastes skills."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `intransitive/adjectival stays wrong: ${input}`);
+}
+console.log("finish-complete regressions ok");
