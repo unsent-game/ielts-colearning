@@ -7281,3 +7281,31 @@ console.log("previously-formerly regressions ok");
       `mid-clause/bare stays wrong: ${input}`);
 }
 console.log("currently-nowadays regressions ok");
+
+/* finally-in-the-end: both taught for 最后 (finally d60/d71/d93/d160
+   "Finally, they reached the top of the mountain", in the end
+   d60/d167 "In the end, everything worked out well"), and each
+   swaps into the other's clause-edge position, but typing one
+   where the other is stored graded wrong. Bare terms keep their
+   own gloss nuance （终于 vs 最终）, so bare stays distinct. */
+{
+  const ok = [
+    ["Finally, they reached the top of the mountain.",
+     "In the end, they reached the top of the mountain."],
+    ["In the end, everything worked out well.",
+     "Finally, everything worked out well."],
+    ["They reached the top in the end.",
+     "They reached the top finally."],
+  ];
+  for (const [answer, input] of ok)
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `finally/in the end counts: ${input}`);
+  const bad = [
+    ["finally", "in the end"],
+    ["in the end", "finally"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `bare stays wrong: ${input}`);
+}
+console.log("finally-in-the-end regressions ok");
