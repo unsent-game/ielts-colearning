@@ -5897,3 +5897,40 @@ console.log("recently-lately 1.3.108 regressions ok");
     "partly is not chiefly");
 }
 console.log("chiefly-primarily 1.3.111 regressions ok");
+
+/* in-addition-furthermore 1.3.113: adverbial "in addition,"
+   (d71/d171, 此外） and "furthermore" (d111/d134/d147, same gloss,
+   taught together in d147) are the same connector, but swapping
+   them graded wrong. The prepositional "in addition to buses"
+   (d147 example and fill) takes a complement "furthermore to"
+   cannot take, and the bare fill answer "in addition" (the prompt
+   supplies "to buses") must not accept "furthermore" either. */
+{
+  const pairs = [
+    ["In addition, we need more time.",
+     "Furthermore, we need more time."],
+    ["In addition, the scheme creates local jobs.",
+     "Furthermore, the scheme creates local jobs."],
+    ["Furthermore, the policy would reduce costs for families.",
+     "In addition, the policy would reduce costs for families."],
+    ["The plan is cheap; furthermore, it is simple.",
+     "The plan is cheap; in addition, it is simple."],
+    ["We took sandwiches and fruit. In addition, Mum made a cake.",
+     "We took sandwiches and fruit. Furthermore, Mum made a cake."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "In addition to buses, the city has a metro." },
+    "Furthermore to buses, the city has a metro."),
+    "furthermore to buses is wrong");
+  assert.ok(!L.gradeAnswer({ answer: "in addition" }, "furthermore"),
+    "bare fill answer in addition is not furthermore");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Besides English, she speaks French." },
+    "Furthermore English, she speaks French."),
+    "besides English is not furthermore English");
+}
+console.log("in-addition-furthermore 1.3.113 regressions ok");
