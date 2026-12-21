@@ -641,6 +641,14 @@
       .replace(/\broughly(?= (?:\d|half\b|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b|eleven\b|twelve\b|twenty\b|thirty\b|forty\b|fifty\b|sixty\b|seventy\b|eighty\b|ninety\b|hundred\b|thousand\b|million\b))/g,
         "approximately")
       .replace(/^roughly$/, "approximately")
+      /* "recently" and "lately" are taught side by side in d61
+         （最近/近来， both with the present perfect: "I have been
+         sleeping badly recently", "Have you been working late
+         lately?") and "lately" returns in d166 glossed 最近 with
+         "Lately, I have been learning to swim", but typing one
+         where the other is stored graded wrong. "late" （迟到）
+         is a different word and never folds. */
+      .replace(/\blately\b/g, "recently")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
