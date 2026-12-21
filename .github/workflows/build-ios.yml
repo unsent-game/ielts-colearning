@@ -24,6 +24,7 @@ jobs:
         run: |
           npm ci
           node tools/build_www.mjs
+          rm -rf ios
           npx cap add ios
           npx cap sync ios
           VER=$(node -p "require('./content/version.json').appVersion")
