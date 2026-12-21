@@ -951,6 +951,39 @@
                       rising: "increasing" };
           return sp + map[verb];
         })
+      /* Mirror image: "decrease" (d74 减少；下降), "decline" (d109
+         下降；衰退, "decline sharply" d156) and trend "fall" (d115
+         下降, "Prices fell by 10%") are taught for the same 下降
+         sentences, but typing one where another is stored graded
+         wrong. Only intransitive trend forms fold onto decrease —
+         followed by an adverb, a preposition, a time word or
+         nothing — so physical fall ("fell off the table" d33,
+         "fall asleep", "in the fall", "fall in love"), refusing
+         ("declined the invitation") and transitive misuse
+         ("declined taxes") stay distinct. Bare "fall" never folds:
+         d33 teaches it as 落下；摔倒. The noun "a fall in prices"
+         folds only with its "in" complement. */
+      .replace(/^decline$/, "decrease")
+      .replace(/(^| )(decline|declines|declined|declining)\b(?= (?:dramatically|steadily|sharply|significantly|gradually|rapidly|slowly|slightly|considerably|faster|more|again|by|over|in|of|from|during|between|above|below|last|this|every|and|whereas|while|when|after|before)\b|$)/g,
+        function (m, sp, verb) {
+          var map = { decline: "decrease", declines: "decreases",
+                      declined: "decreased", declining: "decreasing" };
+          return sp + map[verb];
+        })
+      .replace(/\b(a|the) (sharp |steep |gradual |steady |significant |slight |big |large |small )?fall in\b(?! love\b)/g,
+        "$1 $2decrease in")
+      .replace(/(^| )(fall|falls|fell|fallen|falling)\b(?= (?:dramatically|steadily|sharply|significantly|gradually|rapidly|slowly|slightly|considerably|faster|more|again|by|over|in|from|during|between|above|below|last|this|every|and|whereas|while|when|after|before)\b|$)/g,
+        function (m, sp, verb, offset, whole) {
+          if (whole === verb) return m; /* bare fall = d33 落下 */
+          if (/\b(?:a|an|the) $/.test(whole.slice(0, offset + sp.length)))
+            return m;
+          if (/^ in love\b/.test(whole.slice(offset + m.length)))
+            return m;
+          var map = { fall: "decrease", falls: "decreases",
+                      fell: "decreased", fallen: "decreased",
+                      falling: "decreasing" };
+          return sp + map[verb];
+        })
       /* "be against" (d72) and "oppose" (d111) are taught with the
          identical gloss 反对 in parallel examples ("He is against
          building the road" / "Many residents oppose the new road",
