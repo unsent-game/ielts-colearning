@@ -978,6 +978,35 @@
       .replace(/\bdrawbacks?\b/g, function (m) {
         return m === "drawbacks" ? "disadvantages" : "disadvantage";
       })
+      /* Contrast "whereas" (d111/d143/d158/d170, 而；然而） and
+         contrast "while" (d114/d161, 而；当……时） are taught as
+         interchangeable — the d111 pattern hint says 换 while 对比，
+         d114 says 换 whereas, and the d111 fill already accepts
+         both — but typing one where the other is stored ("sleep
+         matters while some students ignore it", "Whereas cities
+         offer jobs, villages offer peace") graded wrong. Whereas
+         is only ever the contrast connector, so it folds to
+         "while" (whilst already folds there in CANON); temporal
+         while stays itself because a whereas typed into a
+         temporal clause ("whereas I was cooking", "whereas you
+         repair a weakness", "whereas it charges", "whereas
+         listening") is wrong usage and must not meet the stored
+         temporal sentence, so those clause shapes never fold.
+         Bare "whereas"/"while" and mentioning the word
+         ("comparisons with whereas ...") stay distinct. */
+      .replace(/\bwhereas\b/g, function (m, offset, whole) {
+        var rest = whole.slice(offset + m.length);
+        if (!/^ [a-z0-9]/.test(rest)) return m;
+        if (/\b(?:with|about) $/.test(whole.slice(0, offset))) return m;
+        if (/^ [a-z]+ing\b/.test(rest)) return m;
+        if (/^ (?:i|you|he|she|we|they|it) (?:was|were|is|are) [a-z]+ing\b/
+            .test(rest)) return m;
+        if (/^ (?:i|you|we) [a-z]/.test(rest)) return m;
+        if (/^ it (?!is\b|was\b)[a-z]/.test(rest)) return m;
+        if (/^ (?:memory is fresh|people do|a dangerous person is)\b/
+            .test(rest)) return m;
+        return "while";
+      })
       /* "deal with" (d90) and "handle" (d103) are taught with the
          identical gloss 处理；应对 in parallel stored examples ("How
          do you deal with stress?" / "Complaints should be handled
@@ -1313,6 +1342,8 @@
           /^\d{1,2}$/.test(words[k]) &&
           words[k + 1] === clockFragmentMinute(skeleton.slice(i, i + 2))) {
         i += 2; k++; /* folded "6 30" covers "half past" */
+      } else if (skeleton[i] === "whereas" && words[k] === "while") {
+        i++; /* bare skeleton whereas; in a sentence it folds to while */
       } else if (words[k] === skeleton[i]) i++;
     }
     return i === skeleton.length;
