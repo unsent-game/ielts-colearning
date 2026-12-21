@@ -759,6 +759,25 @@
       .replace(/\b(this|that) issue\b/g, "$1 problem")
       .replace(/\b(big|major|serious|main|social|policy|significant|real|separate|minor|temporary|key|important|global|environmental|health|housing|traffic|economic|political) issue(s)?\b/g,
         function (m, adj, s) { return adj + " problem" + (s || ""); })
+      /* "opportunity" (d55/d101/d125, 机会 "He missed a great
+         opportunity to study abroad") and "chance" (d89, 机会；可能性，
+         and the d97 listening "Everyone should have a chance to
+         learn" = 学习的机会） are the same noun in the chance-to-do
+         sense, but typing one where the other is stored graded
+         wrong. Only that sense folds: "an opportunity to" (article
+         included, like "an issue"), determiner + opportunity + to,
+         an adjective phrase ("a fair opportunity" = "a fair
+         chance", d125), and plural "opportunities to". The 可能性
+         sense ("a chance of snow"), "by chance", "job
+         opportunities", "into an opportunity", "take the
+         opportunity" (vs take the chance = risk it) and the bare
+         terms keep their own gloss nuance and stay distinct. */
+      .replace(/\ban opportunity to\b/g, "a chance to")
+      .replace(/\b(the|this|that|every|each|no|my|your|his|her|its|our|their) opportunity to\b/g,
+        "$1 chance to")
+      .replace(/\b(great|good|fair|excellent|real|rare|unique|wonderful|fantastic|golden|second|another|last|first|equal|better|best) opportunity\b/g,
+        "$1 chance")
+      .replace(/\bopportunities to\b/g, "chances to")
       /* "chiefly" (d106) and "primarily" (d165) are taught with
          the identical gloss 主要地 in parallel passive examples
          ("The delay was chiefly caused by traffic" / "The change
