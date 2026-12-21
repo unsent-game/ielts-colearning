@@ -1403,3 +1403,31 @@ body::before{content:"";position:fixed;inset:-200px -80px;z-index:-1;
   .tabbar.lens-ready .tab-lens{transition:none}
   .tabbar button .tab-icon{transition:none}
   .tabbar button.on .tab-icon{transform:none}}
+
+/* --- pass 19: clearer still (self-check vs boss's video after
+   1.3.118 live screenshot: lens slide/stretch/specular rim/icon
+   tint all landed, but the bar still read milky semi-opaque on
+   the light ground and content under it only showed as a faint
+   shadow — Apple's is clear). Drop fill alpha again, thinner
+   blur, higher saturate so colour underneath stays vivid;
+   unselected labels go one step darker (#344054) with the halo
+   kept, so legibility holds over a dark card passing beneath. */
+.tabbar{background:linear-gradient(180deg,
+    rgba(255,255,255,calc(.22 + var(--scroll-abs)*.08)),
+    rgba(255,255,255,calc(.09 + var(--scroll-abs)*.06)));
+  -webkit-backdrop-filter:saturate(2.4) blur(10px) brightness(1.08);
+  backdrop-filter:saturate(2.4) blur(10px) brightness(1.08)}
+.tabbar button{color:#344054}
+.tabbar button .tab-icon{color:#344054}
+.tab-lens{background:
+    radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.55),transparent 55%),
+    linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.05) 48%,
+      rgba(124,108,240,.12))}
+@media (prefers-color-scheme:dark){
+  .tabbar{background:linear-gradient(180deg,
+      rgba(38,36,72,calc(.26 + var(--scroll-abs)*.08)),
+      rgba(18,18,40,calc(.13 + var(--scroll-abs)*.06)))}
+  .tabbar button{color:#D6D6E8}
+  .tabbar button .tab-icon{color:#D6D6E8}}
+@media (prefers-reduced-transparency:reduce){.tabbar{background:var(--card)}}
+@media (prefers-contrast:more){.tabbar{background:var(--card)}}
