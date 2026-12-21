@@ -562,6 +562,15 @@
          delay" does not work. */
       .replace(/\bconsequently\b/g, "therefore")
       .replace(/\bas a result\b(?! of\b)/g, "therefore")
+      /* "however" (d71/d93/d147, 然而) and "nevertheless"
+         (d111/d147/d171, 尽管如此；然而) are both taught contrast
+         connectors, and the d111 pattern hint itself says 换 however
+         while d147 says 用 however 换一个转折句, but typing one where
+         the other is stored (d147 translate, d71/d171 fills, several
+         back-translations) graded wrong. "nevertheless" is only ever
+         the connector, so it folds to "however"; the degree sense of
+         however ("however hard") is neither taught nor stored. */
+      .replace(/\bnevertheless\b/g, "however")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
