@@ -6342,3 +6342,40 @@ console.log("transform-convert regressions ok");
     "opposing views is not oppose views");
 }
 console.log("be-against-oppose regressions ok");
+
+/* hypothesis-assumption 1.3.137: "hypothesis" (d108/d141) and
+   "assumption" (d111/d138) are taught with the identical gloss 假设
+   in parallel stored examples ("Our hypothesis is that sleep
+   improves memory" / "Question the assumption that growth is
+   always good"), but typing one where the other is stored graded
+   wrong and landed in the wrong book. The noun folds, plural
+   included; verb "assume" and adjective "hypothetical" stay
+   distinct. */
+{
+  const pairs = [
+    ["Our hypothesis is that sleep improves memory.",
+     "Our assumption is that sleep improves memory."],
+    ["The experiment tested a simple hypothesis about sleep.",
+     "The experiment tested a simple assumption about sleep."],
+    ["His assumption proved to be wrong.",
+     "His hypothesis proved to be wrong."],
+    ["Question the assumption that growth is always good.",
+     "Question the hypothesis that growth is always good."],
+    ["hypothesis", "assumption"],
+    ["hypotheses", "assumptions"],
+    ["It is a hypothesis.", "It is an assumption."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "We assume that sleep improves memory." },
+    "We hypothesis that sleep improves memory."),
+    "verb assume is not hypothesis");
+  assert.ok(!L.gradeAnswer(
+    { answer: "A hypothetical example helps." },
+    "An assumption example helps."),
+    "hypothetical is not assumption");
+}
+console.log("hypothesis-assumption regressions ok");
