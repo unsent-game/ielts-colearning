@@ -7686,3 +7686,69 @@ console.log("despite-in-spite-of regressions ok");
     "in particular is not overall/on balance");
 }
 console.log("on-balance-overall regressions ok");
+
+/* check-verify: "check" (d51, 核实；检查 "Always check the news
+   before you share it") and "verify" (d117/d152, 核实 "We verified
+   the figures twice" / "Verify each answer against the text") are
+   the same confirm-it-is-true verb, but typing one where the other
+   is stored graded wrong. Only that use folds: a verifiable object
+   (news/source/facts/figures/answer...), a that/whether clause, or
+   bare/imperative verify. "check in/out" (d44 hotel), the noun
+   "security check", and look-at uses ("check your phone/messages/
+   the timetable") cannot take "verify" and stay distinct. */
+{
+  assert.ok(L.sameAnswer(
+    "Always check the news before you share it.",
+    "Always verify the news before you share it."),
+    "verify = check (d51 news example)");
+  assert.ok(L.sameAnswer(
+    "We verified the figures twice.",
+    "We checked the figures twice."),
+    "checked = verified (d117 figures example)");
+  assert.ok(L.sameAnswer(
+    "Verify each answer against the text.",
+    "Check each answer against the text."),
+    "check = verify (d152 answer example)");
+  assert.ok(L.sameAnswer(
+    "Always check the source before sharing a shocking story.",
+    "Always verify the source before sharing a shocking story."),
+    "verify = check (source example)");
+  assert.ok(L.sameAnswer(
+    "Writing for it teaches us to check facts carefully.",
+    "Writing for it teaches us to verify facts carefully."),
+    "verify = check (facts example)");
+  assert.ok(L.sameAnswer(
+    "Checking the source and viewpoint protects readers from misinformation.",
+    "Verifying the source and viewpoint protects readers from misinformation."),
+    "verifying = checking (source gerund)");
+  assert.ok(L.sameAnswer(
+    "At the end, check that every answer fits the grammar of its blank.",
+    "At the end, verify that every answer fits the grammar of its blank."),
+    "verify that = check that");
+  assert.ok(L.sameAnswer("check", "verify"),
+    "bare verify = check");
+  assert.ok(!L.gradeAnswer(
+    { answer: "We checked in at three in the afternoon" },
+    "We verified in at three in the afternoon"),
+    "check in is not verify in");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Guests must check out before noon" },
+    "Guests must verify out before noon"),
+    "check out is not verify out");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Go through the security check and turn right" },
+    "Go through the security verify and turn right"),
+    "noun security check stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Check your phone" }, "Verify your phone"),
+    "check your phone is not verify");
+  assert.ok(!L.gradeAnswer(
+    { answer: "In the morning I check messages and email" },
+    "In the morning I verify messages and email"),
+    "check messages is not verify");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Check the timetable for room changes" },
+    "Verify the timetable for room changes"),
+    "check the timetable is not verify");
+}
+console.log("check-verify regressions ok");
