@@ -762,7 +762,7 @@ function renderCourses() {
   const doneSteps = lessonProgress(lesson.day).doneSteps;
   const timeline = STEPS.map(([key, label], i) => {
     const state = doneSteps.includes(key) ? "done" : i === idx ? "now" : "todo";
-    const stateText = state === "done" ? "✓ 学完了" : state === "now" ? "现在学" : "待学";
+    const stateText = state === "done" ? "学完了" : state === "now" ? "现在学" : "待学";
     return `<li class="tl-item ${state}"><span class="tl-dot">${stepIcon(key, state === "done")}</span>
       <span class="tl-name">${label.replace(/^第\d步 /, "")}</span>
       <span class="tl-state">${stateText}</span></li>`;
@@ -822,7 +822,7 @@ function unitLabelOf(l) {
 }
 function lessonStatus(l, curDay) {
   const done = ((S.lessonsProgress || {})[l.day] || {}).doneSteps || [];
-  if (done.length >= STEPS.length) return ["done", "✓ 已学完"];
+  if (done.length >= STEPS.length) return ["done", "已学完"];
   if (curDay != null && l.day === curDay) return ["now", "当前在学"];
   return ["queued", "排队中"];
 }
@@ -842,7 +842,7 @@ function catalogHtml(dueTerms) {
     if (!inLevel.length) continue;
     const doneCount = inLevel.filter(l => lessonStatus(l, curDay)[0] === "done").length;
     html += `<details class="fold catalog-level"${code === openLevel ? " open" : ""}>
-      <summary><span class="level-badge lv-${code.toLowerCase()}">${code}</span><span class="fold-text">${label}<small>第 ${lo}–${hi} 课 · 学完 ${doneCount} / ${inLevel.length} 课</small><span class="level-bar"><i style="width:${inLevel.length ? Math.round(doneCount / inLevel.length * 100) : 0}%"></i></span></span><span class="fold-arrow">›</span></summary>`;
+      <summary><span class="level-badge lv-${code.toLowerCase()}">${code}</span><span class="fold-text">${label}<small>第 ${lo}–${hi} 课 · 学完 ${doneCount} / ${inLevel.length} 课</small>${doneCount ? `<span class="level-bar"><i style="width:${Math.round(doneCount / inLevel.length * 100)}%"></i></span>` : ""}</span><span class="fold-arrow">›</span></summary>`;
     let lastUnit = null;
     for (const l of inLevel) {
       const unit = unitLabelOf(l);
