@@ -1076,3 +1076,134 @@ td .inline-icon{margin-right:0;color:var(--muted)}
   .fb-answer{font-size:26px}
   .fb-note{font-size:15px;margin-bottom:12px}
   .feedback-sheet .big-start{min-height:52px;padding:14px 20px}}
+
+/* --- pass 14: feedback sheet must pin to the viewport, not the card.
+   .card runs fade-up (transform) with fill both; a transformed ancestor
+   becomes the containing block for fixed descendants, so the sheet's
+   bottom:12px resolved against the tall flow card and the next button
+   sat below the fold on short screens (seen live 1.3.112, 648px tall).
+   Kill the card animation once the sheet is up: glass sheet floats over
+   the viewport, solid next button fully visible, question stays above. */
+.flow-card.has-sheet{animation:none;transform:none}
+
+/* --- pass 15: scroll-driven dynamic glass (boss 2026-12-21 12:14
+   "scrolling has no dynamic effect"; root cause 12:15: no scroll
+   listener, fixed static ambient, hard-coded glass values).
+   A passive scroll listener + rAF writes --scroll-p (0..1 over the
+   first 140px), --scroll-y, --scroll-vel/-abs (smoothed velocity)
+   and --sheen on :root; everything below is transform/opacity/
+   gradient-position only, so iPhone compositing stays cheap.
+   Glass earns its place here: the top bar dissolves/separates as
+   content slides under it (position never lost), the tab bar
+   deforms and its highlight flows with scroll velocity (you feel
+   the layer you navigate with), ambient light parallaxes behind
+   the glass so translucency has something moving to refract,
+   card sheen sweeps as you scroll, cards liquid-rise into view.
+   Primary buttons stay solid; no decorative glass added. */
+:root{--scroll-p:0;--scroll-y:0px;--scroll-vel:0;--scroll-abs:0;--sheen:.5}
+/* ambient light becomes a real layer that drifts against scroll */
+body{background:transparent}
+body::before{content:"";position:fixed;inset:-200px -80px;z-index:-1;
+  background:var(--ambient);pointer-events:none;will-change:transform;
+  transform:translate3d(calc(var(--scroll-vel)*8px),
+    calc(var(--scroll-y)*-.14),0)}
+/* top bar: clearer at rest, dissolves + separates while scrolling */
+.topbar{background:rgba(248,249,253,calc(.42 + var(--scroll-p)*.40));
+  -webkit-backdrop-filter:saturate(1.6) blur(18px);
+  backdrop-filter:saturate(1.6) blur(18px);
+  -webkit-backdrop-filter:saturate(calc(1.35 + var(--scroll-p)*.55))
+    blur(calc(10px + var(--scroll-p)*16px));
+  backdrop-filter:saturate(calc(1.35 + var(--scroll-p)*.55))
+    blur(calc(10px + var(--scroll-p)*16px));
+  border-bottom-color:rgba(16,24,40,calc(.03 + var(--scroll-p)*.10));
+  box-shadow:inset 0 1px 0 var(--glass-edge),
+    0 calc(var(--scroll-p)*12px) calc(var(--scroll-p)*30px)
+    rgba(28,25,80,calc(var(--scroll-p)*.14))}
+.topbar::after{height:calc(10px + var(--scroll-p)*30px);
+  opacity:calc(.30 + var(--scroll-p)*.70)}
+.brand{transform-origin:left center;
+  transform:scale(calc(1 - var(--scroll-p)*.13))}
+@media (prefers-color-scheme:dark){
+  .topbar{background:rgba(10,10,26,calc(.42 + var(--scroll-p)*.42));
+    border-bottom-color:rgba(255,255,255,calc(.04 + var(--scroll-p)*.10));
+    box-shadow:inset 0 1px 0 var(--glass-edge),
+      0 calc(var(--scroll-p)*12px) calc(var(--scroll-p)*30px)
+      rgba(0,0,0,calc(var(--scroll-p)*.45))}}
+/* large titles collapse a little as they leave (Apple large-title) */
+.home-v2 .home-greeting,.page-title{transform-origin:left bottom;
+  transform:scale(calc(1 - var(--scroll-p)*.07));
+  opacity:calc(1 - var(--scroll-p)*.22)}
+/* tab bar: liquid stretch + flowing highlight with scroll velocity */
+.tabbar{transform-origin:center bottom;
+  transform:translateY(calc(var(--scroll-vel)*-4px))
+    scale(calc(1 + var(--scroll-abs)*.018),calc(1 - var(--scroll-abs)*.012));
+  background:rgba(255,255,255,calc(.50 + var(--scroll-abs)*.14));
+  -webkit-backdrop-filter:saturate(calc(1.5 + var(--scroll-abs)*.6))
+    blur(calc(16px + var(--scroll-abs)*8px));
+  backdrop-filter:saturate(calc(1.5 + var(--scroll-abs)*.6))
+    blur(calc(16px + var(--scroll-abs)*8px))}
+.tabbar::before{content:"";position:absolute;inset:0;border-radius:inherit;
+  z-index:-1;pointer-events:none;
+  opacity:calc(.25 + var(--scroll-abs)*.75);
+  background:linear-gradient(115deg,transparent calc(var(--sheen)*70% - 22%),
+    rgba(255,255,255,.42) calc(var(--sheen)*70% + 8%),
+    transparent calc(var(--sheen)*70% + 38%))}
+.tabbar button.on{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),
+    inset 0 -1px 0 rgba(79,70,229,.14),
+    0 6px 16px rgba(79,70,229,calc(.14 + var(--scroll-abs)*.22))}
+@media (prefers-color-scheme:dark){
+  .tabbar{background:rgba(255,255,255,calc(.10 + var(--scroll-abs)*.06))}
+  .tabbar::before{background:linear-gradient(115deg,
+    transparent calc(var(--sheen)*70% - 22%),
+    rgba(255,255,255,.20) calc(var(--sheen)*70% + 8%),
+    transparent calc(var(--sheen)*70% + 38%))}
+  .tabbar button.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),
+    0 6px 16px rgba(0,0,0,.35)}}
+/* card sheen sweeps with scroll (few big surfaces only, not the
+   dozens of catalog rows — those get the reveal motion instead) */
+.card:not(.flow-card),.home-hero,.home-tile,.menu-item,.legal-link{
+  background:
+    radial-gradient(420px 190px at calc(var(--sheen)*100%) -14%,
+      rgba(255,255,255,.40),transparent 62%),
+    linear-gradient(150deg,rgba(255,255,255,.30),rgba(255,255,255,0) 45%),
+    var(--glass-card)}
+@media (prefers-color-scheme:dark){
+  .card:not(.flow-card),.home-hero,.home-tile,.menu-item,.legal-link{
+    background:
+      radial-gradient(420px 190px at calc(var(--sheen)*100%) -14%,
+        rgba(255,255,255,.10),transparent 62%),
+      linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,0) 45%),
+      var(--glass-card)}}
+/* cards liquid-rise into the viewport (JS adds .reveal/.in) */
+.reveal{animation:none;opacity:0;transform:translateY(26px) scale(.97)}
+.reveal.in{opacity:1;transform:none;
+  transition:opacity .5s ease,transform .65s cubic-bezier(.2,.9,.25,1.12)}
+.reveal.settled{transition:transform .18s var(--ease),box-shadow .25s var(--ease)}
+/* accessibility: dynamics off, material solid — re-asserted last so
+   pass 15 never overrides the user's system settings */
+@media (prefers-reduced-motion:reduce){
+  body::before,.tabbar,.brand,.home-v2 .home-greeting,.page-title{
+    transform:none;opacity:1}
+  .reveal{opacity:1;transform:none;transition:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .topbar{background:rgba(248,249,253,.94)}
+  .tabbar{background:rgba(255,255,255,.94)}
+  @media (prefers-color-scheme:dark){
+    .topbar{background:rgba(10,10,26,.94)}
+    .tabbar{background:rgba(24,24,44,.94)}}}
+@media (prefers-reduced-transparency:reduce){
+  body{background:var(--bg)}body::before{display:none}
+  .topbar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .topbar::after{display:none}
+  .tabbar{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .card:not(.flow-card),.home-hero,.home-tile,.menu-item,.legal-link{background:var(--card)}}
+@media (prefers-contrast:more){
+  body{background:var(--bg)}body::before{display:none}
+  .topbar{background:var(--bg);border-bottom-color:var(--muted);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .topbar::after{display:none}
+  .tabbar{background:var(--card);border-color:var(--muted);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .card:not(.flow-card),.home-hero,.home-tile,.menu-item,.legal-link{
+    background:var(--card);border-color:var(--muted)}}

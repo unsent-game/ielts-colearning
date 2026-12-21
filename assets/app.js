@@ -4474,4 +4474,94 @@ async function boot() {
     });
   }
 }
+/* Scroll-driven liquid glass (boss 2026-12-21 12:14: scrolling had no
+   dynamic effect). Root cause: no scroll listener existed, the ambient
+   field was a fixed static gradient and every glass value was hard
+   coded. Fix: passive scroll + rAF writes --scroll-p/-y/-vel/-abs and
+   --sheen on :root (transform/opacity/gradient only, iPhone-cheap);
+   CSS turns those into top-bar dissolve, tab-bar liquid stretch and
+   flowing highlight, ambient parallax, sweeping card sheen. Cards
+   liquid-rise via IntersectionObserver. Reduced-motion: fully off.
+   Any failure here must never break learning, hence the guard. */
+(function initScrollGlass() {
+  try {
+    if (typeof window === "undefined" || typeof document === "undefined") return;
+    const root = document.documentElement;
+    if (!root || !root.style || !root.style.setProperty) return;
+    if (window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+    let lastY = window.scrollY || 0, vel = 0, targetVel = 0, raf = 0, lastT = 0;
+    function apply() {
+      const y = Math.max(0, window.scrollY || 0);
+      root.style.setProperty("--scroll-p", clamp(y / 140, 0, 1).toFixed(3));
+      root.style.setProperty("--scroll-y", Math.min(y, 1200).toFixed(1) + "px");
+      root.style.setProperty("--scroll-vel", vel.toFixed(3));
+      root.style.setProperty("--scroll-abs", Math.abs(vel).toFixed(3));
+      root.style.setProperty("--sheen", (0.5 + 0.5 * Math.sin(y / 240)).toFixed(3));
+    }
+    function frame(t) {
+      raf = 0;
+      const dt = lastT ? Math.min(50, t - lastT) : 16;
+      lastT = t;
+      vel += (targetVel - vel) * 0.35;
+      targetVel *= Math.pow(0.86, dt / 16.7);
+      if (Math.abs(targetVel) < 0.01) targetVel = 0;
+      if (Math.abs(vel) < 0.01 && !targetVel) vel = 0;
+      apply();
+      if (vel || targetVel) raf = requestAnimationFrame(frame);
+      else lastT = 0;
+    }
+    function kick() {
+      if (!raf && typeof requestAnimationFrame === "function")
+        raf = requestAnimationFrame(frame);
+    }
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY || 0;
+      targetVel = clamp((y - lastY) / 26, -1, 1);
+      lastY = y;
+      kick();
+    }, { passive: true });
+    window.addEventListener("resize", kick, { passive: true });
+    apply();
+    /* Cards liquid-rise into view; re-scan after each render. */
+    const SEL = "main .card:not(.flow-card), main .catalog-lesson," +
+      " main .home-hero, main .home-tile, main .menu-item, main .legal-link";
+    let io = null;
+    if (typeof IntersectionObserver === "function") {
+      io = new IntersectionObserver(entries => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+          setTimeout(() => {
+            e.target.classList.add("settled");
+            if (e.target.style) e.target.style.transitionDelay = "";
+          }, 800);
+        }
+      }, { rootMargin: "0px 0px -6% 0px", threshold: 0.08 });
+    }
+    function scan() {
+      if (!document.querySelectorAll) return;
+      let n = 0;
+      for (const el of document.querySelectorAll(SEL)) {
+        if (!el.classList || el.classList.contains("reveal")) continue;
+        el.classList.add("reveal");
+        /* Stagger only what is already on screen; rows scrolled to
+           later must not wait on a delay. */
+        if (el.style && el.getBoundingClientRect &&
+            el.getBoundingClientRect().top < (window.innerHeight || 800))
+          el.style.transitionDelay = Math.min(n++ * 45, 225) + "ms";
+        if (io) io.observe(el);
+        else { el.classList.add("in"); el.classList.add("settled"); }
+      }
+    }
+    scan();
+    if (typeof MutationObserver === "function" && document.getElementById) {
+      const app = document.getElementById("app");
+      if (app) new MutationObserver(scan).observe(app,
+        { childList: true, subtree: true });
+    }
+  } catch (e) { /* glass dynamics must never break learning */ }
+})();
 boot();
