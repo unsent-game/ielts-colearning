@@ -559,3 +559,30 @@ body.flow-focus,body.welcome-focus{padding-bottom:calc(env(safe-area-inset-botto
   .topbar{background:var(--bg);border-bottom-color:var(--muted);
     -webkit-backdrop-filter:none;backdrop-filter:none}
   .topbar::after{display:none}}
+
+/* --- liquid glass pass 3 (1.3.98): main-action edge light + press ---
+   The primary button stays solid and opaque (content layer, must stay
+   the most obvious thing on screen) — it only borrows glass's edge
+   highlight and slight deformation. Orange gets a soft top sheen
+   (dark ink on it: 7.36:1 base, ~8.5:1 under the sheen). Teal gets
+   the inset edge only: a white wash would drop its white label from
+   4.91:1 to ~3.7:1. Press sinks 3px with a .985 scale; the global
+   reduced-motion rule already removes the transition. */
+button.primary{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.20),
+    rgba(255,255,255,.05) 45%,rgba(255,255,255,0) 70%);
+  box-shadow:0 4px 0 var(--orange-deep),0 10px 22px rgba(217,102,15,.28),
+    inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(120,45,0,.18)}
+button.btn-teal{
+  box-shadow:0 4px 0 var(--accent-deep),0 10px 22px rgba(11,127,110,.24),
+    inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.14)}
+button.primary:active{transform:translateY(3px) scale(.985);
+  box-shadow:0 1px 0 var(--orange-deep),0 4px 12px rgba(217,102,15,.24),
+    inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(120,45,0,.18)}
+button.btn-teal:active{transform:translateY(3px) scale(.985);
+  box-shadow:0 1px 0 var(--accent-deep),0 4px 12px rgba(11,127,110,.20),
+    inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(0,0,0,.14)}
+button.primary:disabled{box-shadow:0 4px 0 var(--orange-deep),
+  inset 0 1px 0 rgba(255,255,255,.40)}
+button.btn-teal:disabled{box-shadow:0 4px 0 var(--accent-deep),
+  inset 0 1px 0 rgba(255,255,255,.25)}
