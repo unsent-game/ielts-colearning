@@ -720,6 +720,29 @@
       .replace(/\brequiring\b(?! to\b)/g, "needing")
       .replace(/\b(is|are|was|were|be|been|being) required\b(?! to\b)(?=$| (?:for|by|in|at|on|here|there)\b)/g,
         "$1 needed")
+      /* "finish" (完成；结束 "Finish your homework first", "I had
+         finished my homework before dinner") and "complete" (d154,
+         完成；填完 "Complete the summary using words from the
+         passage", "Please complete the questionnaire online") are
+         the same transitive verb before an object, but typing one
+         where the other is stored graded wrong. Only that use
+         folds: intransitive "finish early / class finishes at
+         three thirty / before you finish", gerund object "finished
+         building the bridge" and noun "finish line" cannot take
+         "complete", and adjectival "brief but complete" /
+         "complete assimilation" cannot take "finish", so the base
+         form needs an object (or a bare/to-infinitive slot) and
+         "completed" never folds before a gerund or early/late. */
+      .replace(/^complete$/, "finish")
+      .replace(/\bto complete(?=$| (?:by|before|on|in|at)\b)/g,
+        "to finish")
+      .replace(/\bcomplete(s)?(?= (?:the|a|an|my|your|his|her|its|our|their|this|that|these|those|it|them|all|each|every|both)\b)/g,
+        function (m, s) { return s ? "finishes" : "finish"; })
+      .replace(/\bcompleting (?!(?:[a-z]+ing|early|late)\b)/g,
+        "finishing ")
+      .replace(/\bcompleted (?!(?:[a-z]+ing|early|late)\b)/g,
+        "finished ")
+      .replace(/\bcompleted$/, "finished")
       /* "chiefly" (d106) and "primarily" (d165) are taught with
          the identical gloss 主要地 in parallel passive examples
          ("The delay was chiefly caused by traffic" / "The change
