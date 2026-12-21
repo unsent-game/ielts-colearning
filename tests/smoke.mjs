@@ -669,6 +669,11 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(app.includes('class="step-pattern"') && app.includes('class="step-num"') &&
             css.includes(".step-line-en{font-size:20px"),
     "pattern/listening step skeleton");
+  /* Reading+quiz+game pass 53: grouped rows/options, solid feedback primary. */
+  assert.ok(app.includes('class="step-read-en"') && app.includes('class="step-question"') &&
+            app.includes('class="vocab-group step-modes"') &&
+            css.includes(".feedback-sheet button.big-start"),
+    "reading/quiz/game step skeleton");
   assert.ok(app.includes("if (s.feedback) return; /* double-tap"), "review double-tap guard");
   assert.ok(app.includes("s.emptyWarn = true"), "empty answer not graded wrong");
   assert.ok(app.includes("s.feedback = null; s.opts = null; s.optsFor = null;"),
@@ -4222,7 +4227,7 @@ console.log("renamed-backup 1.3.42 regressions ok");
 {
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes("回看短文"), "reading questions offer passage look-back");
-  assert.ok(app.includes("rd.segments.map(g =>"),
+  assert.ok(app.includes("rd.segments.map((g, i) =>"),
     "look-back renders the passage segments");
 }
 console.log("reading-lookback 1.3.43 regressions ok");

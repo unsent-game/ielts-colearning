@@ -620,7 +620,7 @@ assert.equal(run("S.resume.sub.currentQ"), 2,
   "moves to next question after removed-current feedback");
 run("S.resume = { day: 1, stepIdx: 6, sub: { ids: [999, 1], idx: 2," +
     " score: 5, skipped: 0, feedback: null } }; render();");
-assert.ok(html().includes("1/1") && !html().includes("5/1"),
+assert.ok(html().includes('step-score">1<small>/1</small>') && !html().includes('step-score">5<'),
   "quiz score clamped to surviving total");
 assert.deepEqual(run("[S.quizDone[1].score, S.quizDone[1].total]"), [1, 1],
   "stored quiz result never above total");
