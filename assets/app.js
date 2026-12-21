@@ -124,7 +124,7 @@ function backHeader(title) {
 }
 function renderWelcome() {
   $app.innerHTML = `<section class="welcome">
-    <div class="welcome-icon" aria-hidden="true">💬</div>
+    <div class="welcome-icon" aria-hidden="true">${bareIcon("chat",44)}</div>
     <h1>说英语</h1>
     <p class="welcome-sub">零基础学英语，一天一点点，慢慢冲雅思 7.0。<br>
     登录后进度存到你的账号，换手机也不丢。</p>
@@ -510,6 +510,32 @@ function speakerIcon() {
     <path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>
     <path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></svg>`;
 }
+/* Monochrome line UI icons (boss 2026-12-21: no emoji UI icons).
+   One stroke weight (1.8), currentColor: accent when active, grey else. */
+const UI_ICONS = {
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 8h8M8 12h5"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  flame: '<path d="M12 3c1 3-2 4.5-2 7a4 4 0 0 0 8 0c0-1.5-.5-2.5-1-4 2 1.5 3 3.5 3 6a8 8 0 1 1-16 0c0-4 3-6 5-9 1 1.5 2 2.5 3 3z"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  note: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/>',
+  save: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
+  cloud: '<path d="M17.5 19a4.5 4.5 0 0 0 .4-9A7 7 0 0 0 4.3 12 3.5 3.5 0 0 0 6 19z"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  x: '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/>' };
+function uiIcon(name, size) {
+  const px = size || 20;
+  return `<span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${UI_ICONS[name] || ""}</svg></span>`;
+}
+function bareIcon(name, size) {
+  const px = size || 24;
+  return `<svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UI_ICONS[name] || ""}</svg>`;
+}
 /* Completion encouragement, rotated so it does not go stale. */
 const PRAISE = ["太棒了，今天又往前走了一步！", "坚持得真好，积少成多就是这样。",
   "你比昨天的自己多会了一点点。", "慢慢来、不断线，这就是最快的路。",
@@ -658,8 +684,8 @@ function renderHome() {
   const streak = streakDays();
   const due = dueItems().length;
   const capsules = `<div class="home-capsules">
-      ${streak ? `<span class="glass-capsule">🔥 连续 ${streak} 天</span>` : ""}
-      ${due ? `<span class="glass-capsule">↩ 今天复习 ${due} 项</span>` : `<span class="glass-capsule">✦ 今天没有到期复习</span>`}
+      ${streak ? `<span class="glass-capsule">${uiIcon("flame",16)}连续 ${streak} 天</span>` : ""}
+      ${due ? `<span class="glass-capsule">↩ 今天复习 ${due} 项</span>` : `<span class="glass-capsule">${uiIcon("check",16)}今天没有到期复习</span>`}
     </div>`;
   let html = soundBanner() + `<section class="home-v2">
     <div class="home-head"><p class="home-greeting">${greetingWord()}</p>${capsules}</div>`;
@@ -686,11 +712,11 @@ function renderHome() {
     </div>
     <div class="home-tiles">
       <button class="home-tile" data-act="nav" data-view="bedtime">
-        <span class="tile-icon moon">🌙</span>
+        <span class="tile-icon moon">${bareIcon("moon",22)}</span>
         <span class="tile-text"><b>睡前听一听</b><small>只听学过的，定好时间自动关</small></span>
         <span class="menu-arrow">›</span></button>
       ${next ? `<div class="home-tile static">
-        <span class="tile-icon sun">☀️</span>
+        <span class="tile-icon sun">${bareIcon("sun",22)}</span>
         <span class="tile-text"><b>明日预览 · 第 ${next.day} 天</b><small>${esc(lessonTitle(next, dueMaskTerms()))}</small></span>
       </div>` : ""}
     </div>`;
@@ -721,9 +747,9 @@ function renderCourses() {
       <ol class="timeline">${timeline}</ol>
     </div>
     ${catalogHtml(dueTerms)}
-    <button class="menu-item" data-act="nav" data-view="bedtime">🌙 睡前听一听
+    <button class="menu-item" data-act="nav" data-view="bedtime">${uiIcon("moon")}睡前听一听
       <small>只听学过的，定好时间自动关</small><span class="menu-arrow">›</span></button>
-    <details class="fold"><summary>📚 资料（${CONTENT.resources.length} 份）</summary>
+    <details class="fold"><summary>${uiIcon("book")}资料（${CONTENT.resources.length} 份）</summary>
       ${CONTENT.resources.map(r => `<button class="opt" data-act="resource" data-id="${r.id}">
         ${esc(L.maskInline(r.title, dueTerms))}<br><span class="muted small">${esc(L.maskInline(r.stage, dueTerms))} · ${esc(L.maskInline(r.note, dueTerms))}</span></button>`).join("")}
     </details>`;
@@ -2452,23 +2478,23 @@ function renderRecords() {
   const streak = streakDays();
   $app.innerHTML = `<h1 class="page-title">记录</h1>
     <div class="card">
-    <h3>❌ 错题本</h3>
+    <h3>${uiIcon("x")} 错题本</h3>
     <table><tr><th>题目</th><th>答案</th><th>再测</th></tr>${wrongRows}</table>
-    <h3>🔁 还没记住的词</h3>
+    <h3>${uiIcon("refresh")} 还没记住的词</h3>
     <table><tr><th>词</th><th>意思</th><th>再测</th></tr>${weakRows}</table>
-    <details class="fold"><summary>📊 我的成绩</summary>
+    <details class="fold"><summary>${uiIcon("chart")}我的成绩</summary>
     <p>${streak ? `连续学了 ${streak} 天 · ` : ""}一共学了 ${S.activityDates.filter(d => d <= today).length} 天 · 做题 ${S.stats.quizAttempts} 道对 ${S.stats.quizCorrect} 道 ·
     游戏答对 ${S.stats.gameCorrect}/${S.stats.gameAttempts} 次</p>
     ${cats ? `<table><tr><th>类别</th><th>对/总</th><th>答对</th></tr>${cats}</table>` : "<p class='muted'>还没做过题，学完一课这里就有成绩了。</p>"}</details>
-    <details class="fold"><summary>📖 学过的内容（${learnedLedger.length} 条）</summary>
+    <details class="fold"><summary>${uiIcon("book")}学过的内容（${learnedLedger.length} 条）</summary>
     <p class="muted">带 🔒 的今天要先测，测完就能看。</p>
     <table><tr><th>内容</th><th>意思</th><th>下次测</th></tr>${ledgerRows}</table></details>
-    <details class="fold"><summary>📝 每日笔记</summary>
+    <details class="fold"><summary>${uiIcon("note")}每日笔记</summary>
     ${CONTENT.logs.map(l => `<details><summary>第 ${l.dayNumber} 天 · ${esc(L.maskInline(l.title, [...due]))}</summary>
       <pre class="content">${esc(L.maskContent([l.phonemes, l.reviewSummary, l.newContent, l.learnerWriting, l.tomorrow].filter(Boolean).join("\n"), [...due]))}</pre></details>`).join("")}
     ${Object.keys(S.notes).map(d => `<details><summary>我的笔记 · 第 ${esc(d)} 天</summary>
       <pre class="content">最难的3个词：${esc(L.maskInline(S.notes[d].hardWords.join("、"), [...due]))}\n句型：${esc(L.maskInline(S.notes[d].pattern, [...due]))}\n为什么错：${esc(L.maskInline(S.notes[d].cause, [...due]))}</pre></details>`).join("")}</details>
-    <details class="fold"><summary>💾 备份进度</summary>
+    <details class="fold"><summary>${uiIcon("save")}备份进度</summary>
     <p class="muted">${account.currentUser()
       ? "已登录 " + esc(account.currentUser().email) + "，进度会自动存到你的账号里，只有你自己能看。"
       : account.configured ? "还没登录，进度只存在这台手机里。登录后换手机也不丢。"
@@ -2715,17 +2741,17 @@ function renderMine() {
       <button class="menu-item" data-act="nav" data-view="profile">${avatarHtml(48)}
         <span>${esc(pr.nickname || "我的主页")}<small>个人主页 · 头像、昵称</small></span>
         <span class="menu-arrow">›</span></button>
-      <button class="menu-item" data-act="nav" data-view="account">☁️ ${user ? "账号" : "登录 / 注册账号"}
+      <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}${user ? "账号" : "登录 / 注册账号"}
         <small>${esc(accountLine)}</small><span class="menu-arrow">›</span></button>
-      <button class="menu-item" data-act="nav" data-view="privacy">🔒 隐私设置
+      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}隐私设置
         <small>${pr.visibility === "public" ? "主页摘要公开" : "私密，仅自己可见（默认）"}</small><span class="menu-arrow">›</span></button>
     </div>
     <div class="menu-list legal-list">
-      <button class="legal-link" data-act="nav" data-view="privacy-policy">📄 隐私政策
+      <button class="legal-link" data-act="nav" data-view="privacy-policy">${uiIcon("doc")}隐私政策
         <small>收集什么、存在哪里、怎么删</small><span class="menu-arrow">›</span></button>
-      <button class="legal-link" data-act="nav" data-view="terms">📜 用户协议
+      <button class="legal-link" data-act="nav" data-view="terms">${uiIcon("doc")}用户协议
         <small>使用规则和免责说明</small><span class="menu-arrow">›</span></button>
-      <button class="legal-link" data-act="nav" data-view="about">ℹ️ 关于「说英语」
+      <button class="legal-link" data-act="nav" data-view="about">${uiIcon("info")}关于「说英语」
         <small>版本、联系方式、删除数据说明</small><span class="menu-arrow">›</span></button>
     </div>
     ${syncStatus ? `<p class="muted">${esc(syncStatus)}</p>` : ""}
