@@ -656,6 +656,10 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(app.includes('class="notes-card"') &&
             css.includes(".notes-row:focus-within"),
     "notes step grouped form skeleton");
+  /* Flow pass 50: nine segments + done/rest completion skeleton. */
+  assert.ok(app.includes('class="flow-seg"') && app.includes('class="done-page"') &&
+            !app.includes('card celebrate'),
+    "flow segments + done page, no old celebrate card");
   assert.ok(css.includes("body.flow-focus .topbar"), "flow focus hides chrome");
   assert.ok(app.includes("if (s.feedback) return; /* double-tap"), "review double-tap guard");
   assert.ok(app.includes("s.emptyWarn = true"), "empty answer not graded wrong");
