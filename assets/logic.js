@@ -719,6 +719,24 @@
          where d138 asks about that exact word) and "unlucky" stay
          distinct. */
       .replace(/\bfortunate\b/g, "lucky")
+      /* "goal" (d48/d100/d140) and "target" (d123) are taught with
+         the identical gloss 目标 in parallel stored examples ("Set
+         a clear goal for next month", "The city set a target to
+         halve emissions"), but typing one where the other is stored
+         graded wrong. Only the noun folds: a determiner/possessive/
+         adjective directly before it, a plural after a quantifier,
+         or the bare word. Verb "target" （针对： "policy should
+         target unwanted sound", "he targets ...") and the modifier
+         in "target performance" stay distinct. */
+      .replace(/\b(a|an|the|my|your|his|her|its|our|their|this|that|these|those|each|every|clear|main|new|first|long term|short term) targets?\b/g,
+        function (m, pre) {
+          return pre + " " + (m.endsWith("targets") ? "goals" : "goal");
+        })
+      .replace(/\b(two|three|four|five|both|all|several|many) targets\b/g,
+        "$1 goals")
+      .replace(/^targets?$/, function (m) {
+        return m === "targets" ? "goals" : "goal";
+      })
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
