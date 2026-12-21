@@ -580,6 +580,13 @@
          "in addition to buses, the city has a metro" (d147 fill)
          takes a complement "moreover to buses" cannot take. */
       .replace(/\bmoreover\b/g, "furthermore")
+      /* "rarely" (d39/d105/d145, 很少；难得) and "seldom"
+         (d105/d145, same gloss) are the same frequency adverb, and
+         the d105 pattern hint itself says 换 seldom, but typing one
+         where the other is stored graded wrong. Both trigger the
+         same inversion and take no complement, so "seldom" folds
+         to "rarely"; "never"/"often" stay distinct. */
+      .replace(/\bseldom\b/g, "rarely")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
