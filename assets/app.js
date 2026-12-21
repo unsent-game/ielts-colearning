@@ -655,18 +655,45 @@ function dueMaskTerms() { return L.maskTermsForDue(dueItems()); }
    the home screen before the closed-book review step starts. */
 function renderHome() {
   const lesson = currentLesson();
-  let html = soundBanner() + `<section class="home-simple">
-    <p class="home-greeting">${greetingWord()} 👋</p>`;
+  const streak = streakDays();
+  const due = dueItems().length;
+  const capsules = `<div class="home-capsules">
+      ${streak ? `<span class="glass-capsule">🔥 连续 ${streak} 天</span>` : ""}
+      ${due ? `<span class="glass-capsule">↩ 今天复习 ${due} 项</span>` : `<span class="glass-capsule">✦ 今天没有到期复习</span>`}
+    </div>`;
+  let html = soundBanner() + `<section class="home-v2">
+    <div class="home-head"><p class="home-greeting">${greetingWord()}</p>${capsules}</div>`;
   if (!lesson) {
-    html += `<h1 class="home-title">🎉 已学课程全部完成</h1>
+    html += `<div class="home-hero">
+      <p class="home-kicker">全部课程</p>
+      <h1 class="home-title">🎉 已学课程全部完成</h1>
       <button class="big-start primary" data-act="start">${finalCarryPending() ? "▶ 学完最后排队的词" : "开始复习"}</button>
-      <p class="muted home-note">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>`;
+      <p class="home-note">大概一到两个小时，可以拆开学，累了关掉下次接着学</p></div>`;
   } else {
     const idx = nextStepIdx(lesson);
-    html += `<p class="muted home-kicker">今天这一课</p>
+    const done = lessonProgress(lesson.day).doneSteps.length;
+    const dots = STEPS.map(([k], i) =>
+      `<i class="${lessonProgress(lesson.day).doneSteps.includes(k) ? "done" : i === idx ? "now" : ""}"></i>`).join("");
+    const next = CONTENT.lessons.find(l => l.day === lesson.day + 1);
+    html += `<div class="home-hero">
+      <div class="home-hero-top"><span class="day-pill">DAY ${lesson.day}</span>
+        <span class="home-hero-meta">${(lesson.vocab || []).length} 个新词 · ${STEPS.length} 步</span></div>
+      <p class="home-kicker">今天这一课</p>
       <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
+      <div class="step-dots" aria-label="已完成 ${done} / ${STEPS.length} 步">${dots}</div>
+      <p class="home-step-line">${done ? `已学完 ${done} 步，接着第 ${idx + 1} 步` : "从第 1 步开始，一步一步来"} · 大概一到两个小时，可拆开学</p>
       <button class="big-start primary" data-act="start">${idx ? "▶ 继续学习" : "▶ 开始学习"}</button>
-      <p class="muted home-note">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>`;
+    </div>
+    <div class="home-tiles">
+      <button class="home-tile" data-act="nav" data-view="bedtime">
+        <span class="tile-icon moon">🌙</span>
+        <span class="tile-text"><b>睡前听一听</b><small>只听学过的，定好时间自动关</small></span>
+        <span class="menu-arrow">›</span></button>
+      ${next ? `<div class="home-tile static">
+        <span class="tile-icon sun">☀️</span>
+        <span class="tile-text"><b>明日预览 · 第 ${next.day} 天</b><small>${esc(lessonTitle(next, dueMaskTerms()))}</small></span>
+      </div>` : ""}
+    </div>`;
   }
   $app.innerHTML = html + `</section>`; bind();
 }
