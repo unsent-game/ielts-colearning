@@ -751,6 +751,17 @@
       .replace(/\boutcomes?\b/g, function (m) {
         return m === "outcomes" ? "results" : "result";
       })
+      /* "hypothesis" (d108/d141) and "assumption" (d111/d138) are
+         taught with the identical gloss 假设 in parallel stored
+         examples ("Our hypothesis is that sleep improves memory" /
+         "Question the assumption that growth is always good"), but
+         typing one where the other is stored graded wrong. The noun
+         folds, plural included; verb "assume" and adjective
+         "hypothetical" stay distinct. */
+      .replace(/\ban assumption\b/g, "a hypothesis")
+      .replace(/\bassumptions?\b/g, function (m) {
+        return m === "assumptions" ? "hypotheses" : "hypothesis";
+      })
       /* "perspective" (d111/d132/d142/d162, 视角；观点), "point of
          view" (d72/d133, 视角） and "viewpoint" (d111/d127, 观点；
          视角） are taught as the same noun in parallel stored
