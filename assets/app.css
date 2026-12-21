@@ -1258,3 +1258,50 @@ body::before{content:"";position:fixed;inset:-200px -80px;z-index:-1;
   .tabbar{background:var(--card);border-color:var(--muted)}
   .card:not(.flow-card),.home-hero,.home-tile,.menu-item,.legal-link{
     background:var(--card);border-color:var(--muted)}}
+
+/* --- pass 17: update banner was unreadable (boss self-check round).
+   Root cause: the indigo remap turned --orange-ink white for the
+   primary button, but the banner text also used it on the pale
+   --orange-soft ground -> white on pale lavender. Rebuild it as a
+   floating glass focus layer: ink text on frosted glass, the update
+   action solid indigo (prominence by solidity, not glass), dismiss
+   a quiet ghost. Glass earns its place here: it floats over the
+   lesson, background recedes, eye lands on the one action. */
+.update-banner{position:sticky;top:calc(env(safe-area-inset-top) + 64px);
+  z-index:30;margin:10px 12px 0;border-radius:22px;
+  background:rgba(255,255,255,.72);color:var(--ink);
+  -webkit-backdrop-filter:saturate(1.7) blur(20px);
+  backdrop-filter:saturate(1.7) blur(20px);
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:0 16px 40px rgba(28,25,80,.18),0 2px 10px rgba(28,25,80,.08),
+    inset 0 1px 0 rgba(255,255,255,.85);
+  padding:12px 12px 12px 18px;font-weight:700;text-align:left}
+#update-text{color:var(--ink);font-size:15px;line-height:1.45}
+.update-banner #update-btn{background:linear-gradient(180deg,#6D5DF0,#4F46E5);
+  color:#FFFFFF;border:none;border-radius:16px;padding:0 18px;
+  min-height:48px;font-weight:800;
+  box-shadow:0 8px 20px rgba(79,70,229,.32),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .16s var(--ease)}
+.update-banner #update-btn:active{transform:scale(.96)}
+.update-banner #update-dismiss{background:rgba(16,24,40,.06);
+  color:var(--muted);border:none;border-radius:16px;
+  min-height:48px;min-width:48px;display:flex;align-items:center;
+  justify-content:center;transition:transform .16s var(--ease)}
+.update-banner #update-dismiss:active{transform:scale(.94)}
+@media (prefers-color-scheme:dark){
+  .update-banner{background:rgba(24,24,48,.72);color:var(--ink);
+    border-color:rgba(255,255,255,.16);
+    box-shadow:0 16px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+  #update-text{color:var(--ink)}
+  .update-banner #update-dismiss{background:rgba(255,255,255,.08);
+    color:var(--muted)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .update-banner{background:var(--card)}}
+@media (prefers-reduced-transparency:reduce){
+  .update-banner{background:var(--card);
+    -webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){
+  .update-banner{background:var(--card);border-color:var(--muted);
+    -webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){
+  .update-banner #update-btn,.update-banner #update-dismiss{transition:none}}
