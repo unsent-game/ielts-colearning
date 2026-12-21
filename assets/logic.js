@@ -765,6 +765,28 @@
       .replace(/\bviewpoints?\b/g, function (m) {
         return m === "viewpoints" ? "perspectives" : "perspective";
       })
+      /* "deal with" (d90) and "handle" (d103) are taught with the
+         identical gloss 处理；应对 in parallel stored examples ("How
+         do you deal with stress?" / "Complaints should be handled
+         politely.", plus the stored quiz answer "This problem should
+         be handled seriously."), but typing one where the other is
+         stored graded wrong. The verb forms fold to "handle"
+         (deals/dealt/dealing with -> handles/handled/handling, so
+         the passive "be dealt with" meets "be handled"); the noun
+         "a deal with ..." （交易， d74 "They made a deal with a local
+         company.") and "handle with care" stay distinct. */
+      .replace(/(^| )([a-z']+ )?(deal|deals|dealt|dealing) with\b/g,
+        function (m, sp, pre, verb) {
+          if (verb === "deal" && pre &&
+              /^(a|an|the|this|that|great|good|big|new|better|best) $/.test(pre))
+            return m;
+          if (verb === "deals" && pre &&
+              /^(the|these|those|trade|business) $/.test(pre))
+            return m;
+          var map = { deal: "handle", deals: "handles",
+                      dealt: "handled", dealing: "handling" };
+          return sp + (pre || "") + map[verb];
+        })
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
