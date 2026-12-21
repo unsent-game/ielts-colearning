@@ -6509,3 +6509,51 @@ console.log("impact-influence regressions ok");
     "verb advise does not fold to recommend");
 }
 console.log("advice-recommendation regressions ok");
+
+/* besides-hence-clause 1.3.142: adverbial "Besides, ..." (d71,
+   gloss 此外；而且) is the same connector as "furthermore" /
+   "in addition", and clausal "Hence, ..." (d113, 因此) is the
+   same as "therefore" / "consequently", but typing one where
+   another is stored graded wrong. Only the clause use folds:
+   prepositional "Besides English, she speaks French" (d71
+   example), "besides testing/illness" (d122/d124) and the noun
+   fragment "hence the delay" (d113 example) keep their form, so
+   "furthermore English" / "therefore the delay" stay wrong, and
+   bare "besides"/"hence" do not fold either. */
+{
+  const pairs = [
+    ["Furthermore, it is cheap.", "Besides, it is cheap."],
+    ["In addition, we need more time.", "Besides, we need more time."],
+    ["The plan is cheap; furthermore, it is simple.",
+     "The plan is cheap; besides, it is simple."],
+    ["Therefore, we should walk more often.",
+     "Hence, we should walk more often."],
+    ["Prices rose; consequently, demand fell.",
+     "Prices rose; hence, demand fell."],
+    ["Therefore, investment should target rural schools first.",
+     "Hence, investment should target rural schools first."],
+    ["The evidence is weak; therefore, more research is needed.",
+     "The evidence is weak; hence, more research is needed."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "Besides English, she speaks French." },
+    "Furthermore English, she speaks French."),
+    "prepositional besides does not fold");
+  assert.ok(!L.gradeAnswer(
+    { answer: "What do experts want besides testing?" },
+    "What do experts want furthermore testing?"),
+    "besides + gerund does not fold");
+  assert.ok(!L.gradeAnswer(
+    { answer: "The road is closed; hence the delay." },
+    "The road is closed; therefore the delay."),
+    "hence + noun fragment does not fold");
+  assert.ok(!L.gradeAnswer({ answer: "besides" }, "furthermore"),
+    "bare besides is not furthermore");
+  assert.ok(!L.gradeAnswer({ answer: "hence" }, "therefore"),
+    "bare hence is not therefore");
+}
+console.log("besides-hence-clause regressions ok");
