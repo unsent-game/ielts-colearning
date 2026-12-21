@@ -898,6 +898,17 @@
          and other frequency adverbs (sometimes/always) stay
          distinct. */
       .replace(/\bgenerally\b(?! speaking\b)/g, "usually")
+      /* "kind of" and "sort of" are taught together in d96 with the
+         same gloss 有点儿 in parallel stored examples ("The film
+         was kind of boring." / "I sort of agree with you.", plus
+         "What kind of books do you read?"), but typing one where
+         the other is stored graded wrong. "sort(s) of" folds to
+         "kind(s) of"; the adjective use "It was kind of you to
+         help me." is not interchangeable, so "sort of" before a
+         person pronoun (you/him/her/them/me/us) never folds and
+         stays wrong, and bare "kind"/"sort" stay distinct. */
+      .replace(/\bsorts of\b/g, "kinds of")
+      .replace(/\bsort of\b(?! (?:you|him|her|them|me|us)\b)/g, "kind of")
       /* "deal with" (d90) and "handle" (d103) are taught with the
          identical gloss 处理；应对 in parallel stored examples ("How
          do you deal with stress?" / "Complaints should be handled
