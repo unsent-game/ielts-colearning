@@ -705,6 +705,18 @@
          their own gloss nuance and stay distinct. */
       .replace(/^in the end(?= [a-z])/, "finally")
       .replace(/ in the end$/, " finally")
+      /* "initially" (d160, 最初 "Initially, the raw material is
+         crushed into powder", stored back-translation) and "at
+         first" (d167, 起初 "At first, I found it extremely
+         difficult", stored back-translation) are the same
+         clause-edge sequence adverb, but typing one where the
+         other is stored graded wrong. Only the clause-initial/
+         final phrase folds: the idioms "at first sight/glance/
+         hand", a bare "at first" and the reply "at first, yes"
+         (d123 listening) cannot take "initially" and stay
+         distinct. (CANON already folded "first" to "1st".) */
+      .replace(/^at 1st(?= (?!(?:sight|glance|hand|yes|no)\b)[a-z])/, "initially")
+      .replace(/ at 1st$/, " initially")
       /* "need" (d30, 需要 "Plants need water and sun") and
          "require" (d103/d134, 需要；要求 "This course requires
          regular attendance", quiz fill answer "require") are the
