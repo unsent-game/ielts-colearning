@@ -682,6 +682,28 @@
          noun "balance" （平衡， "need a good balance", "balance
          matters") and "on balance beam" stay distinct. */
       .replace(/^on balance(?= [a-z]|$)(?! beam\b)/, "overall")
+      /* "check" (d51, 核实；检查 "Always check the news before you
+         share it", "check the source/facts") and "verify" (d117/
+         d152, 核实 "We verified the figures twice", "Verify each
+         answer against the text") are the same confirm-it-is-true
+         verb, but typing one where the other is stored graded
+         wrong. Only that use folds: a verifiable object (news/
+         source/facts/figures/answer/claim...), a that/whether/if/
+         wh- clause, "verify before sharing", or bare/imperative
+         verify. The other senses of "check" cannot take "verify"
+         and stay distinct: "check in/out" (hotel), the noun
+         "security check", and look-at uses ("check your phone",
+         "check messages", "check the timetable"). */
+      .replace(/\b(verify|verifies|verified|verifying)\b(?= (?:(?:the|a|an|this|that|these|those|each|every|all|any|my|your|his|her|its|our|their) (?:[a-z]+ )?(?:news|sources?|facts?|figures?|answers?|information|details?|claims?|story|stories|identity|results?|data|evidence|records?|dates?|availability)|facts|figures|answers|details|claims|information|data|evidence|news|it|them|that|whether|if|who|what|when|where|how|before|against|carefully|twice|again|independently)\b)/g,
+        function (m, verb) {
+          return { verify: "check", verifies: "checks",
+            verified: "checked", verifying: "checking" }[verb];
+        })
+      .replace(/^verify$/, "check")
+      .replace(/\b(always|please|to|must|should|can|could|will|would) verify$/,
+        "$1 check")
+      .replace(/\b(was|were|is|are|be|been|being) verified$/,
+        "$1 checked")
       /* "approximately" (d109/d134/d175, 大约） and "roughly"
          (d115, 大约；粗略地） are paired in the d115 reading itself
          ("Words like roughly and approximately help when figures
