@@ -704,6 +704,24 @@
         "$1 check")
       .replace(/\b(was|were|is|are|be|been|being) verified$/,
         "$1 checked")
+      /* "review" (d60/d100, 复习；回顾 "Review old words every
+         week", quiz fill answer review) and "revise" (d140
+         复习；修订 "Revise a little every day", d179 复习 "Revise
+         your error log rather than new materials", back-translation
+         "revise my error log") are the same study verb, but typing
+         one where the other is stored graded wrong. Only the study
+         sense folds: a study object (words/notes/error log/topics/
+         chunks/questions), "what we learned", an intransitive
+         study adverbial (a little/more/longer/every day/for the
+         test), or sentence-final/bare revise. Revising a document/
+         text/plan (d103 修订 "The document is being revised now"),
+         a revised version, and the noun "revision" stay distinct. */
+      .replace(/\b(revise|revises|revised|revising)\b(?= (?:(?:(?:the|a|an|this|that|these|those|each|every|all|my|your|his|her|its|our|their|old) )?(?:[a-z]+ )?(?:words?|notes?|log|topics?|chunks?|vocabulary|grammar|questions?|group)|what|a little|more|longer|every|daily|regularly|tonight|today|tomorrow|before|after|at home|for (?:the |an |a )?(?:test|exam)|and|then|rather)\b)/g,
+        function (m, verb) {
+          return { revise: "review", revises: "reviews",
+            revised: "reviewed", revising: "reviewing" }[verb];
+        })
+      .replace(/\brevise$/, "review")
       /* "approximately" (d109/d134/d175, 大约） and "roughly"
          (d115, 大约；粗略地） are paired in the d115 reading itself
          ("Words like roughly and approximately help when figures
