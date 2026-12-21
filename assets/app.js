@@ -739,7 +739,6 @@ function renderHome() {
     html += `<div class="home-hero">
       <div class="home-hero-top"><span class="day-pill">DAY ${lesson.day}</span>
         <span class="home-hero-meta">${(lesson.vocab || []).length} 个新词 · ${STEPS.length} 步</span></div>
-      <p class="home-kicker">今天这一课</p>
       <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
       <div class="step-dots" aria-label="已完成 ${done} / ${STEPS.length} 步">${dots}</div>
       <p class="home-step-line">${done ? `已学完 ${done} 步，接着第 ${idx + 1} 步` : "从第 1 步开始，一步一步来"} · 大概一到两个小时，可拆开学</p>
@@ -778,12 +777,12 @@ function renderCourses() {
   const doneCount = doneSteps.length;
   $app.innerHTML = soundBanner() + `<h1 class="page-title">课程</h1>
     <p class="page-lede">一天一课，按顺序往前走。</p>
-    <section class="course-hero">
-      <div class="hero-kicker">DAY ${lesson.day} · 今天这一课</div>
-      <h2 class="hero-title">${esc(lessonTitle(lesson, dueTerms))}</h2>
-      <div class="hero-segments" aria-label="已完成 ${doneCount} / ${STEPS.length} 步">${STEPS.map(([k],i)=>`<i class="${doneSteps.includes(k)?"done":i===idx?"now":""}"></i>`).join("")}</div>
-      <div class="hero-meta">已完成 ${doneCount} / ${STEPS.length} 步${doneCount >= STEPS.length ? " · 这一课学完了" : idx < STEPS.length ? " · 下一步：" + STEPS[idx][1].replace(/^第\d步 /, "") : ""}</div>
-      ${doneCount < STEPS.length ? `<button class="big-start primary course-start" data-act="start">${doneCount ? "继续学习" : "开始学习"}</button>` : ""}
+    <section class="course-continue">
+      <span class="catalog-day now">${lesson.day}</span>
+      <span class="course-continue-text"><b>${esc(lessonTitle(lesson, dueTerms))}</b>
+      <small>第 ${lesson.day} 课 · 已完成 ${doneCount} / ${STEPS.length} 步${doneCount >= STEPS.length ? " · 学完了" : idx < STEPS.length ? " · 下一步 " + STEPS[idx][1].replace(/^第\d步 /, "") : ""}</small>
+      <span class="hero-segments" aria-label="已完成 ${doneCount} / ${STEPS.length} 步">${STEPS.map(([k],i)=>`<i class="${doneSteps.includes(k)?"done":i===idx?"now":""}"></i>`).join("")}</span></span>
+      ${doneCount < STEPS.length ? `<button class="course-continue-btn" data-act="start">${doneCount ? "继续" : "开始"}</button>` : ""}
     </section>
     <h2 class="section-title">今天的九步</h2>
     <div class="group-card steps-card"><ol class="timeline">${timeline}</ol></div>
@@ -2633,7 +2632,7 @@ function renderRecords() {
       [...due].some(t => L.containsTerm(w.term, t));
     return `<tr><td>${locked ? inlineIcon("lock") : esc(L.maskInline(w.term, [...due]))}</td><td>${locked ? "今天要再测，测完再看" :
       (S.hidePhonetic || !w.phonetic ? "" : `<span class="phonetic-small">${esc(w.phonetic)}</span> `) + esc(L.maskInline(w.meaning, [...due])) + " · " + ({ active: "还没记住", conquered: "已经记住", retired: "记住了，不用再测" }[w.status] || w.status)}</td><td>${esc(w.nextDate || "")}</td></tr>`;
-  }).join("") || `<tr><td colspan="3" class="muted empty-cell">${uiIcon("refresh")}<b>都记住了</b><span>游戏和抽测里没记住的词会记到这里。</span></td></tr>`;
+  }).join("") || `<tr><td colspan="3" class="muted empty-cell">${uiIcon("refresh")}<b>没有待记的词</b><span>游戏和抽测里没记住的词会记到这里。</span></td></tr>`;
   const cats = (S.stats.byCategory || []).map(c =>
     `<tr><td>${esc(L.maskInline(c.category, [...due]))}<span class="cat-bar"><i style="width:${c.attempts ? Math.round(c.correct / c.attempts * 100) : 0}%"></i></span></td><td>${c.correct}/${c.attempts}</td>
      <td>${c.attempts ? Math.round(c.correct / c.attempts * 100) + "%" : "-"}</td></tr>`).join("");
@@ -2902,18 +2901,12 @@ function renderMine() {
     ? "只存在这台手机里"
     : user ? `已登录 ${user.email}${meta.pending ? " · 待同步" : ""}`
     : guestChosen() ? "游客模式，只存在这台手机里" : "还没登录，登录后换手机也不丢";
-  const mineStats = statsSummary();
   $app.innerHTML = `<h1 class="page-title">我的</h1>
     <button class="mine-hero" data-act="nav" data-view="profile" aria-label="打开我的主页">
       <div class="mine-hero-head">${avatarHtml(64)}
         <div class="mine-hero-text"><b>${esc(pr.nickname || "我的主页")}</b>
         <span>${esc(accountLine)}</span></div>
-        <span class="mine-privacy-pill">${pr.visibility === "public" ? "主页公开" : "私密"}</span><span class="menu-arrow">›</span>
-      </div>
-      <div class="hero-stats">
-        <div><b>${streakDays()}</b><span>连续天数</span></div>
-        <div><b>${mineStats.days}</b><span>累计天数</span></div>
-        <div><b>${learnedLedgerItems().length}</b><span>已学内容</span></div>
+        <span class="menu-arrow">›</span>
       </div>
     </button>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
@@ -2924,10 +2917,10 @@ function renderMine() {
       <button data-act="sync-use-local">用本机进度（覆盖云端）</button></div></div>` : ""}
     <h2 class="group-title mine-group-title">账号</h2>
     <div class="menu-list">
-      <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}<span>${user ? "账号" : "登录 / 注册账号"}<small>${esc(accountLine)}</small></span><span class="menu-arrow">›</span></button>
-      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置<small>${pr.visibility === "public" ? "主页摘要公开" : "私密，仅自己可见（默认）"}</small></span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}<span>${user ? "账号" : "登录 / 注册账号"}<small>${user ? "云同步与退出登录" : "邮箱登录，换手机也不丢"}</small></span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置<small>${pr.visibility === "public" ? "主页摘要公开" : "仅自己可见"}</small></span><span class="menu-arrow">›</span></button>
     </div>
-    <h2 class="group-title mine-group-title">关于与隐私</h2>
+    <h2 class="group-title mine-group-title">关于</h2>
     <div class="menu-list legal-list">
       <button class="legal-link" data-act="nav" data-view="privacy-policy">${uiIcon("doc")}<span>隐私政策<small>收集什么、存在哪里、怎么删</small></span><span class="menu-arrow">›</span></button>
       <button class="legal-link" data-act="nav" data-view="terms">${uiIcon("doc")}<span>用户协议<small>使用规则和免责说明</small></span><span class="menu-arrow">›</span></button>
@@ -2939,7 +2932,7 @@ function renderMine() {
       <button data-act="test-sound">${inlineIcon("volume")}试一下有没有声音</button></div>
       <p class="version-small">起步说 · 版本 ${VERSION ? esc(VERSION.appVersion) : ""}</p>
     </details>
-    <p class="mine-footer">起步说 · 零基础学英语<br>一天一课，慢慢冲雅思 7.0</p>`;
+`;
   bind();
 }
 function renderPrivacy() {
