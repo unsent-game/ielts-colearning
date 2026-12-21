@@ -6379,3 +6379,32 @@ console.log("be-against-oppose regressions ok");
     "hypothetical is not assumption");
 }
 console.log("hypothesis-assumption regressions ok");
+
+/* perhaps-possibly 1.3.138: "perhaps" (d68, 也许) and "possibly"
+   (d68/d89, 可能) are taught in the same lesson as the same
+   uncertainty adverb in parallel stored examples ("Perhaps we
+   should wait" / "It could possibly rain later"), but typing one
+   where the other is stored graded wrong and landed in the wrong
+   book. Stronger "probably" and adjective "possible" stay distinct. */
+{
+  const pairs = [
+    ["Perhaps we should wait.", "Possibly we should wait."],
+    ["It could possibly rain later.", "It could perhaps rain later."],
+    ["We might possibly move next year.",
+     "We might perhaps move next year."],
+    ["perhaps", "possibly"],
+    ["Perhaps he is right.", "Possibly he is right."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "Perhaps we should wait." },
+    "Probably we should wait."),
+    "probably is stronger than perhaps");
+  assert.ok(!L.gradeAnswer(
+    { answer: "It is possible." }, "It is perhaps."),
+    "adjective possible is not perhaps");
+}
+console.log("perhaps-possibly regressions ok");
