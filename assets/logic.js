@@ -873,6 +873,19 @@
       .replace(/\bviewpoints?\b/g, function (m) {
         return m === "viewpoints" ? "perspectives" : "perspective";
       })
+      /* "congestion" (d121) and "heavy traffic" (d172) are taught
+         with the same gloss 交通拥堵 in parallel stored examples
+         ("Traffic congestion wastes time..." / "Heavy traffic
+         delays buses...", dictation "reduce congestion in growing
+         cities"), but typing one where the other is stored graded
+         wrong. Both phrases fold to "congestion"; the fixed
+         compounds "congestion charge(s)/charging" (d163/d170) and
+         "heavy traffic jam" are not interchangeable, so a following
+         charge/jam word blocks the heavy-traffic fold and bare
+         "traffic"/"heavy" stay distinct. */
+      .replace(/\btraffic congestion\b/g, "congestion")
+      .replace(/\bheavy traffic\b(?! (?:charge|charges|charging|jam|jams)\b)/g,
+        "congestion")
       /* "deal with" (d90) and "handle" (d103) are taught with the
          identical gloss 处理；应对 in parallel stored examples ("How
          do you deal with stress?" / "Complaints should be handled
