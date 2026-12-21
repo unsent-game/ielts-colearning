@@ -1766,7 +1766,7 @@ console.log("records-notes-masking 1.2.33 regressions ok");
    「看题目与讲解」 list likewise showed due questions in full. */
 {
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
-  assert.ok(app.includes('locked ? "🔒" : esc(L.maskInline(w.prompt, [...due]))'),
+  assert.ok(app.includes('locked ? inlineIcon("lock") : esc(L.maskInline(w.prompt, [...due]))'),
     "due wrong prompt locked in records");
   assert.ok(!app.includes("<td>${esc(w.prompt)}</td>"),
     "raw wrong prompt never rendered");
@@ -5790,3 +5790,37 @@ console.log("hardly-scarcely 1.3.103 regressions ok");
     "in particular is not overall");
 }
 console.log("overall-in-general 1.3.104 regressions ok");
+
+/* approximately-roughly 1.3.106: "approximately" (d109/d134/d175,
+   大约） and "roughly" (d115, 大约；粗略地） are paired in the d115
+   reading ("Words like roughly and approximately help when figures
+   are not exact") and its quiz already accepts both, but example
+   recall graded one wrong where the other is stored. Only the
+   quantity use folds; "count roughly as you write" (d175) is the
+   manner sense and stays distinct. */
+{
+  const pairs = [
+    ["Approximately 200 people attended.",
+     "Roughly 200 people attended."],
+    ["Roughly half the students passed.",
+     "Approximately half the students passed."],
+    ["roughly thirty correct answers out of forty",
+     "approximately thirty correct answers out of forty"],
+    ["approximately one third chose public transport",
+     "roughly one third chose public transport"],
+    ["approximately", "roughly"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "count roughly as you write" },
+    "count approximately as you write"),
+    "manner roughly is not approximately");
+  assert.ok(!L.gradeAnswer(
+    { answer: "approximately 200 people attended" },
+    "exactly 200 people attended"),
+    "exactly is not approximately");
+}
+console.log("approximately-roughly 1.3.106 regressions ok");
