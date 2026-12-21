@@ -672,6 +672,16 @@
          guard keeps "in general trend" from matching it. */
       .replace(/^in general\b(?! (?:trend|layout|meaning|judgement)\b)/,
         "overall")
+      /* "on balance" (d162, 总的来说；权衡之后， "On balance, the
+         benefits seem more convincing" / "On balance, I am in
+         favour of hybrid working") is the same sentence-opening
+         summarising adverb as "overall" (d147/d158, 总的来说，
+         "Overall, the advantages outweigh the disadvantages"),
+         but typing one where the other is stored graded wrong.
+         Only the opening adverb (or the bare term) folds; the
+         noun "balance" （平衡， "need a good balance", "balance
+         matters") and "on balance beam" stay distinct. */
+      .replace(/^on balance(?= [a-z]|$)(?! beam\b)/, "overall")
       /* "approximately" (d109/d134/d175, 大约） and "roughly"
          (d115, 大约；粗略地） are paired in the d115 reading itself
          ("Words like roughly and approximately help when figures
