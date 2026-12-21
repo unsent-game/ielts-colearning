@@ -7575,3 +7575,35 @@ console.log("blank-review-items regressions ok");
     "Initially, yes, but most now bring reusable bags."), "at first, yes stays distinct");
 }
 console.log("at-first-initially regressions ok");
+
+/* because-of-due-to: "because of" (d84 pattern "He stopped playing
+   because of an injury", d44 "delayed because of fog") and "due to"
+   (d110/d139, 由于) are the same causal preposition before a noun,
+   but typing one where the other is stored graded wrong. Unlike
+   "owing to", predicative "was because of severe weather" and
+   "is largely because of cheaper technology" are grammatical, so
+   those fold too. Bare "because" (+ clause) and "thanks to" never
+   fold. */
+{
+  assert.ok(L.sameAnswer("he stopped playing because of an injury",
+    "he stopped playing due to an injury"), "due to = because of (pattern)");
+  assert.ok(L.sameAnswer("the flight was delayed due to bad weather",
+    "the flight was delayed because of bad weather"), "because of = due to (d110)");
+  assert.ok(L.sameAnswer("The match was cancelled due to rain.",
+    "The match was cancelled because of rain."), "because of rain = due to rain");
+  assert.ok(L.sameAnswer("The flight was delayed because of fog.",
+    "The flight was delayed due to fog."), "due to fog = because of fog");
+  assert.ok(L.sameAnswer("due to", "because of"), "bare because of = due to");
+  assert.ok(L.sameAnswer("The delay was due to severe weather.",
+    "The delay was because of severe weather."), "was because of is grammatical");
+  assert.ok(L.sameAnswer("this increase is largely due to cheaper technology",
+    "this increase is largely because of cheaper technology"),
+    "is largely because of is grammatical");
+  assert.ok(L.sameAnswer("he stopped playing because of an injury",
+    "he stopped playing owing to an injury"), "owing to = because of too");
+  assert.ok(!L.sameAnswer("he stopped playing because he was injured",
+    "he stopped playing due to he was injured"), "bare because + clause stays distinct");
+  assert.ok(!L.gradeAnswer({ answer: "due to rain" }, "thanks to rain"),
+    "because-of fold does not make thanks to correct");
+}
+console.log("because-of-due-to regressions ok");
