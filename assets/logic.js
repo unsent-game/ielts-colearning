@@ -751,6 +751,20 @@
       .replace(/\boutcomes?\b/g, function (m) {
         return m === "outcomes" ? "results" : "result";
       })
+      /* "perspective" (d111/d132/d142/d162, 视角；观点), "point of
+         view" (d72/d133, 视角） and "viewpoint" (d111/d127, 观点；
+         视角） are taught as the same noun in parallel stored
+         examples ("from different perspectives" / "A child's point
+         of view" / "more than one viewpoint"), but typing one where
+         another is stored graded wrong. All fold to "perspective",
+         plural included; the earlier "from my point of view /
+         viewpoint" opener still folds to "in my opinion" first, and
+         a bare "view"/"opinion" stays distinct. */
+      .replace(/\bpoints of view\b/g, "perspectives")
+      .replace(/\bpoint of view\b/g, "perspective")
+      .replace(/\bviewpoints?\b/g, function (m) {
+        return m === "viewpoints" ? "perspectives" : "perspective";
+      })
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
