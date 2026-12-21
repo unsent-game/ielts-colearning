@@ -806,6 +806,22 @@
         })
       .replace(/\b(be|is|are|was|were|been|being) addressed\b(?! to\b)/g,
         "$1 tackled")
+      /* "transform" (d135) and "convert" (d169) are taught with the
+         identical gloss 转换 in parallel "X into Y" examples ("You
+         can transform an active sentence into a passive one" /
+         "Convert the verb into a noun"), but typing one where the
+         other is stored graded wrong. Only the "into" construction
+         folds, every verb form included, so the passive "was
+         converted into flats" meets "was transformed into flats";
+         transform = 改变 ("Automation has transformed factories")
+         and convert = 换算 ("convert honestly") take no "into" and
+         stay distinct. */
+      .replace(/\bconvert(s|ed|ing)?\b(?=(?: [a-z']+){0,6} into\b)/g,
+        function (m, suf) {
+          return suf === "s" ? "transforms"
+            : suf === "ed" ? "transformed"
+            : suf === "ing" ? "transforming" : "transform";
+        })
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
