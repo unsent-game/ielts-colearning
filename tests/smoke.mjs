@@ -594,6 +594,8 @@ console.log("carry-vocab 1.2.4 regressions ok");
             css.includes(".tabbar{touch-action:none") &&
             css.includes("--tab-tint"),
     "tab bar drag gesture with spring lens + proximity tint");
+  assert.ok(app.includes("Already settled on this tab: do not kick"),
+    "lens settle must not re-kick via MutationObserver (page freeze)");
   const homeFn = app.slice(app.indexOf("function renderHome()"),
     app.indexOf("function renderCourses()"));
   for (const banned of ["accountStatusCard", "第一次用", "class=\"timeline\"", "从文件导入"])
