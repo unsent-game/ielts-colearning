@@ -6298,3 +6298,47 @@ console.log("tackle-address regressions ok");
     "convert （换算） without into is not transform");
 }
 console.log("transform-convert regressions ok");
+
+/* be-against-oppose: "be against" (d72) and "oppose" (d111) share
+   the gloss 反对 in parallel examples, but swapping them graded
+   wrong. Be-against / be-opposed-to forms fold onto oppose;
+   "weigh against", passive "opposed by", "against the law" and
+   adjectival "opposing views" stay distinct. */
+{
+  const pairs = [
+    ["He is against building the road.", "He opposes building the road."],
+    ["Many residents oppose the new road.",
+     "Many residents are against the new road."],
+    ["Some people support the plan, whereas others oppose it.",
+     "Some people support the plan, whereas others are against it."],
+    ["I am against the plan.", "I oppose the plan."],
+    ["be against", "oppose"],
+    ["She was against the idea.", "She opposed the idea."],
+    ["They are not against the plan.", "They do not oppose the plan."],
+    ["He is not against the plan.", "He does not oppose the plan."],
+    ["He is opposed to building the road.",
+     "He is against building the road."],
+    ["He is strongly against the plan.", "He strongly opposes the plan."],
+    ["She has been against the plan for years.",
+     "She has opposed the plan for years."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "Doctors must weigh the benefits of treatment against its risks." },
+    "Doctors must weigh the benefits of treatment oppose its risks."),
+    "weigh against is not oppose");
+  assert.ok(!L.gradeAnswer(
+    { answer: "The plan was opposed by many residents." },
+    "The plan was against by many residents."),
+    "passive opposed by is not be against");
+  assert.ok(!L.gradeAnswer(
+    { answer: "It is against the law." }, "It opposes the law."),
+    "against the law is not oppose the law");
+  assert.ok(!L.gradeAnswer(
+    { answer: "These are opposing views." }, "These oppose views."),
+    "opposing views is not oppose views");
+}
+console.log("be-against-oppose regressions ok");
