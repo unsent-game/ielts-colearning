@@ -2152,3 +2152,97 @@ details.fold>summary .ui-icon,.menu-list .ui-icon{width:36px;height:36px;border-
 details.fold>summary{align-items:center;padding:12px 0}
 details.fold>summary::after{content:none}
 .tl-item.todo .tl-name{color:var(--body)}
+
+/* --- pass 35: boss 22:57 teardown, not tweaks. Pass 33 purple
+   gradient heroes rejected (too heavy). New skeleton measured from
+   Apple Fitness summary (white card on #F2F2F7, radius 20, padding
+   20, 13pt coloured kicker, 28pt ink title, hairline-divided stat
+   columns, no coloured slab), Apple Music list (22pt section,
+   48pt artwork-square leading tile radius 10, 17/15 two-line rows,
+   inset hairlines, state as plain coloured text not pills),
+   iOS Settings rows (32pt flat icon tile radius 8, 56pt rows).
+   Empty states compact (was 34px padding + 56 icon). Extra bottom
+   clearance so floating tabbar never sits on last row. Glass stays
+   on top/tab bars only; one indigo accent; green = done semantic. */
+main{padding-bottom:calc(env(safe-area-inset-bottom) + 168px)}
+.page-lede{font-size:15px;color:var(--muted);margin:4px 0 20px}
+.section-title,.catalog-title,.group-title,.mine-group-title{
+  font-size:22px;font-weight:700;letter-spacing:-.02em;margin:34px 0 12px}
+.group-count{background:var(--surface-2);color:var(--muted);font-size:13px}
+/* heroes: white Fitness summary card, colour only in kicker/bar */
+.course-hero,.records-hero,.mine-hero{background:var(--surface);color:var(--ink);
+  border-radius:20px;padding:20px;box-shadow:var(--card-shadow);margin:0}
+.course-hero::after,.records-hero::after,.mine-hero::after{content:none}
+.hero-kicker{color:#4F46E5;opacity:1;font-size:13px;letter-spacing:.06em}
+.hero-title{color:var(--ink);font-size:28px;margin:6px 0 16px}
+.hero-progress{background:var(--surface-2);height:8px}
+.hero-progress i{background:#4F46E5}
+.hero-meta{color:var(--muted);font-weight:500}
+.hero-stats{gap:0;margin-top:18px;border-top:1px solid var(--hair);padding-top:16px}
+.hero-stats>div{background:none;border:none;border-radius:0;padding:0 6px;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.hero-stats>div+div{border-left:1px solid var(--hair)}
+.hero-stats b{color:var(--ink);font-size:28px}
+.hero-stats span{color:var(--muted);font-weight:500;opacity:1}
+/* steps: Music rows, small state dot tile, no pills */
+.steps-card{padding:4px 20px}
+.tl-item{min-height:56px}
+.tl-dot{width:32px;height:32px}
+.tl-dot .ui-icon,svg.ui-icon{width:18px;height:18px}
+.tl-name{font-size:17px;font-weight:500}
+.tl-state{background:none;padding:0;font-size:15px;font-weight:500}
+.tl-item.now .tl-state{background:none;color:#4F46E5;font-weight:600}
+.tl-item.done .tl-state{background:none;color:#14804A}
+/* catalog: artwork-square day tile, plain state text */
+details.catalog-level{padding:0 20px}
+details.catalog-level[open]{padding-bottom:8px}
+.level-badge{width:40px;height:40px;border-radius:10px;font-size:15px}
+.lv-a1{background:#0EA5E9}.lv-a2{background:#4F46E5}.lv-b1{background:#7C6CF0}
+.lv-b2{background:#A855F7}.lv-c1{background:#3730A3}
+.catalog-lesson{min-height:60px;padding:8px 0}
+.catalog-day{width:48px;height:48px;border-radius:10px;font-size:17px}
+.catalog-lesson.now .catalog-day{box-shadow:none}
+.catalog-name{font-weight:500}
+.catalog-name small{font-size:15px}
+.catalog-state{background:none;padding:0;font-size:15px;font-weight:500}
+.catalog-lesson.now .catalog-state{background:none;color:#4F46E5;font-weight:600}
+.catalog-lesson.done .catalog-state{background:none;color:#14804A}
+.catalog-unit{font-size:13px;font-weight:600;letter-spacing:.06em;
+  color:var(--muted);text-transform:uppercase;margin:20px 0 4px}
+/* rows: Settings flat 32 tile, 56 row */
+details.fold>summary{min-height:56px;gap:12px}
+.fold-text{font-weight:500}
+.fold-text small{font-size:15px}
+details.fold>summary .ui-icon,.menu-list .ui-icon{width:32px;height:32px;
+  border-radius:8px;background:#4F46E5}
+.menu-list>*:nth-child(2) .ui-icon{background:#0EA5E9}
+.menu-list>*:nth-child(3) .ui-icon{background:#7C6CF0}
+.menu-list>*:nth-child(4) .ui-icon{background:#A855F7}
+.menu-list>*:nth-child(5) .ui-icon{background:#38BDF8}
+.menu-list .menu-item,.menu-list .legal-link{min-height:56px;padding:10px 20px;gap:12px}
+.menu-item,.legal-link{font-weight:500}
+.menu-list .menu-item+.menu-item::before,
+.menu-list .legal-link+.legal-link::before{left:64px}
+.fold-arrow,.menu-arrow{font-size:20px}
+/* records: compact empty state, flat stat columns */
+.group-card{padding:2px 20px 6px}
+.empty-cell{padding:20px 16px!important}
+.empty-cell .ui-icon{width:40px;height:40px;border-radius:12px;margin-bottom:8px}
+.empty-cell b{font-size:16px;margin-bottom:2px}
+.empty-cell span{font-size:14px}
+.stat-tiles{gap:0}
+.stat-tile{background:none;border-radius:0;padding:10px 4px}
+.stat-tile+.stat-tile{border-left:1px solid var(--hair)}
+.stat-tile b{font-size:24px}
+/* mine: white profile card like iOS Settings header */
+.mine-hero .avatar,.mine-hero .avatar-fallback{border:none;
+  background:#ECEBFF;color:#4F46E5}
+.mine-hero-text b{font-size:22px;color:var(--ink)}
+.mine-hero-text span{color:var(--muted);opacity:1;font-size:15px}
+.mine-privacy-pill{background:var(--surface-2);border:none;color:var(--muted)}
+@media (prefers-color-scheme:dark){
+  .hero-kicker{color:#B3A8FF}
+  .tl-item.now .tl-state,.catalog-lesson.now .catalog-state{color:#B3A8FF}
+  .tl-item.done .tl-state,.catalog-lesson.done .catalog-state{color:#5BD98A}
+  .mine-hero .avatar,.mine-hero .avatar-fallback{background:#23204D;color:#B3A8FF}}
+@media (max-width:420px){.hero-title{font-size:25px}.hero-stats b{font-size:24px}}
