@@ -6022,3 +6022,29 @@ console.log("put-off-postpone 1.3.120 regressions ok");
     "bare test is not mock test");
 }
 console.log("mock-exam-test 1.3.121 regressions ok");
+
+/* journalist-reporter 1.3.124: "journalist" (d51) and "reporter" (d80) are
+   taught with the identical gloss 记者 in parallel stored examples,
+   but swapping them graded wrong. "editor" stays distinct. */
+{
+  const pairs = [
+    ["The journalist asked the mayor some questions.",
+     "The reporter asked the mayor some questions."],
+    ["The reporter asked difficult questions.",
+     "The journalist asked difficult questions."],
+    ["journalist", "reporter"],
+    ["Two journalists interviewed the mayor.",
+     "Two reporters interviewed the mayor."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "journalist" }, "editor"),
+    "editor is not journalist");
+  assert.ok(!L.gradeAnswer(
+    { answer: "The reporter asked difficult questions." },
+    "The editor asked difficult questions."),
+    "editor is not reporter");
+}
+console.log("journalist-reporter 1.3.124 regressions ok");
