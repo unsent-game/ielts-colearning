@@ -576,10 +576,19 @@
          lesson, whose reading says "Furthermore and moreover add a
          second supporting point", but typing one where the other is
          stored graded wrong. "moreover" is only ever this connector,
-         so it folds to "furthermore". "in addition" is not folded:
-         "in addition to buses, the city has a metro" (d147 fill)
-         takes a complement "moreover to buses" cannot take. */
+         so it folds to "furthermore". */
       .replace(/\bmoreover\b/g, "furthermore")
+      /* Adverbial "in addition," (d71/d171, 此外） is the same
+         connector as "furthermore" (d111/d134/d147, taught together
+         in d147): "In addition, we need more time" / "In addition,
+         the scheme creates local jobs" graded the furthermore form
+         wrong, and vice versa. Only the adverbial folds: "in
+         addition to buses, the city has a metro" (d147) takes a
+         complement "furthermore to buses" cannot take, and the bare
+         d147 fill answer "in addition" (its prompt supplies "to
+         buses") must not accept "furthermore" either, so a following
+         clause word is required and "to" never folds. */
+      .replace(/\bin addition\b(?! to\b)(?= [a-z])/g, "furthermore")
       /* "rarely" (d39/d105/d145, 很少；难得) and "seldom"
          (d105/d145, same gloss) are the same frequency adverb, and
          the d105 pattern hint itself says 换 seldom, but typing one
