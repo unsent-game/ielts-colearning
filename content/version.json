@@ -1,1 +1,1 @@
-{"appVersion": "1.3.214", "contentVersion": "2026.12.22-315", "notes": "记录页换新排版：连续/累计/答对三项标签在上、数字在下、左对齐成一列，空状态收紧成一行；底栏透镜拖动不再超前手指、跟手吸附；页面底部空白收紧。你的学习进度不变。", "updatedAt": "2026-12-22"}
+{"appVersion": "1.3.215", "contentVersion": "2026.12.22-316", "notes": "修复：证据/图表作主语时 demonstrate、show、illustrate 与 suggest、indicate 作「表明」互换不再判错（如 results demonstrate / research shows / chart shows）。你的学习进度不变。", "updatedAt": "2026-12-22"}
