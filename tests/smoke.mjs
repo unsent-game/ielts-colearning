@@ -400,7 +400,7 @@ console.log("import-validation 1.2.1 regressions ok");
   assert.ok(/button\.primary\{[^}]*color:#FFFFFF;\s*font-weight:700/.test(css),
     "primary button white 700 text");
   assert.ok(css.includes("button.btn-teal{background:var(--accent)"), "indigo next/submit buttons");
-  assert.ok(app.includes('class="btn-teal" data-act="review-submit"'), "review submit is indigo");
+  assert.ok(app.includes('vocab-next" data-act="review-submit"'), "review submit is solid indigo (pass 54)");
   assert.ok(app.includes('class="big-start primary" data-act="start"'), "home start stays primary");
   assert.ok(css.includes(".tl-name{font-size:17px;font-weight:600"), "step name 17/600");
   // focus mode + single progress + guide dismiss
@@ -670,6 +670,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
             css.includes(".step-line-en{font-size:20px"),
     "pattern/listening step skeleton");
   /* Reading+quiz+game pass 53: grouped rows/options, solid feedback primary. */
+  assert.ok(css.includes("pass 54") && app.includes("step-symbol-card") && app.includes("复习 ${s.idx + 1}/${total} 项"), "pass 54 review+phoneme teardown");
   assert.ok(app.includes('class="step-read-en"') && app.includes('class="step-question"') &&
             app.includes('class="vocab-group step-modes"') &&
             css.includes(".feedback-sheet button.big-start"),
