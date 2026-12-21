@@ -669,6 +669,14 @@
          adjectival "primary"/"chief" and "mostly" (for the most
          part, "mostly peaceful") stay distinct. */
       .replace(/\b(?:chiefly|mainly)\b/g, "primarily")
+      /* "certainly" (d68, 肯定） and "definitely" (d89, 肯定地） are
+         the same certainty adverb in parallel stored examples
+         ("He will certainly come" / "I will definitely help you"),
+         but typing one where the other is stored graded wrong.
+         Both take no complement, so "definitely" folds to
+         "certainly"; adjectival "certain" ("I am certain") and
+         weaker "probably" （很可能） stay distinct. */
+      .replace(/\bdefinitely\b/g, "certainly")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
