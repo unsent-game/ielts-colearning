@@ -7033,3 +7033,21 @@ console.log("schedule-timetable regressions ok");
     "titled stays distinct from heading");
 }
 console.log("title-heading-headline regressions ok");
+
+/* sw-privacy-offline 1.3.168: privacy.html/terms.html are real
+   documents (privacy.html is the public store URL) inside the SW
+   scope, but they were not precached and every navigation fell back
+   to index.html offline — opening the privacy policy with no network
+   showed the study home page instead of the policy. Both pages join
+   CORE and the navigation fallback matches the requested page. */
+{
+  const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  assert.ok(sw.includes('"privacy.html", "terms.html"'),
+    "privacy/terms pages are precached for offline");
+  assert.ok(sw.includes('page === "privacy.html" || page === "terms.html"') &&
+    sw.includes("caches.match(fallbackPage)"),
+    "offline navigation falls back to the requested document page");
+  assert.ok(!sw.includes('() => caches.match("index.html")'),
+    "no unconditional shell fallback for document pages");
+}
+console.log("sw-privacy-offline regressions ok");
