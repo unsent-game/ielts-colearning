@@ -627,6 +627,20 @@
          guard keeps "in general trend" from matching it. */
       .replace(/^in general\b(?! (?:trend|layout|meaning|judgement)\b)/,
         "overall")
+      /* "approximately" (d109/d134/d175, 大约） and "roughly"
+         (d115, 大约；粗略地） are paired in the d115 reading itself
+         ("Words like roughly and approximately help when figures
+         are not exact"), and the d115 quiz already accepts both,
+         but example recall graded one wrong where the other is
+         stored ("Approximately 200 people attended" d109,
+         "Roughly half the students passed" d115). Only the
+         quantity use folds: roughly before a figure/half, or a
+         bare "roughly" answer; "count roughly as you write"
+         (d175, 粗略地数） keeps its manner sense and does not
+         become "approximately". */
+      .replace(/\broughly(?= (?:\d|half\b|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b|eleven\b|twelve\b|twenty\b|thirty\b|forty\b|fifty\b|sixty\b|seventy\b|eighty\b|ninety\b|hundred\b|thousand\b|million\b))/g,
+        "approximately")
+      .replace(/^roughly$/, "approximately")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
