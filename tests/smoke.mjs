@@ -7999,3 +7999,63 @@ console.log("free-available regressions ok");
       `noun/bare answer/reply stays wrong: ${input}`);
 }
 console.log("answer-reply regressions ok");
+
+/* indicate-suggest: "suggest" (d138/d139 表明 "The data suggest a
+   link", "Studies suggest that sleep improves memory", quiz d140/d141
+   "The evidence suggests that...") and "indicate" (d141 表明；指示
+   "The figures indicate a slow recovery", d139 "evidence indicates")
+   are the same hedging verb after an evidence-like subject, but
+   typing one where the other is stored graded wrong. Only that use
+   folds: person "suggested leaving / suggested that we leave"
+   （建议， d65/d104), "suggest solutions" (d137), bare terms and
+   direction "the sign indicates the exit" （指示） stay distinct. */
+{
+  const ok = [
+    ["The evidence suggests that feedback improves writing.",
+     "The evidence indicates that feedback improves writing."],
+    ["Evidence indicates a gradual decline in smoking.",
+     "Evidence suggests a gradual decline in smoking."],
+    ["The data suggest a link between income and health.",
+     "The data indicate a link between income and health."],
+    ["The figures indicate a slow recovery.",
+     "The figures suggest a slow recovery."],
+    ["Studies suggest that sleep improves memory.",
+     "Studies indicate that sleep improves memory."],
+    ["The results suggest that the treatment may be effective.",
+     "The results indicate that the treatment may be effective."],
+    ["Overall, the trend suggests a shift towards greener transport.",
+     "Overall, the trend indicates a shift towards greener transport."],
+    ["The word wasteful suggests a negative attitude.",
+     "The word wasteful indicates a negative attitude."],
+    ["That is a valid point; however, the evidence suggests otherwise.",
+     "That is a valid point; however, the evidence indicates otherwise."],
+    ["It indicates that sleep affects concentration.",
+     "It suggests that sleep affects concentration."],
+    ["What does the evidence indicate?",
+     "What does the evidence suggest?"],
+    ["The author uses rain to suggest sadness.",
+     "The author uses rain to indicate sadness."],
+    ["evidence indicates", "evidence suggests"],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `indicate/suggest counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `suggest/indicate counts: ${answer}`);
+  }
+  const bad = [
+    ["He suggested leaving earlier.", "He indicated leaving earlier."],
+    ["She suggested that we leave early.",
+     "She indicated that we leave early."],
+    ["Then, I will suggest solutions.", "Then, I will indicate solutions."],
+    ["suggest", "indicate"],
+    ["indicate", "suggest"],
+    ["The sign indicates the exit.", "The sign suggests the exit."],
+    ["Did anyone suggest asking for more time?",
+     "Did anyone indicate asking for more time?"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `建议/指示 indicate/suggest stays wrong: ${input}`);
+}
+console.log("indicate-suggest regressions ok");
