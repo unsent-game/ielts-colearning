@@ -5717,3 +5717,40 @@ console.log("in-my-opinion 1.3.99 regressions ok");
     "on the other hand is not similarly");
 }
 console.log("similarly-likewise 1.3.101 regressions ok");
+
+/* hardly-scarcely 1.3.103: d105 and d145 teach "hardly" and
+   "scarcely" together with the identical gloss 几乎不；刚……就
+   (examples "Hardly had I sat down when the phone rang." /
+   "Scarcely had we sat down when the phone rang."), but typing one
+   where the other is stored graded wrong and landed in the wrong
+   book. "scarcely" folds to "hardly"; "barely" （几乎不；勉强，
+   d105) stays distinct: "barely passed" = just passed, the opposite
+   of "hardly passed". "no sooner ... than" also stays distinct. */
+{
+  const pairs = [
+    ["hardly had she finished when the audience applauded",
+     "Scarcely had she finished when the audience applauded."],
+    ["scarcely had we sat down when the phone rang",
+     "Hardly had we sat down when the phone rang."],
+    ["hardly anyone believed his story",
+     "Scarcely anyone believed his story."],
+    ["i hardly ever drink coffee at night",
+     "I scarcely ever drink coffee at night."],
+    ["hardly", "scarcely"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "i could barely hear her voice" },
+    "I could hardly hear her voice."),
+    "barely is not hardly");
+  assert.ok(!L.gradeAnswer(
+    { answer: "no sooner had we arrived than the show began" },
+    "Hardly had we arrived than the show began."),
+    "no sooner ... than is not hardly ... when");
+  assert.ok(!L.gradeAnswer({ answer: "hardly" }, "never"),
+    "never is not hardly");
+}
+console.log("hardly-scarcely 1.3.103 regressions ok");
