@@ -6119,3 +6119,30 @@ console.log("lucky-fortunate 1.3.126 regressions ok");
     "target performance modifier stays distinct");
 }
 console.log("goal-target 1.3.128 regressions ok");
+
+/* result-outcome 1.3.130: "result" (d90) and "outcome" (d101) share
+   the gloss 结果 in parallel examples, but swapping them graded
+   wrong. The fixed phrase "as a result" must not accept
+   "as an outcome". */
+{
+  const pairs = [
+    ["The outcome could have been very different.",
+     "The result could have been very different."],
+    ["She felt unhappy about the result.",
+     "She felt unhappy about the outcome."],
+    ["The final result was clear.", "The final outcome was clear."],
+    ["We need a good result.", "We need a good outcome."],
+    ["The results will be announced tomorrow.",
+     "The outcomes will be announced tomorrow."],
+    ["result", "outcome"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "As a result, fewer people drive to work." },
+    "As an outcome, fewer people drive to work."),
+    "as an outcome is not as a result");
+}
+console.log("result-outcome 1.3.130 regressions ok");
