@@ -6408,3 +6408,40 @@ console.log("hypothesis-assumption regressions ok");
     "adjective possible is not perhaps");
 }
 console.log("perhaps-possibly regressions ok");
+
+/* conclusion-summary 1.3.139: "in conclusion" (d147, 总之),
+   "in summary" (d171, 总之), "to conclude" (d112) and
+   "to summarise" (d116) are the same sentence-opening summariser
+   in parallel stored examples, but typing one where another is
+   stored graded wrong and landed in the wrong book. Verb
+   "to conclude the meeting" and bare nouns stay distinct. */
+{
+  const pairs = [
+    ["In conclusion, small habits create large change.",
+     "In summary, small habits create large change."],
+    ["In summary, the policy has been beneficial.",
+     "To conclude, the policy has been beneficial."],
+    ["To conclude, both sides have merit.",
+     "In conclusion, both sides have merit."],
+    ["To summarise, we support the motion.",
+     "In summary, we support the motion."],
+    ["in conclusion", "in summary"],
+    ["in conclusion", "to summarise"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "We need to conclude the meeting." },
+    "We need in conclusion the meeting."),
+    "verb to conclude is not the summariser");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Write a summary." }, "Write a conclusion."),
+    "bare noun summary is not conclusion");
+  assert.ok(!L.gradeAnswer(
+    { answer: "The report is in summary form." },
+    "The report is in conclusion form."),
+    "in summary form does not fold");
+}
+console.log("conclusion-summary regressions ok");
