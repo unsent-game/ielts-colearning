@@ -126,7 +126,14 @@ const accountJs = fs.readFileSync(path.join(root, "assets/account.js"), "utf8");
 for (const ep of ["/auth/v1/signup", "/auth/v1/token?grant_type=password",
                   "/auth/v1/recover", "/rest/v1/user_state", "/rest/v1/profiles"])
   assert.ok(accountJs.includes(ep), "account client uses " + ep);
-assert.ok(!/cdn|unpkg|jsdelivr/.test(accountJs + app), "no CDN at runtime");
+/* No CDN for app/materials; sole exception is the boss-approved
+   lazy on-device recognition model (2026-12-21 图库), pinned version,
+   downloaded only after explicit consent in the photo page. */
+assert.ok(!/unpkg/.test(accountJs + app), "no unpkg at runtime");
+assert.equal((app.match(/cdn\.jsdelivr\.net/g) || []).length, 1,
+  "exactly one pinned jsdelivr import (gallery model)");
+assert.ok(app.includes("cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2"),
+  "gallery model import is version-pinned");
 
 // RLS schema: own-row policies + profile private-by-default
 const schema = fs.readFileSync(path.join(root, "supabase/schema.sql"), "utf8");
@@ -1461,8 +1468,8 @@ console.log("phoneme-batch-guard 1.2.22 regressions ok");
   assert.ok(!/分钟|少学|多学|正常学/.test(homeFn), "home: no pace/minutes copy");
   const mineFn = app.slice(app.indexOf("function renderMine()"),
     app.indexOf("function renderPrivacy()"));
-  assert.equal((mineFn.match(/class="menu-item"/g) || []).length, 3,
-    "mine: exactly three rows");
+  assert.equal((mineFn.match(/class="menu-item"/g) || []).length, 4,
+    "mine: profile/account/privacy + gallery rows");
   assert.ok(mineFn.includes('<details class="fold"><summary>更多</summary>'),
     "mine: sound/version folded");
   const recFn = app.slice(app.indexOf("function renderRecords()"),
@@ -6769,3 +6776,24 @@ console.log("rise-increase regressions ok");
     "bare fall (d33 落下) does not fold");
 }
 console.log("decline-decrease-fall regressions ok");
+
+/* 图库 (boss 2026-12-21): photos stay on-device (IndexedDB), model is
+   lazy + consented, manual labels + weak-word queue wired. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  for (const needle of ["renderGallery", "renderPhoto", "qibushuo-gallery",
+    "gallery-camera", "capture=\"environment\"", "gallery-pick",
+    "Xenova/detr-resnet-50", "约 40MB", "不上传",
+    "gallery-add-weak", "gallery-label-save", "gallery-photo-del",
+    "图库 · 拍照学英语"])
+    assert.ok(app.includes(needle), "gallery wiring: " + needle);
+  assert.equal((app.match(/^\["[a-z ]+",/gm) || []).length >= 80, true,
+    "gallery dictionary covers the 80 model classes");
+  assert.ok(css.includes(".gallery-grid") && css.includes(".gallery-box"),
+    "gallery styles present");
+  const privacy = fs.readFileSync(path.join(root, "privacy.html"), "utf8");
+  assert.ok(privacy.includes("图库照片") && privacy.includes("不上传服务器"),
+    "privacy page discloses on-device gallery");
+}
+console.log("gallery regressions ok");
