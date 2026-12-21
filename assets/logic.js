@@ -558,6 +558,13 @@
          grammatical, so those fold too. Bare "because" (+ clause)
          and "thanks to" never fold. */
       .replace(/\bbecause of\b/g, "due to")
+      /* "despite" (d71 "Despite the rain, the match continued",
+         d156/d164 patterns, d71 fill answer) and "in spite of" are
+         the same concessive preposition before a noun/gerund, but
+         typing one where the other is stored graded wrong. The
+         phrase is only ever this preposition, so it folds outright;
+         bare "spite" and "in spite" without "of" stay distinct. */
+      .replace(/\bin spite of\b/g, "despite")
       /* "consequently" (d110/d141) and "therefore" (d110/d171) are
          both taught for 因此 and the d110 pattern hint itself says
          换 therefore; "as a result" (d71/d90/d113/d147, 结果；因此)
