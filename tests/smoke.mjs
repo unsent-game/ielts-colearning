@@ -7805,3 +7805,42 @@ console.log("check-verify regressions ok");
       `revise = edit stays distinct: ${input}`);
 }
 console.log("review-revise regressions ok");
+
+/* eventually-finally: "eventually" (d167 最终；终于 "Eventually,
+   after weeks of practice, I succeeded", back-translation
+   "...eventually I could swim a full lap") and "finally" / "in
+   the end" (d60/d71/d167 最后；终于/最终) are the same outcome
+   adverb in a clause, but typing one where another is stored
+   graded wrong. Only the in-clause adverb folds (initial, medial
+   or final); the bare terms keep their own gloss nuance and stay
+   distinct, like finally/in the end above. */
+{
+  const ok = [
+    ["Eventually, after weeks of practice, I succeeded.",
+     "Finally, after weeks of practice, I succeeded."],
+    ["Eventually, after weeks of practice, I succeeded.",
+     "In the end, after weeks of practice, I succeeded."],
+    ["at first i feared the water but gradually i relaxed eventually i could swim a full lap",
+     "At first I feared the water, but gradually I relaxed; finally I could swim a full lap."],
+    ["Finally, they reached the top of the mountain.",
+     "Eventually, they reached the top of the mountain."],
+    ["In the end, everything worked out well.",
+     "Eventually, everything worked out well."],
+    ["A camera recording eventually persuaded the judge.",
+     "A camera recording finally persuaded the judge."],
+    ["Most prisoners are released eventually.",
+     "Most prisoners are released finally."],
+  ];
+  for (const [answer, input] of ok)
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `eventually/finally counts: ${input}`);
+  const bad = [
+    ["eventually", "finally"],
+    ["finally", "eventually"],
+    ["eventually", "in the end"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `bare stays wrong: ${input}`);
+}
+console.log("eventually-finally regressions ok");
