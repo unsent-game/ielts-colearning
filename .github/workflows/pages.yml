@@ -1,0 +1,40 @@
+name: Deploy PWA to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Privacy: publish ONLY the public app shell + course content.
+      # private/ (progress snapshot, Space exports), tools/, tests/ and
+      # supabase/ must never reach the public site.
+      - name: Assemble public site (allowlist only)
+        run: |
+          mkdir -p _site
+          cp index.html manifest.json sw.js privacy.html terms.html .nojekyll _site/
+          cp -r assets content icons _site/
+          test ! -e _site/content/initial-data.json
+          test ! -e _site/private
+          if grep -rIl "initial-data\|space-export" _site; then
+            echo "Personal data reference found in deploy bundle" && exit 1
+          fi
+          find _site -type f | sort
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
