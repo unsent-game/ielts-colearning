@@ -989,3 +989,71 @@ td .inline-icon{margin-right:0;color:var(--muted)}
   .catalog-lesson{background:var(--card)}}
 @media (prefers-contrast:more){
   .catalog-lesson{background:var(--card);border-color:var(--muted)}}
+
+/* --- pass 12: learning flow focus (boss 11:11/11:20 self-check) ---
+   Gap vs Duolingo/Speak + Apple sheets: the flow card was a plain
+   .58 card and options flat near-white slabs, so question, options
+   and verdict all sat on one plane; when the feedback sheet rose,
+   nothing behind it receded. Fix, glass doing focus work only:
+   flow card gets the hero's layered sheen + indigo glow (the one
+   surface you stare at), options get sheen/rim and an instant
+   accent-tint press so the tap registers before grading, verdict
+   options keep solid semantic tints with a ring, and while the
+   feedback sheet is up the unchosen options/keys dim back so the
+   eye lands on the verdict and its one solid next button.
+   No new blur layers; primary buttons stay solid. Contrast: ink
+   on option glass ~17:1, muted ~4.8:1 (script-checked). */
+.flow-card{
+  background:
+    radial-gradient(380px 220px at 92% -6%,rgba(124,108,240,.20),transparent 65%),
+    linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,0) 45%),
+    var(--glass-card);
+  box-shadow:0 22px 48px rgba(28,25,80,.14),0 4px 14px rgba(28,25,80,.07),
+    inset 0 1px 0 var(--glass-rim),inset 0 -1px 0 rgba(16,24,40,.05)}
+@media (prefers-color-scheme:dark){
+  .flow-card{
+    background:
+      radial-gradient(380px 220px at 92% -6%,rgba(124,108,240,.26),transparent 65%),
+      linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,0) 45%),
+      var(--glass-card);
+    box-shadow:0 22px 48px rgba(0,0,0,.40),inset 0 1px 0 var(--glass-rim)}}
+.step-badge{box-shadow:inset 0 1px 0 var(--glass-rim),0 6px 16px rgba(79,70,229,.16)}
+.q-main,.term{letter-spacing:-.01em}
+.opt{
+  background:linear-gradient(150deg,rgba(255,255,255,.30),rgba(255,255,255,0) 45%),
+    rgba(255,255,255,.66);
+  box-shadow:0 6px 18px rgba(28,25,80,.07),inset 0 1px 0 var(--glass-rim),
+    inset 0 -1px 0 rgba(16,24,40,.05);
+  transition:transform .16s var(--ease),background-color .2s var(--ease),
+    border-color .2s var(--ease),box-shadow .2s var(--ease),opacity .3s var(--ease)}
+.opt:active{transform:scale(.985);border-color:var(--accent);
+  background:linear-gradient(150deg,rgba(255,255,255,.30),rgba(255,255,255,0) 45%),
+    var(--accent-soft);
+  box-shadow:0 3px 12px rgba(79,70,229,.16),inset 0 1px 0 var(--glass-rim)}
+@media (prefers-color-scheme:dark){
+  .opt{background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,0) 45%),
+      rgba(255,255,255,.13);
+    box-shadow:0 6px 18px rgba(0,0,0,.30),inset 0 1px 0 var(--glass-rim)}
+  .opt:active{background:var(--accent-soft);border-color:var(--accent)}}
+.opt.right{background:var(--good-soft);border-color:var(--good);
+  box-shadow:0 0 0 2px var(--good-soft),0 8px 22px rgba(30,142,82,.18),
+    inset 0 1px 0 var(--glass-rim);animation:pop .3s var(--ease)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad);
+  box-shadow:0 0 0 2px var(--bad-soft),0 8px 22px rgba(180,67,47,.16),
+    inset 0 1px 0 var(--glass-rim);animation:shake .35s var(--ease)}
+/* feedback up = background recedes, verdict is the only focus */
+.flow-card.has-sheet .opt:not(.right):not(.wrong),
+.flow-card.has-sheet .letters button,
+.flow-card.has-sheet .kbd-row button{opacity:.45}
+.feedback-sheet{border-radius:28px;
+  box-shadow:0 -12px 40px rgba(28,25,80,.22),0 14px 36px rgba(28,25,80,.16),
+    inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(16,24,40,.06)}
+@media (prefers-color-scheme:dark){
+  .feedback-sheet{box-shadow:0 -12px 40px rgba(0,0,0,.55),
+    0 14px 36px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.22)}}
+.fb-title{letter-spacing:-.01em}
+@media (prefers-reduced-transparency:reduce){
+  .flow-card,.opt{background:var(--card)}}
+@media (prefers-contrast:more){
+  .flow-card,.opt{background:var(--card);border-color:var(--muted)}
+  .flow-card.has-sheet .opt:not(.right):not(.wrong){opacity:1}}
