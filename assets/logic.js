@@ -849,6 +849,37 @@
         function (m, subj, verb) {
           return subj + " " + (verb === "replied" ? "answered" : "answers");
         })
+      /* "suggest" (d138/d139 表明 "The data suggest a link",
+         "Studies suggest that sleep improves memory", quiz
+         d140/d141 "The evidence suggests that...") and
+         "indicate" (d141 表明；指示 "The figures indicate a
+         slow recovery", d139 vocab "evidence indicates") are
+         the same hedging verb after an evidence-like subject,
+         but typing one where the other is stored graded wrong.
+         Only that use folds onto suggest: person "suggested
+         leaving / suggested that we leave" （建议， d65/d104),
+         "suggest solutions" (d137), the bare terms and
+         direction "the sign indicates the exit" （指示） cannot
+         swap and stay distinct. */
+      .replace(/\b(evidence|data|results|figures|studies|research|trend|source|letter|analysis|findings|statistics|numbers|report)( however)? (indicates|indicate|indicated|indicating)\b/g,
+        function (m, subj, however, verb) {
+          return subj + (however || "") + " " +
+            { indicates: "suggests", indicate: "suggest",
+              indicated: "suggested", indicating: "suggesting" }[verb];
+        })
+      .replace(/\b(word|phrase) ([a-z]+) (indicates|indicated)\b/g,
+        function (m, subj, adj, verb) {
+          return subj + " " + adj + " " +
+            (verb === "indicates" ? "suggests" : "suggested");
+        })
+      .replace(/\bit (indicates|indicated) that\b/g,
+        function (m, verb) {
+          return "it " + (verb === "indicates" ? "suggests" : "suggested") + " that";
+        })
+      .replace(/\b(what|how) (does|did) the (evidence|data|research) indicate\b/g,
+        "$1 $2 the $3 suggest")
+      .replace(/\b(uses|use|used) ([a-z]+ )?to indicate\b/g,
+        "$1 $2to suggest")
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
          first" (d167, 起初 "At first, I found it extremely
