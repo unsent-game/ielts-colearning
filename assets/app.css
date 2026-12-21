@@ -3070,3 +3070,59 @@ details.fold.step-fold>summary{min-height:56px;display:flex;
 @media (max-width:420px){
   .step-q-card .q-main{font-size:30px}
   .step-symbol-card .symbol-big{font-size:64px}}
+
+/* --- pass 55: teardown — app chrome (top nav + tab bar) as one iOS
+   system skeleton. Live check 1.3.199: top bar was a 640px column
+   strip, so its hairline floated 20px past the 600px cards on both
+   sides and sliced scrolled rows in half with no material behind
+   the cut — the most web-looking thing left. Tear down to the iOS
+   nav bar (Settings/Music): full-width material, brand aligned to
+   the content column, hairline only once content is under it, and
+   a scroll-edge fade below the bar so rows dissolve instead of
+   being guillotined. Tab bar joins the same system: inset floating
+   capsule aligned to the content column, clearer fill so the row
+   under it reads as layered, not covered. Glass does the layering
+   + state jobs only; content stays solid, primary stays solid. --- */
+.topbar{width:100%;max-width:none;margin:0;border-radius:0;
+  padding:calc(env(safe-area-inset-top) + 10px)
+    max(20px,calc(50% - 300px)) 10px;
+  background:rgba(242,242,247,calc(.55 + var(--scroll-p)*.42));
+  -webkit-backdrop-filter:saturate(1.8) blur(20px);
+  backdrop-filter:saturate(1.8) blur(20px);
+  border-bottom:1px solid rgba(60,60,67,calc(var(--scroll-p)*.18));
+  box-shadow:none}
+.topbar::after{content:"";display:block;position:absolute;left:0;right:0;
+  top:100%;height:calc(var(--scroll-p)*28px);pointer-events:none;
+  background:linear-gradient(180deg,rgba(242,242,247,.85),rgba(242,242,247,0))}
+.brand{font-size:17px;font-weight:600;letter-spacing:-.01em;
+  color:var(--ink);text-shadow:none}
+.tabbar{left:max(12px,calc(50% - 300px));right:max(12px,calc(50% - 300px));
+  max-width:none;border-radius:32px;
+  background:linear-gradient(180deg,
+    rgba(255,255,255,calc(.34 + var(--scroll-abs)*.10)),
+    rgba(255,255,255,calc(.16 + var(--scroll-abs)*.08)));
+  -webkit-backdrop-filter:saturate(2.4) blur(12px) brightness(1.06);
+  backdrop-filter:saturate(2.4) blur(12px) brightness(1.06)}
+@media (prefers-color-scheme:dark){
+  .topbar{background:rgba(0,0,0,calc(.55 + var(--scroll-p)*.42));
+    border-bottom-color:rgba(84,84,88,calc(var(--scroll-p)*.5))}
+  .topbar::after{background:linear-gradient(180deg,rgba(0,0,0,.85),rgba(0,0,0,0))}
+  .tabbar{background:linear-gradient(180deg,
+      rgba(38,36,72,calc(.34 + var(--scroll-abs)*.10)),
+      rgba(18,18,40,calc(.20 + var(--scroll-abs)*.08)))}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .topbar{background:#F2F2F7}.topbar::after{display:none}
+  .tabbar{background:rgba(255,255,255,.94)}
+  @media (prefers-color-scheme:dark){
+    .topbar{background:#000}.tabbar{background:rgba(24,24,44,.94)}}}
+@media (prefers-reduced-transparency:reduce){
+  .topbar{background:#F2F2F7;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .topbar::after{display:none}
+  .tabbar{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+  @media (prefers-color-scheme:dark){.topbar{background:#000}}}
+@media (prefers-contrast:more){
+  .topbar{background:#F2F2F7;border-bottom-color:var(--muted)}
+  .topbar::after{display:none}
+  .tabbar{background:var(--card);border-color:var(--muted);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  @media (prefers-color-scheme:dark){.topbar{background:#000}}}
