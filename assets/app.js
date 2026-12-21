@@ -125,7 +125,7 @@ function backHeader(title) {
 function renderWelcome() {
   $app.innerHTML = `<section class="welcome">
     <div class="welcome-icon" aria-hidden="true">${bareIcon("chat",44)}</div>
-    <h1>说英语</h1>
+    <h1>起步说</h1>
     <p class="welcome-sub">零基础学英语，一天一点点，慢慢冲雅思 7.0。<br>
     登录后进度存到你的账号，换手机也不丢。</p>
     <button class="big-start primary" data-act="welcome-login">登录 / 注册</button>
@@ -2586,7 +2586,7 @@ function bindImportInput() {
     /* A real backup is well under this (avatar is capped at 200k chars);
        reading a huge wrong file whole could freeze/OOM the tab. */
     if (file.size > 20 * 1024 * 1024) {
-      alert("这个文件太大了，不像「说英语」的备份，你现在的进度没有动。请选择之前从这个软件里导出的备份文件（文件名以 shuo-yingyu-backup 开头）。");
+      alert("这个文件太大了，不像「起步说」的备份，你现在的进度没有动。请选择之前从这个软件里导出的备份文件（文件名以 shuo-yingyu-backup 开头）。");
       return;
     }
     try {
@@ -2626,7 +2626,7 @@ function bindImportInput() {
       applyImportedBackup(restored);
     } catch (e) {
       if (stale()) return; /* a superseded pick's error is not news */
-      alert("这个文件不是「说英语」的备份，你现在的进度没有动。请选择之前从这个软件里导出的备份文件（文件名以 shuo-yingyu-backup 开头）。");
+      alert("这个文件不是「起步说」的备份，你现在的进度没有动。请选择之前从这个软件里导出的备份文件（文件名以 shuo-yingyu-backup 开头）。");
     }
   });
 }
@@ -2752,25 +2752,20 @@ function renderMine() {
       <button class="menu-item" data-act="nav" data-view="profile">${avatarHtml(48)}
         <span>${esc(pr.nickname || "我的主页")}<small>个人主页 · 头像、昵称</small></span>
         <span class="menu-arrow">›</span></button>
-      <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}${user ? "账号" : "登录 / 注册账号"}
-        <small>${esc(accountLine)}</small><span class="menu-arrow">›</span></button>
-      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}隐私设置
-        <small>${pr.visibility === "public" ? "主页摘要公开" : "私密，仅自己可见（默认）"}</small><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}<span>${user ? "账号" : "登录 / 注册账号"}<small>${esc(accountLine)}</small></span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置<small>${pr.visibility === "public" ? "主页摘要公开" : "私密，仅自己可见（默认）"}</small></span><span class="menu-arrow">›</span></button>
     </div>
     <h2 class="group-title mine-group-title">关于与隐私</h2>
     <div class="menu-list legal-list">
-      <button class="legal-link" data-act="nav" data-view="privacy-policy">${uiIcon("doc")}隐私政策
-        <small>收集什么、存在哪里、怎么删</small><span class="menu-arrow">›</span></button>
-      <button class="legal-link" data-act="nav" data-view="terms">${uiIcon("doc")}用户协议
-        <small>使用规则和免责说明</small><span class="menu-arrow">›</span></button>
-      <button class="legal-link" data-act="nav" data-view="about">${uiIcon("info")}关于「说英语」
-        <small>版本、联系方式、删除数据说明</small><span class="menu-arrow">›</span></button>
+      <button class="legal-link" data-act="nav" data-view="privacy-policy">${uiIcon("doc")}<span>隐私政策<small>收集什么、存在哪里、怎么删</small></span><span class="menu-arrow">›</span></button>
+      <button class="legal-link" data-act="nav" data-view="terms">${uiIcon("doc")}<span>用户协议<small>使用规则和免责说明</small></span><span class="menu-arrow">›</span></button>
+      <button class="legal-link" data-act="nav" data-view="about">${uiIcon("info")}<span>关于「起步说」<small>版本、联系方式、删除数据说明</small></span><span class="menu-arrow">›</span></button>
     </div>
     ${syncStatus ? `<p class="muted">${esc(syncStatus)}</p>` : ""}
     <details class="fold"><summary>更多</summary>
       <div class="row"><button data-act="voice">${S.voice === "en-GB" ? inlineIcon("globe") + "现在是英音（点一下换美音）" : inlineIcon("globe") + "现在是美音（点一下换英音）"}</button>
       <button data-act="test-sound">${inlineIcon("volume")}试一下有没有声音</button></div>
-      <p class="version-small">说英语 · 版本 ${VERSION ? esc(VERSION.appVersion) : ""}</p>
+      <p class="version-small">起步说 · 版本 ${VERSION ? esc(VERSION.appVersion) : ""}</p>
     </details>`;
   bind();
 }
@@ -2783,13 +2778,12 @@ function renderPrivacy() {
 /* ---------- 隐私政策 / 用户协议 / 关于 (上架合规页, app 内中文) ---
    删除账号现状如实写: app 内只能删云端进度+主页 (deleteCloudState
    删 user_state/profiles 两行) 和本机数据, 没有自助删除登录账号
-   本身的功能 (Supabase Auth 用户仍在), 不要假装有。联系邮箱是
-   占位, 上架前必须换成真实邮箱。 --- */
-const CONTACT_PLACEHOLDER = "【上架前需填真实联系邮箱：待填写】";
+   本身的功能 (Supabase Auth 用户仍在), 不要假装有。联系邮箱为项目专用邮箱, 老板已批准公开。 --- */
+const CONTACT_PLACEHOLDER = "3626746956@qq.com";
 function renderLegal(kind) {
   const pages = {
     "privacy-policy": ["隐私政策", `
-      <p>「说英语」是零基础学英语、冲雅思的学习应用。本页说明我们收集什么、存在哪里、你怎么导出和删除。</p>
+      <p>「起步说」是零基础学英语、冲雅思的学习应用。本页说明我们收集什么、存在哪里、你怎么导出和删除。</p>
       <h3>我们收集什么</h3>
       <p>· <b>账号邮箱</b>：你注册/登录时填写的邮箱，只用来登录和找回密码，永远不会公开显示。<br>
       · <b>学习数据</b>：学习进度、答题记录、错题、笔记、复习安排，以及你自己填写的昵称、头像、简介。<br>
@@ -2820,7 +2814,7 @@ function renderLegal(kind) {
       <p>隐私相关问题、删除账号请求，请联系：${CONTACT_PLACEHOLDER}</p>
       <p class="muted small">本政策如有更新，会在应用内更新本页；继续使用即视为知悉更新后的内容。</p>`],
     "terms": ["用户协议", `
-      <p>使用「说英语」即表示你同意本协议。不同意的话，请不要注册账号，可以用游客模式先看看，或停止使用。</p>
+      <p>使用「起步说」即表示你同意本协议。不同意的话，请不要注册账号，可以用游客模式先看看，或停止使用。</p>
       <h3>服务内容</h3>
       <p>本应用提供零基础英语课程、间隔复习、错题本和睡前听力等学习功能，课程内容会通过云端更新逐步增加。
       功能和内容可能调整、增减，我们会尽量不影响你已有的学习进度。</p>
@@ -2843,8 +2837,8 @@ function renderLegal(kind) {
       但不承担由此产生的间接损失；建议你定期在「记录」页导出备份。</p>
       <h3>协议变更与联系</h3>
       <p>本协议如有更新，会在应用内更新本页。问题请联系：${CONTACT_PLACEHOLDER}</p>`],
-    "about": ["关于「说英语」", `
-      <p>「说英语」陪零基础学习者一天一课、一步步学英语，慢慢冲雅思 7.0：
+    "about": ["关于「起步说」", `
+      <p>「起步说」陪零基础学习者一天一课、一步步学英语，慢慢冲雅思 7.0：
       引导式九步学习、间隔复习、错题本、睡前听力，资料全在应用内，可离线学。</p>
       <p>课程按 <b>A1 → A2 → B1 → B2 → C1</b> 规划、按顺序排队解锁，新课通过云端更新陆续到达；
       在「课程」页可以浏览全部级别、单元和课的目录，点课先看概览。漏学一天没关系，
@@ -3997,7 +3991,7 @@ function act(name, b, e) {
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       };
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: "说英语进度备份" })
+        navigator.share({ files: [file], title: "起步说进度备份" })
           .catch(e => { if (!e || e.name !== "AbortError") downloadBackup(); });
       } else downloadBackup();
     } break;

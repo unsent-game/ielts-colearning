@@ -1709,3 +1709,14 @@ button.primary{background:linear-gradient(135deg,#4338CA 0%,#5B54E8 100%);
 .tile-icon.moon{background:linear-gradient(150deg,#3730A3,#1E1B4B)}
 .tile-icon.sun{background:linear-gradient(150deg,#7C6CF0,#4338CA)}
 .reveal{opacity:.35;transform:translateY(18px) scale(.985)}
+
+/* pass 25: screenshot self-check fixes on 1.3.144 — empty records
+   groups still showed the tiny table header row (spreadsheet feel
+   with nothing under it): hide headers when the group is in its
+   empty state (:has, progressive — older engines just keep the
+   faint header). Mine rows now all wrap label+sublabel in one
+   span so every row is the same two-line height. */
+.group-card table:has(td.muted) th{display:none}
+.menu-list .menu-item>span:not(.ui-icon):not(.menu-arrow),
+.menu-list .legal-link>span:not(.ui-icon):not(.menu-arrow){
+  flex:1;min-width:0}
