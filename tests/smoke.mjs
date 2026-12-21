@@ -665,6 +665,10 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(app.includes('class="vocab-card"') && app.includes('class="vocab-segs"') &&
             css.includes(".vocab-term{font-size:40px"),
     "vocab step word-card skeleton");
+  /* Pattern+listening pass 52: grouped rows + flat segments, no seg boxes. */
+  assert.ok(app.includes('class="step-pattern"') && app.includes('class="step-num"') &&
+            css.includes(".step-line-en{font-size:20px"),
+    "pattern/listening step skeleton");
   assert.ok(app.includes("if (s.feedback) return; /* double-tap"), "review double-tap guard");
   assert.ok(app.includes("s.emptyWarn = true"), "empty answer not graded wrong");
   assert.ok(app.includes("s.feedback = null; s.opts = null; s.optsFor = null;"),
@@ -7545,3 +7549,29 @@ console.log("opportunity-chance regressions ok");
   assert.deepEqual(s.wrong[0].accept, ["hi"], "blank accept entries dropped");
 }
 console.log("blank-review-items regressions ok");
+
+/* at-first-initially: "initially" (d160, 最初, stored back-translation
+   "initially the raw material is crushed into powder") and "at first"
+   (d167, 起初, "At first, I found it extremely difficult" + stored
+   back-translation) are the same clause-edge sequence adverb, but
+   typing one where the other is stored graded wrong. Only the
+   clause-initial/final phrase folds; the idioms "at first sight /
+   glance / hand", a bare "at first" and "at first, yes" stay distinct. */
+{
+  assert.ok(L.sameAnswer("Initially, the raw material is crushed into powder.",
+    "At first, the raw material is crushed into powder."), "at first = initially (process)");
+  assert.ok(L.sameAnswer("At first, I found it extremely difficult.",
+    "Initially, I found it extremely difficult."), "initially = at first (narrative)");
+  assert.ok(L.sameAnswer(
+    "at first i feared the water but gradually i relaxed eventually i could swim a full lap",
+    "initially i feared the water but gradually i relaxed eventually i could swim a full lap"),
+    "d167 back-translation accepts initially");
+  assert.ok(L.sameAnswer("The increase was gradual at first.",
+    "The increase was gradual initially."), "clause-final at first = initially");
+  assert.ok(!L.sameAnswer("At first sight, it looks easy.",
+    "Initially sight, it looks easy."), "at first sight idiom stays distinct");
+  assert.ok(!L.sameAnswer("at first", "initially"), "bare terms stay distinct");
+  assert.ok(!L.sameAnswer("At first, yes, but most now bring reusable bags.",
+    "Initially, yes, but most now bring reusable bags."), "at first, yes stays distinct");
+}
+console.log("at-first-initially regressions ok");
