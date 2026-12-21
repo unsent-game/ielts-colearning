@@ -580,7 +580,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(index.includes('id="tabbar"') && css.includes(".tabbar{position:fixed"),
     "fixed bottom tab bar");
   assert.ok(index.includes('class="tab-lens"') &&
-            css.includes("saturate(2.1) blur(14px)") &&
+            css.includes("saturate(2.4) blur(10px)") &&
             css.includes(".tabbar button.on{background:transparent") &&
             app.includes("initTabLens"),
     "clear glass tab bar with sliding lens, no solid selected block");
@@ -5965,7 +5965,7 @@ console.log("in-addition-furthermore 1.3.113 regressions ok");
 }
 console.log("certainly-definitely 1.3.116 regressions ok");
 
-/* put-off-postpone 1.3.118: "put off" (d98, 推迟) and "postpone"
+/* put-off-postpone 1.3.120: "put off" (d98, 推迟) and "postpone"
    (d103, same gloss) are the same transitive verb in parallel
    stored examples, but swapping them graded wrong, including the
    passive and split-pronoun forms. "cancel" and the noun
@@ -5995,4 +5995,4 @@ console.log("certainly-definitely 1.3.116 regressions ok");
     "The put off surprised us."),
     "noun postponement stays distinct");
 }
-console.log("put-off-postpone 1.3.118 regressions ok");
+console.log("put-off-postpone 1.3.120 regressions ok");
