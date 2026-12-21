@@ -672,6 +672,8 @@ console.log("carry-vocab 1.2.4 regressions ok");
   /* Reading+quiz+game pass 53: grouped rows/options, solid feedback primary. */
   assert.ok(css.includes("pass 55") && css.includes(".topbar{width:100%"), "pass 55 chrome teardown");
   assert.ok(css.includes("pass 56") && css.includes(".group-title .ui-icon"), "pass 56 records/mine + chrome");
+  assert.ok(css.includes("pass 60") && css.includes("width:calc((100% - 12px)/4 - 16px)"), "pass 60 chrome/state weight");
+  assert.ok(css.includes("pass 61") && app.includes("home-stats") && app.includes("今晚和明天"), "pass 61 home summary teardown");
   assert.ok(css.includes("pass 59") && app.includes("course-continue") && !app.includes("mine-privacy-pill"), "pass 59 duplicate teardown");
   assert.ok(css.includes("pass 57") && app.includes("hero-segments") && !app.includes("▶ 继续学习"), "pass 57 courses teardown + unified segments");
   assert.ok(css.includes("pass 54") && app.includes("step-symbol-card") && app.includes("复习 ${s.idx + 1}/${total} 项"), "pass 54 review+phoneme teardown");
