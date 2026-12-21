@@ -587,6 +587,17 @@
          same inversion and take no complement, so "seldom" folds
          to "rarely"; "never"/"often" stay distinct. */
       .replace(/\bseldom\b/g, "rarely")
+      /* The 在我看来 openers are taught as the same phrase: "in my
+         opinion" (d72/d96), "from my point of view" (d72), "from my
+         viewpoint" (d111, whose zh adds "/ perspective" and whose
+         hint says 换 In my view 同义） and "in my view" (d162/d164),
+         but typing one where another is stored (d111
+         back-translation, d96/d164 translates) graded wrong. Only
+         the exact "my" phrases fold: "from her perspective", a bare
+         "viewpoint"/"opinion" and "sea view" stay distinct. */
+      .replace(/\bfrom my (?:point of view|viewpoint|perspective)\b/g,
+        "in my opinion")
+      .replace(/\bin my view\b/g, "in my opinion")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
