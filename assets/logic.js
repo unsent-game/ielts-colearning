@@ -678,6 +678,14 @@
          where the other is stored graded wrong. "late" （迟到）
          is a different word and never folds. */
       .replace(/\blately\b/g, "recently")
+      /* "previously" (d102, 以前；先前 "He had previously lived near
+         the sea") and "formerly" (d159, 以前；原先 "The site was
+         formerly a factory") are the same past-time adverb, and each
+         swaps into the other's stored example, but typing one where
+         the other is stored graded wrong. "former" (the former =
+         前者） and adjectival "previous" are different words and
+         never fold. */
+      .replace(/\bformerly\b/g, "previously")
       /* "chiefly" (d106) and "primarily" (d165) are taught with
          the identical gloss 主要地 in parallel passive examples
          ("The delay was chiefly caused by traffic" / "The change
