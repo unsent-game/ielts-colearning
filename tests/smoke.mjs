@@ -6660,3 +6660,46 @@ console.log("essay-discuss-examine regressions ok");
   assert.equal(JSON.parse(readText("capacitor.config.json")).appName, "起步说");
 }
 console.log("native-rename regressions ok");
+
+/* rise-increase 1.3.149: "increase" is taught as 增加；上涨 (d74/d90)
+   and stored answers use both verbs for the same 上升 sentences
+   ("The number of visitors rose dramatically" d109, "sales increased
+   steadily" d175, "a significant increase in applications" d139),
+   but typing one where the other is stored graded wrong. Only the
+   intransitive/noun rise folds onto increase; transitive misuse
+   ("rise taxes"), the sun rising, and "rise early/to power" stay
+   distinct. */
+{
+  const pairs = [
+    ["The number of visitors rose dramatically.",
+     "The number of visitors increased dramatically."],
+    ["Overall, both figures rose over the period.",
+     "Overall, both figures increased over the period."],
+    ["sales increased steadily", "sales rose steadily"],
+    ["demand is rising", "demand is increasing"],
+    ["attendance would rise", "attendance would increase"],
+    ["Prices rise every year.", "Prices increase every year."],
+    ["There was a significant increase in applications.",
+     "There was a significant rise in applications."],
+    ["increase", "rise"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "The government increased taxes." },
+    "The government rose taxes."),
+    "transitive rise stays wrong");
+  assert.ok(!L.gradeAnswer(
+    { answer: "The sun increases in the east." },
+    "The sun rises in the east."),
+    "sun rising is not increasing");
+  assert.ok(!L.gradeAnswer(
+    { answer: "He increased early." }, "He rose early."),
+    "rise early stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "She increased to power." }, "She rose to power."),
+    "rise to power stays distinct");
+}
+console.log("rise-increase regressions ok");
