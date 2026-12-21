@@ -7309,3 +7309,35 @@ console.log("currently-nowadays regressions ok");
       `bare stays wrong: ${input}`);
 }
 console.log("finally-in-the-end regressions ok");
+
+/* need-require: both taught for 需要 (need d30 "Plants need water
+   and sun", require d103/d134 "This course requires regular
+   attendance", d134 fill answer "require"), and each swaps into
+   the other's noun-object slot, but typing one where the other is
+   stored graded wrong. The to-infinitive and obligation-passive
+   uses are not interchangeable and stay wrong. */
+{
+  const ok = [
+    ["This course requires regular attendance.",
+     "This course needs regular attendance."],
+    ["Plants need water and sun.", "Plants require water and sun."],
+    ["How much rice do you need?", "How much rice do you require?"],
+    ["require", "need"],
+    ["More research is needed.", "More research is required."],
+  ];
+  for (const [answer, input] of ok)
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `need/require counts: ${input}`);
+  const bad = [
+    ["All visitors are required to sign in.",
+     "All visitors are needed to sign in."],
+    ["We need to find a solution together.",
+     "We require to find a solution together."],
+    ["You do not need to understand every word.",
+     "You do not require to understand every word."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `to-infinitive stays wrong: ${input}`);
+}
+console.log("need-require regressions ok");
