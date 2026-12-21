@@ -6703,3 +6703,69 @@ console.log("native-rename regressions ok");
     "rise to power stays distinct");
 }
 console.log("rise-increase regressions ok");
+
+/* decline-decrease-fall: "decrease" (d74 减少；下降), "decline"
+   (d109 下降；衰退, d156 decline sharply) and trend "fall" (d115
+   下降, "Prices fell by 10%") are taught for the same 下降 sentences,
+   but typing one where another is stored graded wrong. Only the
+   intransitive trend forms fold onto decrease; physical fall
+   ("fell off the table" d33, "fall asleep", "in the fall",
+   "fall in love"), refusing ("declined the invitation") and
+   transitive misuse ("declined taxes") stay distinct. Bare "fall"
+   does not fold: d33 teaches it as 落下；摔倒. */
+{
+  const pairs = [
+    ["Sales declined sharply in winter.", "Sales decreased sharply in winter."],
+    ["Sales declined sharply in winter.", "Sales fell sharply in winter."],
+    ["Sales decreased last month.", "Sales declined last month."],
+    ["Sales decreased last month.", "Sales fell last month."],
+    ["Prices fell by 10% last year.", "Prices declined by 10% last year."],
+    ["Prices fell by 10% last year.", "Prices decreased by 10% last year."],
+    ["Prices rose; consequently, demand fell.",
+     "Prices rose; consequently, demand declined."],
+    ["Visitor numbers can decline sharply after a storm.",
+     "Visitor numbers can fall sharply after a storm."],
+    ["Sales peaked in June before falling sharply.",
+     "Sales peaked in June before declining sharply."],
+    ["Motivation falls when goals are unclear.",
+     "Motivation declines when goals are unclear."],
+    ["Evidence indicates a gradual decline in smoking.",
+     "Evidence indicates a gradual decrease in smoking."],
+    ["Evidence indicates a gradual decline in smoking.",
+     "Evidence indicates a gradual fall in smoking."],
+    ["The trend shows a steady decline.", "The trend shows a steady decrease."],
+    ["decline sharply", "fall sharply"],
+    ["decrease", "decline"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "The glass fell off the table and broke." },
+    "The glass declined off the table and broke."),
+    "physical fall stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "He declined the invitation." },
+    "He decreased the invitation."),
+    "decline = refuse stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Do not fall asleep in class." },
+    "Do not decline asleep in class."),
+    "fall asleep stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Leaves turn red in the fall." },
+    "Leaves turn red in the decline."),
+    "fall = autumn stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "They fall in love." }, "They decrease in love."),
+    "fall in love stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "The government decreased taxes." },
+    "The government declined taxes."),
+    "transitive decline stays wrong");
+  assert.ok(!L.gradeAnswer(
+    { answer: "fall" }, "decrease"),
+    "bare fall (d33 落下) does not fold");
+}
+console.log("decline-decrease-fall regressions ok");
