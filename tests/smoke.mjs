@@ -6150,3 +6150,37 @@ console.log("goal-target 1.3.128 regressions ok");
     "as an outcome is not as a result");
 }
 console.log("result-outcome 1.3.130 regressions ok");
+
+/* perspective-point-of-view: "perspective" (d132), "point of view"
+   (d133) and "viewpoint" (d127) share the gloss 视角 in parallel
+   examples, but swapping them graded wrong. The "from my ..."
+   opener still folds to "in my opinion"; bare view/opinion distinct. */
+{
+  const pairs = [
+    ["A soldier and a farmer may describe a war from different perspectives.",
+     "A soldier and a farmer may describe a war from different points of view."],
+    ["A child's point of view makes adult cruelty harder to ignore.",
+     "A child's perspective makes adult cruelty harder to ignore."],
+    ["A good report includes more than one viewpoint.",
+     "A good report includes more than one perspective."],
+    ["From her perspective, safety comes first.",
+     "From her point of view, safety comes first."],
+    ["perspective", "point of view"],
+    ["perspectives", "viewpoints"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(L.gradeAnswer(
+    { answer: "From my point of view, it is fair." },
+    "In my opinion, it is fair."),
+    "from my point of view still folds to in my opinion");
+  assert.ok(!L.gradeAnswer({ answer: "perspective" }, "opinion"),
+    "bare opinion is not perspective");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Our room has a beautiful sea view." },
+    "Our room has a beautiful sea perspective."),
+    "sea view is not sea perspective");
+}
+console.log("perspective-point-of-view regressions ok");
