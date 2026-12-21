@@ -579,6 +579,11 @@ console.log("carry-vocab 1.2.4 regressions ok");
     assert.ok(index.includes(`data-nav="${t}"`), "tab " + t);
   assert.ok(index.includes('id="tabbar"') && css.includes(".tabbar{position:fixed"),
     "fixed bottom tab bar");
+  assert.ok(index.includes('class="tab-lens"') &&
+            css.includes("saturate(2.1) blur(14px)") &&
+            css.includes(".tabbar button.on{background:transparent") &&
+            app.includes("initTabLens"),
+    "clear glass tab bar with sliding lens, no solid selected block");
   const homeFn = app.slice(app.indexOf("function renderHome()"),
     app.indexOf("function renderCourses()"));
   for (const banned of ["accountStatusCard", "第一次用", "class=\"timeline\"", "从文件导入"])
@@ -5959,3 +5964,35 @@ console.log("in-addition-furthermore 1.3.113 regressions ok");
     "adjectival certain is not definitely");
 }
 console.log("certainly-definitely 1.3.116 regressions ok");
+
+/* put-off-postpone 1.3.118: "put off" (d98, 推迟) and "postpone"
+   (d103, same gloss) are the same transitive verb in parallel
+   stored examples, but swapping them graded wrong, including the
+   passive and split-pronoun forms. "cancel" and the noun
+   "postponement" stay distinct. */
+{
+  const pairs = [
+    ["Do not put off your homework.", "Do not postpone your homework."],
+    ["The meeting had to be postponed.",
+     "The meeting had to be put off."],
+    ["His meeting had been postponed", "His meeting had been put off"],
+    ["The meeting was put off until Friday.",
+     "The meeting was postponed until Friday."],
+    ["Do not put it off.", "Do not postpone it."],
+    ["She keeps putting off the decision.",
+     "She keeps postponing the decision."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "Do not put off your homework." },
+    "Do not cancel your homework."),
+    "cancel is not postpone");
+  assert.ok(!L.gradeAnswer(
+    { answer: "The postponement surprised us." },
+    "The put off surprised us."),
+    "noun postponement stays distinct");
+}
+console.log("put-off-postpone 1.3.118 regressions ok");
