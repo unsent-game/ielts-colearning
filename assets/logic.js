@@ -920,6 +920,20 @@
         return (suf === "s" ? "admits" : suf === "d" ? "admitted" : "admit") + " that";
       })
       .replace(/\bconceding that\b/g, "admitting that")
+      /* "schedule" (d149/d178, 时间表） and "timetable" (d173,
+         时间表） are taught with the same gloss in parallel stored
+         examples ("The schedule shows buses every twenty minutes."
+         / "Check the timetable for room changes." / "Follow your
+         schedule even under pressure."), but typing one where the
+         other is stored graded wrong. Only the noun folds (plural
+         and the two-word "time table" included), so the verb
+         "timetabled the meeting" and the maths "times table"
+         stay distinct. */
+      .replace(/\btime tables\b/g, "schedules")
+      .replace(/\btime table\b/g, "schedule")
+      .replace(/\btimetables?\b/g, function (m) {
+        return m === "timetables" ? "schedules" : "schedule";
+      })
       /* "deal with" (d90) and "handle" (d103) are taught with the
          identical gloss 处理；应对 in parallel stored examples ("How
          do you deal with stress?" / "Complaints should be handled
