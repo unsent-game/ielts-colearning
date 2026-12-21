@@ -7124,3 +7124,46 @@ console.log("method-approach regressions ok");
     "advantage stays distinct from disadvantage");
 }
 console.log("disadvantage-drawback regressions ok");
+
+/* mask-inflections: a due term leaked through its inflected forms —
+   214 stored examples use only an inflection (eye/eyes d6,
+   get up/gets up d9, look for/looking for d42, cry/cries d25,
+   spend/spent d52), and exact-token containsTerm/maskInline let
+   those lines through bedtime listening and notes masking before
+   the closed-book test. Inflections now match; short-word guards
+   from bedtime-masking 1.2.15 still hold. */
+{
+  const pairs = [
+    ["She has big brown eyes.", "eye"],
+    ["She gets up early on school days.", "get up"],
+    ["I am looking for my glasses.", "look for"],
+    ["The baby cries at night.", "cry"],
+    ["We spent too much on clothes.", "spend"],
+    ["Cities offer more job opportunities.", "opportunity"],
+    ["He rarely complains about work.", "complain"],
+    ["Someone shouted my name.", "shout"],
+    ["The doorbell rang while we were eating.", "ring"],
+    ["Many workers build the new bridge.", "worker"],
+    ["You are making progress.", "make progress"],
+    ["Children learn fast.", "child"],
+  ];
+  for (const [text, term] of pairs) {
+    assert.ok(L.containsTerm(text, term),
+      `inflection of ${term} counts in: ${text}`);
+    assert.ok(!L.maskInline(text, [term]).toLowerCase()
+      .includes(term.split(" ")[0]),
+      `maskInline hides inflection of ${term} in: ${text}`);
+  }
+  assert.ok(!L.containsTerm("This is my book. Thirteen, ship, white.", "hi"),
+    "hi still does not match this/thirteen/ship/white");
+  assert.ok(!L.containsTerm("Listen to the money.", "ten") &&
+            !L.containsTerm("Listen to the money.", "one"),
+    "ten/one still do not match listen/money");
+  assert.ok(!L.containsTerm("His book is here.", "hi"),
+    "hi does not match his");
+  assert.equal(L.maskInline("sheepish cat", ["sheep"]), "sheepish cat",
+    "sheepish still not masked for sheep");
+  assert.ok(!L.containsTerm("Good night. Goodbye.", "good morning"),
+    "different phrase still does not match");
+}
+console.log("mask-inflections regressions ok");
