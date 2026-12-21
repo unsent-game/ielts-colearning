@@ -5647,3 +5647,43 @@ console.log("moreover-furthermore 1.3.94 regressions ok");
     "seldom is not often");
 }
 console.log("rarely-seldom 1.3.97 regressions ok");
+/* in-my-opinion 1.3.99: the 在我看来 openers are taught as the same
+   phrase — "in my opinion" (d72/d96), "from my point of view" (d72),
+   "from my viewpoint" (d111, whose zh adds "/ perspective" and whose
+   hint says 换 In my view 同义）, "in my view" (d162/d164) — but typing
+   one where another is stored (d111 back-translation/quiz translate,
+   d96/d164 translates) graded wrong and landed in the wrong book.
+   Only the exact "my" phrases fold to "in my opinion": "from her
+   perspective", a bare "viewpoint"/"opinion" and "sea view" stay
+   distinct. */
+{
+  const pairs = [
+    ["from my viewpoint homework should be limited",
+     "In my view, homework should be limited."],
+    ["from my viewpoint homework should be limited",
+     "In my opinion, homework should be limited."],
+    ["from my viewpoint homework should be limited",
+     "From my perspective, homework should be limited."],
+    ["from my viewpoint homework should be limited",
+     "From my point of view, homework should be limited."],
+    ["in my opinion online learning is useful",
+     "From my viewpoint, online learning is useful."],
+    ["do the advantages outweigh the disadvantages in my view they do",
+     "Do the advantages outweigh the disadvantages? In my opinion, they do."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "from her perspective safety comes first" },
+    "in my opinion safety comes first"),
+    "her perspective is not my opinion");
+  assert.ok(!L.gradeAnswer({ answer: "viewpoint" }, "opinion"),
+    "bare viewpoint is not opinion");
+  assert.ok(!L.gradeAnswer(
+    { answer: "our room has a beautiful sea view" },
+    "our room has a beautiful sea opinion"),
+    "sea view is not sea opinion");
+}
+console.log("in-my-opinion 1.3.99 regressions ok");
