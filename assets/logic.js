@@ -703,6 +703,22 @@
       .replace(/^to (?:conclude|summarize)(?= [a-z])/, "in conclusion")
       .replace(/^(?:in summary|to conclude|to summarize)$/,
         "in conclusion")
+      /* "impact" and "influence" are taught side by side in d110
+         with the same gloss 影响 in parallel stored examples
+         ("Technology has had a huge impact on education" /
+         "Parents strongly influence children's habits", plus
+         "has an impact" and "influences how we cope"), but typing
+         one where the other is stored graded wrong. Noun and verb
+         forms fold to "impact"; the idiom "under the influence"
+         and adjective "influential" stay distinct. */
+      .replace(/\binfluenc(e|es|ed|ing)\b/g,
+        function (m, suf, offset, whole) {
+          if (suf === "e" && /\bunder the $/.test(whole.slice(0, offset)))
+            return m;
+          return suf === "es" ? "impacts"
+            : suf === "ed" ? "impacted"
+            : suf === "ing" ? "impacting" : "impact";
+        })
       /* "put off" (d98, 推迟） and "postpone" (d103, same gloss)
          are the same transitive verb in parallel stored examples
          ("Do not put off your homework" / "The meeting had to be
