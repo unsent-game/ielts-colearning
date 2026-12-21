@@ -6085,3 +6085,35 @@ console.log("journalist-reporter 1.3.124 regressions ok");
     "fortunately is not lucky");
 }
 console.log("lucky-fortunate 1.3.126 regressions ok");
+
+/* goal-target 1.3.128: "goal" (d48/d100/d140) and "target" (d123)
+   are taught with the identical gloss 目标 in parallel stored
+   examples, but swapping them graded wrong. Verb "target" （针对）
+   and the modifier in "target performance" stay distinct. */
+{
+  const pairs = [
+    ["Set a clear goal for next month.",
+     "Set a clear target for next month."],
+    ["The city set a target to halve emissions by 2035.",
+     "The city set a goal to halve emissions by 2035."],
+    ["My goal is to speak English with confidence.",
+     "My target is to speak English with confidence."],
+    ["Unless enforcement improves, the target is unlikely to be met.",
+     "Unless enforcement improves, the goal is unlikely to be met."],
+    ["goal", "target"],
+    ["Set two goals for next month.", "Set two targets for next month."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "Policy should target unwanted sound, not sound itself." },
+    "Policy should goal unwanted sound, not sound itself."),
+    "verb target is not goal");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Identify the gap between current and target performance." },
+    "Identify the gap between current and goal performance."),
+    "target performance modifier stays distinct");
+}
+console.log("goal-target 1.3.128 regressions ok");
