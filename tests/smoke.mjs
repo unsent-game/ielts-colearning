@@ -5687,3 +5687,31 @@ console.log("rarely-seldom 1.3.97 regressions ok");
     "sea view is not sea opinion");
 }
 console.log("in-my-opinion 1.3.99 regressions ok");
+
+/* similarly-likewise 1.3.101: d114 teaches "similarly" and "likewise"
+   side by side with the identical gloss 同样地, but typing one where
+   the other is stored graded wrong and landed in the wrong book.
+   "likewise" folds to "similarly"; "conversely" （相反地） and
+   "on the other hand" from the same lesson stay distinct. */
+{
+  const pairs = [
+    ["similarly online courses save travel time",
+     "Likewise, online courses save travel time."],
+    ["she enjoys reading likewise her sister does",
+     "She enjoys reading; similarly, her sister does."],
+    ["similarly", "likewise"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "conversely i would choose fresh air" },
+    "similarly i would choose fresh air"),
+    "conversely is not similarly");
+  assert.ok(!L.gradeAnswer(
+    { answer: "on the other hand classroom learning provides feedback" },
+    "similarly classroom learning provides feedback"),
+    "on the other hand is not similarly");
+}
+console.log("similarly-likewise 1.3.101 regressions ok");
