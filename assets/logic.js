@@ -677,6 +677,15 @@
          "certainly"; adjectival "certain" ("I am certain") and
          weaker "probably" （很可能） stay distinct. */
       .replace(/\bdefinitely\b/g, "certainly")
+      /* "perhaps" (d68, 也许) and "possibly" (d68/d89, 可能) are
+         taught in the same lesson as the same uncertainty adverb in
+         parallel stored examples ("Perhaps we should wait" / "It
+         could possibly rain later" / "We might possibly move next
+         year"), but typing one where the other is stored graded
+         wrong. Both take no complement, so "possibly" folds to
+         "perhaps"; stronger "probably" （很可能） and adjective
+         "possible" stay distinct. */
+      .replace(/\bpossibly\b/g, "perhaps")
       /* "put off" (d98, 推迟） and "postpone" (d103, same gloss)
          are the same transitive verb in parallel stored examples
          ("Do not put off your homework" / "The meeting had to be
