@@ -1720,3 +1720,112 @@ button.primary{background:linear-gradient(135deg,#4338CA 0%,#5B54E8 100%);
 .menu-list .menu-item>span:not(.ui-icon):not(.menu-arrow),
 .menu-list .legal-link>span:not(.ui-icon):not(.menu-arrow){
   flex:1;min-width:0}
+
+/* --- pass 26: copy the skeleton of proven apps (boss 2026-12-21
+   19:21 "难看，照别人的抄"). Measured skeleton, only our words/
+   colour/icons: iOS Settings inset-grouped list (grouped grey
+   ground #F2F2F7, solid white group cards radius 16, section
+   header 13 semibold grey 24px air above / 8 below, rows 56-64,
+   icon tile 32 radius 8, hairline inset past the icon), Apple
+   Fitness summary card (white card radius 20, padding 20, 13
+   kicker, 28 title, one solid action), Apple Music large title
+   (34/41 bold -0.02em, page margin 20, section 22 bold).
+   Root ugliness before: every content card was translucent
+   milky glass on a coloured wash, so nothing had hierarchy.
+   Now content = solid white on grouped grey (dark: black ground,
+   #1C1C1E cards like iOS), glass stays ONLY on the floating
+   top/tab bars where it layers over scrolling content. --- */
+:root{--grouped:#F2F2F7;--surface:#FFFFFF;--surface-2:#F2F2F7;
+  --hair:rgba(60,60,67,.14);--card-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.05)}
+@media (prefers-color-scheme:dark){:root{--grouped:#000000;--surface:#1C1C1E;
+  --surface-2:#2C2C2E;--hair:rgba(84,84,88,.45);
+  --card-shadow:0 1px 2px rgba(0,0,0,.4)}}
+body{background:var(--grouped)}
+body::before{opacity:.35}
+main{max-width:640px;padding:8px 20px 132px}
+.page-title{font-size:34px;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin:10px 0 4px}
+.page-sub{font-size:15px;color:var(--muted);margin:0 0 8px}
+.catalog-title{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:32px 0 4px}
+.group{margin:28px 0 0}
+.group-title,.mine-group-title{font-size:13px;font-weight:600;letter-spacing:.04em;
+  color:var(--muted);margin:0 4px 8px}
+.group-title .ui-icon{display:none}
+.card,.group-card,details.fold,.menu-list{
+  background:var(--surface);border:none;border-radius:16px;
+  box-shadow:var(--card-shadow);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.card{padding:20px;margin:16px 0}
+.group-card{padding:4px 16px 8px}
+details.fold{padding:2px 16px 10px;margin-top:16px}
+details.fold>summary{min-height:56px;font-size:17px;font-weight:600}
+.menu-list{padding:0;margin:0}
+.menu-list .menu-item,.menu-list .legal-link{min-height:64px;padding:12px 16px;gap:12px}
+.menu-list .menu-item+.menu-item::before,.menu-list .legal-link+.legal-link::before{
+  left:60px;background:var(--hair)}
+.ui-icon{width:32px;height:32px;border-radius:8px;background:var(--accent-soft);
+  box-shadow:none}
+.menu-list .ui-icon{width:32px;height:32px;border-radius:8px}
+.menu-item small,.legal-link small{font-size:13px;color:var(--muted)}
+/* home = Fitness summary skeleton */
+.home-head{margin:10px 0 16px}
+.home-v2 .home-greeting{font-size:34px;line-height:1.2;font-weight:700;letter-spacing:-.02em}
+.home-hero{background:var(--surface);border:none;border-radius:20px;
+  padding:20px;box-shadow:var(--card-shadow);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.home-hero::before{background:radial-gradient(300px 160px at 92% -20%,rgba(124,108,240,.16),transparent 65%)}
+.home-v2 .home-kicker{font-size:13px;font-weight:700;letter-spacing:.06em;margin:18px 0 0}
+.home-v2 .home-title{font-size:28px;line-height:1.25;font-weight:700;margin:4px 0 16px}
+.day-pill{box-shadow:none;padding:4px 10px;font-size:12px;letter-spacing:.08em}
+.home-hero-meta{font-size:13px;color:var(--muted)}
+.step-dots i{height:5px}
+.home-step-line{font-size:14px;color:var(--muted);margin:0 0 16px}
+.home-hero .big-start{min-height:54px;font-size:17px;font-weight:600;border-radius:14px}
+.home-tiles{gap:12px;margin-top:12px}
+.home-tile{background:var(--surface);border:none;border-radius:20px;
+  min-height:72px;padding:16px;box-shadow:var(--card-shadow);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.tile-icon{width:40px;height:40px;border-radius:12px;box-shadow:none}
+.tile-text b{font-size:17px;font-weight:600}
+.tile-text small{font-size:13px}
+/* courses = Music/Settings list skeleton: rows in one white group,
+   hairlines, no floating row-cards */
+.catalog-lesson{background:transparent;border:none;border-radius:0;box-shadow:none;
+  min-height:56px;padding:10px 2px;gap:12px;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.catalog-lesson+.catalog-lesson{border-top:1px solid var(--hair)}
+.catalog-lesson.now{background:transparent}
+.catalog-lesson.now .catalog-name{color:var(--ink);font-weight:600}
+.catalog-lesson.queued{opacity:1}
+.catalog-day{min-width:56px;font-size:13px;color:var(--muted);font-weight:600}
+.catalog-name{font-size:17px;color:var(--ink)}
+.catalog-lesson.queued .catalog-name{color:var(--body)}
+.catalog-state{font-size:13px}
+.catalog-unit{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--muted);
+  margin:20px 0 4px}
+.tl-item{min-height:56px;padding:6px 0}
+.tl-dot{width:36px;height:36px;border:none}
+.timeline::before{left:17px;background:var(--hair)}
+.today-kicker{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--accent-text)}
+/* records/mine tables + stats on solid surface */
+.group-card th{border-bottom:1px solid var(--hair)}
+.group-card td{border-bottom:1px solid var(--hair);padding:12px 4px}
+.stat-grid .stat{background:var(--surface-2);border:none;border-radius:16px;
+  box-shadow:none;padding:16px 8px}
+.stat b{font-size:28px;font-weight:700;color:var(--ink)}
+/* flow: question card solid, options solid with hairline border */
+.flow-card{background:var(--surface);border:none;border-radius:20px;box-shadow:var(--card-shadow)}
+.opt{background:var(--surface);border:1px solid var(--hair);border-radius:14px;box-shadow:none}
+.opt.right{background:var(--good-soft);border-color:var(--good)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+input[type=text],input[type=email],input[type=password],textarea{
+  background:var(--surface);border:1px solid var(--hair);border-radius:12px}
+.choice-row button{background:var(--surface-2);border:none;border-radius:999px}
+.choice-row button.on{background:var(--accent);color:#fff}
+/* entrance must never wash text grey (mine-page self-check) */
+.reveal{opacity:.92;transform:translateY(6px)}
+.card,.menu-list,.group-card,details.fold{animation-duration:.18s}
+@media (prefers-reduced-transparency:reduce){
+  body{background:var(--grouped)}}
+@media (prefers-contrast:more){
+  .card,.group-card,details.fold,.menu-list,.home-hero,.home-tile{
+    background:var(--surface);border:1px solid var(--muted)}}
