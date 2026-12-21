@@ -1951,3 +1951,7 @@ details.fold+details.fold>summary{border-top:1px solid var(--hair)}
   .gallery-empty .ui-icon{background:#23204D;color:#B3A8FF}
   .gallery-icon-btn{background:#23204D;color:#B3A8FF}
   .gallery-chip-btn.danger,.gallery-delete{color:#FF9D94}}
+
+/* pass 30b: gallery end-of-scroll clearance above floating tabbar */
+.gallery-storage{padding-bottom:28px}
+.gallery-danger-row{margin-bottom:28px}
