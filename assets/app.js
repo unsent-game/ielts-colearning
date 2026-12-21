@@ -2488,11 +2488,11 @@ function renderRecords() {
      <td>${c.attempts ? Math.round(c.correct / c.attempts * 100) + "%" : "-"}</td></tr>`).join("");
   const streak = streakDays();
   $app.innerHTML = `<h1 class="page-title">记录</h1>
-    <div class="card">
-    <h3>${uiIcon("x")} 错题本</h3>
-    <table><tr><th>题目</th><th>答案</th><th>再测</th></tr>${wrongRows}</table>
-    <h3>${uiIcon("refresh")} 还没记住的词</h3>
-    <table><tr><th>词</th><th>意思</th><th>再测</th></tr>${weakRows}</table>
+    <p class="page-sub muted">错题、没记住的词和成绩，都收在这里。</p>
+    <section class="group"><h2 class="group-title">${uiIcon("x")}错题本${S.wrong.length ? `<span class="group-count">${S.wrong.length}</span>` : ""}</h2>
+    <div class="group-card"><table><tr><th>题目</th><th>答案</th><th>再测</th></tr>${wrongRows}</table></div></section>
+    <section class="group"><h2 class="group-title">${uiIcon("refresh")}还没记住的词${Object.keys(S.weak).length ? `<span class="group-count">${Object.keys(S.weak).length}</span>` : ""}</h2>
+    <div class="group-card"><table><tr><th>词</th><th>意思</th><th>再测</th></tr>${weakRows}</table></div></section>
     <details class="fold"><summary>${uiIcon("chart")}我的成绩</summary>
     <p>${streak ? `连续学了 ${streak} 天 · ` : ""}一共学了 ${S.activityDates.filter(d => d <= today).length} 天 · 做题 ${S.stats.quizAttempts} 道对 ${S.stats.quizCorrect} 道 ·
     游戏答对 ${S.stats.gameCorrect}/${S.stats.gameAttempts} 次</p>
@@ -2513,8 +2513,7 @@ function renderRecords() {
     <div class="row"><button data-act="export">把进度存成备份文件</button>
     <label class="btn-like" for="import-input">从备份文件恢复进度</label>
     <input type="file" id="import-input" class="visually-hidden-input" accept=".json,.txt,application/json,text/plain"></div>
-    </details>
-    </div>`;
+    </details>`;
   bind(); bindImportInput();
 }
 /* A valid-but-old backup used to replace current progress instantly with
@@ -2748,6 +2747,7 @@ function renderMine() {
       : "本机和云端都有新进度，已暂停自动同步，不会悄悄覆盖任何一边。"}
       <div class="row"><button data-act="sync-use-cloud">用云端进度（覆盖本机）</button>
       <button data-act="sync-use-local">用本机进度（覆盖云端）</button></div></div>` : ""}
+    <h2 class="group-title mine-group-title">账号与主页</h2>
     <div class="menu-list">
       <button class="menu-item" data-act="nav" data-view="profile">${avatarHtml(48)}
         <span>${esc(pr.nickname || "我的主页")}<small>个人主页 · 头像、昵称</small></span>
@@ -2757,6 +2757,7 @@ function renderMine() {
       <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}隐私设置
         <small>${pr.visibility === "public" ? "主页摘要公开" : "私密，仅自己可见（默认）"}</small><span class="menu-arrow">›</span></button>
     </div>
+    <h2 class="group-title mine-group-title">关于与隐私</h2>
     <div class="menu-list legal-list">
       <button class="legal-link" data-act="nav" data-view="privacy-policy">${uiIcon("doc")}隐私政策
         <small>收集什么、存在哪里、怎么删</small><span class="menu-arrow">›</span></button>
@@ -4526,7 +4527,7 @@ async function boot() {
     apply();
     /* Cards liquid-rise into view; re-scan after each render. */
     const SEL = "main .card:not(.flow-card), main .catalog-lesson," +
-      " main .home-hero, main .home-tile, main .menu-item, main .legal-link";
+      " main .home-hero, main .home-tile, main .menu-list, main .group-card";
     let io = null;
     if (typeof IntersectionObserver === "function") {
       io = new IntersectionObserver(entries => {
