@@ -100,7 +100,13 @@ for (const f of ["content/lessons.json", "content/quiz.json", "content/version.j
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 assert.ok(html.includes("manifest.json") && html.includes("apple-touch-icon"));
 const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
-assert.ok(!/https?:\/\//.test(app.replace(/\/\*[\s\S]*?\*\//g, "")), "no external URLs in app.js");
+/* The one pinned gallery-model URL is allowed (asserted below); any
+   other external URL is not. (Comment-stripping alone was vacuous:
+   accept="image/*" opens a fake comment that swallowed the import.) */
+assert.ok(!/https?:\/\//.test(app
+  .replace(/\/\*[\s\S]*?\*\//g, "")
+  .replace("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2", "")),
+  "no external URLs in app.js besides pinned gallery model");
 
 // Privacy: personal snapshot/exports are NOT in the deployable bundle
 assert.ok(!fs.existsSync(path.join(root, "content/initial-data.json")),
@@ -6816,3 +6822,25 @@ console.log("gallery regressions ok");
     "dueItems never queues a blank-meaning weak word");
 }
 console.log("gallery-weak-meaning regressions ok");
+
+/* Gallery add-to-review on a RETIRED weak word (stage 5, "记住了，不用
+   再测", nextDate null, dueItems excludes it forever): the button said
+   已在复习中 and was disabled, so a word the user explicitly wanted to
+   relearn from a photo could never come back. Retired must show
+   重新加入复习 and the action must revive it (active, stage 0, due
+   tomorrow). Scene sentence must not teach "a skis / a scissors". */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const addWeak = app.slice(app.indexOf('case "gallery-add-weak"'),
+    app.indexOf('case "gallery-label-edit"'));
+  assert.ok(app.includes('status !== "retired"') &&
+    app.includes("重新加入复习"),
+    "retired weak word is not shown as already-in-review in gallery");
+  assert.ok(addWeak.includes('status === "retired"') &&
+    addWeak.includes('status = "active"'),
+    "gallery-add-weak revives a retired weak word");
+  assert.ok(app.includes("GALLERY_NO_ARTICLE") &&
+    app.includes('"skis"') && app.includes('"scissors"'),
+    "scene sentence gives plural-only nouns no article");
+}
+console.log("gallery-retired-weak regressions ok");
