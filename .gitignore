@@ -1,0 +1,23 @@
+# Personal learning data — never commit, never deploy.
+private/
+*.backup.json
+ielts7-backup-*.json
+_site/
+
+# Native packaging (Capacitor)
+node_modules/
+www/
+dist/
+*.keystore
+*.jks
+keystore.properties
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+ios/App/Pods/
+ios/App/build/
+ios/DerivedData/
+*.apk
+*.aab
+*.ipa
