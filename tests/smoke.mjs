@@ -8060,3 +8060,72 @@ console.log("answer-reply regressions ok");
       `建议/指示 indicate/suggest stays wrong: ${input}`);
 }
 console.log("indicate-suggest regressions ok");
+/* demonstrate-show-suggest: "demonstrate" (d134 表明；证明 "The
+   results demonstrate a clear link between sleep and memory") and
+   evidence-subject "show" (d115 "The chart shows how spending
+   changed", d117 "The survey showed bias", d135 stored answer
+   "Research shows that sleep matters whereas...") are the same
+   表明 verb as suggest/indicate after an evidence-like subject,
+   but typing one where another is stored graded wrong. Only that
+   use folds: physical show ("museum shows old things", "show your
+   boarding pass", "channel shows the news"), person demonstrate /
+   illustrate ("use examples to illustrate your points" d112),
+   direction "sign indicates the exit" and the bare terms stay
+   distinct. */
+{
+  const ok = [
+    ["The results demonstrate a clear link between sleep and memory.",
+     "The results suggest a clear link between sleep and memory."],
+    ["The results demonstrate a clear link between sleep and memory.",
+     "The results indicate a clear link between sleep and memory."],
+    ["The results demonstrate a clear link between sleep and memory.",
+     "The results show a clear link between sleep and memory."],
+    ["Research shows that sleep matters whereas some students ignore it.",
+     "Research suggests that sleep matters whereas some students ignore it."],
+    ["Research shows that sleep matters whereas some students ignore it.",
+     "Research demonstrates that sleep matters whereas some students ignore it."],
+    ["The chart shows how spending changed between 2010 and 2020.",
+     "The chart demonstrates how spending changed between 2010 and 2020."],
+    ["The chart shows how spending changed between 2010 and 2020.",
+     "The chart illustrates how spending changed between 2010 and 2020."],
+    ["The survey showed bias towards young people.",
+     "The survey indicated bias towards young people."],
+    ["The line graph shows changes over twenty years.",
+     "The line graph demonstrates changes over twenty years."],
+    ["What does the chart show?", "What does the chart demonstrate?"],
+    ["What does the evidence show?", "What does the evidence suggest?"],
+    ["It shows that sleep affects concentration.",
+     "It suggests that sleep affects concentration."],
+    ["It demonstrates that practice helps.",
+     "It indicates that practice helps."],
+    ["The results have shown that sleep matters.",
+     "The results have demonstrated that sleep matters."],
+    ["The author uses rain to show sadness.",
+     "The author uses rain to suggest sadness."],
+    ["evidence demonstrates", "evidence suggests"],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `demonstrate/show/suggest counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `suggest/demonstrate/show counts: ${answer}`);
+  }
+  const bad = [
+    ["The museum shows old things.", "The museum suggests old things."],
+    ["Please show your boarding pass at the gate.",
+     "Please suggest your boarding pass at the gate."],
+    ["Which channel shows the news?", "Which channel suggests the news?"],
+    ["Our guide showed us the castle.", "Our guide suggested us the castle."],
+    ["Use examples to illustrate your points.",
+     "Use examples to suggest your points."],
+    ["The teacher demonstrates how to use the machine.",
+     "The teacher suggests how to use the machine."],
+    ["demonstrate", "suggest"],
+    ["show", "indicate"],
+    ["The sign indicates the exit.", "The sign demonstrates the exit."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `实物展示/举例 demonstrate/show stays wrong: ${input}`);
+}
+console.log("demonstrate-show-suggest regressions ok");
