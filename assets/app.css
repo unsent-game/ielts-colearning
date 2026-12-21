@@ -2450,3 +2450,76 @@ details.catalog-level[open] .level-badge{background:#4F46E5;color:#fff}
   .level-bar i{background:#8B7CF6}
   .catalog-lesson.now .catalog-day{background:#5B54E8}
   .catalog-lesson.done .catalog-day{color:#5BD98A}}
+
+/* --- pass 42: boss 22:57 teardown round — records + mine pages.
+   Records still read as a spreadsheet (uppercase table headers,
+   three cramped columns, centred empty blocks) and mine rows were
+   56pt with a grey privacy pill — neither matched the iOS system
+   skeleton home/courses/flow now use. Tear down to iOS Settings /
+   Fitness: 34pt large title, white summary card with hairline stat
+   columns, section titles 22pt, data rows as a grouped list (no
+   table header, 17/15 two-tone text, right-aligned tabular date),
+   empty states as one compact horizontal row, menu/fold rows 64pt
+   with 32pt flat tiles and inset hairlines, privacy as plain text.
+   Glass stays on top/tab bars only; one indigo family; green is
+   done-semantic only; no orange, no emoji. --- */
+.page-title{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.records-hero,.mine-hero{padding:20px}
+.records-hero .hero-kicker{font-size:13px;font-weight:700;letter-spacing:.06em}
+.records-hero .hero-stats{margin-top:14px;padding-top:16px}
+.records-hero .hero-stats b,.mine-hero .hero-stats b{font-size:28px;font-weight:700;
+  font-variant-numeric:tabular-nums}
+.records-hero .hero-stats span,.mine-hero .hero-stats span{font-size:13px}
+.group-title{display:flex;align-items:center;gap:10px}
+.group-title .ui-icon{width:32px;height:32px;border-radius:8px;flex:none}
+.group-count{margin-left:auto;font-size:15px;font-weight:500;background:none;
+  color:var(--muted);padding:0;font-variant-numeric:tabular-nums}
+/* data rows: grouped list, not a table */
+.group-card{padding:4px 20px}
+.group-card table,.fold table{width:100%;border-collapse:collapse}
+.group-card th,.fold th{display:none}
+.group-card td,.fold td{padding:14px 0;font-size:15px;line-height:1.45;
+  color:var(--body);vertical-align:top;border-bottom:1px solid var(--hair)}
+.group-card tr:last-child td,.fold tr:last-child td{border-bottom:none}
+.group-card td:first-child,.fold td:first-child{font-size:17px;font-weight:600;
+  color:var(--ink);padding-right:16px;min-width:88px}
+.group-card td:last-child,.fold td:last-child{font-size:13px;color:var(--muted);
+  text-align:right;white-space:nowrap;padding-left:12px;
+  font-variant-numeric:tabular-nums}
+.phonetic-small{color:var(--muted);font-weight:500}
+.cat-bar{height:4px;border-radius:2px;background:rgba(120,120,128,.22)}
+.cat-bar i{background:#4F46E5;border-radius:2px}
+/* empty state: one compact horizontal row, icon left */
+td.empty-cell{display:grid;grid-template-columns:40px 1fr;column-gap:12px;
+  align-items:center;text-align:left;padding:18px 0!important}
+td.empty-cell .ui-icon{grid-row:1/3;width:40px;height:40px;border-radius:12px;margin:0}
+td.empty-cell b{font-size:17px;font-weight:600;color:var(--ink);margin:0}
+td.empty-cell span{font-size:15px;color:var(--muted);line-height:1.45}
+/* fold + menu rows: 64pt Settings rows */
+details.fold{padding:0 20px}
+details.fold[open]{padding-bottom:20px}
+details.fold>summary{min-height:64px;gap:12px;padding:10px 0}
+.fold-text{font-size:17px;font-weight:500}
+.fold-text small{font-size:15px;font-weight:400;color:var(--muted);margin-top:1px}
+details.fold>summary .ui-icon,.menu-list .ui-icon{width:32px;height:32px;border-radius:8px}
+.menu-list .menu-item,.menu-list .legal-link{min-height:64px;padding:10px 20px;gap:12px}
+.menu-item>span,.legal-link>span{font-size:17px;font-weight:500}
+.menu-item small,.legal-link small{font-size:15px;font-weight:400;color:var(--muted)}
+.stat-tiles{margin:4px 0 8px}
+.stat-tile{padding:12px 4px}
+.stat-tile b{font-size:24px;font-variant-numeric:tabular-nums}
+.stat-tile span{font-size:13px;font-weight:500}
+/* mine hero: Settings profile header, plain-text privacy */
+.mine-hero-head{gap:14px}
+.mine-hero-text b{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.mine-hero-text span{font-size:15px}
+.mine-privacy-pill{background:none;padding:0;font-size:15px;font-weight:500;
+  color:var(--muted)}
+.mine-footer{font-size:13px;color:var(--muted);text-align:center;
+  line-height:1.6;margin:36px 0 0}
+@media (prefers-color-scheme:dark){
+  .cat-bar{background:rgba(120,120,128,.36)}
+  .cat-bar i{background:#8B7CF6}}
+@media (max-width:420px){
+  .group-card td:first-child,.fold td:first-child{min-width:72px}
+  .records-hero .hero-stats b,.mine-hero .hero-stats b{font-size:24px}}
