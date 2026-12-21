@@ -949,6 +949,24 @@
       .replace(/\bheadlines?\b/g, function (m) {
         return m === "headlines" ? "titles" : "title";
       })
+      /* "method" (d108, 方法） and "approach" (d141, 方法；途径） are
+         taught in parallel stored examples ("This method is cheaper
+         and faster." / "A different approach may solve the problem
+         faster."), but typing one where the other is stored graded
+         wrong. Only the noun folds, plural included; the verb
+         "approach the city / he approaches the problem" (object
+         follows, or a modal/subject precedes), "approached /
+         approaching" and the fixed "approach to learning" (method
+         takes of/for, never to) stay distinct. */
+      .replace(/\bapproaches\b(?![ ](?:to|the|a|an|this|that|these|those|it|him|her|them|me|us|you)\b)/g,
+        "methods")
+      .replace(/(^| )approach\b(?![ ](?:to|the|a|an|this|that|these|those|it|him|her|them|me|us|you)\b)/g,
+        function (m, sp, offset, whole) {
+          if (/(?:^| )(?:to|will|would|can|could|may|might|must|should|do|does|did|i|you|he|she|we|they|it) $/
+              .test(whole.slice(0, offset + sp.length)))
+            return m;
+          return sp + "method";
+        })
       /* "deal with" (d90) and "handle" (d103) are taught with the
          identical gloss 处理；应对 in parallel stored examples ("How
          do you deal with stress?" / "Complaints should be handled
