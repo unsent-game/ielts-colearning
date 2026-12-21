@@ -728,7 +728,7 @@ function renderHome() {
     html += `<div class="home-hero">
       <p class="home-kicker">全部课程</p>
       <h1 class="home-title">已学课程全部完成</h1>
-      <button class="big-start primary" data-act="start">${finalCarryPending() ? "▶ 学完最后排队的词" : "开始复习"}</button>
+      <button class="big-start primary" data-act="start">${finalCarryPending() ? "学完最后排队的词" : "开始复习"}</button>
       <p class="home-note">大概一到两个小时，可以拆开学，累了关掉下次接着学</p></div>`;
   } else {
     const idx = nextStepIdx(lesson);
@@ -743,7 +743,7 @@ function renderHome() {
       <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
       <div class="step-dots" aria-label="已完成 ${done} / ${STEPS.length} 步">${dots}</div>
       <p class="home-step-line">${done ? `已学完 ${done} 步，接着第 ${idx + 1} 步` : "从第 1 步开始，一步一步来"} · 大概一到两个小时，可拆开学</p>
-      <button class="big-start primary" data-act="start">${idx ? "▶ 继续学习" : "▶ 开始学习"}</button>
+      <button class="big-start primary" data-act="start">${idx ? "继续学习" : "开始学习"}</button>
     </div>
     <div class="home-tiles">
       <button class="home-tile" data-act="nav" data-view="bedtime">
@@ -781,7 +781,7 @@ function renderCourses() {
     <section class="course-hero">
       <div class="hero-kicker">DAY ${lesson.day} · 今天这一课</div>
       <h2 class="hero-title">${esc(lessonTitle(lesson, dueTerms))}</h2>
-      <div class="hero-progress"><i style="width:${Math.round(doneCount / STEPS.length * 100)}%"></i></div>
+      <div class="hero-segments" aria-label="已完成 ${doneCount} / ${STEPS.length} 步">${STEPS.map(([k],i)=>`<i class="${doneSteps.includes(k)?"done":i===idx?"now":""}"></i>`).join("")}</div>
       <div class="hero-meta">已完成 ${doneCount} / ${STEPS.length} 步${doneCount >= STEPS.length ? " · 这一课学完了" : idx < STEPS.length ? " · 下一步：" + STEPS[idx][1].replace(/^第\d步 /, "") : ""}</div>
       ${doneCount < STEPS.length ? `<button class="big-start primary course-start" data-act="start">${doneCount ? "继续学习" : "开始学习"}</button>` : ""}
     </section>
@@ -793,7 +793,7 @@ function renderCourses() {
     <button class="menu-item" data-act="nav" data-view="bedtime">${uiIcon("moon")}<span>睡前听一听<small>只听学过的，定好时间自动关</small></span><span class="menu-arrow">›</span></button>
     </div>
     <details class="fold"><summary>${uiIcon("book")}<span class="fold-text">资料（${CONTENT.resources.length} 份）<small>全在应用内，不用跳转</small></span><span class="fold-arrow">›</span></summary>
-      ${CONTENT.resources.map(r => `<button class="opt" data-act="resource" data-id="${r.id}">
+      ${CONTENT.resources.map(r => `<button class="opt resource-row" data-act="resource" data-id="${r.id}">
         ${esc(L.maskInline(r.title, dueTerms))}<br><span class="muted small">${esc(L.maskInline(r.stage, dueTerms))} · ${esc(L.maskInline(r.note, dueTerms))}</span></button>`).join("")}
     </details>`;
   bind();
@@ -858,8 +858,8 @@ function catalogHtml(dueTerms) {
       const [state, stateText] = lessonStatus(l, curDay);
       html += `<button class="catalog-lesson ${state}" data-act="lesson" data-day="${l.day}">
         <span class="catalog-day">${l.day}</span>
-        <span class="catalog-name">${esc(lessonTitle(l, dueTerms))}<small>第 ${l.day} 课</small></span>
-        <span class="catalog-state">${stateText}</span></button>`;
+        <span class="catalog-name">${esc(lessonTitle(l, dueTerms))}</span>
+        <span class="catalog-state">${stateText}</span><span class="catalog-chev">›</span></button>`;
     }
     html += `</details>`;
   }

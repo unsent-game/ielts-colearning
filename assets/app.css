@@ -3190,3 +3190,80 @@ td.empty-cell span{font-size:15px;max-width:none}
   .tabbar{background:var(--surface);border-color:var(--muted);
     -webkit-backdrop-filter:none;backdrop-filter:none}
   .tabbar button,.tabbar button .tab-icon{color:var(--body)}}
+
+/* --- pass 57: teardown — courses page information architecture +
+   home progress language + icon weight. Live 1.3.203 check: course
+   catalog rows 68px with subtitle repeating the day tile, done =
+   the site's only green, hero thin bar vs home dots = two progress
+   languages, home "now" segment brighter than done (two currents),
+   moon/sun tiles mismatched saturation, menu icons saturated
+   indigo blocks outweighing content, topbar ghost text under brand.
+   Tear down to iOS Music/Fitness: compact 56px grouped rows, one
+   flat segment progress everywhere (done solid / now tint+ring /
+   todo grey), done joins the indigo family, soft-tint icon tiles,
+   home tiles become one grouped list, topbar material heavier with
+   a real scroll-edge fade. Glass = top/tab layering + state only. --- */
+.hero-segments,.step-dots{display:flex;gap:4px;margin:0 0 12px}
+.hero-segments i,.step-dots i{flex:1;height:5px;border-radius:3px;
+  background:rgba(120,120,128,.24)}
+.hero-segments i.done,.step-dots i.done{background:#4F46E5}
+.hero-segments i.now,.step-dots i.now{background:#C7C2FF;
+  box-shadow:inset 0 0 0 1px #4F46E5}
+.course-hero .hero-title{font-size:26px;line-height:1.25;margin:4px 0 16px}
+.section-title,.catalog-title,.group-title,.mine-group-title{
+  font-size:20px;font-weight:700;letter-spacing:-.01em;margin:28px 4px 10px}
+.tl-item{min-height:56px}
+.tl-item.done .tl-dot{background:#ECEBFF;color:#4F46E5}
+details.catalog-level{border-radius:16px;margin-bottom:10px}
+details.catalog-level>summary{min-height:64px}
+.level-badge{width:40px;height:40px;border-radius:10px}
+.catalog-unit{font-size:13px;font-weight:600;color:var(--muted);
+  letter-spacing:.04em;margin:16px 0 4px}
+.catalog-lesson{min-height:56px;padding:8px 0;gap:12px;width:100%;
+  display:flex;align-items:center;text-align:left}
+.catalog-day{width:36px;height:36px;min-width:36px;border-radius:9px;font-size:15px}
+.catalog-lesson.done .catalog-day{background:#ECEBFF;color:#4F46E5}
+.catalog-name{flex:1;min-width:0;font-size:16px;font-weight:500;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.catalog-state{font-size:13px;color:var(--muted);flex:none}
+.catalog-lesson.now .catalog-state{color:#4F46E5;font-weight:600}
+.catalog-chev{color:#C7C7CC;font-size:20px;flex:none;margin-left:-4px}
+.resource-row{width:100%;text-align:left;background:none;border:none;
+  border-top:1px solid var(--hair);border-radius:0;box-shadow:none;
+  padding:14px 0;font-size:16px}
+.resource-row:first-of-type{border-top:none}
+/* home tiles: one grouped list, soft-tint icons */
+.home-tiles{gap:0;background:var(--surface);border-radius:16px;
+  box-shadow:var(--card-shadow);overflow:hidden;margin-top:16px}
+.home-tile{background:none;border:none;border-radius:0;box-shadow:none;
+  min-height:64px;padding:12px 16px}
+.home-tile+.home-tile{border-top:1px solid var(--hair);margin-left:64px;
+  padding-left:0}
+.home-tile+.home-tile .tile-icon{margin-left:-48px}
+.tile-icon{width:36px;height:36px;border-radius:9px}
+.tile-icon.moon,.tile-icon.sun{background:#ECEBFF;color:#4F46E5}
+.tile-icon svg{width:20px;height:20px;stroke:#4F46E5}
+.home-hero{border-radius:20px}
+.day-pill{background:#ECEBFF;color:#4F46E5}
+/* menu/fold icons: soft tint, not saturated blocks */
+.menu-list>* .ui-icon,details.fold>summary .ui-icon,
+.menu-list>*:nth-child(n) .ui-icon{background:#ECEBFF;color:#4F46E5}
+/* topbar: heavier material + scroll-edge, no ghost text */
+.topbar{background:rgba(242,242,247,calc(.88 + var(--scroll-p)*.12))}
+.topbar::after{height:calc(6px + var(--scroll-p)*22px)}
+@media (prefers-color-scheme:dark){
+  .hero-segments i,.step-dots i{background:rgba(120,120,128,.36)}
+  .hero-segments i.done,.step-dots i.done{background:#8B7CF6}
+  .hero-segments i.now,.step-dots i.now{background:#3B3573;
+    box-shadow:inset 0 0 0 1px #8B7CF6}
+  .tl-item.done .tl-dot,.catalog-lesson.done .catalog-day,
+  .tile-icon.moon,.tile-icon.sun,.day-pill,
+  .menu-list>* .ui-icon,details.fold>summary .ui-icon,
+  .menu-list>*:nth-child(n) .ui-icon{background:#23204D;color:#B3A8FF}
+  .tile-icon svg{stroke:#B3A8FF}
+  .catalog-lesson.now .catalog-state{color:#B3A8FF}
+  .catalog-chev{color:#48484A}
+  .topbar{background:rgba(0,0,0,calc(.88 + var(--scroll-p)*.12))}}
+@media (prefers-reduced-transparency:reduce){
+  .topbar{background:#F2F2F7}
+  @media (prefers-color-scheme:dark){.topbar{background:#000}}}
