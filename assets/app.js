@@ -876,24 +876,36 @@ function renderLessonOverview(day) {
     (l.focusedMinutes["60"] || l.focusedMinutes[60]));
   let action = "";
   if (state === "now")
-    action = `<button class="big-start primary" data-act="start">${doneSteps.length ? "▶ 继续学习" : "▶ 开始学习"}</button>`;
+    action = `<button class="big-start primary lesson-start" data-act="start">${doneSteps.length ? "继续学习" : "开始学习"}</button>`;
   else if (state === "done")
-    action = `<p class="guide">这一课已经学完了。里面的内容会按间隔复习自动安排再测，不用自己排。</p>`;
+    action = `<p class="lesson-state-note">这一课已经学完了。里面的内容会按间隔复习自动安排再测，不用自己排。</p>`;
   else
-    action = `<p class="guide">${inlineIcon("lock")}这一课还在排队，前面还有 ${Math.max(0, l.day - (cur ? cur.day : l.day))} 课。按顺序学完前面的课，它会自动解锁，不能跳课直接学——这样复习节奏才不会乱。</p>`;
-  $app.innerHTML = soundBanner() + backHeader("课程概览") + `<div class="card">
-    <div class="muted today-kicker">${levelOf(l)} · ${esc(unitLabelOf(l))} · 第 ${l.day} 课 · ${stateText}</div>
-    <h2>${esc(lessonTitle(l, dueTerms))}</h2>
-    ${l.goal ? `<p><b>这一课的目标：</b>${esc(L.maskInline(l.goal, dueTerms))}</p>` : ""}
-    <div class="stat-grid">
-      <div class="stat"><b>${(l.vocab || []).length}</b>个新词</div>
-      <div class="stat"><b>${(l.patterns || []).length}</b>个句型</div>
-      <div class="stat"><b>${state === "now" ? doneSteps.length + "/" + STEPS.length : STEPS.length}</b>${state === "now" ? "已完成步数" : "学习步数"}</div>
-    </div>
-    ${est ? `<p class="muted">预计专注学习约 ${est.focused} 分钟，走神休息也算上大概 ${est.low}–${est.high} 分钟，可以拆开学，累了关掉下次接着学，漏学一天也不会删进度。</p>` : ""}
-    <p class="muted small">概览只报主题和个数，不提前显示未学单词和答案，免得闭卷复习时提前看到。</p>
-    ${action}
-    </div>`;
+    action = `<p class="lesson-state-note">${inlineIcon("lock")}这一课还在排队，前面还有 ${Math.max(0, l.day - (cur ? cur.day : l.day))} 课。按顺序学完前面的课，它会自动解锁，不能跳课直接学——这样复习节奏才不会乱。</p>`;
+  const nextIdx = state === "now" ? STEPS.findIndex(([key]) => !doneSteps.includes(key)) : -1;
+  const timeline = STEPS.map(([key, label], i) => {
+    const st = doneSteps.includes(key) ? "done" : i === nextIdx ? "now" : "todo";
+    const stText = st === "done" ? "学完了" : st === "now" ? "现在学" : "待学";
+    return `<li class="tl-item ${st}"><span class="tl-dot">${stepIcon(key, st === "done")}</span>
+      <span class="tl-name">${label.replace(/^第\d步 /, "")}</span>
+      <span class="tl-state">${stText}</span></li>`;
+  }).join("");
+  $app.innerHTML = soundBanner() + backHeader("") + `
+    <div class="lesson-kicker">${levelOf(l)} · ${esc(unitLabelOf(l))} · 第 ${l.day} 课</div>
+    <h1 class="page-title lesson-title">${esc(lessonTitle(l, dueTerms))}</h1>
+    <p class="page-lede">${stateText}${l.goal ? " · " + esc(L.maskInline(l.goal, dueTerms)) : ""}</p>
+    <section class="lesson-card">
+      <div class="lesson-stats">
+        <div class="lesson-stat"><b>${(l.vocab || []).length}</b><span>个新词</span></div>
+        <div class="lesson-stat"><b>${(l.patterns || []).length}</b><span>个句型</span></div>
+        <div class="lesson-stat"><b>${doneSteps.length}/${STEPS.length}</b><span>已完成步数</span></div>
+      </div>
+      <div class="hero-progress lesson-progress"><i style="width:${Math.round(doneSteps.length / STEPS.length * 100)}%"></i></div>
+      ${est ? `<p class="lesson-est">预计专注学习约 ${est.focused} 分钟，走神休息也算上大概 ${est.low}–${est.high} 分钟，可以拆开学，累了关掉下次接着学，漏学一天也不会删进度。</p>` : ""}
+      ${action}
+    </section>
+    <h2 class="section-title">这一课的九步</h2>
+    <div class="group-card steps-card"><ol class="timeline">${timeline}</ol></div>
+    <p class="lesson-note">概览只报主题和个数，不提前显示未学单词和答案，免得闭卷复习时提前看到。</p>`;
   bind();
 }
 

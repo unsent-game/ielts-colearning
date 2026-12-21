@@ -2707,3 +2707,36 @@ td.empty-cell .ui-icon{border-radius:12px}
   .acct-card label.field>span:first-child,
   .privacy-page label.field>span:first-child,
   .profile-page label.field>span:first-child{flex-basis:84px;font-size:16px}}
+
+/* --- pass 47: boss 22:57 teardown round — lesson overview page.
+   Was one old card: kicker line, h2, goal paragraph, boxed stat
+   grid, muted paragraph wall, guide box. Tear down to iOS system
+   skeleton: back row, 13pt indigo kicker, 34pt large title, lede
+   with state + goal, white summary card (hairline stat columns,
+   progress track, estimate, one solid action / plain state note),
+   nine steps as the same grouped list as the courses page, quiet
+   footnote. Glass stays on top/tab bars only; one indigo family;
+   green only as done-step semantics; no emoji; button solid. --- */
+.lesson-kicker{font-size:13px;font-weight:700;letter-spacing:.06em;
+  color:var(--accent-text);margin:2px 0 4px}
+.lesson-title{margin:0}
+.lesson-card{background:var(--surface);border-radius:20px;
+  box-shadow:var(--card-shadow);padding:20px;margin:16px 0 0}
+.lesson-stats{display:flex;flex-wrap:nowrap}
+.lesson-stat{flex:1;min-width:0;text-align:center;padding:0 8px}
+.lesson-stat+.lesson-stat{border-left:1px solid var(--hair)}
+.lesson-stat b{display:block;font-size:28px;font-weight:700;
+  letter-spacing:-.02em;color:var(--ink);line-height:1.15;
+  font-variant-numeric:tabular-nums}
+.lesson-stat span{display:block;font-size:13px;color:var(--muted);
+  margin-top:2px}
+.lesson-progress{margin-top:18px}
+.lesson-est{font-size:15px;line-height:1.55;color:var(--muted);
+  margin:14px 0 0}
+.lesson-start{margin-top:18px}
+.lesson-state-note{font-size:15px;line-height:1.55;color:var(--body);
+  margin:16px 0 0;padding-top:16px;border-top:1px solid var(--hair)}
+.lesson-note{font-size:13px;line-height:1.55;color:var(--muted);
+  margin:16px 4px 0}
+@media (max-width:420px){
+  .lesson-stat b{font-size:24px}}
