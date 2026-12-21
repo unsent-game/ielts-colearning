@@ -771,6 +771,16 @@
          their own gloss nuance and stay distinct. */
       .replace(/^in the end(?= [a-z])/, "finally")
       .replace(/ in the end$/, " finally")
+      /* "eventually" (d167, 最终；终于 "Eventually, after weeks of
+         practice, I succeeded", back-translation "...eventually I
+         could swim a full lap", medial "eventually persuaded /
+         released eventually") is the same outcome adverb, but
+         typing finally/in the end where it is stored (or it where
+         they are) graded wrong. Only the in-clause adverb folds
+         (initial/medial/final); the bare term stays distinct. */
+      .replace(/^eventually(?= [a-z])/, "finally")
+      .replace(/ eventually(?= [a-z])/g, " finally")
+      .replace(/ eventually$/, " finally")
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
          first" (d167, 起初 "At first, I found it extremely
