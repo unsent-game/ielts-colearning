@@ -1970,7 +1970,15 @@ function renderReading() {
   } else if (s.qIdx > rd.questions.length) {
     s.qIdx = 0; s.qWrong = 0; s.opts = null; s.optsFor = null; save();
   }
-  let inner = `<p class="muted">${esc(rd.title)} · 第 ${Math.min(s.seg + 1, rd.segments.length)}/${rd.segments.length} 段，慢慢读，不认识的词先猜</p>`;
+  /* Pass 53 teardown: quiet head + flat segments, white reading card,
+     grouped options — same iOS skeleton as vocab/pattern/listening. */
+  const rdSegs = rd.segments.map((_, i) =>
+    `<span class="${i < s.seg ? "done" : i === s.seg ? "now" : ""}"></span>`).join("");
+  let inner = `<div class="vocab-head"><span class="vocab-count">${esc(rd.title)}</span>
+      <span class="vocab-phase">${s.seg < rd.segments.length
+        ? `第 ${s.seg + 1}/${rd.segments.length} 段` : `问题 ${s.qIdx + 1}/${rd.questions.length}`}</span></div>
+    <div class="vocab-segs">${rdSegs}</div>
+    <p class="vocab-lede">慢慢读，不认识的词先猜，读完再看中文。</p>`;
   if (s.seg < rd.segments.length) {
     const seg = rd.segments[s.seg];
     const needSec = Math.max(8, Math.round(seg.en.split(/\s+/).length / 2.5));
@@ -1988,16 +1996,19 @@ function renderReading() {
     if (!s.readAt || s.readAt > nowMs ||
         nowMs - s.readAt > 12 * 3600 * 1000) { s.readAt = nowMs; save(); }
     const left = Math.max(0, needSec - Math.floor((nowMs - s.readAt) / 1000));
-    inner += rd.segments.slice(0, s.seg + 1).map((g, i) =>
-      `<div class="seg ${i === s.seg ? "on" : ""}"><b>${esc(g.en)}</b>
-       ${i < s.seg ? `<br><span class="muted">${esc(g.zh)}</span>` : ""}</div>`).join("");
-    inner += playBtns(seg.en);
+    if (s.seg > 0) inner += `<div class="vocab-group step-read-done">` +
+      rd.segments.slice(0, s.seg).map((g, i) =>
+      `<div class="step-read-row"><span class="step-num">${i + 1}</span>
+       <span class="step-read-text"><b>${esc(g.en)}</b><small>${esc(g.zh)}</small></span></div>`).join("") + `</div>`;
+    inner += `<div class="vocab-card step-read-card"><p class="vocab-kicker">第 ${s.seg + 1} 段</p>
+      <div class="step-read-en">${esc(seg.en)}</div></div>
+      <div class="vocab-actions">${playBtns(seg.en)}</div>`;
     if (left > 0) setTimeout(() => {
       if (view.name === "flow" && STEPS[view.stepIdx][0] === "reading") render();
     }, left * 1000 + 300);
     inner += left > 0
-      ? `<p class="muted" id="reading-clock">慢慢读这一段，约 ${left} 秒后「下一段」按钮会自动出现。也可以点上面的播放听一遍。</p>`
-      : `<button class="big-start btn-teal sticky-cta" data-act="read-next">${s.seg + 1 >= rd.segments.length ? "读完了，回答问题" : "下一段 →"}</button>`;
+      ? `<p class="vocab-note" id="reading-clock">慢慢读这一段，约 ${left} 秒后「下一段」按钮会自动出现。也可以点上面的播放听一遍。</p>`
+      : `<button class="vocab-next sticky-cta" data-act="read-next">${s.seg + 1 >= rd.segments.length ? "读完了，回答问题" : "下一段 →"}</button>`;
     if (left > 0) {
       stopReadingTick();
       const readAtAtArm = s.readAt, segAtArm = s.seg;
@@ -2018,12 +2029,13 @@ function renderReading() {
        in the question phase while the hint said "回去看看那一段", leaving
        nowhere to go back to. Collapsed English-only look-back (no Chinese
        translation) keeps it a reading task, like IELTS reading. */
-    inner += `<details class="fold"><summary>${uiIcon("book")}回看短文</summary>
-      ${rd.segments.map(g => `<div class="seg"><b>${esc(g.en)}</b></div>`).join("")}</details>
-      <h3>问题 ${s.qIdx + 1}/${rd.questions.length}：${esc(q.prompt)}</h3>
-      ${presentedOptions(s, s.qIdx, q.options).map(o => `<button class="opt" data-act="read-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
-      ${s.qWrong === 1 ? `<div class="feedback bad">差一点。提示：${esc(q.hint)} 点上面「回看短文」再看一遍，再选一次。</div>` : ""}
-      ${s.qWrong >= 2 ? `<div class="feedback">答案是 <b>${esc(q.answer)}</b>，稍后再练一次，不用担心。点这个正确答案继续就行。</div>` : ""}`;
+    inner += `<details class="fold step-fold"><summary>${uiIcon("book")}回看短文</summary>
+      ${rd.segments.map((g, i) => `<div class="step-read-row"><span class="step-num">${i + 1}</span>
+        <span class="step-read-text"><b>${esc(g.en)}</b></span></div>`).join("")}</details>
+      <p class="vocab-q">问题 ${s.qIdx + 1}/${rd.questions.length}：${esc(q.prompt)}</p>
+      <div class="vocab-opts">${presentedOptions(s, s.qIdx, q.options).map(o => `<button class="opt" data-act="read-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+      ${s.qWrong === 1 ? `<div class="feedback bad vocab-feedback">差一点。提示：${esc(q.hint)} 点上面「回看短文」再看一遍，再选一次。</div>` : ""}
+      ${s.qWrong >= 2 ? `<div class="feedback vocab-feedback">答案是 <b>${esc(q.answer)}</b>，稍后再练一次，不用担心。点这个正确答案继续就行。</div>` : ""}`;
   }
   flowShell(inner, false);
 }
@@ -2074,13 +2086,14 @@ function renderQuiz() {
   if (!set) return flowShell(`<p>这一课的题目还没更新到，先完成这一步，题目好了会自动出现。</p>`, true);
   const done = S.quizDone[lesson.day];
   if (done && !s.retaking) {
-    return flowShell(`<p>这套题你已经答完了：<b>${done.score}/${done.total}</b>${done.date ? "（" + esc(done.date) + "）" : ""}${done.note ? " · " + esc(done.note) : ""}。
-      不用重答，错题已经记下来，之后会再练几次，不用担心。</p>
-      <div class="row"><button data-act="quiz-review">看题目与讲解</button></div>
-      ${s.reviewing ? set.questions.map(q => quizReviewLocked(q)
-        ? `<div class="seg">${inlineIcon("lock")}这道题今天要先测，测完再看讲解。</div>`
-        : `<div class="seg"><b>${esc(q.prompt)}</b><br>
-        答案：${esc(q.answer)}<br><span class="muted">${esc(q.explanation)}</span></div>`).join("") : ""}`, true);
+    return flowShell(`<div class="vocab-card"><p class="vocab-kicker">这套题已经答完了</p>
+      <div class="step-score">${done.score}<small>/${done.total}</small></div>
+      <p class="step-pattern-zh">${done.date ? esc(done.date) + " · " : ""}${done.note ? esc(done.note) + " · " : ""}不用重答，错题已经记下来，之后会再练几次，不用担心。</p></div>
+      <div class="vocab-actions"><div class="row"><button data-act="quiz-review">看题目与讲解</button></div></div>
+      ${s.reviewing ? `<div class="vocab-group step-review">` + set.questions.map(q => quizReviewLocked(q)
+        ? `<div class="step-review-row">${inlineIcon("lock")}<span>这道题今天要先测，测完再看讲解。</span></div>`
+        : `<div class="step-review-row"><span><b>${esc(q.prompt)}</b>
+        <small>答案：${esc(q.answer)}</small><small>${esc(q.explanation)}</small></span></div>`).join("") + `</div>` : ""}`, true);
   }
   if (!s.ids) { s.ids = quizSelection(set).map(q => q.id); s.idx = 0; s.score = 0; s.skipped = 0; s.feedback = null; save(); }
   /* Same dropped-junk-idx breakpoint as review: ids survived sanitizing
@@ -2138,35 +2151,42 @@ function renderQuiz() {
         "没声音跳过 " + skipped + " 道听音题，已记补听";
     }
     touchActivity(); save();
-    return flowShell(`<p>${attempted > 0
-      ? `答完了：<b>${s.score}/${attempted}</b> ${s.score === attempted ? "全对，太棒了 " : "错的题已经记下来，稍后再练几次就记住了，不用担心。"}`
-      : "这套题都是听音题，没声音先都跳过了，不算错。"}${skipped
-      ? ` 有 ${skipped} 道听音题没声音先跳过、不算错，明天复习时会补听。` : ""}</p>`, true);
+    return flowShell(`<div class="vocab-card"><p class="vocab-kicker">测验完成</p>${attempted > 0
+      ? `<div class="step-score">${s.score}<small>/${attempted}</small></div>
+      <p class="step-pattern-zh">${s.score === attempted ? "全对，太棒了。" : "错的题已经记下来，稍后再练几次就记住了，不用担心。"}</p>`
+      : `<p class="vocab-q">这套题都是听音题，没声音先都跳过了，不算错。</p>`}${skipped
+      ? `<p class="step-pattern-zh">有 ${skipped} 道听音题没声音先跳过、不算错，明天复习时会补听。</p>` : ""}</div>`, true);
   }
   const q = set.questions.find(x => x.id === s.ids[s.idx]);
-  let inner = `<p class="muted">第 ${s.idx + 1}/${s.ids.length} 题 · ${esc(q.category)} · 凭记忆答，错了有讲解</p><h3 class="question">${esc(q.prompt)}</h3>`;
-  if (q.audioText) inner += playBtns(q.audioText);
+  const quizSegs = s.ids.map((_, i) =>
+    `<span class="${i < s.idx ? "done" : i === s.idx ? "now" : ""}"></span>`).join("");
+  let inner = `<div class="vocab-head"><span class="vocab-count">第 ${s.idx + 1}/${s.ids.length} 题</span>
+      <span class="vocab-phase">${esc(q.category)}</span></div>
+    <div class="vocab-segs">${quizSegs}</div>
+    <p class="vocab-lede">凭记忆答，错了有讲解，不用怕错。</p>
+    <div class="vocab-card step-q-card"><div class="step-question">${esc(q.prompt)}</div></div>`;
+  if (q.audioText) inner += `<div class="vocab-actions">${playBtns(q.audioText)}</div>`;
   if (s.feedback) {
     inner += `<div class="feedback-sheet ${s.feedback.ok ? "good" : "bad"}" role="status">
       <div class="fb-title">${feedbackTitle({ ...s.feedback, answer: q.answer })}</div>
       ${s.feedback.ok ? "" : `<div class="fb-answer">${esc(q.answer)}</div>
       ${s.feedback.given ? `<p class="fb-given">你写的：${esc(s.feedback.given)}${givenMeaning(s.feedback.given) ? `（${esc(givenMeaning(s.feedback.given))}）` : ""}</p>` : ""}`}
       <p class="fb-note">${esc(q.explanation)}</p>
-      <button class="big-start btn-teal" data-act="quiz-next">${s.idx + 1 >= s.ids.length ? "看结果" : "下一题 →"}</button></div>`;
+      <button class="vocab-next" data-act="quiz-next">${s.idx + 1 >= s.ids.length ? "看结果" : "下一题 →"}</button></div>`;
   } else if (q.options && q.options.length) {
-    inner += presentedOptions(s, s.idx, q.options).map(o => `<button class="opt" data-act="quiz-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
+    inner += `<div class="vocab-opts">${presentedOptions(s, s.idx, q.options).map(o => `<button class="opt" data-act="quiz-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
   } else {
-    inner += `<input type="text" id="quiz-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="写下答案">
-      ${s.emptyWarn ? `<div class="feedback bad">先写下答案再提交，空着交不算错，但也学不到东西。</div>` : ""}
-      <div class="row"><button class="btn-teal" data-act="quiz-submit">提交</button></div>`;
+    inner += `<input class="vocab-input" type="text" id="quiz-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="写下答案">
+      ${s.emptyWarn ? `<div class="feedback bad vocab-feedback">先写下答案再提交，空着交不算错，但也学不到东西。</div>` : ""}
+      <button class="vocab-next" data-act="quiz-submit">提交</button>`;
   }
   /* Audio questions (听音选词/听写) with dead TTS used to force a blind
      guess that was recorded as a wrong answer in stats + 错题本, despite
      the banner promising listening questions are deferred. Offer a skip
      that records a 补听 item instead (see quiz-skip-audio). */
   if (noSound && q.audioText && !s.feedback)
-    inner += `<p class="muted">现在没声音，这道听音题先跳过不算错，明天复习时会补听。</p>
-      <button class="big-start btn-teal" data-act="quiz-skip-audio">没声音，先跳过这道题</button>`;
+    inner += `<p class="vocab-note">现在没声音，这道听音题先跳过不算错，明天复习时会补听。</p>
+      <button class="vocab-next" data-act="quiz-skip-audio">没声音，先跳过这道题</button>`;
   s.currentQ = q.id; save();
   flowShell(inner, false);
 }
@@ -2272,17 +2292,20 @@ function renderGame() {
   const s = sub();
   const target = 10; /* fixed normal amount, no pace choice */
   if (!s.mode) {
-    return flowShell(`<p>选一种玩法，答对 ${target} 次就过关。答错的词会反复出现，直到记住，不用怕错。</p>
-      ${noSound ? `<p class="muted">现在没声音，建议选点字母拼词或 15 秒选词。</p>` : ""}
-      <div class="row"><button data-act="game-mode" data-mode="listen">${inlineIcon("headphones")}听声音选词<br><span class="muted small">最轻松</span></button>
-      <button data-act="game-mode" data-mode="spell">${inlineIcon("type")}点字母拼词<br><span class="muted small">练拼写</span></button>
-      <button data-act="game-mode" data-mode="recall">${inlineIcon("timer")}15秒选词<br><span class="muted small">有点挑战</span></button></div>`, false);
+    return flowShell(`<p class="vocab-lede">选一种玩法，答对 ${target} 次就过关。答错的词会反复出现，直到记住，不用怕错。</p>
+      ${noSound ? `<p class="vocab-note">现在没声音，建议选点字母拼词或 15 秒选词。</p>` : ""}
+      <div class="vocab-group step-modes">
+      <button class="vocab-row-btn" data-act="game-mode" data-mode="listen"><span><span class="step-mode-icon">${inlineIcon("headphones")}</span><span class="step-mode-text"><b>听声音选词</b><small>最轻松</small></span></span><b>›</b></button>
+      <button class="vocab-row-btn" data-act="game-mode" data-mode="spell"><span><span class="step-mode-icon">${inlineIcon("type")}</span><span class="step-mode-text"><b>点字母拼词</b><small>练拼写</small></span></span><b>›</b></button>
+      <button class="vocab-row-btn" data-act="game-mode" data-mode="recall"><span><span class="step-mode-icon">${inlineIcon("timer")}</span><span class="step-mode-text"><b>15秒选词</b><small>有点挑战</small></span></span><b>›</b></button></div>`, false);
   }
   /* Cap at the target: an imported/cloud breakpoint can carry done
      past it (sanitize only caps at 999) and the pass screen read
      "答对了 99 次" for a 10-correct game. */
   s.done = Math.min(target, Math.max(0, s.done || 0));
-  if (s.done >= target) return flowShell(`<p>游戏过关，答对了 ${s.done} 次 </p>`, true);
+  if (s.done >= target) return flowShell(`<div class="vocab-card"><p class="vocab-kicker">游戏过关</p>
+    <div class="step-score">${s.done}<small>/${target}</small></div>
+    <p class="step-pattern-zh">答对了 ${s.done} 次，今天的词又记牢了一点。</p></div>`, true);
   const pool = gamePool();
   s.pos = Math.max(0, s.pos || 0);
   if (!s.queue) { s.queue = L.shuffle(pool.map(w => w.term)); s.pos = 0; save(); }
@@ -2315,7 +2338,11 @@ function renderGame() {
   }
   const w = pool.find(x => x.term === s.queue[s.pos]);
   s.currentTerm = w.term; save();
-  let inner = `<p class="muted">已答对 ${s.done}/${target} 次 · ${{ listen: "听声音选词", spell: "点字母拼词", recall: "15 秒内选词" }[s.mode]}</p>
+  const gameSegs = Array.from({ length: target }, (_, i) =>
+    `<span class="${i < s.done ? "done" : i === s.done ? "now" : ""}"></span>`).join("");
+  let inner = `<div class="vocab-head"><span class="vocab-count">已答对 ${s.done}/${target} 次</span>
+      <span class="vocab-phase">${{ listen: "听声音选词", spell: "点字母拼词", recall: "15 秒内选词" }[s.mode]}</span></div>
+    <div class="vocab-segs">${gameSegs}</div>
 `;
   if (s.feedback) {
     inner += `<div class="feedback-sheet ${s.feedback.ok ? "good" : "bad"}" role="status">
@@ -2324,7 +2351,7 @@ function renderGame() {
       <button class="fb-speak" data-act="speak" data-text="${esc(w.term)}" aria-label="听一听这个词">${speakerIcon()}</button></div>
       ${!s.feedback.ok && s.feedback.given ? `<p class="fb-given">你写的：${esc(s.feedback.given)}${givenMeaning(s.feedback.given) ? `（${esc(givenMeaning(s.feedback.given))}）` : ""}</p>` : ""}
       <p class="fb-note">${phoneticSmall(w.phonetic)} ${esc(w.meaning)}，跟着读一遍。${s.feedback.ok ? "" : "这个词稍后再练一次，不用担心。"}</p>
-      <button class="big-start btn-teal" data-act="game-next">下一个 →</button></div>`;
+      <button class="vocab-next" data-act="game-next">下一个 →</button></div>`;
     return flowShell(inner, false);
   }
   if (s.mode === "listen") {
@@ -2332,10 +2359,12 @@ function renderGame() {
       s.opts = gameOpts(pool, w);
       s.optsFor = s.pos; save();
     }
-    inner += `<p>点播放听一听，选出你听到的词：</p>` + playBtns(w.term) + s.opts.map(o =>
-      `<button class="opt" data-act="game-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
-    if (noSound) inner += `<p class="muted">现在没声音，听声音选词没法玩、瞎猜还会被记成没记住。换成点字母拼词吧，已答对的次数保留。</p>
-      <button class="big-start btn-teal" data-act="game-switch" data-mode="spell">换成点字母拼词</button>`;
+    inner += `<p class="vocab-q">点播放听一听，选出你听到的词</p>
+      <div class="vocab-actions">${playBtns(w.term)}</div>
+      <div class="vocab-opts">${s.opts.map(o =>
+      `<button class="opt" data-act="game-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+    if (noSound) inner += `<p class="vocab-note">现在没声音，听声音选词没法玩、瞎猜还会被记成没记住。换成点字母拼词吧，已答对的次数保留。</p>
+      <button class="vocab-next" data-act="game-switch" data-mode="spell">换成点字母拼词</button>`;
   } else if (s.mode === "recall") {
     if (gameOptsStale(s.opts, pool, w) || s.optsFor !== s.pos) {
       s.opts = gameOpts(pool, w);
@@ -2355,9 +2384,10 @@ function renderGame() {
       s.deadline = nowMs + 15000; save();
     }
     const left = Math.max(0, Math.ceil((s.deadline - nowMs) / 1000));
-    inner += `<div class="term" style="font-size:26px">「${esc(w.meaning)}」</div>
-      <p class="muted" id="recall-clock">还剩约 ${left} 秒，超时没关系，这个词会再出现。</p>` +
-      s.opts.map(o => `<button class="opt" data-act="game-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
+    inner += `<div class="vocab-card step-q-card"><p class="vocab-kicker">选出这个意思的英文</p>
+      <div class="step-question">「${esc(w.meaning)}」</div></div>
+      <p class="vocab-note" id="recall-clock">还剩约 ${left} 秒，超时没关系，这个词会再出现。</p>
+      <div class="vocab-opts">${s.opts.map(o => `<button class="opt" data-act="game-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
     clearTimeout(gameTimer);
     const deadlineAtArm = s.deadline;
     gameTimer = setTimeout(() => {
@@ -2390,13 +2420,16 @@ function renderGame() {
       s.letters = L.shuffle(letters.map((c, i) => ({ c, i }))); s.picked = []; s.lettersFor = s.pos; save();
     }
     const built = s.picked.map(i => s.letters.find(x => x.i === i).c).join("");
-    inner += `<p>点下面的字母，把这个词拼出来：「${esc(w.meaning)}」 ${phoneticSmall(w.phonetic)}（一共 ${letters.length} 个字母）</p>${playBtns(w.term)}
-      <div class="slots">${esc(built) || "_".repeat(letters.length)}</div>
-      <div class="letters">${s.letters.map(x =>
+    inner += `<div class="vocab-card step-q-card"><p class="vocab-kicker">点字母拼词 · 一共 ${letters.length} 个字母</p>
+      <div class="step-question">「${esc(w.meaning)}」</div>
+      <p class="step-pattern-zh">${phoneticSmall(w.phonetic)}</p></div>
+      <div class="vocab-actions">${playBtns(w.term)}</div>
+      <div class="vocab-card step-slots-card"><div class="slots step-slots">${esc(built) || "_".repeat(letters.length)}</div></div>
+      <div class="letters step-letters">${s.letters.map(x =>
         `<button data-act="game-letter" data-i="${x.i}" class="${s.picked.includes(x.i) ? "used" : ""}" ${s.picked.includes(x.i) ? "disabled" : ""}>${esc(x.c)}</button>`).join("")}</div>
-      ${s.spellWarn ? `<div class="feedback bad">还没拼完呢，把 ${letters.length} 个字母都点上再提交。</div>` : ""}
-      <div class="row"><button data-act="game-undo">← 退一格</button>
-      <button class="btn-teal" data-act="game-spell-submit">拼好了</button></div>`;
+      ${s.spellWarn ? `<div class="feedback bad vocab-feedback">还没拼完呢，把 ${letters.length} 个字母都点上再提交。</div>` : ""}
+      <button class="vocab-next" data-act="game-spell-submit">拼好了</button>
+      <button class="vocab-ghost" data-act="game-undo">← 退一格</button>`;
   }
   flowShell(inner, false);
 }

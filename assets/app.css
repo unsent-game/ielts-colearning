@@ -2972,3 +2972,70 @@ button.vocab-next:active{transform:scale(.98)}
   .step-num{background:rgba(139,124,246,.22)}
   .step-line-actions .row button{background:rgba(120,120,128,.24)}}
 @media (max-width:420px){.step-pattern{font-size:25px}}
+
+/* --- pass 53: teardown — reading + quiz + game steps, feedback primary.
+   Old: muted one-liners, seg boxes with left bar, naked h3/term,
+   loose option buttons, boxed input, three cramped mode buttons,
+   feedback next button pale lavender. New: same iOS skeleton as
+   pass 51/52 — quiet head, flat segments, white card, grouped white
+   rows/options, one flat solid indigo primary everywhere incl.
+   feedback sheet. Glass top/tab bars only; green/red only answer
+   semantics; no emoji. --- */
+.step-read-card{padding:22px 20px}
+.step-read-en{font-size:21px;font-weight:600;letter-spacing:-.01em;
+  line-height:1.55;color:var(--ink)}
+.step-read-done{padding:6px 20px}
+.step-read-row{display:flex;gap:12px;align-items:flex-start;
+  padding:14px 0}
+.step-read-row+.step-read-row{border-top:1px solid var(--hair)}
+.step-read-text{display:flex;flex-direction:column;gap:4px;min-width:0}
+.step-read-text b{font-size:16px;font-weight:600;line-height:1.5;
+  color:var(--ink)}
+.step-read-text small{font-size:14px;line-height:1.55;color:var(--muted)}
+details.fold.step-fold{background:var(--surface);border:none;
+  border-radius:20px;box-shadow:var(--card-shadow);
+  padding:4px 20px 10px;margin:0 0 16px}
+details.fold.step-fold>summary{min-height:56px;display:flex;
+  align-items:center;gap:8px;font-size:17px;font-weight:600;
+  color:var(--accent-text);cursor:pointer;list-style:none}
+.step-q-card{padding:22px 20px}
+.step-question{font-size:23px;font-weight:700;letter-spacing:-.01em;
+  line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+.step-score{font-size:44px;font-weight:700;letter-spacing:-.02em;
+  line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.step-score small{font-size:22px;font-weight:600;color:var(--muted)}
+.step-review{padding:6px 20px}
+.step-review-row{display:flex;gap:10px;align-items:flex-start;
+  padding:16px 0;font-size:16px;line-height:1.55;color:var(--ink)}
+.step-review-row+.step-review-row{border-top:1px solid var(--hair)}
+.step-review-row span{display:flex;flex-direction:column;gap:5px;min-width:0}
+.step-review-row b{font-size:17px;font-weight:600;color:var(--ink)}
+.step-review-row small{font-size:14px;line-height:1.55;color:var(--muted)}
+.step-modes{padding:6px 20px}
+.step-mode-icon{display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;border-radius:10px;flex:none;
+  background:rgba(79,70,229,.12);color:var(--accent-text)}
+.step-mode-text{display:flex;flex-direction:column;gap:2px;text-align:left}
+.step-mode-text b{font-size:17px;font-weight:600;color:var(--ink)}
+.step-mode-text small{font-size:13px;color:var(--muted)}
+.step-slots-card{padding:20px;text-align:center}
+.step-slots{font-size:30px;letter-spacing:8px;font-weight:700;
+  color:var(--ink);overflow-wrap:anywhere}
+.step-letters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.step-letters button{width:52px;height:56px;font-size:21px;font-weight:700;
+  padding:0;border-radius:14px;background:var(--surface);border:none;
+  box-shadow:var(--card-shadow);color:var(--ink)}
+.step-letters button:active{transform:scale(.96)}
+.step-letters button.used{opacity:.28;box-shadow:none}
+.feedback-sheet button.big-start,.feedback-sheet button.vocab-next{
+  width:100%;min-height:54px;border-radius:14px;background:#4F46E5;
+  border:none;box-shadow:none;color:#fff;font-size:17px;font-weight:600}
+.feedback-sheet button.big-start:active{transform:scale(.98)}
+@media (prefers-color-scheme:dark){
+  .step-mode-icon{background:rgba(139,124,246,.22)}
+  .feedback-sheet button.big-start,.feedback-sheet button.vocab-next{
+    background:#5B54E8}}
+@media (max-width:420px){
+  .step-read-en{font-size:19px}
+  .step-question{font-size:21px}
+  .step-score{font-size:38px}}
