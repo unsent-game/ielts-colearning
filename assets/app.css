@@ -1504,3 +1504,30 @@ main{padding:18px 20px 8px}
   .topbar{background:var(--card);border-color:var(--muted);
     -webkit-backdrop-filter:none;backdrop-filter:none}
   .catalog-lesson{background:var(--card);border-color:var(--muted)}}
+
+/* --- pass 21: top bar actually clear + aligned (boss 11:20
+   self-check on 1.3.122 screenshots: top capsule read near-opaque
+   white vs the clear tab bar, and stretched full viewport width
+   while content/tab bar sit in a ~700px column). Same clear recipe
+   as pass 19 tab bar: fill alpha .16/.07 at rest deepening only to
+   .40/.26 scrolled, blur 8->14, saturate 2.4; width capped to the
+   content column and centred. Brand gets a soft halo so it stays
+   legible over a dark card passing beneath. Glass work unchanged:
+   content shows through while scrolling, position never lost. */
+.topbar{width:calc(100% - 24px);max-width:696px;margin:8px auto 0;
+  background:linear-gradient(180deg,
+    rgba(255,255,255,calc(.16 + var(--scroll-p)*.24)),
+    rgba(255,255,255,calc(.07 + var(--scroll-p)*.19)));
+  -webkit-backdrop-filter:saturate(2.4) blur(calc(8px + var(--scroll-p)*6px)) brightness(1.08);
+  backdrop-filter:saturate(2.4) blur(calc(8px + var(--scroll-p)*6px)) brightness(1.08)}
+.brand{text-shadow:0 1px 10px rgba(255,255,255,.75)}
+@media (prefers-color-scheme:dark){
+  .topbar{background:linear-gradient(180deg,
+      rgba(38,36,72,calc(.20 + var(--scroll-p)*.24)),
+      rgba(18,18,40,calc(.10 + var(--scroll-p)*.20)))}
+  .brand{text-shadow:0 1px 10px rgba(0,0,0,.65)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .topbar{background:rgba(248,249,253,.94)}
+  @media (prefers-color-scheme:dark){.topbar{background:rgba(10,10,26,.94)}}}
+@media (prefers-reduced-transparency:reduce){.topbar{background:var(--card)}}
+@media (prefers-contrast:more){.topbar{background:var(--card)}}
