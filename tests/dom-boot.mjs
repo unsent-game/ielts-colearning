@@ -118,7 +118,7 @@ run("window.scrollY = 640");
 run(`act('resource', { dataset: { id: '${rid}' } })`);
 assert.equal(viewName(), "resource", "resource detail pushed");
 assert.equal(run("window.scrollY"), 0, "detail opens at top, back button visible");
-assert.ok(html().includes("← 返回") && html().includes("课程详情"), "detail back header");
+assert.ok(html().includes("← 返回") && html().includes('class="res-card"'), "detail back + document card");
 run("window.scrollY = 120");
 run("goBack()");
 assert.equal(viewName(), "courses", "back: detail -> courses");

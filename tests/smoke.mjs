@@ -643,12 +643,15 @@ console.log("carry-vocab 1.2.4 regressions ok");
     "subpages push history, tabs replace");
   assert.ok(app.includes('class="back-btn" data-act="back"') &&
             css.includes(".back-btn{min-height:48px"), "big back tap target");
-  for (const page of ["课程详情", "账号", "个人主页", "隐私设置"])
+  for (const page of ["账号", "个人主页", "隐私设置"])
     assert.ok(app.includes(`backHeader("${page}")`), "back header " + page);
   /* Bedtime pass 44: back row + 34pt large title like records. */
   assert.ok(app.includes('backHeader("")') &&
             app.includes('<h1 class="page-title">睡前听力</h1>'),
     "bedtime back row + large title");
+  /* Resource pass 48: back row + kicker + large title + document card. */
+  assert.ok(app.includes('class="res-card"') && css.includes(".res-li::before"),
+    "resource detail document skeleton");
   assert.ok(css.includes("body.flow-focus .topbar"), "flow focus hides chrome");
   assert.ok(app.includes("if (s.feedback) return; /* double-tap"), "review double-tap guard");
   assert.ok(app.includes("s.emptyWarn = true"), "empty answer not graded wrong");
