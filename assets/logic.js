@@ -702,6 +702,15 @@
       .replace(/\bmock tests?\b/g, function (m) {
         return m === "mock tests" ? "mock exams" : "mock exam";
       })
+      /* "journalist" (d51) and "reporter" (d80) are taught with the
+         identical gloss 记者 in parallel stored examples ("The
+         journalist asked the mayor some questions", "The reporter
+         asked difficult questions"), but typing one where the other
+         is stored graded wrong. The noun folds, plural included;
+         "editor" and other newsroom roles stay distinct. */
+      .replace(/\breporters?\b/g, function (m) {
+        return m === "reporters" ? "journalists" : "journalist";
+      })
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
