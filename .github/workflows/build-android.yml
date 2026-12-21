@@ -29,8 +29,8 @@ jobs:
         run: |
           npm ci
           node tools/build_www.mjs
-rm -rf android
-npx cap add android
+          rm -rf android
+          npx cap add android
           npx cap sync android
           VER=$(node -p "require('./content/version.json').appVersion")
           CODE=$(echo "$VER" | awk -F. '{print $1*1000000+$2*1000+$3}')
