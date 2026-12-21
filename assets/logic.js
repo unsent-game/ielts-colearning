@@ -719,6 +719,18 @@
             : suf === "ed" ? "impacted"
             : suf === "ing" ? "impacting" : "impact";
         })
+      /* "advice" (d64) and "recommendation" (d144) are taught with
+         the identical gloss 建议 in parallel stored examples
+         ("take his advice" / "Her recommendation is that the
+         course be shortened", plus "I will send the recommendation
+         now"), but typing one where the other is stored graded
+         wrong. Only the noun folds: plural "recommendations" and
+         the countable "a recommendation" both meet uncountable
+         "advice"; the verbs "advise"/"recommend" stay distinct
+         ("recommend a course" is not "advise a course"). */
+      .replace(/\ba recommendations?\b/g, "advice")
+      .replace(/\brecommendations\b/g, "advice")
+      .replace(/\brecommendation\b/g, "advice")
       /* "put off" (d98, 推迟） and "postpone" (d103, same gloss)
          are the same transitive verb in parallel stored examples
          ("Do not put off your homework" / "The meeting had to be
