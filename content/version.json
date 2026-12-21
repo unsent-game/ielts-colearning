@@ -1,1 +1,1 @@
-{"appVersion": "1.3.186", "contentVersion": "2026.12.22-287", "notes": "资料详情页换新排版。你的学习进度不变。", "updatedAt": "2026-12-22"}
+{"appVersion": "1.3.187", "contentVersion": "2026.12.22-288", "notes": "资料详情页换新排版；判分修复：finish 与 complete 在完成义下互写不再判错。你的学习进度不变。", "updatedAt": "2026-12-22"}
