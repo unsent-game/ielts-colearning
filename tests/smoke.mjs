@@ -671,6 +671,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
     "pattern/listening step skeleton");
   /* Reading+quiz+game pass 53: grouped rows/options, solid feedback primary. */
   assert.ok(css.includes("pass 55") && css.includes(".topbar{width:100%"), "pass 55 chrome teardown");
+  assert.ok(css.includes("pass 56") && css.includes(".group-title .ui-icon"), "pass 56 records/mine + chrome");
   assert.ok(css.includes("pass 54") && app.includes("step-symbol-card") && app.includes("复习 ${s.idx + 1}/${total} 项"), "pass 54 review+phoneme teardown");
   assert.ok(app.includes('class="step-read-en"') && app.includes('class="step-question"') &&
             app.includes('class="vocab-group step-modes"') &&
@@ -7752,3 +7753,54 @@ console.log("on-balance-overall regressions ok");
     "check the timetable is not verify");
 }
 console.log("check-verify regressions ok");
+
+/* review-revise: "review" (d60/d100, 复习；回顾 "Review old words
+   every week", quiz fill answer review) and "revise" (d140
+   复习；修订 "Revise a little every day", d179 复习 "Revise your
+   error log rather than new materials", back-translation "revise my
+   error log") are the same study verb, but typing one where the
+   other is stored graded wrong and landed in the wrong book. Only
+   the study sense folds: a study object (words/notes/error log/
+   topics/chunks), an intransitive study adverbial (a little/more/
+   longer/every day/for the test), or the bare term. Revising a
+   document/text/plan (d103 修订 "The document is being revised
+   now"), a revised version, and the noun "revision" stay distinct. */
+{
+  const ok = [
+    ["Review old words every week.", "Revise old words every week."],
+    ["Revise your error log rather than new materials.",
+     "Review your error log rather than new materials."],
+    ["in the final week i will taper new learning and revise my error log",
+     "in the final week i will taper new learning and review my error log"],
+    ["Revise a little every day rather than all at once.",
+     "Review a little every day rather than all at once."],
+    ["Let's review what we learned in A2.",
+     "Let's revise what we learned in A2."],
+    ["Students revise more when deadlines are near.",
+     "Students review more when deadlines are near."],
+    ["cutting sleep to revise longer may be a poor approach",
+     "cutting sleep to review longer may be a poor approach"],
+    ["Review your notes before the test.",
+     "Revise your notes before the test."],
+    ["review", "revise"],
+    ["revise", "review"],
+  ];
+  for (const [answer, input] of ok)
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `review/revise study sense counts: ${input}`);
+  const bad = [
+    ["The document is being revised now.",
+     "The document is being reviewed now."],
+    ["Please revise the text before Friday.",
+     "Please review the text before Friday."],
+    ["They revised the plan after the meeting.",
+     "They reviewed the plan after the meeting."],
+    ["a revised version of the essay",
+     "a reviewed version of the essay"],
+    ["revision", "review"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `revise = edit stays distinct: ${input}`);
+}
+console.log("review-revise regressions ok");
