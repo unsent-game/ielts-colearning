@@ -711,6 +711,14 @@
       .replace(/\breporters?\b/g, function (m) {
         return m === "reporters" ? "journalists" : "journalist";
       })
+      /* "lucky" (d54) and "fortunate" (d101) are taught with the
+         identical gloss 幸运的 in parallel stored examples ("Red is
+         a lucky colour in China", "We were fortunate to find a taxi
+         so late"), but typing one where the other is stored graded
+         wrong. Only the adjective folds; "fortunately" (d101/d138,
+         where d138 asks about that exact word) and "unlucky" stay
+         distinct. */
+      .replace(/\bfortunate\b/g, "lucky")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
