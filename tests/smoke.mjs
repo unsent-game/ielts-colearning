@@ -6972,3 +6972,34 @@ console.log("kind-of-sort-of regressions ok");
     "deny stays distinct from admit");
 }
 console.log("admit-concede regressions ok");
+{
+  assert.ok(L.gradeAnswer(
+    { answer: "The schedule shows buses every twenty minutes." },
+    "The timetable shows buses every twenty minutes."),
+    "timetable counts for schedule");
+  assert.ok(L.gradeAnswer(
+    { answer: "Check the timetable for room changes." },
+    "Check the schedule for room changes."),
+    "schedule counts for timetable");
+  assert.ok(L.gradeAnswer(
+    { answer: "Follow your schedule even under pressure." },
+    "Follow your timetable even under pressure."),
+    "your timetable counts for your schedule");
+  assert.ok(L.gradeAnswer({ answer: "timetable" }, "schedule"),
+    "bare schedule counts for timetable");
+  assert.ok(L.gradeAnswer({ answer: "schedules" }, "timetables"),
+    "timetables counts for schedules");
+  assert.ok(L.gradeAnswer(
+    { answer: "Check the timetable for room changes." },
+    "Check the time table for room changes."),
+    "time table counts for timetable");
+  assert.ok(!L.gradeAnswer(
+    { answer: "We scheduled the meeting for Friday." },
+    "We timetabled the meeting for Friday."),
+    "timetabled (verb) stays distinct from scheduled");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Learn the times table." },
+    "Learn the schedule."),
+    "times table (maths) stays distinct from schedule");
+}
+console.log("schedule-timetable regressions ok");
