@@ -721,6 +721,14 @@
       .replace(/\b(will|would) likely (?=[a-z])/g, "$1 probably ")
       .replace(/\b(is|are|was|were) likely (?=(?:at|in|on|near|inside|outside|behind|under|over|with|without)\b)/g,
         "$1 probably ")
+      /* The essay-opener pattern is taught as "This essay will
+         discuss both sides..." (d112) and "This essay will examine
+         the causes..." (d134), and d134's own back-translation
+         accepts the discuss variant, but typing one verb where the
+         other is stored graded wrong. Only the "this essay will"
+         opener folds; bare discuss/examine and other subjects
+         ("We will discuss/examine...") stay distinct. */
+      .replace(/\bthis essay will discuss\b/g, "this essay will examine")
       /* "in conclusion" (d147, 总之；最后), "in summary" (d171,
          总之；概括而言), "to conclude" (d112) and "to summarise"
          (d116, CANON already folds it to "summarize") are the same
