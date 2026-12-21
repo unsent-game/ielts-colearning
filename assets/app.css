@@ -1846,7 +1846,7 @@ input[type=text],input[type=email],input[type=password],textarea{
 .mine-group-title{margin:28px 4px 8px}
 .page-title+.mine-group-title{margin-top:20px}
 .topbar{width:fit-content;max-width:calc(100% - 24px);
-  margin:8px 0 0 max(20px,calc(50% - 320px));padding:9px 18px;border-radius:999px}
+  margin:8px 0 0 max(20px,calc(50% - 300px));padding:9px 18px;border-radius:999px}
 .group-card td.muted{padding:20px 14px}
 .menu-list .avatar,.menu-list .avatar-fallback{width:32px;height:32px;
   font-size:15px;border:none;border-radius:50%}
@@ -1866,3 +1866,88 @@ button.primary:active{transform:scale(.98);box-shadow:none}
   .menu-list .menu-item:nth-child(3) .ui-icon,.menu-list .legal-link:nth-child(3) .ui-icon{background:#2E1D4F;color:#B692F6}
   .menu-list .menu-item:nth-child(4) .ui-icon,.menu-list .legal-link:nth-child(4) .ui-icon{background:#3D1D2E;color:#F38BB8}
   .menu-list .menu-item:nth-child(5) .ui-icon,.menu-list .legal-link:nth-child(5) .ui-icon{background:#12303F;color:#6EC6E8}}
+
+/* --- pass 28: pass 27 screenshot self-check fixes (20:18). Avatar
+   inline size was 48 (app.js) so the 32px CSS never hit — fixed at
+   source to 32. Top capsule left edge sat 13-20px left of the
+   640px content column (padding 20) — align to 50%-300px. --- */
+
+/* --- pass 29: records folds as one iOS grouped list (20:22).
+   Four separate floating cards read scattered; adjacent folds now
+   merge into a single white group with inset hairlines, only the
+   outer corners rounded. Empty states get centred breathing room
+   instead of a lone grey line in a table cell. --- */
+details.fold:has(+details.fold){margin-bottom:0;border-radius:16px 16px 0 0}
+details.fold+details.fold{margin-top:0;border-radius:0}
+details.fold+details.fold:last-of-type{border-radius:0 0 16px 16px}
+details.fold+details.fold>summary{border-top:1px solid var(--hair)}
+.group-card td.muted[colspan]{text-align:center;padding:30px 20px;
+  font-size:15px;line-height:1.55;color:var(--muted)}
+
+/* --- pass 30: 图库 (boss 2026-12-21). 照 Apple 相册骨架: 日期分组
+   17px 粗标题、三列方格 gap 3、圆角 4; 详情大图圆角 20、识别框
+   靛蓝描边+标签胶囊; 词卡走 iOS 分组列表。内容实色, 玻璃只留
+   顶/底栏; 无橙绿、无 emoji 图标。 --- */
+.tile-icon.gallery{background:linear-gradient(135deg,#4F46E5,#7C6CF0);color:#fff}
+.gallery-sub{color:var(--muted);font-size:15px;line-height:1.55;margin:6px 2px 14px}
+.gallery-actions{display:flex;gap:10px;margin:0 0 16px}
+.gallery-add{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:52px;border-radius:14px;background:var(--surface);color:var(--accent-text);
+  font-size:16px;font-weight:600;cursor:pointer;box-shadow:var(--card-shadow)}
+.gallery-add.primary{background:#4F46E5;color:#fff}
+.gallery-add:active{transform:scale(.98)}
+.gallery-add .ui-icon{background:transparent;color:inherit;width:auto;height:auto}
+.gallery-day{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:22px 2px 8px;color:var(--ink)}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.gallery-cell{position:relative;padding:0;border:none;border-radius:4px;overflow:hidden;
+  aspect-ratio:1;background:var(--surface-2);cursor:pointer}
+.gallery-cell img{width:100%;height:100%;object-fit:cover;display:block}
+.gallery-cell:active{opacity:.85}
+.gallery-cell-badge{position:absolute;right:6px;bottom:6px;background:rgba(16,24,40,.72);
+  color:#fff;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.gallery-storage{color:var(--muted);font-size:13px;margin:14px 2px 0;line-height:1.5}
+.gallery-empty{text-align:center;padding:56px 24px;color:var(--muted)}
+.gallery-empty.small{padding:28px 24px}
+.gallery-empty .ui-icon{width:64px;height:64px;border-radius:20px;margin:0 auto 14px;
+  background:#ECEBFF;color:#4F46E5}
+.gallery-empty h2{color:var(--ink);font-size:20px;margin:0 0 8px}
+.gallery-empty p{font-size:15px;line-height:1.65;margin:0}
+.gallery-stage{position:relative;border-radius:20px;overflow:hidden;background:#000;
+  box-shadow:var(--card-shadow);cursor:crosshair}
+.gallery-stage img{width:100%;display:block}
+.gallery-box{position:absolute;border:2px solid #7C6CF0;border-radius:8px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.65);pointer-events:none}
+.gallery-box-tag{position:absolute;left:-2px;top:-26px;background:#4F46E5;color:#fff;
+  font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.gallery-pin{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+  background:#4F46E5;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(16,24,40,.35);pointer-events:none}
+.gallery-pin .gallery-box-tag{left:10px;top:-10px}
+.gallery-pin.pending{background:#fff;border-color:#4F46E5}
+.gallery-hint{color:var(--muted);font-size:13px;margin:8px 2px 14px}
+.gallery-progress{height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin:12px 0}
+.gallery-progress i{display:block;height:100%;background:#4F46E5;border-radius:999px;transition:width .3s}
+.gallery-kicker{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--accent-text);margin:0 0 6px}
+.gallery-scene-en{font-size:19px;line-height:1.5;color:var(--ink);margin:0 0 10px}
+.gallery-labels{gap:0}
+.gallery-label{padding:14px 16px;background:var(--surface)}
+.gallery-label+.gallery-label{border-top:1px solid var(--hair)}
+.gallery-label-en{font-size:20px;font-weight:700;color:var(--ink);margin:0}
+.gallery-label-ipa{font-size:14px;font-weight:400;color:var(--muted);margin-left:8px}
+.gallery-label-zh{font-size:16px;font-weight:600;color:var(--accent-text);margin-left:8px}
+.gallery-label-ex{font-size:15px;color:var(--ink);margin:4px 0 0;line-height:1.5}
+.gallery-label-meta{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+.gallery-label-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.gallery-icon-btn{width:44px;height:44px;border-radius:50%;border:none;background:#ECEBFF;
+  color:#4F46E5;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.gallery-chip-btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--hair);
+  background:var(--surface);color:var(--accent-text);font-size:14px;font-weight:600;cursor:pointer}
+.gallery-chip-btn:disabled{color:var(--muted);opacity:.7}
+.gallery-chip-btn.danger{color:#B42318}
+.gallery-form{margin-top:18px}
+.gallery-danger-row{margin-top:16px}
+.gallery-delete{flex:1;min-height:50px;border-radius:14px;border:none;background:var(--surface);
+  color:#B42318;font-size:15px;font-weight:600;cursor:pointer;box-shadow:var(--card-shadow)}
+@media (prefers-color-scheme:dark){
+  .gallery-empty .ui-icon{background:#23204D;color:#B3A8FF}
+  .gallery-icon-btn{background:#23204D;color:#B3A8FF}
+  .gallery-chip-btn.danger,.gallery-delete{color:#FF9D94}}

@@ -33,6 +33,7 @@ let navStack = [], historyDepth = 0, suppressPop = false, authBusy = false,
 function isTab(name) { return TAB_VIEWS.includes(name); }
 function activeTab() {
   if (isTab(view.name)) return view.name;
+  if (["gallery", "photo"].includes(view.name)) return "home";
   if (["resource", "bedtime", "lesson"].includes(view.name)) return "courses";
   if (["account", "profile", "privacy", "privacy-policy", "terms", "about"]
       .includes(view.name)) return "mine";
@@ -537,7 +538,10 @@ const UI_ICONS = {
   timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5M12 2.5V5"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/>',
   alert: '<path d="M12 3 2.5 20h19z"/><path d="M12 9.5V14M12 17.2h.01"/>',
-  slow: '<path d="M4 16a8 6.5 0 0 1 15-2.5A6.5 6.5 0 0 1 20 16z"/><circle cx="21" cy="13.5" r="1.6"/><path d="M7 16v2.5M16 16v2.5M8.5 11.5c1.5 1.2 5.5 1.2 7 0"/>' };
+  slow: '<path d="M4 16a8 6.5 0 0 1 15-2.5A6.5 6.5 0 0 1 20 16z"/><circle cx="21" cy="13.5" r="1.6"/><path d="M7 16v2.5M16 16v2.5M8.5 11.5c1.5 1.2 5.5 1.2 7 0"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m5 19 5-5 3 3 3-3 3 3"/>',
+  camera: '<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/>',
+  tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>' };
 function uiIcon(name, size) {
   const px = size || 20;
   return `<span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${UI_ICONS[name] || ""}</svg></span>`;
@@ -725,6 +729,10 @@ function renderHome() {
       <button class="home-tile" data-act="nav" data-view="bedtime">
         <span class="tile-icon moon">${bareIcon("moon",22)}</span>
         <span class="tile-text"><b>睡前听一听</b><small>只听学过的，定好时间自动关</small></span>
+        <span class="menu-arrow">›</span></button>
+      <button class="home-tile" data-act="nav" data-view="gallery">
+        <span class="tile-icon gallery">${bareIcon("image",22)}</span>
+        <span class="tile-text"><b>图库 · 拍照学英语</b><small>拍下身边的东西，识别物品学英文</small></span>
         <span class="menu-arrow">›</span></button>
       ${next ? `<div class="home-tile static">
         <span class="tile-icon sun">${bareIcon("sun",22)}</span>
@@ -2749,11 +2757,15 @@ function renderMine() {
       <button data-act="sync-use-local">用本机进度（覆盖云端）</button></div></div>` : ""}
     <h2 class="group-title mine-group-title">账号与主页</h2>
     <div class="menu-list">
-      <button class="menu-item" data-act="nav" data-view="profile">${avatarHtml(48)}
+      <button class="menu-item" data-act="nav" data-view="profile">${avatarHtml(32)}
         <span>${esc(pr.nickname || "我的主页")}<small>个人主页 · 头像、昵称</small></span>
         <span class="menu-arrow">›</span></button>
       <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}<span>${user ? "账号" : "登录 / 注册账号"}<small>${esc(accountLine)}</small></span><span class="menu-arrow">›</span></button>
       <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置<small>${pr.visibility === "public" ? "主页摘要公开" : "私密，仅自己可见（默认）"}</small></span><span class="menu-arrow">›</span></button>
+    </div>
+    <h2 class="group-title mine-group-title">学习工具</h2>
+    <div class="menu-list">
+      <button class="menu-item" data-act="nav" data-view="gallery">${uiIcon("image")}<span>图库<small>拍照存本机，识别物品学英文</small></span><span class="menu-arrow">›</span></button>
     </div>
     <h2 class="group-title mine-group-title">关于与隐私</h2>
     <div class="menu-list legal-list">
@@ -2787,7 +2799,8 @@ function renderLegal(kind) {
       <h3>我们收集什么</h3>
       <p>· <b>账号邮箱</b>：你注册/登录时填写的邮箱，只用来登录和找回密码，永远不会公开显示。<br>
       · <b>学习数据</b>：学习进度、答题记录、错题、笔记、复习安排，以及你自己填写的昵称、头像、简介。<br>
-      不登录用游客模式时，以上学习数据只存在你这台设备里，不上传。</p>
+      不登录用游客模式时，以上学习数据只存在你这台设备里，不上传。<br>
+      · <b>图库照片</b>：你在「图库」里拍或选的照片只存在这台设备的本机存储里，<b>默认不上传服务器</b>，也不会同步到账号；识别在本机进行。第一次识别需要联网下载约 40MB 的免费识别模型，下载的是模型、不是你的照片。删掉照片会同时删掉它上面的标签；清除浏览器/应用数据也会清掉图库。</p>
       <h3>存在哪里（云同步）</h3>
       <p>登录后，学习数据会通过云服务 <b>Supabase</b> 同步到你的账号下，这样换手机也能接着学。
       数据按账号隔离，只有你自己的账号能读写；本应用没有广告追踪，也不会把你的记录卖给或分享给第三方做营销。</p>
@@ -3399,6 +3412,456 @@ async function runSync(mode, pullStamp, expectedUserId) {
   return completed;
 }
 
+
+/* ---------- 图库 (boss 2026-12-21): photos live ONLY on this device
+   (IndexedDB, compressed JPEG), never uploaded by default. Object
+   recognition runs on-device with a free model (Transformers.js +
+   DETR, ~40MB) downloaded lazily on first use with explicit consent;
+   manual tap-to-label is the honest fallback when recognition misses.
+   Labels can join the weak-word review queue (S.weak). ---------- */
+const GALLERY_DICT_ROWS = [
+["person","人","/ˈpɜːsn/","A person is standing by the door."],
+["bicycle","自行车","/ˈbaɪsɪkl/","I ride a bicycle to work."],
+["car","汽车","/kɑː/","The car is parked outside."],
+["motorcycle","摩托车","/ˈməʊtəsaɪkl/","He rides a motorcycle."],
+["airplane","飞机","/ˈeəpleɪn/","The airplane is taking off."],
+["bus","公交车","/bʌs/","We take the bus home."],
+["train","火车","/treɪn/","The train arrives at nine."],
+["truck","卡车","/trʌk/","A truck is carrying boxes."],
+["boat","船","/bəʊt/","The boat is on the river."],
+["traffic light","红绿灯","/ˈtræfɪk laɪt/","Stop at the traffic light."],
+["fire hydrant","消防栓","/ˈfaɪə ˈhaɪdrənt/","Do not park by the fire hydrant."],
+["stop sign","停车标志","/stɒp saɪn/","There is a stop sign ahead."],
+["parking meter","停车计时器","/ˈpɑːkɪŋ ˈmiːtə/","Put coins in the parking meter."],
+["bench","长椅","/bentʃ/","Sit on the bench and rest."],
+["bird","鸟","/bɜːd/","A bird is singing in the tree."],
+["cat","猫","/kæt/","The cat is sleeping."],
+["dog","狗","/dɒɡ/","The dog is running fast."],
+["horse","马","/hɔːs/","The horse is very tall."],
+["sheep","羊","/ʃiːp/","The sheep are eating grass."],
+["cow","奶牛","/kaʊ/","The cow gives us milk."],
+["elephant","大象","/ˈelɪfənt/","An elephant is huge."],
+["bear","熊","/beə/","The bear lives in the forest."],
+["zebra","斑马","/ˈzebrə/","A zebra has black and white stripes."],
+["giraffe","长颈鹿","/dʒəˈrɑːf/","The giraffe has a long neck."],
+["backpack","双肩包","/ˈbækpæk/","My books are in the backpack."],
+["umbrella","雨伞","/ʌmˈbrelə/","Take an umbrella, it may rain."],
+["handbag","手提包","/ˈhændbæɡ/","Her keys are in the handbag."],
+["tie","领带","/taɪ/","He is wearing a blue tie."],
+["suitcase","行李箱","/ˈsuːtkeɪs/","Pack your suitcase tonight."],
+["frisbee","飞盘","/ˈfrɪzbi/","Throw the frisbee to me."],
+["skis","滑雪板","/skiːz/","These skis are new."],
+["snowboard","单板滑雪板","/ˈsnəʊbɔːd/","She rides a snowboard well."],
+["sports ball","球","/spɔːts bɔːl/","Kick the sports ball."],
+["kite","风筝","/kaɪt/","The kite is high in the sky."],
+["baseball bat","棒球棒","/ˈbeɪsbɔːl bæt/","Hold the baseball bat with both hands."],
+["baseball glove","棒球手套","/ˈbeɪsbɔːl ɡlʌv/","Catch it with the baseball glove."],
+["skateboard","滑板","/ˈskeɪtbɔːd/","He fell off the skateboard."],
+["surfboard","冲浪板","/ˈsɜːfbɔːd/","The surfboard is on the beach."],
+["tennis racket","网球拍","/ˈtenɪs ˈrækɪt/","This tennis racket is light."],
+["bottle","瓶子","/ˈbɒtl/","Drink some water from the bottle."],
+["wine glass","酒杯","/waɪn ɡlɑːs/","The wine glass is empty."],
+["cup","杯子","/kʌp/","A cup of tea, please."],
+["fork","叉子","/fɔːk/","Eat with a fork."],
+["knife","刀","/naɪf/","Be careful with the knife."],
+["spoon","勺子","/spuːn/","Use a spoon for soup."],
+["bowl","碗","/bəʊl/","A bowl of rice, please."],
+["banana","香蕉","/bəˈnɑːnə/","The banana is yellow."],
+["apple","苹果","/ˈæpl/","An apple a day is good."],
+["sandwich","三明治","/ˈsænwɪdʒ/","I made a sandwich for lunch."],
+["orange","橙子","/ˈɒrɪndʒ/","The orange is sweet."],
+["broccoli","西兰花","/ˈbrɒkəli/","Broccoli is good for you."],
+["carrot","胡萝卜","/ˈkærət/","Rabbits love carrots."],
+["hot dog","热狗","/hɒt dɒɡ/","He ate a hot dog."],
+["pizza","披萨","/ˈpiːtsə/","We ordered a big pizza."],
+["donut","甜甜圈","/ˈdəʊnʌt/","The donut is sweet."],
+["cake","蛋糕","/keɪk/","Happy birthday, have some cake."],
+["chair","椅子","/tʃeə/","Please take a chair."],
+["couch","沙发","/kaʊtʃ/","Sit on the couch."],
+["potted plant","盆栽","/ˈpɒtɪd plɑːnt/","Water the potted plant."],
+["bed","床","/bed/","Go to bed early."],
+["dining table","餐桌","/ˈdaɪnɪŋ ˈteɪbl/","Dinner is on the dining table."],
+["toilet","马桶","/ˈtɔɪlət/","The toilet is upstairs."],
+["tv","电视","/ˌtiː ˈviː/","Turn off the tv."],
+["laptop","笔记本电脑","/ˈlæptɒp/","My laptop is on the desk."],
+["mouse","鼠标","/maʊs/","Click with the mouse."],
+["remote","遥控器","/rɪˈməʊt/","Where is the remote?"],
+["keyboard","键盘","/ˈkiːbɔːd/","Type on the keyboard."],
+["cell phone","手机","/sel fəʊn/","My cell phone is ringing."],
+["microwave","微波炉","/ˈmaɪkrəweɪv/","Heat it in the microwave."],
+["oven","烤箱","/ˈʌvn/","The bread is in the oven."],
+["toaster","烤面包机","/ˈtəʊstə/","Put the bread in the toaster."],
+["sink","水槽","/sɪŋk/","Wash your hands in the sink."],
+["refrigerator","冰箱","/rɪˈfrɪdʒəreɪtə/","Milk is in the refrigerator."],
+["book","书","/bʊk/","This book is interesting."],
+["clock","时钟","/klɒk/","Look at the clock."],
+["vase","花瓶","/vɑːz/","Flowers are in the vase."],
+["scissors","剪刀","/ˈsɪzəz/","Cut the paper with scissors."],
+["teddy bear","泰迪熊","/ˈtedi beə/","The child hugs a teddy bear."],
+["hair drier","吹风机","/heə ˈdraɪə/","Dry your hair with a hair drier."],
+["toothbrush","牙刷","/ˈtuːθbrʌʃ/","Brush with a toothbrush."]];
+const GALLERY_DICT = {};
+for (const [term, zh, ipa, ex] of GALLERY_DICT_ROWS)
+  GALLERY_DICT[term] = { term, zh, ipa, ex };
+let galleryCache = null;        /* null = not loaded yet */
+let galleryMsg = "", galleryBusy = false;
+let detectAsk = false;          /* showing the ~40MB download consent */
+let detectRun = null;           /* {photoId, phase, pct, cancelled} */
+let detectorPromise = null, detectorReady = false;
+let galleryForm = { en: "", zh: "", x: null, y: null, editIdx: -1 };
+let galleryDeleteArm = "";
+function galleryDb() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === "undefined") { reject(new Error("no-idb")); return; }
+    const req = indexedDB.open("qibushuo-gallery", 1);
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore("photos", { keyPath: "id" });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function galleryTx(mode, fn) {
+  const db = await galleryDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("photos", mode);
+    const store = tx.objectStore("photos");
+    let out;
+    try { out = fn(store); } catch (e) { reject(e); return; }
+    tx.oncomplete = () => { db.close(); resolve(out && out._value); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+    if (out && out.addEventListener) {
+      out.addEventListener("success", () => { out._value = out.result; });
+    }
+  });
+}
+async function galleryLoad() {
+  try {
+    const all = await galleryTx("readonly", s => s.getAll());
+    galleryCache = (all || []).sort((a, b) => b.createdAt - a.createdAt);
+  } catch (e) {
+    galleryCache = [];
+    galleryMsg = "这台设备存不了图库（浏览器存储不可用），照片没法保存在本机。";
+  }
+  if (view.name === "gallery" || view.name === "photo") render();
+}
+function galleryPhoto(id) {
+  return (galleryCache || []).find(p => p.id === id) || null;
+}
+async function gallerySavePhoto(photo) {
+  await galleryTx("readwrite", s => s.put(photo));
+  const i = (galleryCache || []).findIndex(p => p.id === photo.id);
+  if (i >= 0) galleryCache[i] = photo; else (galleryCache = galleryCache || []).unshift(photo);
+}
+function galleryFmtBytes(n) {
+  if (n < 1024) return n + " B";
+  if (n < 1024 * 1024) return (n / 1024).toFixed(0) + " KB";
+  return (n / 1024 / 1024).toFixed(1) + " MB";
+}
+function galleryDateLabel(ts) {
+  const d = new Date(ts), now = new Date();
+  const sameDay = (a, b) => a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  const yest = new Date(now); yest.setDate(now.getDate() - 1);
+  if (sameDay(d, now)) return "今天";
+  if (sameDay(d, yest)) return "昨天";
+  return d.getFullYear() === now.getFullYear()
+    ? (d.getMonth() + 1) + "月" + d.getDate() + "日"
+    : d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
+}
+function galleryAddInputs() {
+  return `<div class="gallery-actions">
+    <label class="gallery-add primary" for="gallery-camera">${uiIcon("camera")}<span>拍照</span></label>
+    <label class="gallery-add" for="gallery-pick">${uiIcon("image")}<span>从相册选</span></label>
+    <input type="file" id="gallery-camera" class="visually-hidden-input" accept="image/*" capture="environment">
+    <input type="file" id="gallery-pick" class="visually-hidden-input" accept="image/*" multiple>
+  </div>`;
+}
+function bindGalleryInputs() {
+  for (const id of ["gallery-camera", "gallery-pick"]) {
+    const fi = document.getElementById(id);
+    if (!fi || fi.dataset.bound) continue;
+    fi.dataset.bound = "1";
+    fi.addEventListener("change", () => {
+      const files = Array.from(fi.files || []); fi.value = "";
+      if (files.length) galleryImport(files);
+    });
+  }
+}
+async function galleryImport(files) {
+  if (galleryBusy) return;
+  galleryBusy = true; galleryMsg = "正在把照片存到本机…"; render();
+  let added = 0, failed = 0, firstId = null;
+  for (const file of files.filter((_, i) => i < 30)) {
+    try {
+      const photo = await galleryCompress(file);
+      await gallerySavePhoto(photo);
+      added++; if (!firstId) firstId = photo.id;
+    } catch (e) { failed++; }
+  }
+  galleryBusy = false;
+  galleryMsg = added
+    ? `已存 ${added} 张到本机图库（没上传服务器）${failed ? `，${failed} 张读不了已跳过` : ""}。点开照片就能识别翻译。`
+    : "这些照片读不了，换一张试试（支持常见图片格式）。";
+  render();
+}
+function galleryCompress(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type || "")) { reject(new Error("not-image")); return; }
+    if (file.size > 30 * 1024 * 1024) { reject(new Error("too-big")); return; }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const draw = (maxSide, q) => {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const c = document.createElement("canvas"); c.width = w; c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          return { url: c.toDataURL("image/jpeg", q), w, h };
+        };
+        const full = draw(1280, 0.82), thumb = draw(420, 0.72);
+        URL.revokeObjectURL(img.src);
+        resolve({ id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+          createdAt: Date.now(), dataUrl: full.url, thumbUrl: thumb.url,
+          w: full.w, h: full.h,
+          bytes: Math.round(full.url.length * 3 / 4 + thumb.url.length * 3 / 4),
+          labels: [] });
+      } catch (e) { URL.revokeObjectURL(img.src); reject(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(img.src); reject(new Error("decode")); };
+    img.src = URL.createObjectURL(file);
+  });
+}
+function renderGallery() {
+  if (galleryCache === null) {
+    $app.innerHTML = backHeader("图库") +
+      `<div class="gallery-empty">${uiIcon("image", 44)}<p>正在打开图库…</p></div>`;
+    bind(); galleryLoad(); return;
+  }
+  const totalBytes = galleryCache.reduce((n, p) => n + (p.bytes || 0), 0);
+  let html = backHeader("图库") +
+    `<p class="gallery-sub">拍下身边的东西，点开照片识别物品、学英文。照片只存在这台手机里，不上传服务器。</p>` +
+    galleryAddInputs() +
+    (galleryMsg ? `<div class="feedback">${esc(galleryMsg)}</div>` : "");
+  if (!galleryCache.length) {
+    html += `<div class="gallery-empty">${uiIcon("image", 44)}
+      <h2>图库还是空的</h2>
+      <p>拍一张桌子、房间或街景，存进来。<br>点开照片，软件会在本机识别里面的物品，<br>给出英文、音标、中文和例句。</p></div>`;
+  } else {
+    let lastDay = "";
+    for (const p of galleryCache) {
+      const day = galleryDateLabel(p.createdAt);
+      if (day !== lastDay) {
+        if (lastDay) html += `</div>`;
+        html += `<h2 class="gallery-day">${esc(day)}</h2><div class="gallery-grid">`;
+        lastDay = day;
+      }
+      html += `<button class="gallery-cell" data-act="gallery-open" data-id="${esc(p.id)}"
+        aria-label="打开照片${p.labels && p.labels.length ? `，已标 ${p.labels.length} 个词` : ""}">
+        <img src="${p.thumbUrl}" alt="" loading="lazy">
+        ${p.labels && p.labels.length ? `<span class="gallery-cell-badge">${p.labels.length} 词</span>` : ""}
+      </button>`;
+    }
+    html += `</div><p class="gallery-storage">共 ${galleryCache.length} 张 · 占用本机约 ${galleryFmtBytes(totalBytes)}。删掉照片会同时删掉它上面的标签。</p>`;
+  }
+  $app.innerHTML = html; bind(); bindGalleryInputs();
+}
+function galleryLabelInfo(label) {
+  const dict = GALLERY_DICT[String(label.term || "").toLowerCase()];
+  return { term: label.term, zh: label.zh || (dict && dict.zh) || "",
+    ipa: label.ipa || (dict && dict.ipa) || "",
+    ex: label.ex || (dict && dict.ex) || "" };
+}
+function renderPhoto() {
+  if (galleryCache === null) {
+    $app.innerHTML = backHeader("照片翻译") +
+      `<div class="gallery-empty">${uiIcon("image", 44)}<p>正在打开照片…</p></div>`;
+    bind(); galleryLoad(); return;
+  }
+  const photo = galleryPhoto(view.id);
+  if (!photo) {
+    $app.innerHTML = backHeader("照片翻译") +
+      `<div class="gallery-empty">${uiIcon("image", 44)}<h2>这张照片不在了</h2>
+       <p>可能已经被删掉。回图库看看别的照片。</p></div>`;
+    bind(); return;
+  }
+  const labels = photo.labels || [];
+  const running = detectRun && detectRun.photoId === photo.id;
+  const boxes = labels.map((lb, i) => {
+    if (lb.box) return `<span class="gallery-box" style="left:${lb.box.x}%;top:${lb.box.y}%;width:${lb.box.w}%;height:${lb.box.h}%">
+      <span class="gallery-box-tag">${esc(lb.term)}</span></span>`;
+    if (lb.x != null) return `<span class="gallery-pin" style="left:${lb.x}%;top:${lb.y}%">
+      <span class="gallery-box-tag">${esc(lb.term)}</span></span>`;
+    return "";
+  }).join("");
+  const sceneTerms = [...new Set(labels.map(l => l.term))];
+  const scene = sceneTerms.length
+    ? "In this photo, I can see " + sceneTerms.map(t =>
+        (/^[aeiou]/i.test(t) ? "an " : "a ") + t).join(", ") + "."
+    : "";
+  let html = backHeader("照片翻译") +
+    (galleryMsg ? `<div class="feedback">${esc(galleryMsg)}</div>` : "") +
+    `<div class="gallery-stage" id="gallery-stage">
+       <img src="${photo.dataUrl}" alt="图库照片">
+       ${boxes}
+       ${galleryForm.x != null && galleryForm.editIdx < 0
+         ? `<span class="gallery-pin pending" style="left:${galleryForm.x}%;top:${galleryForm.y}%"></span>` : ""}
+     </div>
+     <p class="gallery-hint">点照片任意位置，可以自己给那个东西加英文标签。</p>`;
+  if (running) {
+    html += `<div class="card gallery-detect">
+      <h3>${detectRun.phase === "download" ? "正在下载识别模型…" : "正在本机识别…"}</h3>
+      <div class="gallery-progress"><i style="width:${detectRun.pct || 0}%"></i></div>
+      <p class="muted">${detectRun.phase === "download"
+        ? `已下载约 ${detectRun.pct || 0}%。模型约 40MB，只下这一次，之后一般可离线识别。照片不会上传。`
+        : "识别在本机进行，照片不会上传。稍等几秒。"}</p>
+      <div class="row"><button data-act="gallery-detect-cancel">取消等待</button></div></div>`;
+  } else if (detectAsk) {
+    html += `<div class="card gallery-detect">
+      <h3>第一次识别，要先下载模型</h3>
+      <p>识别在本机免费进行，不上传照片。第一次需要下载约 <b>40MB</b> 的识别模型（建议用 Wi-Fi），下好后一般可离线用。识别不准的地方，你可以点照片自己改标签。</p>
+      <div class="row"><button class="btn-teal" data-act="gallery-detect-go">下载并识别</button>
+      <button data-act="gallery-detect-no">先不识别，我自己加词</button></div></div>`;
+  } else {
+    html += `<div class="row"><button class="big-start primary" data-act="gallery-detect">
+      ${labels.some(l => l.source === "ai") ? "重新识别这张照片" : "识别照片里的物品"}</button></div>`;
+  }
+  if (scene) {
+    html += `<div class="card gallery-scene"><p class="gallery-kicker">这张照片可以这样说</p>
+      <p class="gallery-scene-en">${esc(scene)}</p>
+      <div class="row"><button data-act="gallery-speak" data-text="${esc(scene)}">${inlineIcon("volume")}听一遍</button></div></div>`;
+  }
+  if (labels.length) {
+    html += `<h2 class="gallery-day">照片里的词 · ${labels.length}</h2><div class="menu-list gallery-labels">` +
+      labels.map((lb, i) => {
+        const info = galleryLabelInfo(lb);
+        const inWeak = !!S.weak[info.term];
+        return `<div class="gallery-label">
+          <div class="gallery-label-main">
+            <p class="gallery-label-en">${esc(info.term)}
+              ${info.ipa ? `<span class="gallery-label-ipa">${esc(info.ipa)}</span>` : ""}
+              <span class="gallery-label-zh">${esc(info.zh)}</span></p>
+            ${info.ex ? `<p class="gallery-label-ex">${esc(info.ex)}</p>` : ""}
+            <p class="gallery-label-meta">${lb.source === "ai"
+              ? `本机识别${lb.score ? ` · 把握约 ${Math.round(lb.score * 100)}%` : ""}，不准可以改`
+              : "你自己加的"}</p>
+          </div>
+          <div class="gallery-label-btns">
+            <button class="gallery-icon-btn" data-act="gallery-speak" data-text="${esc(info.term)}" aria-label="读 ${esc(info.term)}">${bareIcon("volume", 20)}</button>
+            ${info.ex ? `<button class="gallery-chip-btn" data-act="gallery-speak" data-text="${esc(info.ex)}">读例句</button>` : ""}
+            <button class="gallery-chip-btn" data-act="gallery-add-weak" data-idx="${i}" ${inWeak ? "disabled" : ""}>${inWeak ? "已在复习中" : "加入生词复习"}</button>
+            <button class="gallery-chip-btn" data-act="gallery-label-edit" data-idx="${i}">改</button>
+            <button class="gallery-chip-btn danger" data-act="gallery-label-del" data-idx="${i}">删标签</button>
+          </div></div>`;
+      }).join("") + `</div>`;
+  } else if (!running && !detectAsk) {
+    html += `<div class="gallery-empty small">${uiIcon("tag", 36)}
+      <p>还没有标签。点上面「识别照片里的物品」，<br>或点照片自己加第一个词。</p></div>`;
+  }
+  html += `<div class="card gallery-form">
+    <h3>${galleryForm.editIdx >= 0 ? "改这个标签" : "自己加一个词"}</h3>
+    <p class="muted">${galleryForm.x != null
+      ? "已在照片上选好位置，填英文就行；常见物品会自动补中文、音标和例句。"
+      : "先点一下照片上的东西，或者直接填英文。常见物品会自动补中文、音标和例句。"}</p>
+    <label class="field"><span>英文</span>
+      <input type="text" id="gallery-en" maxlength="40" autocomplete="off"
+        placeholder="例如 chair" value="${esc(galleryForm.en)}"></label>
+    <label class="field"><span>中文（可不填，自动补）</span>
+      <input type="text" id="gallery-zh" maxlength="30" autocomplete="off"
+        placeholder="例如 椅子" value="${esc(galleryForm.zh)}"></label>
+    <div class="row"><button class="btn-teal" data-act="gallery-label-save">${galleryForm.editIdx >= 0 ? "保存修改" : "加到照片上"}</button>
+    ${galleryForm.editIdx >= 0 || galleryForm.x != null
+      ? `<button data-act="gallery-label-cancel">取消</button>` : ""}</div>
+  </div>
+  <div class="row gallery-danger-row">
+    <button class="gallery-delete" data-act="gallery-photo-del">
+      ${galleryDeleteArm === photo.id ? "再点一次，确认删除这张照片" : "删除这张照片"}</button>
+  </div>`;
+  $app.innerHTML = html; bind();
+  const stage = document.getElementById("gallery-stage");
+  if (stage) stage.onclick = e => {
+    const r = stage.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    galleryForm.x = Math.round((e.clientX - r.left) / r.width * 1000) / 10;
+    galleryForm.y = Math.round((e.clientY - r.top) / r.height * 1000) / 10;
+    if (galleryForm.editIdx < 0) {
+      const en = document.getElementById("gallery-en");
+      const zh = document.getElementById("gallery-zh");
+      if (en) galleryForm.en = en.value;
+      if (zh) galleryForm.zh = zh.value;
+    }
+    render();
+    const en = document.getElementById("gallery-en");
+    if (en && en.focus) en.focus({ preventScroll: false });
+  };
+}
+async function galleryDetect(photo) {
+  if (detectRun) return;
+  const run = { photoId: photo.id, phase: detectorReady ? "detect" : "download",
+    pct: detectorReady ? 100 : 0, cancelled: false };
+  detectRun = run; galleryMsg = ""; render();
+  try {
+    if (!detectorPromise) {
+      detectorPromise = (async () => {
+        const mod = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2");
+        if (mod.env) mod.env.allowLocalModels = false;
+        const files = {};
+        const detector = await mod.pipeline("object-detection", "Xenova/detr-resnet-50", {
+          progress_callback: p => {
+            if (!p || !p.file) return;
+            if (p.status === "progress" && p.total) files[p.file] = [p.loaded, p.total];
+            else if (p.status === "done" && files[p.file]) files[p.file][0] = files[p.file][1];
+            const vals = Object.values(files);
+            const loaded = vals.reduce((n, v) => n + v[0], 0);
+            const total = vals.reduce((n, v) => n + v[1], 0);
+            if (total && detectRun === run && !run.cancelled) {
+              run.pct = Math.min(99, Math.round(loaded / total * 100));
+              const bar = document.querySelector(".gallery-progress i");
+              if (bar) bar.style.width = run.pct + "%";
+            }
+          } });
+        detectorReady = true;
+        return detector;
+      })();
+      detectorPromise.catch(() => { detectorPromise = null; });
+    }
+    const detector = await detectorPromise;
+    if (run.cancelled) return;
+    run.phase = "detect"; run.pct = 100;
+    if (view.name === "photo" && view.id === photo.id) render();
+    const output = await detector(photo.dataUrl, { threshold: 0.55, percentage: true });
+    if (run.cancelled) return;
+    const best = new Map();
+    for (const o of output || []) {
+      const term = String(o.label || "").toLowerCase();
+      if (!term || !o.box) continue;
+      const norm = v => { const n = Number(v) || 0; return n > 1 ? n : n * 100; };
+      const x1 = norm(o.box.xmin), y1 = norm(o.box.ymin);
+      const x2 = norm(o.box.xmax), y2 = norm(o.box.ymax);
+      const label = { term, score: o.score, source: "ai",
+        box: { x: Math.max(0, Math.min(98, x1)), y: Math.max(0, Math.min(98, y1)),
+          w: Math.max(2, Math.min(100, x2 - x1)), h: Math.max(2, Math.min(100, y2 - y1)) } };
+      if (!best.has(term) || best.get(term).score < o.score) best.set(term, label);
+    }
+    const aiLabels = [...best.values()].sort((a, b) => b.score - a.score).slice(0, 12);
+    const manual = (photo.labels || []).filter(l => l.source !== "ai");
+    photo.labels = aiLabels.concat(manual);
+    await gallerySavePhoto(photo);
+    galleryMsg = aiLabels.length
+      ? `识别到 ${aiLabels.length} 个物品（本机识别，照片没上传）。不准的点「改」，漏掉的点照片自己加。`
+      : "这张照片没识别出常见物品——不是你拍错了，这个免费模型只认识 80 类日常物品。点照片任意位置，自己加词照样能学。";
+  } catch (e) {
+    if (!run.cancelled)
+      galleryMsg = "识别没成功（多半是网络没下完模型，或这台设备跑不动）。照片还在图库里，可以联网后再试，或点照片自己加词。";
+  } finally {
+    if (detectRun === run) detectRun = null;
+    if (view.name === "photo" && view.id === photo.id) render();
+  }
+}
+
 /* ---------- actions ---------- */
 const ENTER_ACT = { "review-input": "review-submit", "spell-input": "vocab-spell",
   "pattern-input": null, "dict-input": "listen-dict", "quiz-input": "quiz-submit",
@@ -3433,7 +3896,7 @@ function bind() {
      same spot, within the lock window of the previous tap. A deliberate
      tap elsewhere (or later) still opens the picker. */
   document.querySelectorAll(
-    'label[for="avatar-input"], label[for="import-input"]')
+    'label[for="avatar-input"], label[for="import-input"], label[for="gallery-camera"], label[for="gallery-pick"]')
     .forEach(lb => lb.onclick = e => {
       if (e && Date.now() - lastTap.at < 450 &&
           (e.detail === 0 || (lastTap.x != null &&
@@ -3522,7 +3985,7 @@ function act(name, b, e) {
     "pattern-back", "pattern-sub", "notes-save", "bedtime-toggle",
     "voice", "phonetic-toggle", "vocab-how", "auth-toggle-password",
     "game-undo", "record", "profile-visibility", "bedtime-min",
-    "avatar-remove", "profile-save", "listen-replay"];
+    "avatar-remove", "profile-save", "listen-replay", "gallery-open", "gallery-photo-del", "gallery-detect", "gallery-detect-go"];
   if (e && TAP_LOCKED.includes(name)) {
     const sameSpot = e.detail === 0 || (lastTap.x != null &&
       Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 60);
@@ -3980,6 +4443,89 @@ function act(name, b, e) {
       render(); } break;
     case "resource": navigate({ name: "resource", id: +b.dataset.id }); break;
     case "lesson": navigate({ name: "lesson", day: +b.dataset.day }); break;
+    case "gallery-open":
+      galleryMsg = ""; galleryDeleteArm = "";
+      galleryForm = { en: "", zh: "", x: null, y: null, editIdx: -1 };
+      navigate({ name: "photo", id: b.dataset.id }); break;
+    case "gallery-detect": {
+      const photo = galleryPhoto(view.id); if (!photo) break;
+      if (detectorReady) galleryDetect(photo);
+      else { detectAsk = true; render(); }
+    } break;
+    case "gallery-detect-go": {
+      const photo = galleryPhoto(view.id); detectAsk = false;
+      if (photo) galleryDetect(photo);
+    } break;
+    case "gallery-detect-no": detectAsk = false; render(); break;
+    case "gallery-detect-cancel":
+      if (detectRun) detectRun.cancelled = true;
+      detectRun = null;
+      galleryMsg = "已取消等待。模型可能还在后台下载，下次识别会接着用；也可以先点照片自己加词。";
+      render(); break;
+    case "gallery-speak": speak(b.dataset.text || "", false); break;
+    case "gallery-add-weak": {
+      const photo = galleryPhoto(view.id); if (!photo) break;
+      const lb = (photo.labels || [])[+b.dataset.idx]; if (!lb) break;
+      const info = galleryLabelInfo(lb);
+      if (!S.weak[info.term]) {
+        S.weak[info.term] = { term: info.term, phonetic: info.ipa, meaning: info.zh,
+          status: "active", streak: 0, stage: 0, wrongCount: 0, correctCount: 0,
+          nextDate: L.addDays(L.todayStr(), 1) };
+        save();
+        galleryMsg = `「${info.term}」已加入生词复习，明天会在复习里出现。`;
+      }
+      render();
+    } break;
+    case "gallery-label-edit": {
+      const photo = galleryPhoto(view.id); if (!photo) break;
+      const lb = (photo.labels || [])[+b.dataset.idx]; if (!lb) break;
+      const info = galleryLabelInfo(lb);
+      galleryForm = { en: info.term, zh: info.zh, x: lb.x != null ? lb.x : null,
+        y: lb.y != null ? lb.y : null, editIdx: +b.dataset.idx };
+      render();
+      const en = document.getElementById("gallery-en");
+      if (en && en.focus) en.focus();
+    } break;
+    case "gallery-label-cancel":
+      galleryForm = { en: "", zh: "", x: null, y: null, editIdx: -1 }; render(); break;
+    case "gallery-label-del": {
+      const photo = galleryPhoto(view.id); if (!photo) break;
+      photo.labels = (photo.labels || []).filter((_, i) => i !== +b.dataset.idx);
+      galleryForm = { en: "", zh: "", x: null, y: null, editIdx: -1 };
+      gallerySavePhoto(photo).then(() => render()).catch(() => render());
+    } break;
+    case "gallery-label-save": {
+      const photo = galleryPhoto(view.id); if (!photo) break;
+      const enEl = document.getElementById("gallery-en");
+      const zhEl = document.getElementById("gallery-zh");
+      const term = (enEl ? enEl.value : "").trim().toLowerCase();
+      const zh = (zhEl ? zhEl.value : "").trim();
+      if (!term) { galleryMsg = "先填英文单词，再加到照片上。"; render(); break; }
+      const dict = GALLERY_DICT[term];
+      const label = { term, zh: zh || (dict && dict.zh) || "",
+        ipa: dict ? dict.ipa : "", ex: dict ? dict.ex : "", source: "manual" };
+      if (galleryForm.x != null) { label.x = galleryForm.x; label.y = galleryForm.y; }
+      photo.labels = photo.labels || [];
+      if (galleryForm.editIdx >= 0 && photo.labels[galleryForm.editIdx]) {
+        const old = photo.labels[galleryForm.editIdx];
+        if (label.x == null && old.box) label.box = old.box;
+        if (label.x == null && old.x != null) { label.x = old.x; label.y = old.y; }
+        photo.labels[galleryForm.editIdx] = label;
+      } else photo.labels.push(label);
+      galleryForm = { en: "", zh: "", x: null, y: null, editIdx: -1 };
+      galleryMsg = `已加上「${term}」${label.zh ? "（" + label.zh + "）" : ""}。点喇叭听发音，也可以加入生词复习。`;
+      gallerySavePhoto(photo).then(() => render()).catch(() => render());
+    } break;
+    case "gallery-photo-del": {
+      const photo = galleryPhoto(view.id); if (!photo) break;
+      if (galleryDeleteArm !== photo.id) { galleryDeleteArm = photo.id; render(); break; }
+      galleryDeleteArm = "";
+      galleryTx("readwrite", st => st.delete(photo.id)).then(() => {
+        galleryCache = (galleryCache || []).filter(p => p.id !== photo.id);
+        galleryMsg = "照片已从本机图库删除。";
+        goBack();
+      }).catch(() => { galleryMsg = "删除没成功，再试一次。"; render(); });
+    } break;
     case "export": {
       const name = "shuo-yingyu-backup-" + L.todayStr() + ".json";
       const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), state: S }, null, 1)],
@@ -4000,7 +4546,7 @@ function act(name, b, e) {
 const PRESERVE_INPUTS = ["auth-email", "auth-password", "review-input", "pattern-input",
   "quiz-input", "dict-input", "spell-input", "recall-input",
   "profile-nickname", "profile-bio", "note-w0", "note-w1", "note-w2",
-  "note-pattern", "note-cause", "new-password"];
+  "note-pattern", "note-cause", "new-password", "gallery-en", "gallery-zh"];
 /* Which page/question the on-screen inputs belong to. Preserving by id
    alone carried a correct pattern sentence into the substitution box
    (the one sentence that must differ from it) and into the next
@@ -4087,6 +4633,8 @@ function render() {
   else if (view.name === "home") renderHome();
   else if (view.name === "courses") renderCourses();
   else if (view.name === "bedtime") renderBedtime();
+  else if (view.name === "gallery") renderGallery();
+  else if (view.name === "photo") renderPhoto();
   else if (view.name === "records") renderRecords();
   else if (view.name === "mine") renderMine();
   else if (view.name === "account") renderAccount();
