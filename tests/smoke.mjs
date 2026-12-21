@@ -7222,3 +7222,30 @@ console.log("whereas-while regressions ok");
     "while counts in a whereas skeleton");
 }
 console.log("whereas-skeleton regressions ok");
+
+/* previously-formerly: both taught for 以前 (previously d102 以前；先前
+   "He had previously lived near the sea", formerly d159 以前；原先
+   "The site was formerly a factory"), and each swaps into the other's
+   stored example, but typing one where the other is stored graded
+   wrong. "former" (the former = 前者) is a different word. */
+{
+  const ok = [
+    ["He had previously lived near the sea.",
+     "He had formerly lived near the sea."],
+    ["The site was formerly a factory.",
+     "The site was previously a factory."],
+    ["previously", "formerly"],
+  ];
+  for (const [answer, input] of ok)
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `previously/formerly counts: ${input}`);
+  const bad = [
+    ["The former is cheaper.", "The previously is cheaper."],
+    ["previously", "previous"],
+    ["formerly", "former"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `former/previous stays wrong: ${input}`);
+}
+console.log("previously-formerly regressions ok");
