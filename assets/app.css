@@ -523,3 +523,39 @@ body.flow-focus,body.welcome-focus{padding-bottom:calc(env(safe-area-inset-botto
 @media (prefers-contrast:more){
   .tabbar{background:var(--card);border-color:var(--muted);
     -webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* --- liquid glass pass 2 (1.3.96): top bar joins the glass layer ---
+   Same regular material as the tab bar (shared --glass-filter/border/
+   edge), slightly more opaque because the brand sits over scrolling
+   text. Scroll-edge effect per Apple HIG Materials: instead of a hard
+   divider, content dissolves into the background under the bar via a
+   short gradient fade below it — no extra blur layer, pointer-events
+   off so taps pass through. Solid again for no-backdrop-filter,
+   reduced-transparency and higher-contrast preferences. */
+:root{
+  --glass-top-bg:rgba(251,249,244,.74);
+  --glass-fade:rgba(251,249,244,.55);
+}
+@media (prefers-color-scheme:dark){:root{
+  --glass-top-bg:rgba(23,21,18,.70);
+  --glass-fade:rgba(23,21,18,.50);
+}}
+.topbar{background:var(--bg);background:var(--glass-top-bg);
+  -webkit-backdrop-filter:var(--glass-filter);
+  backdrop-filter:var(--glass-filter);
+  border-bottom:1px solid var(--glass-border);
+  box-shadow:inset 0 1px 0 var(--glass-edge)}
+.topbar::after{content:"";position:absolute;left:0;right:0;top:100%;
+  height:20px;pointer-events:none;
+  background:linear-gradient(180deg,var(--glass-fade),transparent)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .topbar{background:var(--bg)}
+  .topbar::after{display:none}}
+@media (prefers-reduced-transparency:reduce){
+  .topbar{background:var(--bg);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .topbar::after{display:none}}
+@media (prefers-contrast:more){
+  .topbar{background:var(--bg);border-bottom-color:var(--muted);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .topbar::after{display:none}}
