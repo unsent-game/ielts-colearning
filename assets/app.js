@@ -2949,8 +2949,8 @@ function renderAccount() {
     html += `<p class="muted">注册一个账号，进度就能存到云端，换手机也不丢。
       你的进度、错题、笔记只有你自己的账号能看，别人看不到。不想注册也没关系，不登录照样学，只是进度只存在这台手机里。</p>
       <label class="field"><span>邮箱</span><input type="email" id="auth-email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" inputmode="email" placeholder="you@example.com" value="${esc(savedEmail)}"></label>
-      <label class="field"><span>密码（至少 6 位）</span><span class="auth-pass-wrap">
-      <input type="password" id="auth-password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label class="field"><span>密码</span><span class="auth-pass-wrap">
+      <input type="password" id="auth-password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="至少 6 位">
       <button type="button" class="auth-pass-toggle" data-act="auth-toggle-password">显示</button></span></label>
       <div class="row"><button class="btn-teal" data-act="auth-login">登录</button>
       <button data-act="auth-register">第一次用，注册账号</button></div>
@@ -2990,8 +2990,8 @@ function privacyCard(user) {
     <p class="muted">进度备份文件在「记录」页里导出和恢复。</p>
     ${user ? `<div class="row"><button data-act="delete-cloud" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-cloud" ? "正在删除…" : "删除云端存的进度"}</button>
     <button data-act="delete-local" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-local" ? "正在删除…" : "删除本机数据"}</button></div>
-    <label class="field"><span>修改密码（新密码至少 6 位）</span>
-    <input type="password" id="new-password" autocomplete="new-password" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" ${authBusy ? "disabled" : ""}></label>
+    <label class="field"><span>修改密码</span>
+    <input type="password" id="new-password" autocomplete="new-password" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="新密码至少 6 位" ${authBusy ? "disabled" : ""}></label>
     <div class="row"><button data-act="auth-change-password" ${authBusy ? "disabled" : ""}>${authBusy ? "正在处理…" : "修改密码"}</button>
     <button data-act="auth-logout-all" ${authBusy ? "disabled" : ""}>退出所有设备登录</button></div>`
     : `<div class="row"><button data-act="delete-local" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-local" ? "正在删除…" : "删除本机数据"}</button></div>`}
