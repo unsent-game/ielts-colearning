@@ -292,23 +292,23 @@ console.log("review-feedback regression ok");
 // --- Claude 美化方案 (1.2.0) ---
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
-  assert.ok(css.includes("--bg:#FBF9F4"), "warm-white ground");
-  assert.ok(css.includes("--accent:#0B7F6E") && css.includes("--accent-soft:#E4F5F1"),
-    "teal + soft teal");
-  assert.ok(css.includes("--orange:#FF8A3D") && css.includes("--orange-soft:#FFF1E5"),
-    "orange main-action + soft orange");
+  assert.ok(css.includes("--bg:#F5F6FA"), "cool grey-white ground (indigo palette 2026-12-21)");
+  assert.ok(css.includes("--accent:#4F46E5") && css.includes("--accent-soft:#ECEBFF"),
+    "indigo + soft indigo");
+  assert.ok(css.includes("--orange:#5B54E8") && css.includes("--orange-soft:#ECEBFF"),
+    "indigo main-action + soft indigo");
   assert.ok(/button\.primary\{[^}]*background:var\(--orange\)/.test(css),
-    "primary button is orange");
+    "primary button uses main-action colour");
   assert.ok(css.includes("box-shadow:0 4px 0 var(--orange-deep)") &&
             css.includes("translateY(4px)"), "Duolingo-style 3D press");
   assert.ok(css.includes("--good:#2FB36D") && css.includes("--bad:#F26B5B") &&
-            css.includes("--gold:#F5B93A"), "good/coral/gold palette");
+            css.includes("--gold:#8B7FF0"), "good/coral/violet palette (gold banned with orange theme)");
   assert.ok(!app.includes('class="ring"') && !app.includes("ringDeg"),
     "no ring on home (1.2.23 declutter)");
   assert.ok(app.includes('class="timeline"') && app.includes("tl-item"),
     "nine-step vertical timeline");
   assert.ok(css.includes(".tl-item.now .tl-dot") && css.includes("@keyframes breathe"),
-    "current timeline node breathes orange");
+    "current timeline node breathes");
   assert.ok(app.includes("greetingWord()") && app.includes("home-greeting"),
     "one greeting line on home");
   assert.ok(app.includes("连续学了 ${streak} 天"), "streak moved to records");
@@ -383,17 +383,17 @@ console.log("import-validation 1.2.1 regressions ok");
   assert.ok(lessons.lessons[0].title.includes("打招呼的话"), "plain lesson title");
   assert.ok(lessons.lessons[0].goal.includes("今天学会：打招呼"), "plain lesson goal");
   // contrast + button colour rule
-  assert.ok(css.includes("--muted:#5B6B6A"), "aux text contrast colour");
-  assert.ok(/button\.primary\{[^}]*color:#2B1600;\s*font-weight:700/.test(css),
-    "orange button deep-brown 700 text");
-  assert.ok(css.includes("button.btn-teal{background:var(--accent)"), "teal next/submit buttons");
-  assert.ok(app.includes('class="btn-teal" data-act="review-submit"'), "review submit is teal");
-  assert.ok(app.includes('class="big-start primary" data-act="start"'), "home start stays orange");
+  assert.ok(css.includes("--muted:#667085"), "aux text contrast colour");
+  assert.ok(/button\.primary\{[^}]*color:#FFFFFF;\s*font-weight:700/.test(css),
+    "primary button white 700 text");
+  assert.ok(css.includes("button.btn-teal{background:var(--accent)"), "indigo next/submit buttons");
+  assert.ok(app.includes('class="btn-teal" data-act="review-submit"'), "review submit is indigo");
+  assert.ok(app.includes('class="big-start primary" data-act="start"'), "home start stays primary");
   assert.ok(css.includes(".tl-name{font-size:17px;font-weight:600"), "step name 17/600");
   // focus mode + single progress + guide dismiss
   assert.ok(css.includes("body.flow-focus .top-actions{display:none}"), "flow hides top entries");
   assert.ok(app.includes('classList.toggle("flow-focus"'), "focus mode toggled in render");
-  assert.ok(css.includes(".progress{flex:1;height:12px;background:#E4F5F1"), "12px soft progress bar");
+  assert.ok(css.includes(".progress{flex:1;height:12px;background:#ECEBFF"), "12px soft progress bar");
   assert.ok(app.includes("progress-count") && css.includes(".step-dots") && app.includes("home-hero"), "flow one progress + home glass hero step dots (boss overhaul 2026-12-21)");
   assert.ok(css.includes(".question{font-size:24px;font-weight:700;line-height:1.4"), "question 24/700/1.4");
   assert.ok(css.includes(".flow-card{padding:28px}"), "flow card padding 28");
@@ -406,8 +406,8 @@ console.log("import-validation 1.2.1 regressions ok");
   assert.ok(css.includes(".feedback-sheet.bad .fb-title{color:#B4432F}"), "wrong title colour");
   assert.ok(css.includes(".feedback-sheet.good .fb-title{color:#1E8E52}"), "right title colour");
   assert.ok(css.includes(".fb-answer{font-size:32px;font-weight:700"), "big answer 32/700");
-  assert.ok(css.includes("color:#0B6E5E") && css.includes(".fb-speak{flex:none;width:48px;height:48px"),
-    "answer teal + 48px speaker");
+  assert.ok(css.includes("color:#4338CA") && css.includes(".fb-speak{flex:none;width:48px;height:48px"),
+    "answer indigo + 48px speaker");
   assert.ok(app.includes("你写的：") && app.includes("这个词稍后再练一次，不用担心"),
     "given shown + gentle wording");
   assert.ok(!app.includes("明天还会再测你") && !app.includes("明天起会再测你"),
@@ -418,15 +418,15 @@ console.log("import-validation 1.2.1 regressions ok");
   assert.ok(app.includes("STEP_ICONS") && app.includes('stroke-width="2"'), "inline svg line icons");
   assert.ok(!app.includes("STEP_META") && !app.includes("🎮"), "no emoji step icons");
   assert.ok(css.includes(".tl-dot{flex:none;width:44px;height:44px"), "44px icon circles");
-  assert.ok(css.includes("background:#E4F5F1;border:2px solid #E4F5F1;color:#0B6E5E"),
-    "icon circle soft teal");
-  assert.ok(css.includes(".tl-item.now .tl-dot{background:#FFF1E5") &&
-            css.includes("color:#D9560B"), "current icon orange");
-  assert.ok(css.includes(".tl-item.done .tl-dot{background:#14A38B"), "done icon solid teal");
+  assert.ok(css.includes("background:#ECEBFF;border:2px solid #ECEBFF;color:#4338CA"),
+    "icon circle soft indigo");
+  assert.ok(css.includes(".tl-item.now .tl-dot{background:#ECEBFF") &&
+            css.includes("color:#4338CA"), "current icon indigo");
+  assert.ok(css.includes(".tl-item.done .tl-dot{background:#7C6CF0"), "done icon solid violet");
   assert.ok(css.includes("min-height:60px") && css.includes("width:2px"), "timeline row 60, line 2px");
   // ground + footer version moved
-  assert.ok(css.includes("html,body{margin:0;padding:0;background:#FBF9F4;min-height:100vh;min-height:100dvh}"),
-    "warm ground everywhere");
+  assert.ok(css.includes("html,body{margin:0;padding:0;background:#F5F6FA;min-height:100vh;min-height:100dvh}"),
+    "cool ground everywhere");
   assert.ok(!index.includes("version-line"), "no footer version on home");
   assert.ok(app.includes('class="version-small">说英语 · 版本 '), "version small print on mine page");
 }
@@ -472,9 +472,9 @@ console.log("bug-audit 1.2.1 regressions ok");
             sw.includes("?v=" + version.appVersion), "version strings synced");
   // 1 question split
   assert.ok(app.includes("function reviewQuestionHtml"), "review prompt split helper");
-  assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#5B6B6A;"), "q label 13/600");
+  assert.ok(css.includes(".q-label{font-size:13px;font-weight:600;color:#667085;"), "q label 13/600");
   assert.ok(css.includes(".q-main{font-size:32px;font-weight:700"), "q main 32/700");
-  assert.ok(css.includes(".q-note{font-size:15px;color:#5B6B6A"), "q note 15");
+  assert.ok(css.includes(".q-note{font-size:15px;color:#667085"), "q note 15");
   // 2 sheet pinned bottom
   assert.ok(css.includes(".feedback-sheet{position:fixed;left:0;right:0;bottom:0"), "sheet fixed bottom");
   assert.ok(css.includes("max-width:640px;margin:0 auto;text-align:left"), "sheet 640 centred left");
@@ -494,7 +494,7 @@ console.log("bug-audit 1.2.1 regressions ok");
     "speaker first, practise later");
   // 4 svg icons
   assert.ok(app.includes("function speakerIcon") && app.includes('stroke="currentColor"'), "volume-2 svg");
-  assert.ok(css.includes(".fb-speak{background:#FFFFFF;border:1.5px solid #CFE8E2"), "speaker white/teal border");
+  assert.ok(css.includes(".fb-speak{background:#FFFFFF;border:1.5px solid #D9D6FF"), "speaker white/indigo border");
   assert.ok(css.includes(".fb-speak:active{transform:scale(.94)}"), "speaker press scale");
   assert.ok(!app.includes("bulbIcon"), "guide bulb removed, plain small line");
   assert.ok(app.includes("m9.5 14.5 2.5-6 2.5 6"), "vocab book-a icon");
@@ -586,7 +586,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(homeFn.includes("home-hero") && homeFn.includes("睡前听一听") && homeFn.includes("明日预览"),
     "home glass hero + bedtime tile + tomorrow preview (boss overhaul 2026-12-21)");
   assert.ok(app.includes("function renderCourses()") &&
-            app.includes("📚 资料（${CONTENT.resources.length} 份）"),
+            app.includes('uiIcon("book")') && app.includes("资料（${CONTENT.resources.length} 份）"),
     "courses: step list + bedtime + folded resources");
   const coursesFn = app.slice(app.indexOf("function renderCourses()"),
     app.indexOf("function startFlow()"));
@@ -4024,8 +4024,8 @@ console.log("cross-day-flow-review 1.3.34 regressions ok");
 console.log("buffer-estimate 1.3.35 regressions ok");
 
 /* dark-mode-icons 1.3.36: in dark mode the step badge / current timeline
-   dot kept their light-mode pale backgrounds (#FFF1E5) while their icon
-   colour switched to the bright dark-mode orange (#FF8A3D) — 2.12:1,
+   dot kept their light-mode pale backgrounds (#ECEBFF) while their icon
+   colour switched to the bright dark-mode orange (#5B54E8) — 2.12:1,
    nearly invisible at bedtime. The speaker icon likewise hard-coded the
    light teal (3.34:1 on the dark card), and theme-color stayed light so
    iPhone chrome showed a pale strip over the dark app. */
@@ -4038,12 +4038,12 @@ console.log("buffer-estimate 1.3.35 regressions ok");
   assert.ok(css.includes(".step-badge{background:var(--orange-soft)"),
     "step badge uses themed soft background in dark mode");
   assert.ok(app.includes('stroke="currentColor"') &&
-            !app.includes('stroke="#0B7F6E"'),
+            !app.includes('stroke="#4F46E5"'),
     "speaker icon inherits themed colour");
   assert.ok(css.includes(".fb-speak{color:var(--accent-text)}"),
     "speaker button colour is the readable text shade");
   assert.ok(index.includes('media="(prefers-color-scheme: dark)"') &&
-            index.includes('content="#171512"'),
+            index.includes('content="#070812"'),
     "dark theme-color matches dark background");
   assert.ok(css.includes("color-scheme:light dark"),
     "native controls follow the colour scheme");
