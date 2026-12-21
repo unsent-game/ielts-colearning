@@ -2643,7 +2643,6 @@ function renderRecords() {
   $app.innerHTML = `<h1 class="page-title">记录</h1>
     <p class="page-lede">错题、没记住的词和成绩，都收在这里。</p>
     <section class="records-hero">
-      <div class="hero-kicker">学习概览</div>
       <div class="hero-stats">
         <div><b>${streak}</b><span>连续天数</span></div>
         <div><b>${totalDays}</b><span>累计天数</span></div>
@@ -2654,13 +2653,8 @@ function renderRecords() {
     <div class="group-card"><table><tr><th>题目</th><th>答案</th><th>再测</th></tr>${wrongRows}</table></div></section>
     <section class="group"><h2 class="group-title">${uiIcon("refresh")}还没记住的词${Object.keys(S.weak).length ? `<span class="group-count">${Object.keys(S.weak).length}</span>` : ""}</h2>
     <div class="group-card"><table><tr><th>词</th><th>意思</th><th>再测</th></tr>${weakRows}</table></div></section>
-    <details class="fold"><summary>${uiIcon("chart")}<span class="fold-text">我的成绩<small>连续天数、做题和游戏答对率</small></span><span class="fold-arrow">›</span></summary>
-    <div class="stat-tiles">
-      <div class="stat-tile"><b>${streak}</b><span>连续天数</span></div>
-      <div class="stat-tile"><b>${totalDays}</b><span>累计天数</span></div>
-      <div class="stat-tile"><b>${S.stats.quizCorrect}<small>/${S.stats.quizAttempts}</small></b><span>做题答对</span></div>
-      <div class="stat-tile"><b>${S.stats.gameCorrect}<small>/${S.stats.gameAttempts}</small></b><span>游戏答对</span></div>
-    </div>
+    <details class="fold"><summary>${uiIcon("chart")}<span class="fold-text">我的成绩<small>做题、游戏答对率和类别明细</small></span><span class="fold-arrow">›</span></summary>
+    <p class="muted">做题答对 ${S.stats.quizCorrect}/${S.stats.quizAttempts} · 游戏答对 ${S.stats.gameCorrect}/${S.stats.gameAttempts}</p>
     ${cats ? `<table><tr><th>类别</th><th>对/总</th><th>答对</th></tr>${cats}</table>` : "<p class='muted'>还没做过题，学完一课这里就有成绩了。</p>"}</details>
     <details class="fold"><summary>${uiIcon("book")}<span class="fold-text">学过的内容（${learnedLedger.length} 条）<small>到期的先测，测完再看</small></span><span class="fold-arrow">›</span></summary>
     <p class="muted">带 ${inlineIcon("lock")} 的今天要先测，测完就能看。</p>
@@ -2910,29 +2904,26 @@ function renderMine() {
     : guestChosen() ? "游客模式，只存在这台手机里" : "还没登录，登录后换手机也不丢";
   const mineStats = statsSummary();
   $app.innerHTML = `<h1 class="page-title">我的</h1>
-    <section class="mine-hero">
+    <button class="mine-hero" data-act="nav" data-view="profile" aria-label="打开我的主页">
       <div class="mine-hero-head">${avatarHtml(64)}
         <div class="mine-hero-text"><b>${esc(pr.nickname || "我的主页")}</b>
         <span>${esc(accountLine)}</span></div>
-        <span class="mine-privacy-pill">${pr.visibility === "public" ? "主页公开" : "私密"}</span>
+        <span class="mine-privacy-pill">${pr.visibility === "public" ? "主页公开" : "私密"}</span><span class="menu-arrow">›</span>
       </div>
       <div class="hero-stats">
         <div><b>${streakDays()}</b><span>连续天数</span></div>
         <div><b>${mineStats.days}</b><span>累计天数</span></div>
         <div><b>${learnedLedgerItems().length}</b><span>已学内容</span></div>
       </div>
-    </section>
+    </button>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     ${syncConflict ? `<div class="feedback bad">${inlineIcon("alert")}${syncConflict.reason === "account-switch"
       ? "这台手机上的进度是上一个账号留下的，已暂停自动同步，不会传到当前账号。"
       : "本机和云端都有新进度，已暂停自动同步，不会悄悄覆盖任何一边。"}
       <div class="row"><button data-act="sync-use-cloud">用云端进度（覆盖本机）</button>
       <button data-act="sync-use-local">用本机进度（覆盖云端）</button></div></div>` : ""}
-    <h2 class="group-title mine-group-title">账号与主页</h2>
+    <h2 class="group-title mine-group-title">账号</h2>
     <div class="menu-list">
-      <button class="menu-item" data-act="nav" data-view="profile">${avatarHtml(32)}
-        <span>${esc(pr.nickname || "我的主页")}<small>个人主页 · 头像、昵称</small></span>
-        <span class="menu-arrow">›</span></button>
       <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}<span>${user ? "账号" : "登录 / 注册账号"}<small>${esc(accountLine)}</small></span><span class="menu-arrow">›</span></button>
       <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置<small>${pr.visibility === "public" ? "主页摘要公开" : "私密，仅自己可见（默认）"}</small></span><span class="menu-arrow">›</span></button>
     </div>

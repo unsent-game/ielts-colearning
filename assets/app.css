@@ -3267,3 +3267,40 @@ details.catalog-level>summary{min-height:64px}
 @media (prefers-reduced-transparency:reduce){
   .topbar{background:#F2F2F7}
   @media (prefers-color-scheme:dark){.topbar{background:#000}}}
+
+/* --- pass 58: teardown — mine + records information architecture.
+   Residuals from pass 57 live check: mine hero card duplicated by
+   first menu row (same nickname/avatar twice), records hero stats
+   duplicated in 我的成绩 tiles + inner 学习概览 kicker = two section
+   languages, 学完了 state word still green, current day tile / level
+   badge saturated blocks vs soft-tint system, tab bar still smears
+   cut text top/bottom. Tear down: hero card IS the profile row
+   (tappable, chevron, iOS Settings account-card pattern), duplicate
+   row/tiles/kicker deleted, done joins indigo family everywhere,
+   now = soft tint + ring, tab material alpha up so under-text reads
+   as layer, not smudge. Glass = top/tab layering + state only. --- */
+button.mine-hero{display:block;width:100%;text-align:left;font:inherit;
+  cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.mine-hero:active{opacity:.72}
+.mine-hero-head .menu-arrow{margin-left:2px}
+.mine-hero .avatar-fallback{background:#ECEBFF;color:#4F46E5}
+.tl-item.done .tl-state,.catalog-lesson.done .catalog-state{color:#667085}
+.catalog-lesson.now .catalog-day{background:#ECEBFF;color:#4F46E5;
+  box-shadow:inset 0 0 0 1.5px #4F46E5}
+.level-badge{background:#ECEBFF;color:#4F46E5}
+details.catalog-level[open]>summary .level-badge{background:#4F46E5;color:#fff}
+.records-hero .hero-stats{margin-top:2px}
+.tabbar{background:linear-gradient(180deg,
+    rgba(255,255,255,calc(.86 + var(--scroll-abs)*.06)),
+    rgba(255,255,255,calc(.78 + var(--scroll-abs)*.06)))}
+@media (prefers-color-scheme:dark){
+  .mine-hero .avatar-fallback{background:#23204D;color:#B3A8FF}
+  .tl-item.done .tl-state,.catalog-lesson.done .catalog-state{color:#A6A6C0}
+  .catalog-lesson.now .catalog-day,.level-badge{background:#23204D;color:#B3A8FF}
+  .catalog-lesson.now .catalog-day{box-shadow:inset 0 0 0 1.5px #8B7CF6}
+  details.catalog-level[open]>summary .level-badge{background:#8B7CF6;color:#0B0B18}
+  .tabbar{background:linear-gradient(180deg,
+      rgba(44,44,52,calc(.86 + var(--scroll-abs)*.06)),
+      rgba(28,28,36,calc(.78 + var(--scroll-abs)*.06)))}}
+@media (prefers-reduced-transparency:reduce){
+  .tabbar{background:var(--surface)}}
