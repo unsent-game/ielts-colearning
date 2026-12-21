@@ -7907,3 +7907,43 @@ console.log("in-fact-actually regressions ok");
       `bare stays wrong: ${input}`);
 }
 console.log("frequently-often regressions ok");
+/* free-available: "free" (d26/d37, 有空的 "Are you free on Sunday?",
+   "Call me if you are free tonight") and "available" (d58/d91, 有空的
+   "Is Dr Lee available this afternoon?", "I am available on Monday
+   morning", reading "I am available on Tuesday") are the same
+   person-is-free predicate, but typing one where the other is stored
+   graded wrong. Only that use folds: price "walking is free / free
+   ticket / free lunches", "feel free", "free time/of charge" and
+   thing-availability "tickets are available / alternatives are
+   available" cannot swap and stay distinct; bare terms keep their
+   own gloss nuance （免费的 vs 可用的）. */
+{
+  const ok = [
+    ["Are you free on Sunday?", "Are you available on Sunday?"],
+    ["Is Dr Lee available this afternoon?", "Is Dr Lee free this afternoon?"],
+    ["I am available on Monday morning.", "I am free on Monday morning."],
+    ["Call me if you are free tonight.", "Call me if you are available tonight."],
+    ["I am available on Tuesday.", "I am free on Tuesday."],
+    ["He is available.", "He is free."],
+    ["I'm not available today.", "I'm not free today."],
+    ["She isn't free tonight.", "She isn't available tonight."],
+  ];
+  for (const [answer, input] of ok)
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `free/available counts: ${input}`);
+  const bad = [
+    ["Firstly, walking is free.", "Firstly, walking is available."],
+    ["free ticket", "available ticket"],
+    ["feel free to ask", "feel available to ask"],
+    ["free time", "available time"],
+    ["Admission is free for everyone.", "Admission is available for everyone."],
+    ["Tickets are available.", "Tickets are free."],
+    ["when alternatives are available", "when alternatives are free"],
+    ["free", "available"],
+    ["available", "free"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `non-person free/available stays wrong: ${input}`);
+}
+console.log("free-available regressions ok");
