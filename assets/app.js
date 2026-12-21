@@ -771,16 +771,23 @@ function renderCourses() {
       <span class="tl-name">${label.replace(/^第\d步 /, "")}</span>
       <span class="tl-state">${stateText}</span></li>`;
   }).join("");
+  const doneCount = doneSteps.length;
   $app.innerHTML = soundBanner() + `<h1 class="page-title">课程</h1>
-    <div class="card">
-      <div class="muted today-kicker">第 ${lesson.day} 天 · 今天这一课</div>
-      <h2>${esc(lessonTitle(lesson, dueTerms))}</h2>
-      <ol class="timeline">${timeline}</ol>
-    </div>
+    <p class="page-lede">一天一课，按顺序往前走。</p>
+    <section class="course-hero">
+      <div class="hero-kicker">DAY ${lesson.day} · 今天这一课</div>
+      <h2 class="hero-title">${esc(lessonTitle(lesson, dueTerms))}</h2>
+      <div class="hero-progress"><i style="width:${Math.round(doneCount / STEPS.length * 100)}%"></i></div>
+      <div class="hero-meta">已完成 ${doneCount} / ${STEPS.length} 步${doneCount >= STEPS.length ? " · 这一课学完了" : idx < STEPS.length ? " · 下一步：" + STEPS[idx][1].replace(/^第\d步 /, "") : ""}</div>
+    </section>
+    <h2 class="section-title">今天的九步</h2>
+    <div class="group-card steps-card"><ol class="timeline">${timeline}</ol></div>
     ${catalogHtml(dueTerms)}
-    <button class="menu-item" data-act="nav" data-view="bedtime">${uiIcon("moon")}睡前听一听
-      <small>只听学过的，定好时间自动关</small><span class="menu-arrow">›</span></button>
-    <details class="fold"><summary>${uiIcon("book")}资料（${CONTENT.resources.length} 份）</summary>
+    <h2 class="section-title">更多</h2>
+    <div class="menu-list">
+    <button class="menu-item" data-act="nav" data-view="bedtime">${uiIcon("moon")}<span>睡前听一听<small>只听学过的，定好时间自动关</small></span><span class="menu-arrow">›</span></button>
+    </div>
+    <details class="fold"><summary>${uiIcon("book")}<span class="fold-text">资料（${CONTENT.resources.length} 份）<small>全在应用内，不用跳转</small></span><span class="fold-arrow">›</span></summary>
       ${CONTENT.resources.map(r => `<button class="opt" data-act="resource" data-id="${r.id}">
         ${esc(L.maskInline(r.title, dueTerms))}<br><span class="muted small">${esc(L.maskInline(r.stage, dueTerms))} · ${esc(L.maskInline(r.note, dueTerms))}</span></button>`).join("")}
     </details>`;
@@ -831,22 +838,22 @@ function catalogHtml(dueTerms) {
   const cur = currentLesson();
   const curDay = cur ? cur.day : null;
   const openLevel = levelOf(cur || lessons[lessons.length - 1]);
-  let html = `<h2 class="catalog-title">全部课程（已更新 ${lessons.length} 课）</h2>
-    <p class="muted small">按 A1 → C1 顺序排队解锁，新课更新后会自动出现在这里。点任意一课可以先看概览，但不能跳过排队直接学。</p>`;
+  let html = `<h2 class="catalog-title">全部课程</h2>
+    <p class="page-lede">已更新 ${lessons.length} 课 · A1 → C1 顺序解锁，点一课先看概览。</p>`;
   for (const [code, label, lo, hi] of LEVELS) {
     const inLevel = lessons.filter(l => levelOf(l) === code);
     if (!inLevel.length) continue;
     const doneCount = inLevel.filter(l => lessonStatus(l, curDay)[0] === "done").length;
     html += `<details class="fold catalog-level"${code === openLevel ? " open" : ""}>
-      <summary>${code} ${label}<span class="muted small"> · 第 ${lo}–${hi} 课 · 已更新 ${inLevel.length} 课 · 学完 ${doneCount} 课</span></summary>`;
+      <summary><span class="level-badge lv-${code.toLowerCase()}">${code}</span><span class="fold-text">${label}<small>第 ${lo}–${hi} 课 · 学完 ${doneCount} / ${inLevel.length} 课</small><span class="level-bar"><i style="width:${inLevel.length ? Math.round(doneCount / inLevel.length * 100) : 0}%"></i></span></span><span class="fold-arrow">›</span></summary>`;
     let lastUnit = null;
     for (const l of inLevel) {
       const unit = unitLabelOf(l);
       if (unit !== lastUnit) { html += `<h3 class="catalog-unit">${esc(unit)}</h3>`; lastUnit = unit; }
       const [state, stateText] = lessonStatus(l, curDay);
       html += `<button class="catalog-lesson ${state}" data-act="lesson" data-day="${l.day}">
-        <span class="catalog-day">第 ${l.day} 课</span>
-        <span class="catalog-name">${esc(lessonTitle(l, dueTerms))}</span>
+        <span class="catalog-day">${l.day}</span>
+        <span class="catalog-name">${esc(lessonTitle(l, dueTerms))}<small>第 ${l.day} 课</small></span>
         <span class="catalog-state">${stateText}</span></button>`;
     }
     html += `</details>`;
@@ -2484,7 +2491,7 @@ function renderRecords() {
       [...due].some(t => L.containsTerm(x.term, t));
     return `<tr><td>${locked ? inlineIcon("lock") : esc(L.maskInline(x.term, [...due]))}</td><td>${locked ? "今天要先测，测完再看" :
       (S.hidePhonetic || !x.phonetic ? "" : `<span class="phonetic-small">${esc(x.phonetic)}</span> `) + esc(L.maskInline(x.meaning, [...due]))}</td><td>${esc(next || "不用再测了")}</td></tr>`;
-  }).join("") || `<tr><td colspan="3" class="muted">还没学过的内容，学完新词这里就会出现。</td></tr>`;
+  }).join("") || `<tr><td colspan="3" class="muted empty-cell">${uiIcon("book")}<b>还没学过的内容</b><span>学完新词，这里就会出现。</span></td></tr>`;
   const wrongRows = S.wrong.map(w => {
     const locked = w.status === "active" && w.nextDate && w.nextDate <= today;
     /* The prompt itself often quotes the answer ("姐妹…（sister）",
@@ -2493,7 +2500,7 @@ function renderRecords() {
        that happen to appear in their text. */
     return `<tr><td>${locked ? inlineIcon("lock") : esc(L.maskInline(w.prompt, [...due]))}</td><td>${locked ? inlineIcon("lock") + "今天要再测，测完再看答案" :
       "答案 " + esc(L.maskInline(w.answer, [...due])) + "；" + esc(L.maskInline(w.explanation || "", [...due]))}</td><td>${esc(w.nextDate || "")}</td></tr>`;
-  }).join("") || `<tr><td colspan="3" class="muted">还没有错题，做题错了会自动记到这里。</td></tr>`;
+  }).join("") || `<tr><td colspan="3" class="muted empty-cell">${uiIcon("check")}<b>还没有错题</b><span>做题错了会自动记到这里，到了时间再测一次。</span></td></tr>`;
   const weakRows = Object.values(S.weak).map(w => {
     /* Same cross-row leak: weak hello due tomorrow showed the word and
        meaning while ledger hello was due today; masking only the word
@@ -2502,30 +2509,44 @@ function renderRecords() {
       [...due].some(t => L.containsTerm(w.term, t));
     return `<tr><td>${locked ? inlineIcon("lock") : esc(L.maskInline(w.term, [...due]))}</td><td>${locked ? "今天要再测，测完再看" :
       (S.hidePhonetic || !w.phonetic ? "" : `<span class="phonetic-small">${esc(w.phonetic)}</span> `) + esc(L.maskInline(w.meaning, [...due])) + " · " + ({ active: "还没记住", conquered: "已经记住", retired: "记住了，不用再测" }[w.status] || w.status)}</td><td>${esc(w.nextDate || "")}</td></tr>`;
-  }).join("") || `<tr><td colspan="3" class="muted">还没有，游戏和抽测里没记住的词会记到这里。</td></tr>`;
+  }).join("") || `<tr><td colspan="3" class="muted empty-cell">${uiIcon("refresh")}<b>都记住了</b><span>游戏和抽测里没记住的词会记到这里。</span></td></tr>`;
   const cats = (S.stats.byCategory || []).map(c =>
-    `<tr><td>${esc(L.maskInline(c.category, [...due]))}</td><td>${c.correct}/${c.attempts}</td>
+    `<tr><td>${esc(L.maskInline(c.category, [...due]))}<span class="cat-bar"><i style="width:${c.attempts ? Math.round(c.correct / c.attempts * 100) : 0}%"></i></span></td><td>${c.correct}/${c.attempts}</td>
      <td>${c.attempts ? Math.round(c.correct / c.attempts * 100) + "%" : "-"}</td></tr>`).join("");
   const streak = streakDays();
+  const totalDays = S.activityDates.filter(d => d <= today).length;
+  const accuracy = S.stats.quizAttempts ? Math.round(S.stats.quizCorrect / S.stats.quizAttempts * 100) + "%" : "—";
   $app.innerHTML = `<h1 class="page-title">记录</h1>
-    <p class="page-sub muted">错题、没记住的词和成绩，都收在这里。</p>
+    <p class="page-lede">错题、没记住的词和成绩，都收在这里。</p>
+    <section class="records-hero">
+      <div class="hero-kicker">学习概览</div>
+      <div class="hero-stats">
+        <div><b>${streak}</b><span>连续天数</span></div>
+        <div><b>${totalDays}</b><span>累计天数</span></div>
+        <div><b>${accuracy}</b><span>做题答对</span></div>
+      </div>
+    </section>
     <section class="group"><h2 class="group-title">${uiIcon("x")}错题本${S.wrong.length ? `<span class="group-count">${S.wrong.length}</span>` : ""}</h2>
     <div class="group-card"><table><tr><th>题目</th><th>答案</th><th>再测</th></tr>${wrongRows}</table></div></section>
     <section class="group"><h2 class="group-title">${uiIcon("refresh")}还没记住的词${Object.keys(S.weak).length ? `<span class="group-count">${Object.keys(S.weak).length}</span>` : ""}</h2>
     <div class="group-card"><table><tr><th>词</th><th>意思</th><th>再测</th></tr>${weakRows}</table></div></section>
-    <details class="fold"><summary>${uiIcon("chart")}我的成绩</summary>
-    <p>${streak ? `连续学了 ${streak} 天 · ` : ""}一共学了 ${S.activityDates.filter(d => d <= today).length} 天 · 做题 ${S.stats.quizAttempts} 道对 ${S.stats.quizCorrect} 道 ·
-    游戏答对 ${S.stats.gameCorrect}/${S.stats.gameAttempts} 次</p>
+    <details class="fold"><summary>${uiIcon("chart")}<span class="fold-text">我的成绩<small>连续天数、做题和游戏答对率</small></span><span class="fold-arrow">›</span></summary>
+    <div class="stat-tiles">
+      <div class="stat-tile"><b>${streak}</b><span>连续天数</span></div>
+      <div class="stat-tile"><b>${totalDays}</b><span>累计天数</span></div>
+      <div class="stat-tile"><b>${S.stats.quizCorrect}<small>/${S.stats.quizAttempts}</small></b><span>做题答对</span></div>
+      <div class="stat-tile"><b>${S.stats.gameCorrect}<small>/${S.stats.gameAttempts}</small></b><span>游戏答对</span></div>
+    </div>
     ${cats ? `<table><tr><th>类别</th><th>对/总</th><th>答对</th></tr>${cats}</table>` : "<p class='muted'>还没做过题，学完一课这里就有成绩了。</p>"}</details>
-    <details class="fold"><summary>${uiIcon("book")}学过的内容（${learnedLedger.length} 条）</summary>
+    <details class="fold"><summary>${uiIcon("book")}<span class="fold-text">学过的内容（${learnedLedger.length} 条）<small>到期的先测，测完再看</small></span><span class="fold-arrow">›</span></summary>
     <p class="muted">带 ${inlineIcon("lock")} 的今天要先测，测完就能看。</p>
     <table><tr><th>内容</th><th>意思</th><th>下次测</th></tr>${ledgerRows}</table></details>
-    <details class="fold"><summary>${uiIcon("note")}每日笔记</summary>
+    <details class="fold"><summary>${uiIcon("note")}<span class="fold-text">每日笔记<small>每天学了什么、忘了什么</small></span><span class="fold-arrow">›</span></summary>
     ${CONTENT.logs.map(l => `<details><summary>第 ${l.dayNumber} 天 · ${esc(L.maskInline(l.title, [...due]))}</summary>
       <pre class="content">${esc(L.maskContent([l.phonemes, l.reviewSummary, l.newContent, l.learnerWriting, l.tomorrow].filter(Boolean).join("\n"), [...due]))}</pre></details>`).join("")}
     ${Object.keys(S.notes).map(d => `<details><summary>我的笔记 · 第 ${esc(d)} 天</summary>
       <pre class="content">最难的3个词：${esc(L.maskInline(S.notes[d].hardWords.join("、"), [...due]))}\n句型：${esc(L.maskInline(S.notes[d].pattern, [...due]))}\n为什么错：${esc(L.maskInline(S.notes[d].cause, [...due]))}</pre></details>`).join("")}</details>
-    <details class="fold"><summary>${uiIcon("save")}备份进度</summary>
+    <details class="fold"><summary>${uiIcon("save")}<span class="fold-text">备份进度<small>导出文件，换手机不丢</small></span><span class="fold-arrow">›</span></summary>
     <p class="muted">${account.currentUser()
       ? "已登录 " + esc(account.currentUser().email) + "，进度会自动存到你的账号里，只有你自己能看。"
       : account.configured ? "还没登录，进度只存在这台手机里。登录后换手机也不丢。"
@@ -2760,7 +2781,20 @@ function renderMine() {
     ? "只存在这台手机里"
     : user ? `已登录 ${user.email}${meta.pending ? " · 待同步" : ""}`
     : guestChosen() ? "游客模式，只存在这台手机里" : "还没登录，登录后换手机也不丢";
+  const mineStats = statsSummary();
   $app.innerHTML = `<h1 class="page-title">我的</h1>
+    <section class="mine-hero">
+      <div class="mine-hero-head">${avatarHtml(64)}
+        <div class="mine-hero-text"><b>${esc(pr.nickname || "我的主页")}</b>
+        <span>${esc(accountLine)}</span></div>
+        <span class="mine-privacy-pill">${pr.visibility === "public" ? "主页公开" : "私密"}</span>
+      </div>
+      <div class="hero-stats">
+        <div><b>${streakDays()}</b><span>连续天数</span></div>
+        <div><b>${mineStats.days}</b><span>累计天数</span></div>
+        <div><b>${mineStats.ledger}</b><span>已学内容</span></div>
+      </div>
+    </section>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     ${syncConflict ? `<div class="feedback bad">${inlineIcon("alert")}${syncConflict.reason === "account-switch"
       ? "这台手机上的进度是上一个账号留下的，已暂停自动同步，不会传到当前账号。"
@@ -2786,11 +2820,12 @@ function renderMine() {
       <button class="legal-link" data-act="nav" data-view="about">${uiIcon("info")}<span>关于「起步说」<small>版本、联系方式、删除数据说明</small></span><span class="menu-arrow">›</span></button>
     </div>
     ${syncStatus ? `<p class="muted">${esc(syncStatus)}</p>` : ""}
-    <details class="fold"><summary>更多</summary>
+    <details class="fold"><summary>${uiIcon("volume")}<span class="fold-text">声音与版本<small>英音 / 美音、试声音</small></span><span class="fold-arrow">›</span></summary>
       <div class="row"><button data-act="voice">${S.voice === "en-GB" ? inlineIcon("globe") + "现在是英音（点一下换美音）" : inlineIcon("globe") + "现在是美音（点一下换英音）"}</button>
       <button data-act="test-sound">${inlineIcon("volume")}试一下有没有声音</button></div>
       <p class="version-small">起步说 · 版本 ${VERSION ? esc(VERSION.appVersion) : ""}</p>
-    </details>`;
+    </details>
+    <p class="mine-footer">起步说 · 零基础学英语<br>一天一课，慢慢冲雅思 7.0</p>`;
   bind();
 }
 function renderPrivacy() {
