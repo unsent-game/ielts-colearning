@@ -1305,3 +1305,101 @@ body::before{content:"";position:fixed;inset:-200px -80px;z-index:-1;
     -webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-reduced-motion:reduce){
   .update-banner #update-btn,.update-banner #update-dismiss{transition:none}}
+
+/* --- pass 18: tab bar as clear liquid glass with a sliding lens
+   (boss 12:42, Apple Podcasts iOS reference video). Ours was a
+   frosted near-white capsule with a solid tinted block that
+   hard-cut between tabs. Apple's is clear glass: content shows
+   through and bends at the rim, and selection is one transparent
+   lens that liquid-slides across, tinting + magnifying the icon
+   inside it. Web approximation, honestly: low-opacity fill +
+   high saturate/brightness backdrop so colour underneath stays
+   vivid, a full specular rim (top/bottom/side inset highlights)
+   for the edge refraction cue, and a single .tab-lens element
+   spring-sliding via transform (JS sets --lens-x, stretch by
+   distance). Glass earns its place: state is read from the lens
+   position without reading labels, and content scrolling under
+   the bar stays visible so you never lose your place. */
+.tabbar{isolation:isolate;
+  background:linear-gradient(180deg,
+    rgba(255,255,255,calc(.34 + var(--scroll-abs)*.10)),
+    rgba(255,255,255,calc(.16 + var(--scroll-abs)*.08)));
+  -webkit-backdrop-filter:saturate(2.1) blur(14px) brightness(1.06);
+  backdrop-filter:saturate(2.1) blur(14px) brightness(1.06);
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:0 18px 44px rgba(28,25,80,.22),0 3px 12px rgba(28,25,80,.10),
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(255,255,255,.45),
+    inset 1px 0 0 rgba(255,255,255,.55),
+    inset -1px 0 0 rgba(255,255,255,.55)}
+.tab-lens{position:absolute;top:6px;bottom:6px;left:0;z-index:0;
+  width:calc((100% - 12px)/4);border-radius:26px;pointer-events:none;
+  transform:translateX(var(--lens-x,6px)) scaleX(var(--lens-sx,1))
+    scaleY(var(--lens-sy,1));
+  background:
+    radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.65),transparent 55%),
+    linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.08) 48%,
+      rgba(124,108,240,.14));
+  -webkit-backdrop-filter:saturate(2.4) blur(5px) brightness(1.10);
+  backdrop-filter:saturate(2.4) blur(5px) brightness(1.10);
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 8px 22px rgba(79,70,229,.20),
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(255,255,255,.55),
+    inset 1px 0 0 rgba(255,255,255,.65),
+    inset -1px 0 0 rgba(255,255,255,.65),
+    inset 0 0 0 1px rgba(124,108,240,.10)}
+.tabbar.lens-ready .tab-lens{
+  transition:transform .55s cubic-bezier(.3,1.35,.35,1)}
+.tabbar button{position:relative;z-index:1;color:#475467;font-weight:650;
+  text-shadow:0 1px 8px rgba(255,255,255,.65)}
+.tabbar button .tab-icon{color:#475467;
+  transition:transform .45s cubic-bezier(.3,1.4,.35,1),color .3s var(--ease)}
+.tabbar button.on{background:transparent;box-shadow:none;
+  color:var(--accent-text);font-weight:800}
+.tabbar button.on .tab-icon{color:var(--accent-text);
+  transform:scale(1.14) translateY(-1px)}
+.tabbar button:active{transform:scale(.94)}
+@media (prefers-color-scheme:dark){
+  .tabbar{background:linear-gradient(180deg,
+      rgba(38,36,72,calc(.34 + var(--scroll-abs)*.10)),
+      rgba(18,18,40,calc(.20 + var(--scroll-abs)*.08)));
+    border-color:rgba(255,255,255,.28);
+    box-shadow:0 18px 44px rgba(0,0,0,.50),0 3px 12px rgba(0,0,0,.35),
+      inset 0 1px 0 rgba(255,255,255,.38),
+      inset 0 -1px 0 rgba(255,255,255,.14),
+      inset 1px 0 0 rgba(255,255,255,.18),
+      inset -1px 0 0 rgba(255,255,255,.18)}
+  .tab-lens{background:
+      radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.28),transparent 55%),
+      linear-gradient(180deg,rgba(157,143,255,.26),rgba(124,108,240,.10) 55%,
+        rgba(124,108,240,.20));
+    border-color:rgba(255,255,255,.42);
+    box-shadow:0 8px 22px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.55),
+      inset 0 -1px 0 rgba(255,255,255,.22),
+      inset 1px 0 0 rgba(255,255,255,.28),
+      inset -1px 0 0 rgba(255,255,255,.28)}
+  .tabbar button{color:#C6C6DA;text-shadow:0 1px 8px rgba(0,0,0,.55)}
+  .tabbar button .tab-icon{color:#C6C6DA}
+  .tabbar button.on,.tabbar button.on .tab-icon{color:#B3A6FF}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .tabbar{background:rgba(255,255,255,.94)}
+  .tab-lens{background:var(--accent-soft)}
+  @media (prefers-color-scheme:dark){
+    .tabbar{background:rgba(24,24,44,.94)}}}
+@media (prefers-reduced-transparency:reduce){
+  .tabbar{background:var(--card);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .tab-lens{background:var(--accent-soft);
+    -webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){
+  .tabbar{background:var(--card);border-color:var(--muted);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .tab-lens{background:var(--accent-soft);border-color:var(--muted);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .tabbar button{text-shadow:none}}
+@media (prefers-reduced-motion:reduce){
+  .tabbar.lens-ready .tab-lens{transition:none}
+  .tabbar button .tab-icon{transition:none}
+  .tabbar button.on .tab-icon{transform:none}}

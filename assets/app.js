@@ -4564,4 +4564,62 @@ async function boot() {
     }
   } catch (e) { /* glass dynamics must never break learning */ }
 })();
+
+/* Sliding tab lens (pass 18, Apple Podcasts reference): one
+   transparent lens liquid-slides to the selected tab instead of a
+   solid block hard-cutting. Moves on pointerdown (respond on
+   press, not release), stretches with distance then springs back
+   via the CSS overshoot curve. Positioning runs even under
+   reduced-motion (no stretch there); any failure must never
+   break learning, hence the guard. */
+(function initTabLens() {
+  try {
+    if (typeof document === "undefined" || !document.getElementById) return;
+    const bar = document.getElementById("tabbar");
+    if (!bar || !bar.querySelector || !bar.querySelectorAll) return;
+    const lens = bar.querySelector(".tab-lens");
+    if (!lens || !lens.style || !lens.style.setProperty) return;
+    const reduced = typeof window !== "undefined" && window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let curX = null, settle = 0;
+    function move(btn, animate) {
+      if (!btn || typeof btn.offsetLeft !== "number" || !btn.offsetWidth) return;
+      const x = btn.offsetLeft;
+      lens.style.width = btn.offsetWidth + "px";
+      if (animate && !reduced && curX !== null && x !== curX) {
+        const sx = 1 + Math.min(0.18, Math.abs(x - curX) / 900);
+        lens.style.setProperty("--lens-sx", sx.toFixed(3));
+        lens.style.setProperty("--lens-sy", (2 - sx).toFixed(3));
+        clearTimeout(settle);
+        settle = setTimeout(() => {
+          lens.style.setProperty("--lens-sx", "1");
+          lens.style.setProperty("--lens-sy", "1");
+        }, 180);
+      }
+      lens.style.setProperty("--lens-x", x + "px");
+      curX = x;
+    }
+    function sync(animate) {
+      move(bar.querySelector("button.on") ||
+        bar.querySelector("[data-nav]"), animate);
+    }
+    sync(false);
+    if (typeof requestAnimationFrame === "function")
+      requestAnimationFrame(() => {
+        if (bar.classList) bar.classList.add("lens-ready");
+        sync(false);
+      });
+    else if (bar.classList) bar.classList.add("lens-ready");
+    bar.addEventListener && bar.addEventListener("pointerdown", e => {
+      const btn = e.target && e.target.closest &&
+        e.target.closest("[data-nav]");
+      if (btn) move(btn, true);
+    }, { passive: true });
+    if (typeof MutationObserver === "function")
+      new MutationObserver(() => sync(true)).observe(bar,
+        { attributes: true, attributeFilter: ["class"], subtree: true });
+    if (typeof window !== "undefined" && window.addEventListener)
+      window.addEventListener("resize", () => sync(false), { passive: true });
+  } catch (e) { /* lens must never break learning */ }
+})();
 boot();
