@@ -737,6 +737,20 @@
       .replace(/^targets?$/, function (m) {
         return m === "targets" ? "goals" : "goal";
       })
+      /* "result" (d90) and "outcome" (d101) are taught with the
+         identical gloss 结果 in parallel stored examples ("As a
+         result, fewer people drive to work" / "The outcome could
+         have been very different"), but typing one where the other
+         is stored graded wrong. Only the noun folds, plural and
+         the a/an article included; the fixed phrase "as a result"
+         never accepts "as an outcome", and verb "result in/from"
+         stays distinct. */
+      .replace(/\b(as )?an outcome\b/g, function (m, as) {
+        return as ? m : "a result";
+      })
+      .replace(/\boutcomes?\b/g, function (m) {
+        return m === "outcomes" ? "results" : "result";
+      })
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
