@@ -5831,3 +5831,35 @@ console.log("overall-in-general 1.3.104 regressions ok");
     "exactly is not approximately");
 }
 console.log("approximately-roughly 1.3.106 regressions ok");
+
+/* recently-lately 1.3.108: "recently" and "lately" are taught side
+   by side in d61 （最近/近来， both with the present perfect) and
+   "lately" returns in d166 glossed 最近， but example/pattern
+   recall graded one wrong where the other is stored. "late" （迟到）
+   stays distinct. */
+{
+  const pairs = [
+    ["I have been sleeping badly recently.",
+     "I have been sleeping badly lately."],
+    ["Lately, I have been learning to swim.",
+     "Recently, I have been learning to swim."],
+    ["i used to run but lately i have been swimming",
+     "i used to run but recently i have been swimming"],
+    ["Have you been working late lately?",
+     "Have you been working late recently?"],
+    ["recently", "lately"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "lately" }, "late"),
+    "late is not lately");
+  assert.ok(!L.gradeAnswer({ answer: "recently" }, "recent"),
+    "recent is not recently");
+  assert.ok(!L.gradeAnswer(
+    { answer: "I have been sleeping badly recently" },
+    "I have been sleeping badly yesterday"),
+    "yesterday is not recently");
+}
+console.log("recently-lately 1.3.108 regressions ok");
