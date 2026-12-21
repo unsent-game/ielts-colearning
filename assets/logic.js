@@ -598,6 +598,14 @@
       .replace(/\bfrom my (?:point of view|viewpoint|perspective)\b/g,
         "in my opinion")
       .replace(/\bin my view\b/g, "in my opinion")
+      /* "similarly" and "likewise" are taught side by side in d114
+         with the identical gloss 同样地 (examples "Similarly, online
+         courses save travel time." / "She enjoys reading; likewise,
+         her sister does."), but typing one where the other is stored
+         graded wrong. Both are the same sentence adverb taking no
+         complement, so "likewise" folds to "similarly"; "conversely"
+         （相反地， same lesson) and "on the other hand" stay distinct. */
+      .replace(/\blikewise\b/g, "similarly")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
