@@ -661,6 +661,10 @@ console.log("carry-vocab 1.2.4 regressions ok");
             !app.includes('card celebrate'),
     "flow segments + done page, no old celebrate card");
   assert.ok(css.includes("body.flow-focus .topbar"), "flow focus hides chrome");
+  /* Vocab pass 51: white word card + seven micro-segments, no naked term. */
+  assert.ok(app.includes('class="vocab-card"') && app.includes('class="vocab-segs"') &&
+            css.includes(".vocab-term{font-size:40px"),
+    "vocab step word-card skeleton");
   assert.ok(app.includes("if (s.feedback) return; /* double-tap"), "review double-tap guard");
   assert.ok(app.includes("s.emptyWarn = true"), "empty answer not graded wrong");
   assert.ok(app.includes("s.feedback = null; s.opts = null; s.optsFor = null;"),
@@ -7502,3 +7506,42 @@ console.log("problem-issue regressions ok");
       `possibility/idiom/bare stays wrong: ${input}`);
 }
 console.log("opportunity-chance regressions ok");
+
+/* blank-review-items: whitespace-only weak/wrong entries from an
+   imported backup or cloud row survived sanitizeState (truthy strings),
+   came due, and could never be answered — blank prompt/meaning/answer,
+   give-up reveals nothing, rescheduled tomorrow forever. Blank terms
+   and blank wrong items are dropped; a blank meaning becomes "" so the
+   existing dueItems guard keeps it out of review; padded real entries
+   are trimmed so options still contain the answer. */
+{
+  const defaults = { lessonsProgress: {}, reviewSchedule: {}, wrong: [],
+    weak: {}, stats: {}, quizDone: {}, notes: {}, activityDates: [],
+    carryVocab: [], carryVocabDays: [], resume: null, profile: {} };
+  const s = Sync.sanitizeState({
+    weak: {
+      "": { term: "", meaning: "你好", status: "active", nextDate: "2020-01-01" },
+      "  ": { term: "  ", meaning: "谢谢", status: "active", nextDate: "2020-01-01" },
+      hello: { term: " hello ", meaning: "   ", status: "active", nextDate: "2020-01-01" },
+      thanks: { term: "thanks", meaning: " 谢谢 ", status: "active", nextDate: "2020-01-01" }
+    },
+    wrong: [
+      { id: "w1", prompt: "   ", answer: "hello", status: "active", nextDate: "2020-01-01" },
+      { id: "w2", prompt: "写出你好", answer: "  ", status: "active", nextDate: "2020-01-01" },
+      { id: "w3", prompt: " 写出你好 ", answer: " hello ", options: ["hello", "thanks"],
+        accept: ["  ", "hi"], status: "active", nextDate: "2020-01-01" }
+    ]
+  }, defaults);
+  assert.deepEqual(Object.keys(s.weak).sort(), ["hello", "thanks"],
+    "blank weak terms dropped, padded term re-keyed trimmed");
+  assert.equal(s.weak.hello.meaning, "", "blank meaning cleared, never due");
+  assert.equal(s.weak.thanks.meaning, "谢谢", "meaning trimmed");
+  assert.deepEqual(s.wrong.map(w => w.id), ["w3"],
+    "blank-prompt/blank-answer wrong items dropped");
+  assert.equal(s.wrong[0].prompt, "写出你好", "prompt trimmed");
+  assert.equal(s.wrong[0].answer, "hello", "answer trimmed");
+  assert.deepEqual(s.wrong[0].options, ["hello", "thanks"],
+    "options kept once answer is trimmed");
+  assert.deepEqual(s.wrong[0].accept, ["hi"], "blank accept entries dropped");
+}
+console.log("blank-review-items regressions ok");
