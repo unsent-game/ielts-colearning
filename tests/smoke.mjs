@@ -7876,3 +7876,33 @@ console.log("eventually-finally regressions ok");
       `bare stays wrong: ${input}`);
 }
 console.log("in-fact-actually regressions ok");
+/* frequently-often: "often" (d24/d39 经常 "He often visits his
+   grandma") and "frequently" (d168 example "Young people tend to
+   change jobs more frequently") are the same frequency adverb in a
+   clause, but typing one where the other is stored graded wrong.
+   Only the in-clause adverb folds (initial/medial/final, including
+   "more frequently"); the bare target word stays distinct, like
+   in-fact/actually above. */
+{
+  const ok = [
+    ["He often visits his grandma.",
+     "He frequently visits his grandma."],
+    ["Young people tend to change jobs more frequently.",
+     "Young people tend to change jobs more often."],
+    ["Do you exercise often, Mike?",
+     "Do you exercise frequently, Mike?"],
+    ["Frequently, she listens to the radio.",
+     "Often, she listens to the radio."],
+  ];
+  for (const [answer, input] of ok)
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `frequently/often counts: ${input}`);
+  const bad = [
+    ["often", "frequently"],
+    ["frequently", "often"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `bare stays wrong: ${input}`);
+}
+console.log("frequently-often regressions ok");
