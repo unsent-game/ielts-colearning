@@ -5618,3 +5618,32 @@ console.log("however-nevertheless 1.3.93 regressions ok");
     "furthermore is not however");
 }
 console.log("moreover-furthermore 1.3.94 regressions ok");
+
+/* rarely-seldom 1.3.97: "rarely" (d39/d105/d145, 很少；难得) and
+   "seldom" (d105/d145, same gloss) are taught as the same frequency
+   adverb, and the d105 pattern hint itself says 换 seldom, but typing
+   one where the other is stored (d39/d105 examples, the d145
+   back-translation "Rarely do students question the data") graded
+   wrong and landed in the wrong book. Both trigger the same inversion
+   and take no complement, so "seldom" folds to "rarely". "never" and
+   "often" are different frequencies and stay distinct. */
+{
+  const pairs = [
+    ["rarely", "seldom"],
+    ["they rarely eat out because it is expensive",
+     "They seldom eat out because it is expensive."],
+    ["rarely do students question the data",
+     "Seldom do students question the data."],
+    ["seldom do we see snow in this city",
+     "Rarely do we see snow in this city."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "rarely" }, "never"),
+    "rarely is not never");
+  assert.ok(!L.gradeAnswer({ answer: "seldom" }, "often"),
+    "seldom is not often");
+}
+console.log("rarely-seldom 1.3.97 regressions ok");
