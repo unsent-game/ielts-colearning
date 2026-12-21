@@ -549,6 +549,15 @@
          iOS Safari), so the be-verb is captured instead. */
       .replace(/(^| )((?:is|are|was|were|be|been|being) (?:(?:[a-z]+ly|also|not) )?)?owing to\b/g,
         function (m, pre, be) { return be ? m : pre + "due to"; })
+      /* "because of" (d84 pattern "He stopped playing because of an
+         injury", d44 "delayed because of fog") is the same causal
+         preposition as "due to" (d110/d139) before a noun, but
+         typing one where the other is stored graded wrong. Unlike
+         "owing to", predicative "was because of severe weather"
+         and "is largely because of cheaper technology" are
+         grammatical, so those fold too. Bare "because" (+ clause)
+         and "thanks to" never fold. */
+      .replace(/\bbecause of\b/g, "due to")
       /* "consequently" (d110/d141) and "therefore" (d110/d171) are
          both taught for 因此 and the d110 pattern hint itself says
          换 therefore; "as a result" (d71/d90/d113/d147, 结果；因此)
