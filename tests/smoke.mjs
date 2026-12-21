@@ -6941,3 +6941,34 @@ console.log("usually-generally regressions ok");
     "bare kind stays distinct from sort");
 }
 console.log("kind-of-sort-of regressions ok");
+{
+  assert.ok(L.gradeAnswer(
+    { answer: "She admitted that she had made a mistake." },
+    "She conceded that she had made a mistake."),
+    "conceded that counts for admitted that");
+  assert.ok(L.gradeAnswer(
+    { answer: "I concede that costs are a problem." },
+    "I admit that costs are a problem."),
+    "admit that counts for concede that");
+  assert.ok(L.gradeAnswer(
+    { answer: "He admitted that he was late." },
+    "He conceded that he was late."),
+    "conceded that counts for admitted that (late)");
+  assert.ok(L.gradeAnswer(
+    { answer: "They concede that practice helps." },
+    "They admit that practice helps."),
+    "admit that counts for concede that (practice)");
+  assert.ok(!L.gradeAnswer(
+    { answer: "He was admitted to hospital." },
+    "He was conceded to hospital."),
+    "admitted to hospital stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "She admitted making a mistake." },
+    "She conceded making a mistake."),
+    "admit doing stays distinct from concede doing");
+  assert.ok(!L.gradeAnswer({ answer: "admittedly" }, "concededly"),
+    "admittedly stays distinct");
+  assert.ok(!L.gradeAnswer({ answer: "admit" }, "deny"),
+    "deny stays distinct from admit");
+}
+console.log("admit-concede regressions ok");
