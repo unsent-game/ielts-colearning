@@ -1506,8 +1506,10 @@ console.log("phoneme-batch-guard 1.2.22 regressions ok");
   assert.ok(!/分钟|少学|多学|正常学/.test(homeFn), "home: no pace/minutes copy");
   const mineFn = app.slice(app.indexOf("function renderMine()"),
     app.indexOf("function renderPrivacy()"));
-  assert.equal((mineFn.match(/class="menu-item"/g) || []).length, 3,
-    "mine: profile/account/privacy rows, gallery removed");
+  assert.equal((mineFn.match(/class="menu-item"/g) || []).length, 2,
+    "mine: account/privacy rows, gallery removed");
+  assert.ok(mineFn.includes('class="mine-hero" data-act="nav" data-view="profile"'),
+    "mine: hero card is the profile entry, no duplicate row");
   assert.ok(mineFn.includes("声音与版本") && mineFn.includes('class="mine-hero"'),
     "mine: profile hero + sound/version folded");
   const recFn = app.slice(app.indexOf("function renderRecords()"),
@@ -7844,3 +7846,33 @@ console.log("review-revise regressions ok");
       `bare stays wrong: ${input}`);
 }
 console.log("eventually-finally regressions ok");
+
+/* in-fact-actually: "in fact" (d71 事实上 "In fact, the shop closes
+   early") and "actually" (d96 其实；实际上 "Actually, I prefer tea
+   to coffee") are the same truth adverb in a clause, but typing one
+   where the other is stored graded wrong. Only the in-clause adverb
+   folds; the bare terms keep their own gloss nuance and stay
+   distinct, like eventually/finally above. */
+{
+  const ok = [
+    ["In fact, the shop closes early.",
+     "Actually, the shop closes early."],
+    ["Actually, I prefer tea to coffee.",
+     "In fact, I prefer tea to coffee."],
+    ["In fact, it was the best picnic of the year.",
+     "Actually, it was the best picnic of the year."],
+    ["Well, actually I love reading, because it helps me relax.",
+     "Well, in fact I love reading, because it helps me relax."],
+  ];
+  for (const [answer, input] of ok)
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `in fact/actually counts: ${input}`);
+  const bad = [
+    ["in fact", "actually"],
+    ["actually", "in fact"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `bare stays wrong: ${input}`);
+}
+console.log("in-fact-actually regressions ok");
