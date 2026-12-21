@@ -7451,3 +7451,54 @@ console.log("finish-complete regressions ok");
       `maths/no/bare stays wrong: ${input}`);
 }
 console.log("problem-issue regressions ok");
+
+/* opportunity-chance: both taught for 机会 (opportunity d55/d101/d125
+   "He missed a great opportunity to study abroad", chance d89
+   机会；可能性, and the d97 listening "Everyone should have a chance
+   to learn" = 学习的机会）, but typing one where the other is stored
+   graded wrong. Only the 机会-to-do sense folds: "an opportunity to"
+   (article included), determiner + opportunity + to, an adjective
+   phrase ("a fair opportunity" = "a fair chance"), and plural
+   "opportunities to". The 可能性 sense ("a chance of snow"), "by
+   chance", "job opportunities", "into an opportunity", "take the
+   opportunity" (vs take the chance = risk it) and the bare terms
+   stay distinct. */
+{
+  const ok = [
+    ["He missed a great opportunity to study abroad.",
+     "He missed a great chance to study abroad."],
+    ["Everyone should have a chance to learn.",
+     "Everyone should have an opportunity to learn."],
+    ["Education should give every child a fair opportunity.",
+     "Education should give every child a fair chance."],
+    ["This is the opportunity to practise speaking.",
+     "This is the chance to practise speaking."],
+    ["An excellent opportunity to travel came up.",
+     "An excellent chance to travel came up."],
+    ["Cities offer more opportunities to work.",
+     "Cities offer more chances to work."],
+    ["Give me another opportunity to try.",
+     "Give me another chance to try."],
+  ];
+  for (const [answer, input] of ok)
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `opportunity/chance counts: ${input}`);
+  const bad = [
+    ["There is a chance of snow tonight.",
+     "There is an opportunity of snow tonight."],
+    ["We met by chance at the station.",
+     "We met by opportunity at the station."],
+    ["Cities offer more job opportunities.",
+     "Cities offer more job chances."],
+    ["Retraining can turn automation into an opportunity.",
+     "Retraining can turn automation into a chance."],
+    ["Take the opportunity and speak first.",
+     "Take the chance and speak first."],
+    ["opportunity", "chance"],
+    ["chance", "opportunity"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `possibility/idiom/bare stays wrong: ${input}`);
+}
+console.log("opportunity-chance regressions ok");
