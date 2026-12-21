@@ -596,6 +596,10 @@ console.log("carry-vocab 1.2.4 regressions ok");
     "tab bar drag gesture with spring lens + proximity tint");
   assert.ok(app.includes("Already settled on this tab: do not kick"),
     "lens settle must not re-kick via MutationObserver (page freeze)");
+  assert.ok(app.includes("Pressed and settled: stop the loop") &&
+            app.includes("btn.setPointerCapture") &&
+            app.includes("lostpointercapture"),
+    "lens loop stops when settled; capture on button; lost capture cancels");
   const homeFn = app.slice(app.indexOf("function renderHome()"),
     app.indexOf("function renderCourses()"));
   for (const banned of ["accountStatusCard", "第一次用", "class=\"timeline\"", "从文件导入"])
