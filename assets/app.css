@@ -1829,3 +1829,40 @@ input[type=text],input[type=email],input[type=password],textarea{
 @media (prefers-contrast:more){
   .card,.group-card,details.fold,.menu-list,.home-hero,.home-tile{
     background:var(--surface);border:1px solid var(--muted)}}
+
+/* --- pass 27: screenshot self-check fixes on 1.3.148 (boss 11:20
+   rule: find it myself, redo before reporting). Mine page second
+   group title overlapped the card above — pass 26 margin shorthand
+   killed the 26px top air; restore section rhythm (28 above, 8
+   below, iOS Settings). Top capsule stretched empty across the
+   column with only the brand in it — shrink to fit the brand like
+   a floating nav pill, aligned to the content column. Secondary
+   text deepened, empty-state cards tightened, avatar row matches
+   the 32px icon tiles, primary button flat solid (Fitness), icon
+   tiles get analogous blue/violet/pink tints (one family, no
+   orange-green) so grouped lists stop reading monotone. --- */
+:root{--muted:#4B5565;--faint:#4B5565}
+@media (prefers-color-scheme:dark){:root{--muted:#C2C2D4;--faint:#A8A8BE}}
+.mine-group-title{margin:28px 4px 8px}
+.page-title+.mine-group-title{margin-top:20px}
+.topbar{width:fit-content;max-width:calc(100% - 24px);
+  margin:8px 0 0 max(20px,calc(50% - 320px));padding:9px 18px;border-radius:999px}
+.group-card td.muted{padding:20px 14px}
+.menu-list .avatar,.menu-list .avatar-fallback{width:32px;height:32px;
+  font-size:15px;border:none;border-radius:50%}
+button.primary,.home-hero .big-start.primary{background:#4F46E5;
+  box-shadow:none;border:none}
+button.primary:active{transform:scale(.98);box-shadow:none}
+.menu-list .menu-item:nth-child(2) .ui-icon,.menu-list .legal-link:nth-child(2) .ui-icon{
+  background:#E0EAFF;color:#175CD3}
+.menu-list .menu-item:nth-child(3) .ui-icon,.menu-list .legal-link:nth-child(3) .ui-icon{
+  background:#F4E8FF;color:#6941C6}
+.menu-list .menu-item:nth-child(4) .ui-icon,.menu-list .legal-link:nth-child(4) .ui-icon{
+  background:#FFE8F3;color:#B4236B}
+.menu-list .menu-item:nth-child(5) .ui-icon,.menu-list .legal-link:nth-child(5) .ui-icon{
+  background:#E6F4FF;color:#026AA2}
+@media (prefers-color-scheme:dark){
+  .menu-list .menu-item:nth-child(2) .ui-icon,.menu-list .legal-link:nth-child(2) .ui-icon{background:#1D2B4F;color:#84ADFF}
+  .menu-list .menu-item:nth-child(3) .ui-icon,.menu-list .legal-link:nth-child(3) .ui-icon{background:#2E1D4F;color:#B692F6}
+  .menu-list .menu-item:nth-child(4) .ui-icon,.menu-list .legal-link:nth-child(4) .ui-icon{background:#3D1D2E;color:#F38BB8}
+  .menu-list .menu-item:nth-child(5) .ui-icon,.menu-list .legal-link:nth-child(5) .ui-icon{background:#12303F;color:#6EC6E8}}
