@@ -743,6 +743,22 @@
       .replace(/\bcompleted (?!(?:[a-z]+ing|early|late)\b)/g,
         "finished ")
       .replace(/\bcompleted$/, "finished")
+      /* "problem" (d90, 问题 "Traffic is a big problem in this
+         city") and "issue" (d106, 问题；议题 "Housing is a major
+         issue in big cities") are the same noun in the course's
+         problem-solution writing, and the d103 quiz already
+         accepts "This issue should be handled seriously" beside
+         the stored problem form, but typing one where the other
+         is stored graded wrong. Only the problem sense folds:
+         after a size/topic adjective, "this/that issue", or bare
+         "an issue" (= a problem, article included). A maths
+         problem is a specific exercise, "No problem" is the
+         polite formula, and the bare terms keep their own gloss
+         nuance （问题 vs 问题；议题）, so none of those fold. */
+      .replace(/\ban issue\b/g, "a problem")
+      .replace(/\b(this|that) issue\b/g, "$1 problem")
+      .replace(/\b(big|major|serious|main|social|policy|significant|real|separate|minor|temporary|key|important|global|environmental|health|housing|traffic|economic|political) issue(s)?\b/g,
+        function (m, adj, s) { return adj + " problem" + (s || ""); })
       /* "chiefly" (d106) and "primarily" (d165) are taught with
          the identical gloss 主要地 in parallel passive examples
          ("The delay was chiefly caused by traffic" / "The change
