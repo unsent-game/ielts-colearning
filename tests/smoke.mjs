@@ -5553,3 +5553,37 @@ console.log("due-owing-to 1.3.91 regressions ok");
     "therefore the delay is not hence the delay");
 }
 console.log("result-connectors 1.3.92 regressions ok");
+
+/* however-nevertheless 1.3.93: "however" (d71/d93/d147, 然而) and
+   "nevertheless" (d111/d147/d171, 尽管如此；然而) are both taught
+   contrast connectors, and the d111 pattern hint itself says
+   换 however while d147 says 用 however 换一个转折句, but typing one
+   where the other is stored (d147 translate, d71/d171 fills, the
+   d71/d111/d116/d121/d147/d168/d171 back-translations) graded wrong
+   and landed in the wrong book. "nevertheless" is only ever the
+   connector, so it folds to "however"; the degree sense of however
+   ("however hard") is neither taught nor stored anywhere. */
+{
+  const pairs = [
+    ["the scheme is expensive nevertheless it benefits everyone",
+     "The scheme is expensive; however, it benefits everyone."],
+    ["however", "nevertheless"],
+    ["the plan failed however we learned a lot",
+     "The plan failed. Nevertheless, we learned a lot."],
+    ["such reforms however require sustained support",
+     "Such reforms, nevertheless, require sustained support."],
+    ["however rising rents can put pressure on young families",
+     "Nevertheless, rising rents can put pressure on young families."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "however" }, "moreover"),
+    "however is not moreover");
+  assert.ok(!L.gradeAnswer(
+    { answer: "it was late nevertheless we kept working" },
+    "it was late therefore we kept working"),
+    "nevertheless is not therefore");
+}
+console.log("however-nevertheless 1.3.93 regressions ok");
