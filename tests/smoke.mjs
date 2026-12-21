@@ -5863,3 +5863,37 @@ console.log("approximately-roughly 1.3.106 regressions ok");
     "yesterday is not recently");
 }
 console.log("recently-lately 1.3.108 regressions ok");
+
+/* chiefly-primarily 1.3.111: "chiefly" (d106) and "primarily"
+   (d165) share the gloss 主要地 in parallel examples, and stored
+   answers use "mainly because ...", but swapping them graded
+   wrong. "primary"/"chief"/"mostly" stay distinct. */
+{
+  const pairs = [
+    ["The delay was chiefly caused by traffic.",
+     "The delay was primarily caused by traffic."],
+    ["The change is primarily driven by urbanisation.",
+     "The change is chiefly driven by urbanisation."],
+    ["the text argues that prevention matters mainly because it is cheaper",
+     "the text argues that prevention matters primarily because it is cheaper"],
+    ["chiefly", "primarily"],
+    ["mainly", "primarily"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "primarily" }, "primary"),
+    "primary is not primarily");
+  assert.ok(!L.gradeAnswer({ answer: "chiefly" }, "chief"),
+    "chief is not chiefly");
+  assert.ok(!L.gradeAnswer(
+    { answer: "the march was mostly peaceful" },
+    "the march was primarily peaceful"),
+    "mostly is not primarily");
+  assert.ok(!L.gradeAnswer(
+    { answer: "the delay was chiefly caused by traffic" },
+    "the delay was partly caused by traffic"),
+    "partly is not chiefly");
+}
+console.log("chiefly-primarily 1.3.111 regressions ok");
