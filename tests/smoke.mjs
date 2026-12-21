@@ -7613,3 +7613,34 @@ console.log("at-first-initially regressions ok");
     "because-of fold does not make thanks to correct");
 }
 console.log("because-of-due-to regressions ok");
+
+/* despite-in-spite-of: "despite" (d71 "Despite the rain, the match
+   continued", d71 fill answer, d156/d164 patterns) and "in spite of"
+   are the same concessive preposition before a noun/gerund, but
+   typing one where the other is stored graded wrong. The phrase is
+   only ever this preposition, so it folds outright; bare "spite"
+   and "in spite" without "of" stay distinct. */
+{
+  assert.ok(L.sameAnswer("Despite the rain, the match continued.",
+    "In spite of the rain, the match continued."),
+    "in spite of = despite (d71 example)");
+  assert.ok(L.sameAnswer(
+    "Overall, both figures rose over the period, despite some fluctuation.",
+    "Overall, both figures rose over the period, in spite of some fluctuation."),
+    "in spite of = despite (d156 pattern)");
+  assert.ok(L.sameAnswer("despite", "in spite of"),
+    "bare in spite of = despite (d71 fill)");
+  assert.ok(L.sameAnswer("despite being tired", "in spite of being tired"),
+    "in spite of + gerund = despite + gerund");
+  assert.ok(L.skeletonOk(
+    "overall in spite of loneliness the positive effects are more substantial in the long run",
+    ["overall despite", "more substantial in the long run"]),
+    "in spite of satisfies the d164 overall-despite skeleton");
+  assert.ok(!L.sameAnswer("despite the rain", "spite the rain"),
+    "bare spite stays distinct");
+  assert.ok(!L.gradeAnswer({ answer: "despite the rain" }, "in spite the rain"),
+    "in spite without of stays wrong");
+  assert.ok(!L.gradeAnswer({ answer: "despite the rain" }, "although the rain"),
+    "despite fold does not make although + noun correct");
+}
+console.log("despite-in-spite-of regressions ok");
