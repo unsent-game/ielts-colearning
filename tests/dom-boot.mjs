@@ -68,7 +68,7 @@ const viewName = () => run("view.name");
 
 // 1. Login first: fresh logged-out user lands on welcome, no tab bar.
 assert.equal(viewName(), "welcome", "fresh user sees welcome first");
-assert.ok(html().includes("说英语") && html().includes("登录 / 注册"), "welcome primary login");
+assert.ok(html().includes("起步说") && html().includes("登录 / 注册"), "welcome primary login");
 assert.ok(html().includes("先看看，游客模式"), "welcome guest secondary");
 assert.equal(els["tabbar"].hidden, true, "tab bar hidden on welcome");
 assert.ok(!html().includes("开始学习"), "no learning piled on welcome");
@@ -595,7 +595,7 @@ run("CONTENT.ledger.pop(); delete S.lessonsProgress[99];");
 run("S.activityDates = [IeltsLogic.todayStr(), '2999-01-01']; S.stats = " +
     "{ quizAttempts: 0, quizCorrect: 0, gameAttempts: 0, gameCorrect: 0, byCategory: [] };" +
     "navigate({ name: 'records' }, { tab: true })");
-assert.ok(html().includes("一共学了 1 天"), "records excludes future activity day");
+assert.ok(html().includes("<b>1</b><span>累计天数</span>"), "records excludes future activity day");
 run("S.quizDone = { 1: { score: 5, total: 10, date: '' } };" +
     "S.resume = { day: 1, stepIdx: 6, sub: {} };" +
     "view = { name: 'flow', day: 1, stepIdx: 6 }; render()");

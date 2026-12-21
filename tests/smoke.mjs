@@ -324,7 +324,7 @@ console.log("review-feedback regression ok");
     "current timeline node breathes");
   assert.ok(app.includes("greetingWord()") && app.includes("home-greeting"),
     "one greeting line on home");
-  assert.ok(app.includes("连续学了 ${streak} 天"), "streak moved to records");
+  assert.ok(app.includes("records-hero") && app.includes("连续天数"), "streak summary on records");
   assert.ok(app.includes("STEP_ICONS") && css.includes(".step-badge"),
     "per-step badge");
   assert.ok(css.includes("prefers-reduced-motion:reduce") &&
@@ -1476,8 +1476,8 @@ console.log("phoneme-batch-guard 1.2.22 regressions ok");
     app.indexOf("function renderPrivacy()"));
   assert.equal((mineFn.match(/class="menu-item"/g) || []).length, 4,
     "mine: profile/account/privacy + gallery rows");
-  assert.ok(mineFn.includes('<details class="fold"><summary>更多</summary>'),
-    "mine: sound/version folded");
+  assert.ok(mineFn.includes("声音与版本") && mineFn.includes('class="mine-hero"'),
+    "mine: profile hero + sound/version folded");
   const recFn = app.slice(app.indexOf("function renderRecords()"),
     app.indexOf("function bindImportInput()"));
   assert.ok(recFn.indexOf("错题本") < recFn.indexOf("我的成绩") &&
