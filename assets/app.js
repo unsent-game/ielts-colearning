@@ -33,8 +33,18 @@ let navStack = [], historyDepth = 0, suppressPop = false, authBusy = false,
 function isTab(name) { return TAB_VIEWS.includes(name); }
 function activeTab() {
   if (isTab(view.name)) return view.name;
-  if (["gallery", "photo"].includes(view.name)) return "home";
-  if (["resource", "bedtime", "lesson"].includes(view.name)) return "courses";
+  if (["flow", "welcome"].includes(view.name)) return null;
+  /* Sub-pages entered from more than one tab (图库/睡前听力 from both
+     学习 and 我的) must light the tab the user actually came from —
+     a fixed mapping lit 学习 even when entered from 我的 (boss
+     screenshot self-check 2026-12-21). Walk the nav stack back to
+     the nearest root tab; fall back to the fixed mapping only when
+     there is no stack (deep link / restored history). */
+  for (let i = navStack.length - 1; i >= 0; i--) {
+    if (isTab(navStack[i].name)) return navStack[i].name;
+  }
+  if (["gallery", "photo", "bedtime"].includes(view.name)) return "home";
+  if (["resource", "lesson"].includes(view.name)) return "courses";
   if (["account", "profile", "privacy", "privacy-policy", "terms", "about"]
       .includes(view.name)) return "mine";
   return null;
