@@ -5754,3 +5754,39 @@ console.log("similarly-likewise 1.3.101 regressions ok");
     "never is not hardly");
 }
 console.log("hardly-scarcely 1.3.103 regressions ok");
+
+/* overall-in-general 1.3.104: sentence-opening "overall"
+   (d111/d147/d158/d164, 总的来说） and "in general" (d70/d168,
+   same gloss) are the same summarising adverb, both stored
+   sentence-initially, but typing one where the other is stored
+   graded wrong and landed in the wrong book. Only the opening
+   adverb folds; adjectival "the overall trend/layout" stays
+   distinct from "in general trend/layout". */
+{
+  const pairs = [
+    ["overall the results were positive",
+     "In general, the results were positive."],
+    ["in general people tend to shop online more than they used to mainly because it is convenient",
+     "Overall, people tend to shop online more than they used to, mainly because it is convenient."],
+    ["overall costs rose in every category",
+     "In general, costs rose in every category."],
+    ["overall", "in general"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "the overall trend is upward" },
+    "The in general trend is upward."),
+    "adjectival overall trend is not in general");
+  assert.ok(!L.gradeAnswer(
+    { answer: "overall trend is upward" },
+    "In general trend is upward."),
+    "in general trend does not match overall trend");
+  assert.ok(!L.gradeAnswer(
+    { answer: "overall the results were positive" },
+    "In particular, the results were positive."),
+    "in particular is not overall");
+}
+console.log("overall-in-general 1.3.104 regressions ok");
