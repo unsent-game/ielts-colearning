@@ -4594,10 +4594,18 @@ async function boot() {
     let pressed = false, dragging = false, pointerId = null;
     let startX = 0, suppressClick = false, nearIdx = -1;
     const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+    let cachedCenters = null;
     function centers() {
-      return btns().filter(b => b.offsetWidth)
+      /* Cached: reading offsetLeft/Width every animation frame
+         after writing styles forces reflow each frame and can
+         saturate the main thread under backdrop blur. Layout
+         only changes on resize / tab-bar show, both re-measure. */
+      if (cachedCenters) return cachedCenters;
+      const cs = btns().filter(b => b.offsetWidth)
         .map(b => ({ btn: b, left: b.offsetLeft, w: b.offsetWidth,
                      c: b.offsetLeft + b.offsetWidth / 2 }));
+      if (cs.length) cachedCenters = cs;
+      return cs;
     }
     function paint() {
       if (x === null) return;
@@ -4605,10 +4613,15 @@ async function boot() {
       const stretch = reduced ? 0 :
         Math.min(0.38, Math.abs(lag) / 240 + Math.abs(v) / 2400);
       const growX = pressed ? 1.05 : 1, growY = pressed ? 1.12 : 1;
-      lens.style.setProperty("--lens-x", x.toFixed(1) + "px");
-      lens.style.setProperty("--lens-sx", (growX + stretch).toFixed(3));
-      lens.style.setProperty("--lens-sy",
-        Math.max(0.8, growY - stretch * 0.55).toFixed(3));
+      const px = x.toFixed(1) + "px";
+      const psx = (growX + stretch).toFixed(3);
+      const psy = Math.max(0.8, growY - stretch * 0.55).toFixed(3);
+      if (paint._x !== px) { paint._x = px;
+        lens.style.setProperty("--lens-x", px); }
+      if (paint._sx !== psx) { paint._sx = psx;
+        lens.style.setProperty("--lens-sx", psx); }
+      if (paint._sy !== psy) { paint._sy = psy;
+        lens.style.setProperty("--lens-sy", psy); }
       /* Icons tint + magnify by lens proximity, sequentially as
          the lens passes — state readable without reading labels. */
       const cs = centers();
@@ -4618,7 +4631,9 @@ async function boot() {
       cs.forEach((it, i) => {
         let t = clamp(1 - Math.abs(lc - it.c) / (it.w * 0.95), 0, 1);
         t = t * t * (3 - 2 * t);
-        it.btn.style.setProperty("--tab-tint", t.toFixed(3));
+        const ts = t.toFixed(2);
+        if (it.btn._tint !== ts) { it.btn._tint = ts;
+          it.btn.style.setProperty("--tab-tint", ts); }
         const d = Math.abs(lc - it.c);
         if (d < bestD) { bestD = d; best = i; }
       });
@@ -4647,13 +4662,19 @@ async function boot() {
         }
       }
       paint();
-      if (Math.abs(target - x) > 0.4 || Math.abs(v) > 6 || pressed) {
+      if (Math.abs(target - x) > 0.4 || Math.abs(v) > 6) {
         raf = requestAnimationFrame(frame);
-      } else {
+      } else if (!pressed) {
         x = target; v = 0; paint();
-        if (bar.classList) bar.classList.remove("tinting");
-        btns().forEach(b => b.style.removeProperty("--tab-tint"));
+        if (bar.classList && bar.classList.contains("tinting"))
+          bar.classList.remove("tinting");
+        btns().forEach(b => { b._tint = null;
+          b.style.removeProperty("--tab-tint"); });
       }
+      /* Pressed and settled: stop the loop (pointermove kicks it
+         again). Continuing while pressed meant one lost
+         pointerup left rAF painting forever and froze the page
+         after release/click in live verification. */
     }
     function kick() {
       if (bar.classList) bar.classList.add("tinting");
@@ -4697,7 +4718,8 @@ async function boot() {
         pointerId = e.pointerId;
         pressed = true; dragging = false; startX = e.clientX;
         nearIdx = btns().indexOf(bar.querySelector("button.on"));
-        try { bar.setPointerCapture(e.pointerId); } catch (err) {}
+        cachedCenters = null; centers();
+        try { btn.setPointerCapture(e.pointerId); } catch (err) {}
         if (bar.classList) bar.classList.add("pressed");
         goTo(btn, false); /* respond on press, not release */
       });
@@ -4747,6 +4769,8 @@ async function boot() {
       };
       bar.addEventListener("pointerup", e => release(e, false));
       bar.addEventListener("pointercancel", e => release(e, true));
+      bar.addEventListener("lostpointercapture",
+        e => release(e, true));
       bar.addEventListener("click", e => {
         if (suppressClick) {
           e.preventDefault();
@@ -4756,11 +4780,14 @@ async function boot() {
       }, true);
     }
     if (typeof MutationObserver === "function")
-      new MutationObserver(() => sync(false)).observe(bar,
+      new MutationObserver(muts => {
+        if (muts.some(m => m.target !== bar)) sync(false);
+      }).observe(bar,
         { attributes: true, attributeFilter: ["class"], subtree: true });
     if (typeof window !== "undefined" && window.addEventListener)
-      window.addEventListener("resize", () => sync(true),
-        { passive: true });
+      window.addEventListener("resize", () => {
+        cachedCenters = null; sync(true);
+      }, { passive: true });
   } catch (e) { /* lens must never break learning */ }
 })();
 boot();
