@@ -4565,13 +4565,21 @@ async function boot() {
   } catch (e) { /* glass dynamics must never break learning */ }
 })();
 
-/* Sliding tab lens (pass 18, Apple Podcasts reference): one
-   transparent lens liquid-slides to the selected tab instead of a
-   solid block hard-cutting. Moves on pointerdown (respond on
-   press, not release), stretches with distance then springs back
-   via the CSS overshoot curve. Positioning runs even under
-   reduced-motion (no stretch there); any failure must never
-   break learning, hence the guard. */
+/* Tab lens + drag gesture (pass 18 lens, pass 23 drag — boss
+   13:33: "bottom bar can't slide-switch, only click; I asked for
+   software, not a webpage"). The lens is now a physical object:
+   press and drag along the bar and it follows the finger on a
+   spring (lag + velocity stretch/squash, icons tint primary and
+   magnify as it passes over them), release projects momentum and
+   snaps to the nearest tab, switching page. Plain click still
+   works: lens starts moving on pointerdown (respond on press),
+   click navigates as before. One spring drives every lens move
+   (click slide, drag, snap, keyboard) so motion is always
+   interruptible from the current on-screen value with velocity
+   carried through — no CSS transition fighting the gesture.
+   touch-action:none (CSS) keeps the drag from scrolling the
+   page. Reduced-motion: lens tracks the finger directly, no
+   stretch/overshoot. Any failure must never break learning. */
 (function initTabLens() {
   try {
     if (typeof document === "undefined" || !document.getElementById) return;
@@ -4579,47 +4587,172 @@ async function boot() {
     if (!bar || !bar.querySelector || !bar.querySelectorAll) return;
     const lens = bar.querySelector(".tab-lens");
     if (!lens || !lens.style || !lens.style.setProperty) return;
+    const btns = () => Array.from(bar.querySelectorAll("[data-nav]"));
     const reduced = typeof window !== "undefined" && window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let curX = null, settle = 0;
-    function move(btn, animate) {
-      if (!btn || typeof btn.offsetLeft !== "number" || !btn.offsetWidth) return;
-      const x = btn.offsetLeft;
-      lens.style.width = btn.offsetWidth + "px";
-      if (animate && !reduced && curX !== null && x !== curX) {
-        const sx = 1 + Math.min(0.18, Math.abs(x - curX) / 900);
-        lens.style.setProperty("--lens-sx", sx.toFixed(3));
-        lens.style.setProperty("--lens-sy", (2 - sx).toFixed(3));
-        clearTimeout(settle);
-        settle = setTimeout(() => {
-          lens.style.setProperty("--lens-sx", "1");
-          lens.style.setProperty("--lens-sy", "1");
-        }, 180);
+    let x = null, v = 0, target = null, raf = 0, lastT = 0;
+    let pressed = false, dragging = false, pointerId = null;
+    let startX = 0, suppressClick = false, nearIdx = -1;
+    const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+    function centers() {
+      return btns().filter(b => b.offsetWidth)
+        .map(b => ({ btn: b, left: b.offsetLeft, w: b.offsetWidth,
+                     c: b.offsetLeft + b.offsetWidth / 2 }));
+    }
+    function paint() {
+      if (x === null) return;
+      const lag = target === null ? 0 : target - x;
+      const stretch = reduced ? 0 :
+        Math.min(0.38, Math.abs(lag) / 240 + Math.abs(v) / 2400);
+      const growX = pressed ? 1.05 : 1, growY = pressed ? 1.12 : 1;
+      lens.style.setProperty("--lens-x", x.toFixed(1) + "px");
+      lens.style.setProperty("--lens-sx", (growX + stretch).toFixed(3));
+      lens.style.setProperty("--lens-sy",
+        Math.max(0.8, growY - stretch * 0.55).toFixed(3));
+      /* Icons tint + magnify by lens proximity, sequentially as
+         the lens passes — state readable without reading labels. */
+      const cs = centers();
+      if (!cs.length) return;
+      const lc = x + cs[0].w / 2;
+      let best = 0, bestD = 1e9;
+      cs.forEach((it, i) => {
+        let t = clamp(1 - Math.abs(lc - it.c) / (it.w * 0.95), 0, 1);
+        t = t * t * (3 - 2 * t);
+        it.btn.style.setProperty("--tab-tint", t.toFixed(3));
+        const d = Math.abs(lc - it.c);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      if (dragging && best !== nearIdx) {
+        nearIdx = best;
+        if (typeof navigator !== "undefined" && navigator.vibrate)
+          try { navigator.vibrate(4); } catch (e) {}
       }
-      lens.style.setProperty("--lens-x", x + "px");
-      curX = x;
     }
-    function sync(animate) {
-      move(bar.querySelector("button.on") ||
-        bar.querySelector("[data-nav]"), animate);
+    function frame(t) {
+      raf = 0;
+      if (x === null || target === null) return;
+      const dt = clamp((t - lastT) / 1000, 0.001, 0.034);
+      lastT = t;
+      if (reduced) { x = target; v = 0; }
+      else {
+        /* Dragging: stiffer, slight under-damp for liquid lag.
+           Settling after release/click: softer with bounce, the
+           gesture's velocity hands straight into the spring. */
+        const omega = dragging ? 24 : 17;
+        const zeta = dragging ? 0.86 : 0.78;
+        const steps = 3, h = dt / steps;
+        for (let i = 0; i < steps; i++) {
+          v += (omega * omega * (target - x) - 2 * zeta * omega * v) * h;
+          x += v * h;
+        }
+      }
+      paint();
+      if (Math.abs(target - x) > 0.4 || Math.abs(v) > 6 || pressed) {
+        raf = requestAnimationFrame(frame);
+      } else {
+        x = target; v = 0; paint();
+        if (bar.classList) bar.classList.remove("tinting");
+        btns().forEach(b => b.style.removeProperty("--tab-tint"));
+      }
     }
-    sync(false);
+    function kick() {
+      if (bar.classList) bar.classList.add("tinting");
+      if (!raf && typeof requestAnimationFrame === "function") {
+        lastT = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    }
+    function goTo(btn, instant) {
+      if (!btn || !btn.offsetWidth) return;
+      lens.style.width = btn.offsetWidth + "px";
+      target = btn.offsetLeft;
+      if (instant || x === null) { x = target; v = 0; paint(); return; }
+      kick();
+    }
+    function sync(instant) {
+      if (dragging || pressed) return;
+      goTo(bar.querySelector("button.on") ||
+        bar.querySelector("[data-nav]"), instant);
+    }
+    sync(true);
     if (typeof requestAnimationFrame === "function")
       requestAnimationFrame(() => {
         if (bar.classList) bar.classList.add("lens-ready");
-        sync(false);
+        sync(true);
       });
     else if (bar.classList) bar.classList.add("lens-ready");
-    bar.addEventListener && bar.addEventListener("pointerdown", e => {
-      const btn = e.target && e.target.closest &&
-        e.target.closest("[data-nav]");
-      if (btn) move(btn, true);
-    }, { passive: true });
+    if (bar.addEventListener) {
+      bar.addEventListener("pointerdown", e => {
+        const btn = e.target && e.target.closest &&
+          e.target.closest("[data-nav]");
+        if (!btn || pointerId !== null) return;
+        pointerId = e.pointerId;
+        pressed = true; dragging = false; startX = e.clientX;
+        nearIdx = btns().indexOf(bar.querySelector("button.on"));
+        try { bar.setPointerCapture(e.pointerId); } catch (err) {}
+        if (bar.classList) bar.classList.add("pressed");
+        goTo(btn, false); /* respond on press, not release */
+      });
+      bar.addEventListener("pointermove", e => {
+        if (!pressed || e.pointerId !== pointerId) return;
+        if (!dragging && Math.abs(e.clientX - startX) < 8) return;
+        const cs = centers();
+        if (!cs.length) return;
+        if (!dragging) {
+          dragging = true;
+          if (bar.classList) bar.classList.add("dragging");
+        }
+        const rect = bar.getBoundingClientRect();
+        const rel = e.clientX - rect.left;
+        const c = clamp(rel, cs[0].c, cs[cs.length - 1].c);
+        lens.style.width = cs[0].w + "px";
+        target = c - cs[0].w / 2; /* lens centre glued to finger */
+        kick();
+      });
+      const release = (e, cancelled) => {
+        if (!pressed || e.pointerId !== pointerId) return;
+        pressed = false; pointerId = null;
+        if (bar.classList) bar.classList.remove("pressed");
+        if (!dragging) { kick(); return; } /* plain tap: click navs */
+        dragging = false;
+        if (bar.classList) bar.classList.remove("dragging");
+        suppressClick = true; /* the drag must not also click */
+        setTimeout(() => { suppressClick = false; }, 350);
+        const cs = centers();
+        if (!cs.length) return;
+        if (cancelled) { sync(false); return; }
+        /* Momentum projection: snap where the flick is heading,
+           not merely where the finger lifted. */
+        const lc = x + cs[0].w / 2 + clamp(v * 0.14, -90, 90);
+        let best = cs[0], bestD = 1e9;
+        for (const it of cs) {
+          const d = Math.abs(lc - it.c);
+          if (d < bestD) { bestD = d; best = it; }
+        }
+        goTo(best.btn, false);
+        if (typeof navigator !== "undefined" && navigator.vibrate)
+          try { navigator.vibrate(8); } catch (err) {}
+        if (!best.btn.classList.contains("on")) {
+          authMsg = "";
+          navigate({ name: best.btn.dataset.nav }, { tab: true });
+        }
+      };
+      bar.addEventListener("pointerup", e => release(e, false));
+      bar.addEventListener("pointercancel", e => release(e, true));
+      bar.addEventListener("click", e => {
+        if (suppressClick) {
+          e.preventDefault();
+          e.stopPropagation();
+          suppressClick = false;
+        }
+      }, true);
+    }
     if (typeof MutationObserver === "function")
-      new MutationObserver(() => sync(true)).observe(bar,
+      new MutationObserver(() => sync(false)).observe(bar,
         { attributes: true, attributeFilter: ["class"], subtree: true });
     if (typeof window !== "undefined" && window.addEventListener)
-      window.addEventListener("resize", () => sync(false), { passive: true });
+      window.addEventListener("resize", () => sync(true),
+        { passive: true });
   } catch (e) { /* lens must never break learning */ }
 })();
 boot();
