@@ -6797,3 +6797,22 @@ console.log("decline-decrease-fall regressions ok");
     "privacy page discloses on-device gallery");
 }
 console.log("gallery regressions ok");
+
+/* Gallery manual label outside the 80-class dict with no Chinese filled
+   in (form says zh is optional/auto-filled) must not join weak review:
+   meaning:"" made tomorrow's review prompt 「写出英文：「」」— impossible,
+   graded wrong. Guard before creating the weak entry, heal a blank one
+   when zh is later supplied, and never queue a blank-meaning weak. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const addWeak = app.slice(app.indexOf('case "gallery-add-weak"'),
+    app.indexOf('case "gallery-label-edit"'));
+  assert.ok(addWeak.includes("!info.zh") &&
+    addWeak.indexOf("!info.zh") < addWeak.indexOf("S.weak[info.term] ="),
+    "gallery-add-weak refuses empty meaning before creating weak entry");
+  assert.ok(addWeak.includes("先点「改」补上中文"),
+    "gallery-add-weak tells user how to supply the missing meaning");
+  assert.ok(app.includes("w.meaning && w.nextDate"),
+    "dueItems never queues a blank-meaning weak word");
+}
+console.log("gallery-weak-meaning regressions ok");
