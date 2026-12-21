@@ -586,3 +586,48 @@ button.primary:disabled{box-shadow:0 4px 0 var(--orange-deep),
   inset 0 1px 0 rgba(255,255,255,.40)}
 button.btn-teal:disabled{box-shadow:0 4px 0 var(--accent-deep),
   inset 0 1px 0 rgba(255,255,255,.25)}
+
+/* --- liquid glass pass 4 (1.3.100): feedback sheet tinted glass ---
+   The correct/wrong sheet is a floating layer pinned above the
+   lesson (functional layer, like the bars), so it joins the glass
+   material — but tinted and highly opaque (alpha .86) so the
+   verdict, correct answer and note stay fully readable: contrast
+   checked >=5:1 light and >=8.6:1 dark for titles, body higher.
+   Reuses --glass-filter; one transient blur layer only while the
+   sheet is on screen (bars are hidden in flow-focus). Solid tint
+   returns for no-backdrop-filter, reduced-transparency and
+   higher-contrast preferences. */
+.feedback-sheet{
+  border:1px solid var(--glass-border);
+  -webkit-backdrop-filter:var(--glass-filter);
+  backdrop-filter:var(--glass-filter);
+  box-shadow:0 -8px 32px rgba(20,60,55,.18),0 10px 32px rgba(20,60,55,.14),
+    inset 0 1px 0 var(--glass-edge)}
+.feedback-sheet.good{background:#E8F8EF;background:rgba(232,248,239,.86)}
+.feedback-sheet.bad{background:#FFF1EC;background:rgba(255,241,236,.86)}
+@media (prefers-color-scheme:dark){
+  .feedback-sheet{box-shadow:0 -8px 32px rgba(0,0,0,.45),
+    0 10px 32px rgba(0,0,0,.35),inset 0 1px 0 var(--glass-edge)}
+  .feedback-sheet.good{background:var(--good-soft);background:rgba(23,51,37,.86)}
+  .feedback-sheet.bad{background:var(--bad-soft);background:rgba(61,32,27,.86)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .feedback-sheet.good{background:#E8F8EF}
+  .feedback-sheet.bad{background:#FFF1EC}
+  @media (prefers-color-scheme:dark){
+    .feedback-sheet.good{background:var(--good-soft)}
+    .feedback-sheet.bad{background:var(--bad-soft)}}}
+@media (prefers-reduced-transparency:reduce){
+  .feedback-sheet{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .feedback-sheet.good{background:#E8F8EF}
+  .feedback-sheet.bad{background:#FFF1EC}
+  @media (prefers-color-scheme:dark){
+    .feedback-sheet.good{background:var(--good-soft)}
+    .feedback-sheet.bad{background:var(--bad-soft)}}}
+@media (prefers-contrast:more){
+  .feedback-sheet{border-color:var(--muted);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .feedback-sheet.good{background:#E8F8EF}
+  .feedback-sheet.bad{background:#FFF1EC}
+  @media (prefers-color-scheme:dark){
+    .feedback-sheet.good{background:var(--good-soft)}
+    .feedback-sheet.bad{background:var(--bad-soft)}}}
