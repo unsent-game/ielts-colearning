@@ -1179,7 +1179,7 @@ run("__track.stopped = false;" +
     "__recBtn = { textContent: '🎙 录我的发音' };" +
     "document.querySelector = () => __recBtn;");
 await run("toggleRecord({ textContent: '🎙 录我的发音' })"); /* detached btn */
-assert.equal(run("__recBtn.textContent"), "⏹ 停止录音",
+assert.ok(run("__recBtn.innerHTML").includes("停止录音"),
   "visible record button shows stop after async start");
 run("stopRecording(); recorder = null; document.querySelector = () => null;");
 

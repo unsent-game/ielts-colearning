@@ -585,6 +585,13 @@ console.log("carry-vocab 1.2.4 regressions ok");
     assert.ok(!homeFn.includes(banned), "home has no " + banned);
   assert.ok(homeFn.includes("home-hero") && homeFn.includes("睡前听一听") && homeFn.includes("明日预览"),
     "home glass hero + bedtime tile + tomorrow preview (boss overhaul 2026-12-21)");
+  // boss 11:20 self-check: no stats capsules / task list on home, and no
+  // emoji as interface icons anywhere in app.js (line SVG only; the two
+  // pictographs left are inside comments, not rendered).
+  for (const banned of ["home-capsules", "glass-capsule", "streakDays()", "今天复习", "没有到期复习", "今天的安排"])
+    assert.ok(!homeFn.includes(banned), "home decluttered: no " + banned);
+  assert.ok(!/[\u{1F300}-\u{1FAFF}\u{1F1E6}-\u{1F1FF}]/u.test(
+    app.replace(/\/\*[\s\S]*?\*\//g, "")), "no emoji UI icons in app.js");
   assert.ok(app.includes("function renderCourses()") &&
             app.includes('uiIcon("book")') && app.includes("资料（${CONTENT.resources.length} 份）"),
     "courses: step list + bedtime + folded resources");
