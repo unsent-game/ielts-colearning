@@ -1,1 +1,1 @@
-{"android": {"allowMixedContent": false}, "appId": "app.ieltscolearning", "appName": "说英语", "backgroundColor": "#F5F6FA", "ios": {"contentInset": "automatic", "limitsNavigationsToAppBoundDomains": false}, "server": {"androidScheme": "https", "iosScheme": "capacitor"}, "webDir": "www"}
+{"android": {"allowMixedContent": false}, "appId": "app.ieltscolearning", "appName": "起步说", "backgroundColor": "#F5F6FA", "ios": {"contentInset": "automatic", "limitsNavigationsToAppBoundDomains": false}, "server": {"androidScheme": "https", "iosScheme": "capacitor"}, "webDir": "www"}
