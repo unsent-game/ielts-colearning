@@ -5514,3 +5514,42 @@ console.log("in-by-contrast 1.3.90 regressions ok");
     "due to is not thanks to");
 }
 console.log("due-owing-to 1.3.91 regressions ok");
+
+/* result-connectors 1.3.92: "consequently" (d110/d141, 因此) is stored
+   in the d110/d141 back-translations and the d110 pattern hint itself
+   says 换 therefore, "therefore" is taught with the same gloss
+   (d110/d171), and "as a result" (d71/d90/d113/d147, 结果；因此) is
+   stored the same way with a d113 hint saying 换 consequently, but
+   typing one where another is stored graded wrong and landed in the
+   wrong book. Only the adverbial folds: "as a result of an ageing
+   population" takes a complement "therefore of" cannot take, so that
+   form never folds and stays wrong. "hence" is not folded: its only
+   taught example is "hence the delay", where "therefore the delay"
+   does not work. */
+{
+  const pairs = [
+    ["prices rose consequently demand fell",
+     "Prices rose; therefore, demand fell."],
+    ["consequently demand fell sharply",
+     "Therefore, demand fell sharply."],
+    ["as a result fewer people would drive to work",
+     "Consequently, fewer people would drive to work."],
+    ["he practised daily as a result he improved fast",
+     "He practised daily. Therefore, he improved fast."],
+    ["she studied hard and therefore passed",
+     "She studied hard and consequently passed."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "as a result of an ageing population" },
+    "therefore of an ageing population"),
+    "therefore of is not as a result of");
+  assert.ok(!L.gradeAnswer(
+    { answer: "the road is closed hence the delay" },
+    "the road is closed therefore the delay"),
+    "therefore the delay is not hence the delay");
+}
+console.log("result-connectors 1.3.92 regressions ok");
