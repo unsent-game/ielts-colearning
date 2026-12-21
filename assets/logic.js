@@ -787,6 +787,25 @@
                       dealt: "handled", dealing: "handling" };
           return sp + (pre || "") + map[verb];
         })
+      /* "tackle" and "address" are taught side by side in d113 and
+         again in d163 with the identical gloss 处理；应对（问题） in
+         parallel stored examples ("Governments must tackle air
+         pollution" / "We need to address the housing shortage",
+         "Cities must tackle air pollution at its source" /
+         "Schools can address the shortage"), but typing one where
+         the other is stored graded wrong. Only the verb folds,
+         and only with a problem-like object (determiner/pronoun
+         phrase or a bare problem noun) or in the passive; the
+         noun "address" （地址， d83 "tell your address"), speaking
+         to an audience, and addressing a letter stay distinct. */
+      .replace(/\baddress(ing|es|ed)? (?!(?:the|a|an) (?:audience|crowd|meeting|conference|class|public|nation|committee|board|letter|envelope|package)\b)(?=(?:the|a|an|this|that|these|those|one|it|them|poverty|pollution|air|crime|unemployment|inequality|homelessness|corruption|traffic|congestion|waste|emissions|hunger|disease|climate|shortage|problem|issue|question|counterargument)\b)/g,
+        function (m, suf) {
+          return suf === "ing" ? "tackling "
+            : suf === "es" ? "tackles "
+            : suf === "ed" ? "tackled " : "tackle ";
+        })
+      .replace(/\b(be|is|are|was|were|been|being) addressed\b(?! to\b)/g,
+        "$1 tackled")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
