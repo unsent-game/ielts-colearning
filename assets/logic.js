@@ -801,6 +801,21 @@
       .replace(/^frequently(?= [a-z])/, "often")
       .replace(/ frequently(?= [a-z])/g, " often")
       .replace(/ frequently$/, " often")
+      /* "free" (d26/d37, 有空的 "Are you free on Sunday?", "Call me
+         if you are free tonight") and "available" (d58/d91, 有空的
+         "Is Dr Lee available this afternoon?", "I am available on
+         Monday morning") are the same person-is-free predicate, but
+         typing one where the other is stored graded wrong. Only a
+         person subject (pronoun or titled name) with a be-verb
+         folds: price "walking is free / free ticket", "feel free",
+         "free time/of charge" and thing-availability "tickets are
+         available" cannot swap; bare terms stay distinct. */
+      .replace(/\b(i|you|he|she|we|they) (am|is|are|was|were)( not)? available\b/g, "$1 $2$3 free")
+      .replace(/\b(i'm|you're|he's|she's|we're|they're)( not)? available\b/g, "$1$2 free")
+      .replace(/\b(i|you|he|she|we|they) (isn't|aren't|wasn't|weren't) available\b/g, "$1 $2 free")
+      .replace(/\b(dr|mr|mrs|ms|miss) ([a-z]+) (is|was)( not)? available\b/g, "$1 $2 $3$4 free")
+      .replace(/\b(am|is|are|was|were|isn't|aren't|wasn't|weren't) (i|you|he|she|we|they) available\b/g, "$1 $2 free")
+      .replace(/\b(is|was|isn't|wasn't) (dr|mr|mrs|ms|miss) ([a-z]+) available\b/g, "$1 $2 $3 free")
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
          first" (d167, 起初 "At first, I found it extremely
