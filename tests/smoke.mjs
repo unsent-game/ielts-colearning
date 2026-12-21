@@ -5934,3 +5934,28 @@ console.log("chiefly-primarily 1.3.111 regressions ok");
     "besides English is not furthermore English");
 }
 console.log("in-addition-furthermore 1.3.113 regressions ok");
+
+/* certainly-definitely 1.3.116: "certainly" (d68, 肯定) and
+   "definitely" (d89, 肯定地) are the same certainty adverb in
+   parallel stored examples, but swapping them graded wrong.
+   Adjectival "certain" and weaker "probably" stay distinct. */
+{
+  const pairs = [
+    ["He will certainly come.", "He will definitely come."],
+    ["I will definitely help you.", "I will certainly help you."],
+    ["We will definitely win the game.",
+     "We will certainly win the game."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "He will certainly come." },
+    "He will probably come."),
+    "probably is weaker than certainly");
+  assert.ok(!L.gradeAnswer(
+    { answer: "I am certain." }, "I am definitely."),
+    "adjectival certain is not definitely");
+}
+console.log("certainly-definitely 1.3.116 regressions ok");
