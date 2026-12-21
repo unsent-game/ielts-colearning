@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">起步说</string>
+    <string name="title_activity_main">起步说</string>
+    <string name="package_name">app.ieltscolearning</string>
+    <string name="custom_url_scheme">app.ieltscolearning</string>
+</resources>
