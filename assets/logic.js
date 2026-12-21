@@ -692,6 +692,16 @@
       })
       .replace(/\b(put|puts|putting) (it|this|that|them) off\b/g,
         "$1 off $2")
+      /* "mock exam" (d140) and "mock test" (d179) are taught with
+         the identical gloss 模拟考试 in parallel stored examples
+         ("A mock exam reveals timing problems", "Take two full
+         mock tests under timed conditions"), but typing one where
+         the other is stored graded wrong. Only the "mock" phrase
+         folds, plural included; a bare "test"/"exam" and "the real
+         test" stay distinct. */
+      .replace(/\bmock tests?\b/g, function (m) {
+        return m === "mock tests" ? "mock exams" : "mock exam";
+      })
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
