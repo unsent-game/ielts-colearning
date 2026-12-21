@@ -930,6 +930,27 @@
             : suf === "ed" ? "transformed"
             : suf === "ing" ? "transforming" : "transform";
         })
+      /* "increase" is taught as 增加；上涨 (d74/d90) and stored answers
+         use both verbs for the same 上升 sentences ("The number of
+         visitors rose dramatically" d109, "sales increased steadily"
+         d175, "a significant increase in applications" d139), but
+         typing one where the other is stored graded wrong. Only
+         intransitive/noun rise folds onto increase — followed by an
+         adverb, a preposition, a time word or nothing — so transitive
+         misuse ("rise taxes"), the sun/moon rising, and "rise
+         early/to power" stay distinct. */
+      .replace(/^rise$/, "increase")
+      .replace(/(^| )(rise|rises|rose|risen|rising)\b(?= (?:dramatically|steadily|sharply|significantly|gradually|rapidly|slowly|slightly|considerably|faster|more|again|by|over|to|in|from|during|between|above|below|last|this|every|and|whereas|while)\b|$)/g,
+        function (m, sp, verb, offset, whole) {
+          if (/\b(?:sun|moon) $/.test(whole.slice(0, offset + sp.length)))
+            return m;
+          if (/^ to (?:power|fame|prominence)\b/.test(whole.slice(offset + m.length)))
+            return m;
+          var map = { rise: "increase", rises: "increases",
+                      rose: "increased", risen: "increased",
+                      rising: "increasing" };
+          return sp + map[verb];
+        })
       /* "be against" (d72) and "oppose" (d111) are taught with the
          identical gloss 反对 in parallel examples ("He is against
          building the road" / "Many residents oppose the new road",
