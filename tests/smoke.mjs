@@ -643,8 +643,12 @@ console.log("carry-vocab 1.2.4 regressions ok");
     "subpages push history, tabs replace");
   assert.ok(app.includes('class="back-btn" data-act="back"') &&
             css.includes(".back-btn{min-height:48px"), "big back tap target");
-  for (const page of ["课程详情", "睡前听力", "账号", "个人主页", "隐私设置"])
+  for (const page of ["课程详情", "账号", "个人主页", "隐私设置"])
     assert.ok(app.includes(`backHeader("${page}")`), "back header " + page);
+  /* Bedtime pass 44: back row + 34pt large title like records. */
+  assert.ok(app.includes('backHeader("")') &&
+            app.includes('<h1 class="page-title">睡前听力</h1>'),
+    "bedtime back row + large title");
   assert.ok(css.includes("body.flow-focus .topbar"), "flow focus hides chrome");
   assert.ok(app.includes("if (s.feedback) return; /* double-tap"), "review double-tap guard");
   assert.ok(app.includes("s.emptyWarn = true"), "empty answer not graded wrong");
@@ -7249,3 +7253,31 @@ console.log("whereas-skeleton regressions ok");
       `former/previous stays wrong: ${input}`);
 }
 console.log("previously-formerly regressions ok");
+
+/* currently-nowadays: both taught for 现在 (nowadays d69 如今
+   "Nowadays, people shop online", currently d102 目前；现在
+   "Currently I can only order coffee"), and each swaps into the
+   other's clause-edge position, but typing one where the other is
+   stored graded wrong. Mid-clause "is currently working" cannot
+   take "nowadays", and the bare words keep distinct glosses. */
+{
+  const ok = [
+    ["Nowadays, people shop online.", "Currently, people shop online."],
+    ["Currently I can only order coffee.", "Nowadays I can only order coffee."],
+    ["What time does she get up nowadays?",
+     "What time does she get up currently?"],
+  ];
+  for (const [answer, input] of ok)
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `currently/nowadays counts: ${input}`);
+  const bad = [
+    ["She is currently working in another city.",
+     "She is nowadays working in another city."],
+    ["currently", "nowadays"],
+    ["nowadays", "currently"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `mid-clause/bare stays wrong: ${input}`);
+}
+console.log("currently-nowadays regressions ok");
