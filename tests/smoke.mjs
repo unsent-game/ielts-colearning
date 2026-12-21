@@ -5479,3 +5479,38 @@ console.log("although-though 1.3.89 regressions ok");
     "in contrast is not in addition");
 }
 console.log("in-by-contrast 1.3.90 regressions ok");
+
+/* due-owing-to 1.3.91: "due to" (d110/d139, 由于) is stored in the
+   d110 back-translation and the d110 pattern hint itself says
+   换 owing to 同义， and "owing to" is taught with the same gloss
+   (d113), but typing one where the other is stored graded wrong
+   and landed in the wrong book. Only the prepositional use folds:
+   "The delay was due to severe weather" (d139) is adjectival after
+   the be-verb, where "was owing to" does not work, so that stays
+   wrong, as does "is largely owing to". */
+{
+  const pairs = [
+    ["the flight was delayed due to bad weather",
+     "the flight was delayed owing to bad weather"],
+    ["Owing to the storm, flights were cancelled.",
+     "Due to the storm, flights were cancelled."],
+    ["The match was cancelled due to rain.",
+     "The match was cancelled owing to rain."],
+    ["due to", "owing to"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "The delay was due to severe weather." },
+    "The delay was owing to severe weather."),
+    "was owing to is not was due to");
+  assert.ok(!L.gradeAnswer(
+    { answer: "this increase is largely due to cheaper technology" },
+    "this increase is largely owing to cheaper technology"),
+    "is largely owing to stays wrong");
+  assert.ok(!L.gradeAnswer({ answer: "due to rain" }, "thanks to rain"),
+    "due to is not thanks to");
+}
+console.log("due-owing-to 1.3.91 regressions ok");
