@@ -538,6 +538,17 @@
          last year..." takes a complement "by contrast to" cannot
          take, so that form never folds and stays wrong. */
       .replace(/\bby contrast\b(?! to\b)/g, "in contrast")
+      /* "due to" (d110/d139) and "owing to" (d113) are both taught
+         for 由于 and the d110 pattern hint itself says 换 owing to
+         同义， but typing one where the other is stored (d110
+         back-translation "the flight was delayed due to bad
+         weather") graded wrong. Only the prepositional use folds:
+         after a be-verb (optional adverb) "was due to severe
+         weather" (d139) is adjectival and "was owing to" does not
+         work there, so that form never folds. No lookbehind (older
+         iOS Safari), so the be-verb is captured instead. */
+      .replace(/(^| )((?:is|are|was|were|be|been|being) (?:(?:[a-z]+ly|also|not) )?)?owing to\b/g,
+        function (m, pre, be) { return be ? m : pre + "due to"; })
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
