@@ -3039,3 +3039,34 @@ details.fold.step-fold>summary{min-height:56px;display:flex;
   .step-read-en{font-size:19px}
   .step-question{font-size:21px}
   .step-score{font-size:38px}}
+
+/* --- pass 54: teardown — review + phoneme steps (last old flow
+   steps). Old: muted one-liners, naked question/symbol on grey,
+   loose option buttons, boxed input, h3 walls. New: same iOS
+   skeleton as pass 51-53 — quiet head, flat segments (place
+   without reading), white question/symbol card, grouped white
+   options/rows, one flat solid indigo primary, quiet ghost
+   secondary. Glass top/tab bars only; green/red answer semantics
+   only; no emoji. --- */
+.step-q-card .q-label{margin-top:0;color:var(--accent-text);
+  font-weight:700;letter-spacing:.02em}
+.step-q-card .q-main{font-size:34px;letter-spacing:-.02em;
+  overflow-wrap:anywhere}
+.step-q-card .q-note{margin:8px 0 0;color:var(--muted)}
+.step-q-card .question{font-size:23px;margin:0;overflow-wrap:anywhere}
+.step-symbol-card{text-align:center;padding:28px 20px 22px}
+.step-symbol-card .symbol-big{font-size:72px}
+.step-symbol-card .correspondence{font-size:18px;margin:10px 0 0}
+.step-mouth{display:flex;flex-direction:column;gap:4px;text-align:left;
+  margin-top:18px;padding-top:16px;border-top:1px solid var(--hair)}
+.step-mouth span{font-size:13px;font-weight:600;color:var(--muted)}
+.step-mouth b{font-size:17px;font-weight:600;line-height:1.6;
+  color:var(--ink)}
+.step-symbol-card .vocab-hint{text-align:left}
+.step-done-card p{font-size:20px;font-weight:600;line-height:1.55;
+  color:var(--ink);margin:0}
+.step-done-card .vocab-hint{font-size:15px;font-weight:400}
+.vocab-opts .opt.right{background:var(--good-soft);color:var(--ink)}
+@media (max-width:420px){
+  .step-q-card .q-main{font-size:30px}
+  .step-symbol-card .symbol-big{font-size:64px}}

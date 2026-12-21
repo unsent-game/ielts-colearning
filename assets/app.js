@@ -1407,14 +1407,14 @@ function renderReview() {
         save(); return renderReview();
       }
       s.secondRound = false; s.queueDate = L.todayStr(); s.deferred = 0; save();
-      return flowShell(`<p>复习测完了，做得好 </p>`, true);
+      return flowShell(`<section class="vocab-card step-done-card"><p>复习测完了，做得好 </p></section>`, true);
     }
     else {
       /* Deferred items are exactly the ones still due, so the count
          can never exceed today's due list (junk breakpoint: 9999). */
       s.deferred = Math.min(s.deferred || 0, dueItems().length);
-      return flowShell(`<p>${total ? "复习测完了，做得好 " : "今天没有要复习的，直接学新内容。"}</p>
-      ${s.deferred ? `<p class="muted">还有 ${s.deferred} 项这次没测，留到下次，不会删，也不会一次全砸给你。</p>` : ""}`, true);
+      return flowShell(`<section class="vocab-card step-done-card"><p>${total ? "复习测完了，做得好 " : "今天没有要复习的，直接学新内容。"}</p>
+      ${s.deferred ? `<p class="vocab-hint">还有 ${s.deferred} 项这次没测，留到下次，不会删，也不会一次全砸给你。</p>` : ""}</section>`, true);
     }
   }
   const ref = s.queue[s.idx];
@@ -1422,19 +1422,24 @@ function renderReview() {
     { kind: ref.kind, id: ref.id, data: ref.data || {} };
   if (!it.data || !Object.keys(it.data).length) { s.idx++; save(); return renderReview(); }
   const q = reviewPrompt(it);
-  let inner = `${s.secondRound ? `<p class="muted">刚才答错的，再来一遍 · 先自己想，想不起来也没关系</p>` : ""}
-    ${reviewQuestionHtml(q.prompt)}`;
-  if (q.audio) inner += playBtns(q.audio);
+  const segN = Math.min(total, 20);
+  const segDone = total ? Math.round(s.idx / total * segN) : 0;
+  let inner = `<div class="vocab-head"><span class="vocab-count">复习 ${s.idx + 1}/${total} 项</span><span class="vocab-phase">${s.secondRound ? "答错的再来一遍" : "先自己想"}</span></div>
+    <div class="vocab-segs" aria-hidden="true">${Array.from({length: segN}, (_, i) =>
+      `<span class="${i < segDone ? "done" : i === segDone ? "now" : ""}"></span>`).join("")}</div>
+    ${s.secondRound ? `<p class="vocab-lede">刚才答错的，再来一遍 · 先自己想，想不起来也没关系</p>` : ""}
+    <section class="vocab-card step-q-card">${reviewQuestionHtml(q.prompt)}</section>`;
+  if (q.audio) inner += `<div class="vocab-actions">${playBtns(q.audio)}</div>`;
   if (s.feedback) {
     inner += feedbackSheet({ ...s.feedback, answer: q.answer }, "review-next", "下一项 →");
   } else if (q.options && q.options.length) {
-    inner += presentedOptions(s, s.idx, q.options).map(o => `<button class="opt" data-act="review-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("");
+    inner += `<div class="vocab-opts">${presentedOptions(s, s.idx, q.options).map(o => `<button class="opt" data-act="review-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
   } else {
-    inner += `<input type="text" id="review-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="写下你的答案">
-      <p class="muted small">写英文就行，大小写不用管。</p>
-      ${s.emptyWarn ? `<div class="feedback bad">先写点什么再提交；实在想不起来，点「想不起来，看答案」，不算你偷懒。</div>` : ""}
-      <div class="row"><button class="btn-teal" data-act="review-submit">写好了，看对不对</button>
-      <button data-act="review-giveup">想不起来，看答案</button></div>`;
+    inner += `<input class="vocab-input" type="text" id="review-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="写下你的答案">
+      <p class="vocab-note">写英文就行，大小写不用管。</p>
+      ${s.emptyWarn ? `<div class="feedback bad vocab-feedback">先写点什么再提交；实在想不起来，点「想不起来，看答案」，不算你偷懒。</div>` : ""}
+      <button class="big-start btn-teal vocab-next" data-act="review-submit">写好了，看对不对</button>
+      <button class="vocab-ghost" data-act="review-giveup">想不起来，看答案</button>`;
   }
   /* No-sound escape for listening review items (补听 dictation, 听音选词):
      without it the user must blind-guess, gets marked wrong, stage resets
@@ -1442,8 +1447,8 @@ function renderReview() {
      leaves the item due (no reschedule, no second round) for a day with
      sound. */
   if (noSound && q.audio && /听/.test(q.prompt) && !s.feedback)
-    inner += `<p class="muted">现在没声音，这项先跳过不算错，明天有声音了再补听。</p>
-      <button class="big-start btn-teal" data-act="review-skip-audio">没声音，先跳过这一项</button>`;
+    inner += `<p class="vocab-note">现在没声音，这项先跳过不算错，明天有声音了再补听。</p>
+      <button class="vocab-ghost" data-act="review-skip-audio">没声音，先跳过这一项</button>`;
   s.current = { kind: it.kind, id: it.id, answer: q.answer, prompt: q.prompt,
     accept: q.accept || [], skeletonWords: q.skeletonWords || null };
   save();
@@ -1502,9 +1507,9 @@ function renderPhoneme() {
     s.percept = {}; s.perceptWrong = false; save();
   }
   if (!batch.items.length)
-    return flowShell(`<p>声音符号都学完了 以后在新词下面点「这个词怎么读」，还能随时回看每个符号对应哪个声音。</p>`, true);
+    return flowShell(`<section class="vocab-card step-done-card"><p>声音符号都学完了 以后在新词下面点「这个词怎么读」，还能随时回看每个符号对应哪个声音。</p></section>`, true);
   if (s.idx >= batch.items.length)
-    return flowShell(`<p>今天的 ${batch.items.length} 个符号学完了 ${batch.remaining ? " 后面的明天再学，不用一次学完。" : ""}</p>`, true);
+    return flowShell(`<section class="vocab-card step-done-card"><p>今天的 ${batch.items.length} 个符号学完了 ${batch.remaining ? " 后面的明天再学，不用一次学完。" : ""}</p></section>`, true);
   const p = batch.items[s.idx];
   const queue = L.phonemeQueue(CONTENT.lessons);
   const qi = queue.findIndex(x => x.symbol === p.symbol);
@@ -1523,21 +1528,24 @@ function renderPhoneme() {
   }
   const perceptOk = s.percept[s.idx];
   const shadowed = s.shadow >= 2;
-  const inner = `<p class="muted">今天学 ${batch.items.length} 个符号，这是第 ${s.idx + 1} 个 · 一共已学 ${s.batchOffset + s.idx}/${batch.total} 个，后面排队的不用急</p>
-    <div class="symbol-big">${esc(p.symbol)}</div>
+  const inner = `<div class="vocab-head"><span class="vocab-count">符号 ${s.idx + 1}/${batch.items.length} 个</span><span class="vocab-phase">已学 ${s.batchOffset + s.idx}/${batch.total}</span></div>
+    <div class="vocab-segs" aria-hidden="true">${batch.items.map((_, i) =>
+      `<span class="${i < s.idx ? "done" : i === s.idx ? "now" : ""}"></span>`).join("")}</div>
+    <p class="vocab-lede">今天学 ${batch.items.length} 个符号，这是第 ${s.idx + 1} 个 · 一共已学 ${s.batchOffset + s.idx}/${batch.total} 个，后面排队的不用急</p>
+    <section class="vocab-card step-symbol-card"><div class="symbol-big">${esc(p.symbol)}</div>
     <p class="correspondence">${correspondenceLine(p)}</p>
-    ${playBtns(p.example)}
-    <p><b>嘴巴这样放：</b>${esc(guideFirstSentence(p.guide))}</p>
-    ${p.confusable && !S.hidePhonetic ? `<p class="muted">容易混的：${phoneticSmall(p.confusable)}</p>` : ""}
-    <h3>跟着读（要出声）</h3>
-    <div class="row"><button data-act="phoneme-shadow">我跟读了 1 遍（${s.shadow}/2）</button></div>
-    <div class="row">${recordUi("phoneme:" + p.symbol + ":" + p.example)}</div>
-    ${shadowed ? `<h3>小测一下：点播放听 ${esc(p.example)}，它里面的声音是哪个符号？</h3>
-    ${s.opts.map(o => `<button class="opt ${perceptOk && o === p.symbol ? "right" : ""}" data-act="phoneme-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
-    ${s.perceptWrong && !perceptOk ? `<div class="feedback bad">差一点点，没关系。再听一遍 ${esc(p.example)}，想想它里面的 ${esc(p.letters || "")} 发什么声音，再选一次。</div>` : ""}
-    ${perceptOk ? `<div class="feedback good">${inlineIcon("check")}对上了！${correspondenceLine(p)}。</div>
-    <button class="big-start btn-teal" data-act="phoneme-next">${s.idx + 1 >= batch.items.length ? "今天的符号学完了" : "下一个符号"}</button>` : ""}`
-    : `<p class="muted">先跟着读 2 遍，读完这里会出现一个小测，选对就过。</p>`}`;
+    <div class="step-mouth"><span>嘴巴这样放</span><b>${esc(guideFirstSentence(p.guide))}</b></div>
+    ${p.confusable && !S.hidePhonetic ? `<p class="vocab-hint">容易混的：${phoneticSmall(p.confusable)}</p>` : ""}</section>
+    <div class="vocab-actions">${playBtns(p.example)}</div>
+    <p class="vocab-q">跟着读（要出声）</p>
+    <div class="vocab-group"><button class="vocab-row-btn" data-act="phoneme-shadow"><span>我跟读了 1 遍</span><b class="${shadowed ? "is-done" : ""}">${s.shadow}/2</b></button></div>
+    <div class="vocab-actions"><div class="row">${recordUi("phoneme:" + p.symbol + ":" + p.example)}</div></div>
+    ${shadowed ? `<p class="vocab-q">小测一下：点播放听 ${esc(p.example)}，它里面的声音是哪个符号？</p>
+    <div class="vocab-opts">${s.opts.map(o => `<button class="opt ${perceptOk && o === p.symbol ? "right" : ""}" data-act="phoneme-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+    ${s.perceptWrong && !perceptOk ? `<div class="feedback bad vocab-feedback">差一点点，没关系。再听一遍 ${esc(p.example)}，想想它里面的 ${esc(p.letters || "")} 发什么声音，再选一次。</div>` : ""}
+    ${perceptOk ? `<div class="feedback good vocab-feedback">${inlineIcon("check")}对上了！${correspondenceLine(p)}。</div>
+    <button class="big-start btn-teal vocab-next" data-act="phoneme-next">${s.idx + 1 >= batch.items.length ? "今天的符号学完了" : "下一个符号"}</button>` : ""}`
+    : `<p class="vocab-note">先跟着读 2 遍，读完这里会出现一个小测，选对就过。</p>`}`;
   flowShell(inner, false, null,
     { text: `本步 ${s.idx + 1}/${batch.items.length}`,
       pct: (s.idx + (perceptOk ? 1 : 0.5)) / batch.items.length * 100 });
