@@ -584,6 +584,16 @@ console.log("carry-vocab 1.2.4 regressions ok");
             css.includes(".tabbar button.on{background:transparent") &&
             app.includes("initTabLens"),
     "clear glass tab bar with sliding lens, no solid selected block");
+  // boss 13:33: drag-to-switch on the tab bar, not click-only —
+  // pointer capture, drag threshold, momentum snap, click kept,
+  // touch-action none so the page never scrolls mid-drag.
+  assert.ok(app.includes("setPointerCapture") &&
+            app.includes("pointermove") &&
+            app.includes("suppressClick") &&
+            app.includes("Momentum projection") &&
+            css.includes(".tabbar{touch-action:none") &&
+            css.includes("--tab-tint"),
+    "tab bar drag gesture with spring lens + proximity tint");
   const homeFn = app.slice(app.indexOf("function renderHome()"),
     app.indexOf("function renderCourses()"));
   for (const banned of ["accountStatusCard", "第一次用", "class=\"timeline\"", "从文件导入"])
@@ -6048,3 +6058,30 @@ console.log("mock-exam-test 1.3.121 regressions ok");
     "editor is not reporter");
 }
 console.log("journalist-reporter 1.3.124 regressions ok");
+
+/* lucky-fortunate 1.3.126: "lucky" (d54) and "fortunate" (d101) are
+   taught with the identical gloss 幸运的 in parallel stored examples,
+   but swapping them graded wrong. "fortunately"/"unlucky" stay
+   distinct. */
+{
+  const pairs = [
+    ["Red is a lucky colour in China.",
+     "Red is a fortunate colour in China."],
+    ["We were fortunate to find a taxi so late.",
+     "We were lucky to find a taxi so late."],
+    ["lucky", "fortunate"],
+    ["I am lucky to have such a friend in my life.",
+     "I am fortunate to have such a friend in my life."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "lucky" }, "unlucky"),
+    "unlucky is not lucky");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Fortunately, his meeting had been postponed." },
+    "Lucky, his meeting had been postponed."),
+    "fortunately is not lucky");
+}
+console.log("lucky-fortunate 1.3.126 regressions ok");
