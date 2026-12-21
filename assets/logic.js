@@ -696,6 +696,15 @@
          （如今 vs 目前）, so neither of those folds. */
       .replace(/^nowadays(?= [a-z])/, "currently")
       .replace(/ nowadays$/, " currently")
+      /* "finally" (d60/d71/d93/d160, 最后；终于 "Finally, they
+         reached the top of the mountain") and "in the end"
+         (d60/d167, 最后；最终 "In the end, everything worked out
+         well") are the same clause-edge adverb, but typing one
+         where the other is stored graded wrong. Only the
+         clause-initial/final phrase folds; the bare terms keep
+         their own gloss nuance and stay distinct. */
+      .replace(/^in the end(?= [a-z])/, "finally")
+      .replace(/ in the end$/, " finally")
       /* "chiefly" (d106) and "primarily" (d165) are taught with
          the identical gloss 主要地 in parallel passive examples
          ("The delay was chiefly caused by traffic" / "The change
