@@ -1955,3 +1955,34 @@ details.fold+details.fold>summary{border-top:1px solid var(--hair)}
 /* pass 30b: gallery end-of-scroll clearance above floating tabbar */
 .gallery-storage{padding-bottom:28px}
 .gallery-danger-row{margin-bottom:28px}
+
+/* --- pass 31: records/mine fold rows on the exact iOS grouped-list
+   metrics (boss 18:52 records+mine layout, 19:21 copy proven apps).
+   Self-check against code, not screenshots: a closed fold was
+   2+56+10=68px tall vs 64px menu rows (mine "更多" read taller with
+   dead air), its icon tile was 30px vs the 32px tiles above it, the
+   first fold sat 16px under the previous group vs the 28px section
+   rhythm everywhere else, and merged-fold hairlines ran full width
+   instead of inset past the icon like every other grouped row.
+   Closed fold now equals one menu row exactly; bottom air only
+   appears when open. Content stays solid, glass stays on the bars. */
+details.fold{padding:0 16px}
+details.fold[open]{padding-bottom:16px}
+details.fold>summary{min-height:64px;gap:12px;font-weight:500}
+details.fold>summary .ui-icon{width:32px;height:32px;border-radius:8px}
+section.group+details.fold,.menu-list+details.fold{margin-top:28px}
+details.fold+details.fold>summary{border-top:none;
+  background-image:linear-gradient(var(--hair),var(--hair));
+  background-size:calc(100% - 44px) 1px;
+  background-position:right top;background-repeat:no-repeat}
+.group-card td.muted[colspan]{padding:26px 20px}
+
+/* --- pass 32: top capsule overlapped the home hero DAY badge on the
+   boss's iPhone (22:02 screenshot). Root cause: sticky top includes
+   env(safe-area-inset-top)+8 but the in-flow margin-top was a flat
+   8px, so on a notched phone the capsule is pushed down by the safe
+   area over the content below it. Fix: in-flow margin-top equals the
+   sticky top exactly, and main gets 16px top air so no page title or
+   card ever sits under the capsule before scrolling. --- */
+.topbar{margin-top:calc(env(safe-area-inset-top) + 8px)}
+main{padding-top:16px}
