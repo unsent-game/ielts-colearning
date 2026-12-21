@@ -2796,3 +2796,50 @@ td.empty-cell .ui-icon{border-radius:12px}
 .notes-row-area{align-items:stretch}
 .notes-row textarea{line-height:1.6;resize:vertical;min-height:96px}
 .notes-save{margin-top:4px}
+
+/* --- pass 50: teardown — flow shell + done/rest pages. Old: one
+   thick progress bar under a floating back pill, celebrate/rest
+   still an orange-soft centred card. New iOS skeleton: back +
+   count on one quiet row, nine flat segments (done solid indigo,
+   current partial, todo grey — position readable without words),
+   32pt flat step tile + 28 title; done/rest like Apple Fitness
+   completion: flat indigo icon tile, 13 kicker, 34 title, praise,
+   white summary card, solid full-width action. Glass top/tab
+   only; no orange/green, no emoji. --- */
+.flow-top{display:flex;align-items:center;justify-content:space-between;
+  min-height:48px;margin:0 0 4px}
+.flow-card .flow-top .back-btn{min-height:48px;min-width:0;
+  background:transparent;border:none;box-shadow:none;border-radius:0;
+  padding:8px 12px 8px 0}
+.flow-segs{display:flex;gap:4px;margin:0 0 20px}
+.flow-seg{flex:1;height:5px;border-radius:3px;overflow:hidden;
+  background:rgba(120,120,128,.24)}
+.flow-seg i{display:block;height:100%;border-radius:3px;background:#4F46E5;
+  transition:width .35s var(--ease)}
+.flow-card .step-title{gap:12px;margin:0 0 6px}
+.flow-card .step-badge{width:32px;height:32px;border-radius:8px;
+  background:#4F46E5;color:#fff;box-shadow:none}
+.flow-card .step-badge .step-svg{width:19px;height:19px}
+.flow-card .guide-line{margin:0 0 20px 44px}
+.done-page{padding:28px 0 0}
+.done-icon{display:flex;align-items:center;justify-content:center;
+  width:64px;height:64px;border-radius:16px;background:#4F46E5;color:#fff}
+.done-icon .step-svg{width:34px;height:34px}
+.done-kicker{font-size:13px;font-weight:700;letter-spacing:.06em;
+  color:var(--accent-text);margin:20px 0 6px}
+.done-title{font-size:34px;font-weight:700;letter-spacing:-.02em;
+  line-height:1.15;color:var(--ink);margin:0}
+.done-praise{font-size:17px;font-weight:600;color:var(--body);
+  margin:10px 0 0}
+.done-card{background:var(--surface);border-radius:20px;
+  box-shadow:var(--card-shadow);padding:20px;margin:20px 0 0}
+.done-card p{font-size:17px;line-height:1.65;color:var(--body);margin:0}
+.done-btn{width:100%;min-height:52px;margin:16px 0 0;border-radius:14px;
+  font-size:17px;font-weight:600}
+.done-btn-quiet{background:var(--surface);color:var(--accent-text);
+  box-shadow:var(--card-shadow);margin-top:12px}
+@media (prefers-color-scheme:dark){
+  .flow-seg{background:rgba(120,120,128,.36)}
+  .flow-seg i{background:#8B7CF6}
+  .flow-card .step-badge,.done-icon{background:#5B54E8}}
+@media (prefers-reduced-motion:reduce){.flow-seg i{transition:none}}
