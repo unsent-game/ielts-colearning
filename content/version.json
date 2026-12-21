@@ -1,1 +1,1 @@
-{"appVersion": "1.3.204", "contentVersion": "2026.12.22-305", "notes": "课程页换新排版，进度和图标更统一。你的学习进度不变。", "updatedAt": "2026-12-22"}
+{"appVersion": "1.3.205", "contentVersion": "2026.12.22-306", "notes": "课程页换新排版，进度和图标更统一；修复：eventually 与 finally 互换不再判错。你的学习进度不变。", "updatedAt": "2026-12-22"}
