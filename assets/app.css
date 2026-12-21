@@ -2376,3 +2376,77 @@ details.fold>summary .ui-icon,.menu-list .ui-icon{width:32px;height:32px;
   .step-dots i{background:rgba(120,120,128,.36)}
   .step-dots i.done{background:#8B7CF6}
   .step-dots i.now{background:#5B54E8}}
+
+/* pass 39: screenshot self-check on 1.3.173 — inset hairline was
+   done with margin-left on the whole tomorrow row, shifting its
+   icon/title 40px right of the bedtime row (looked like a bug).
+   Row back to full width; only the hairline is inset, iOS-style. */
+.home-tile+.home-tile{margin-left:0;padding-left:20px;position:relative;
+  border-top:none}
+.home-tile+.home-tile::before{content:"";position:absolute;top:0;left:64px;
+  right:0;height:1px;background:var(--hair)}
+
+/* --- pass 40: boss 22:57 teardown round — courses page.
+   Live 1.3.174 courses: five level badges in five unrelated hues
+   (sky/indigo/violet/purple/dark) read as rainbow clutter, state
+   carried ▶/lock symbols, hero had no action (must go home to
+   start), queued rows faded whole-row, timeline rail + dots from
+   the old style. Tear down to iOS system skeleton: ONE indigo
+   family (tint tile -> solid for current), plain-text state,
+   grouped white lists with inset hairlines, hero summary card
+   with one solid action like Apple Fitness. Glass stays on
+   top/tab bars only; green = done semantic only. --- */
+.course-hero{padding:20px}
+.course-hero .hero-progress{height:6px;border-radius:3px;margin:0 0 10px}
+.course-hero .hero-progress i{border-radius:3px}
+.course-start{width:100%;min-height:52px;margin-top:18px;border-radius:14px;
+  background:#4F46E5;color:#fff;font-size:17px;font-weight:600}
+.steps-card{padding:0 20px}
+.timeline{margin:0}
+.timeline::before{content:none}
+.tl-item{min-height:64px;padding:10px 0;gap:12px}
+.tl-item+.tl-item{border-top:1px solid var(--hair);margin-left:44px;padding-left:0}
+.tl-item+.tl-item .tl-dot{margin-left:-44px}
+.tl-dot{width:32px;height:32px;border-radius:8px;flex:none;
+  background:var(--surface-2);border:none;color:var(--muted)}
+.tl-item.now .tl-dot{background:#ECEBFF;color:#4F46E5}
+.tl-item.done .tl-dot{background:var(--good-soft);color:#14804A}
+.tl-item.todo .tl-name{color:var(--body)}
+details.catalog-level{background:var(--surface);border-radius:20px;
+  box-shadow:var(--card-shadow);padding:0 20px;margin:0 0 12px}
+details.catalog-level>summary{min-height:72px;gap:12px;padding:12px 0}
+.level-badge{width:44px;height:44px;border-radius:12px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  background:#ECEBFF;color:#4F46E5;font-size:15px;font-weight:700}
+.lv-a1,.lv-a2,.lv-b1,.lv-b2,.lv-c1{background:#ECEBFF;color:#4F46E5}
+details.catalog-level[open] .level-badge{background:#4F46E5;color:#fff}
+.level-bar{display:block;height:4px;border-radius:2px;margin-top:8px;
+  background:rgba(120,120,128,.22);overflow:hidden}
+.level-bar i{display:block;height:100%;border-radius:2px;background:#4F46E5}
+.catalog-unit{margin:18px 0 2px}
+.catalog-lesson{min-height:64px;padding:10px 0;margin:0;gap:12px;
+  background:none;border:none;border-radius:0;box-shadow:none;opacity:1}
+.catalog-lesson+.catalog-lesson{border-top:1px solid var(--hair)}
+.catalog-day{width:44px;height:44px;min-width:44px;border-radius:12px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--surface-2);color:var(--muted);font-size:16px;font-weight:600;
+  font-variant-numeric:tabular-nums;letter-spacing:0}
+.catalog-lesson.now{background:none;box-shadow:none}
+.catalog-lesson.now .catalog-day{background:#4F46E5;color:#fff}
+.catalog-lesson.done .catalog-day{background:var(--good-soft);color:#14804A}
+.catalog-lesson.queued{opacity:1}
+.catalog-lesson.queued .catalog-name{color:var(--body)}
+.catalog-lesson.queued .catalog-state{color:var(--muted)}
+.catalog-name{font-size:17px;line-height:1.3}
+.catalog-name small{display:block;font-size:15px;color:var(--muted);margin-top:1px}
+.catalog-state{font-size:15px}
+@media (prefers-color-scheme:dark){
+  .course-start{background:#5B54E8}
+  .tl-item.now .tl-dot{background:#23204D;color:#B3A8FF}
+  .tl-item.done .tl-dot{color:#5BD98A}
+  .level-badge,.lv-a1,.lv-a2,.lv-b1,.lv-b2,.lv-c1{background:#23204D;color:#B3A8FF}
+  details.catalog-level[open] .level-badge{background:#5B54E8;color:#fff}
+  .level-bar{background:rgba(120,120,128,.36)}
+  .level-bar i{background:#8B7CF6}
+  .catalog-lesson.now .catalog-day{background:#5B54E8}
+  .catalog-lesson.done .catalog-day{color:#5BD98A}}

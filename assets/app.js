@@ -775,6 +775,7 @@ function renderCourses() {
       <h2 class="hero-title">${esc(lessonTitle(lesson, dueTerms))}</h2>
       <div class="hero-progress"><i style="width:${Math.round(doneCount / STEPS.length * 100)}%"></i></div>
       <div class="hero-meta">已完成 ${doneCount} / ${STEPS.length} 步${doneCount >= STEPS.length ? " · 这一课学完了" : idx < STEPS.length ? " · 下一步：" + STEPS[idx][1].replace(/^第\d步 /, "") : ""}</div>
+      ${doneCount < STEPS.length ? `<button class="big-start primary course-start" data-act="start">${doneCount ? "继续学习" : "开始学习"}</button>` : ""}
     </section>
     <h2 class="section-title">今天的九步</h2>
     <div class="group-card steps-card"><ol class="timeline">${timeline}</ol></div>
@@ -822,8 +823,8 @@ function unitLabelOf(l) {
 function lessonStatus(l, curDay) {
   const done = ((S.lessonsProgress || {})[l.day] || {}).doneSteps || [];
   if (done.length >= STEPS.length) return ["done", "✓ 已学完"];
-  if (curDay != null && l.day === curDay) return ["now", "▶ 当前在学"];
-  return ["queued", inlineIcon("lock") + "排队中"];
+  if (curDay != null && l.day === curDay) return ["now", "当前在学"];
+  return ["queued", "排队中"];
 }
 function lessonTitle(l, dueTerms) {
   return L.maskInline(String(l.title || "")
