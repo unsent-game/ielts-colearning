@@ -394,7 +394,7 @@ console.log("import-validation 1.2.1 regressions ok");
   assert.ok(css.includes("body.flow-focus .top-actions{display:none}"), "flow hides top entries");
   assert.ok(app.includes('classList.toggle("flow-focus"'), "focus mode toggled in render");
   assert.ok(css.includes(".progress{flex:1;height:12px;background:#E4F5F1"), "12px soft progress bar");
-  assert.ok(app.includes("progress-count") && !css.includes(".step-dots"), "one progress, no dots");
+  assert.ok(app.includes("progress-count") && css.includes(".step-dots") && app.includes("home-hero"), "flow one progress + home glass hero step dots (boss overhaul 2026-12-21)");
   assert.ok(css.includes(".question{font-size:24px;font-weight:700;line-height:1.4"), "question 24/700/1.4");
   assert.ok(css.includes(".flow-card{padding:28px}"), "flow card padding 28");
   assert.ok(app.includes('class="guide-line"') && !app.includes("guide-dismiss"),
@@ -581,8 +581,10 @@ console.log("carry-vocab 1.2.4 regressions ok");
     "fixed bottom tab bar");
   const homeFn = app.slice(app.indexOf("function renderHome()"),
     app.indexOf("function renderCourses()"));
-  for (const banned of ["accountStatusCard", "睡前听一听", "第一次用", "class=\"timeline\"", "从文件导入"])
+  for (const banned of ["accountStatusCard", "第一次用", "class=\"timeline\"", "从文件导入"])
     assert.ok(!homeFn.includes(banned), "home has no " + banned);
+  assert.ok(homeFn.includes("home-hero") && homeFn.includes("睡前听一听") && homeFn.includes("明日预览"),
+    "home glass hero + bedtime tile + tomorrow preview (boss overhaul 2026-12-21)");
   assert.ok(app.includes("function renderCourses()") &&
             app.includes("📚 资料（${CONTENT.resources.length} 份）"),
     "courses: step list + bedtime + folded resources");
@@ -1700,8 +1702,8 @@ console.log("stale-options 1.2.29 regressions ok");
   assert.equal(lines[5], "普通一行", "unrelated line stays readable");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes("function dueMaskTerms()"), "app mask helper exists");
-  assert.equal(app.split("dueMaskTerms()").length - 1, 7,
-    "bedtime + records + courses + resource + quiz-review + home title (1.3.1) masking all use dueMaskTerms");
+  assert.equal(app.split("dueMaskTerms()").length - 1, 8,
+    "bedtime + records + courses + resource + quiz-review + home title + tomorrow preview masking all use dueMaskTerms");
   assert.ok(!app.includes("function dueTerms()"), "vocab-only masking removed");
 }
 console.log("due-masking 1.2.30 regressions ok");
