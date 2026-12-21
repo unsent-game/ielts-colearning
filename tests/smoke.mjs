@@ -6912,3 +6912,32 @@ console.log("congestion-heavy-traffic regressions ok");
     "always stays distinct");
 }
 console.log("usually-generally regressions ok");
+{
+  assert.ok(L.gradeAnswer(
+    { answer: "The film was kind of boring." },
+    "The film was sort of boring."),
+    "sort of counts for kind of");
+  assert.ok(L.gradeAnswer(
+    { answer: "I sort of agree with you." },
+    "I kind of agree with you."),
+    "kind of counts for sort of");
+  assert.ok(L.gradeAnswer(
+    { answer: "What kind of books do you read?" },
+    "What sort of books do you read?"),
+    "what sort of counts for what kind of");
+  assert.ok(L.gradeAnswer({ answer: "kind of" }, "sort of"),
+    "bare sort of counts for kind of");
+  assert.ok(L.gradeAnswer({ answer: "sort of" }, "kind of"),
+    "bare kind of counts for sort of");
+  assert.ok(L.gradeAnswer(
+    { answer: "Different kinds of books help." },
+    "Different sorts of books help."),
+    "sorts of counts for kinds of");
+  assert.ok(!L.gradeAnswer(
+    { answer: "It was kind of you to help me." },
+    "It was sort of you to help me."),
+    "kind of you (kind-hearted) stays distinct");
+  assert.ok(!L.gradeAnswer({ answer: "kind" }, "sort"),
+    "bare kind stays distinct from sort");
+}
+console.log("kind-of-sort-of regressions ok");
