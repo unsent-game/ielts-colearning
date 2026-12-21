@@ -6445,3 +6445,34 @@ console.log("perhaps-possibly regressions ok");
     "in summary form does not fold");
 }
 console.log("conclusion-summary regressions ok");
+
+/* impact-influence 1.3.140: "impact" and "influence" are taught
+   side by side in d110 with the same gloss 影响 in parallel stored
+   examples, but typing one where the other is stored graded wrong
+   and landed in the wrong book. The idiom "under the influence"
+   and adjective "influential" stay distinct. */
+{
+  const pairs = [
+    ["Technology has had a huge impact on education.",
+     "Technology has had a huge influence on education."],
+    ["Parents strongly influence children's habits.",
+     "Parents strongly impact children's habits."],
+    ["Personality influences how we cope with stress.",
+     "Personality impacts how we cope with stress."],
+    ["Social media also has an impact.",
+     "Social media also has an influence."],
+    ["impact", "influence"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "He was under the influence." },
+    "He was under the impact."),
+    "under the influence idiom does not fold");
+  assert.ok(!L.gradeAnswer(
+    { answer: "She is influential." }, "She is impactful."),
+    "adjective influential is not impact");
+}
+console.log("impact-influence regressions ok");
