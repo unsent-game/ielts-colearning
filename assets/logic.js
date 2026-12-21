@@ -967,6 +967,17 @@
             return m;
           return sp + "method";
         })
+      /* "disadvantage" (d72/d164, 缺点；劣势) and "drawback" (d162,
+         缺点；不利之处) are taught in parallel stored examples
+         ("The main disadvantage is the noise." / "A major drawback
+         is the cost of childcare.", plus stored quiz answers
+         "benefits and drawbacks" and "the advantages outweigh the
+         disadvantages"), but typing one where the other is stored
+         graded wrong. Drawback is only ever this noun, so it folds
+         outright, plural included. */
+      .replace(/\bdrawbacks?\b/g, function (m) {
+        return m === "drawbacks" ? "disadvantages" : "disadvantage";
+      })
       /* "deal with" (d90) and "handle" (d103) are taught with the
          identical gloss 处理；应对 in parallel stored examples ("How
          do you deal with stress?" / "Complaints should be handled
