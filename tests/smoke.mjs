@@ -7644,3 +7644,44 @@ console.log("because-of-due-to regressions ok");
     "despite fold does not make although + noun correct");
 }
 console.log("despite-in-spite-of regressions ok");
+
+/* on-balance-overall: "on balance" (d162, 总的来说；权衡之后） and
+   sentence-opening "overall" (d147/d158, 总的来说） are the same
+   summarising adverb, but typing one where the other is stored
+   graded wrong. Only the opening adverb / bare term folds; the
+   noun "balance" （平衡） stays distinct. */
+{
+  assert.ok(L.sameAnswer(
+    "Overall, the advantages outweigh the disadvantages.",
+    "On balance, the advantages outweigh the disadvantages."),
+    "on balance = overall (d147 pattern)");
+  assert.ok(L.sameAnswer(
+    "On balance, the benefits seem more convincing.",
+    "Overall, the benefits seem more convincing."),
+    "overall = on balance (d162 example)");
+  assert.ok(L.sameAnswer(
+    "On balance, I am in favour of hybrid working.",
+    "Overall, I am in favour of hybrid working."),
+    "overall = on balance (d162 in-favour example)");
+  assert.ok(L.sameAnswer("overall", "on balance"),
+    "bare on balance = overall");
+  assert.ok(L.sameAnswer(
+    "In general, people value convenience more than before.",
+    "On balance, people value convenience more than before."),
+    "on balance = in general (d168 example)");
+  assert.ok(L.skeletonOk(
+    "on balance the advantages outweigh the disadvantages",
+    ["overall"]),
+    "on balance satisfies the d147 overall skeleton");
+  assert.ok(!L.sameAnswer("Work and rest need a good balance.",
+    "Work and rest need a good overall."),
+    "noun balance stays distinct");
+  assert.ok(!L.gradeAnswer({ answer: "on balance beam she stood still" },
+    "overall beam she stood still"),
+    "on balance beam is not overall");
+  assert.ok(!L.gradeAnswer(
+    { answer: "overall the results were positive" },
+    "in particular the results were positive"),
+    "in particular is not overall/on balance");
+}
+console.log("on-balance-overall regressions ok");
