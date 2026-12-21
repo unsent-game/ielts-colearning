@@ -2792,7 +2792,7 @@ function renderMine() {
       <div class="hero-stats">
         <div><b>${streakDays()}</b><span>连续天数</span></div>
         <div><b>${mineStats.days}</b><span>累计天数</span></div>
-        <div><b>${mineStats.ledger}</b><span>已学内容</span></div>
+        <div><b>${learnedLedgerItems().length}</b><span>已学内容</span></div>
       </div>
     </section>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
