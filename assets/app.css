@@ -2327,3 +2327,52 @@ details.fold>summary .ui-icon,.menu-list .ui-icon{width:32px;height:32px;
   .feedback-sheet{box-shadow:0 12px 40px rgba(0,0,0,.5)}}
 @media (prefers-reduced-motion:reduce){
   .feedback-sheet{animation:none}}
+
+/* --- pass 38: boss 22:57 teardown round — home page skeleton.
+   Live 1.3.172 home still stacked three labels (DAY pill + kicker +
+   meta) over a 36px title, gradient step dots, and two floating
+   tile cards — no iOS hierarchy, lower half scattered. Tear down
+   to Apple Fitness summary + iOS Settings grouped list: one white
+   summary card (20 padding, 13 indigo kicker row, 28 title, flat
+   segmented progress, one solid action), bedtime/tomorrow become
+   ONE grouped white list with inset hairline and 32pt flat icon
+   tiles, greeting is the 34pt large title. Feedback sheet narrowed
+   to the 600pt content column (was 20px wider each side). Glass
+   stays on top/tab bars only; no orange/green, no emoji. --- */
+.home-v2{animation:none;padding:0}
+.home-head{margin:6px 0 16px}
+.home-v2 .home-greeting{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.home-hero{background:var(--surface);border:none;border-radius:20px;
+  padding:20px;box-shadow:var(--card-shadow)}
+.home-hero::before{content:none}
+.home-hero-top{align-items:baseline}
+.day-pill{background:none;color:#4F46E5;padding:0;font-size:13px;
+  font-weight:700;letter-spacing:.06em;box-shadow:none}
+.home-hero-meta{font-size:13px;font-weight:500;color:var(--muted)}
+.home-v2 .home-kicker{display:none}
+.home-v2 .home-title{font-size:28px;font-weight:700;letter-spacing:-.02em;
+  line-height:1.25;margin:6px 0 18px}
+.step-dots{gap:4px;margin:0 0 10px}
+.step-dots i{height:6px;border-radius:3px;background:rgba(120,120,128,.22)}
+.step-dots i.done{background:#4F46E5}
+.step-dots i.now{background:#A5B4FC}
+.home-step-line{font-size:15px;color:var(--muted);margin:0 0 18px}
+.home-hero .big-start{min-height:52px;font-size:17px;font-weight:600;
+  border-radius:14px;background:#4F46E5}
+.home-tiles{gap:0;margin-top:28px;background:var(--surface);
+  border-radius:20px;box-shadow:var(--card-shadow);overflow:hidden}
+.home-tile{background:none;border:none;border-radius:0;box-shadow:none;
+  min-height:64px;padding:12px 20px;gap:12px}
+.home-tile+.home-tile{border-top:1px solid var(--hair);margin-left:64px;padding-left:0}
+.tile-icon{width:32px;height:32px;border-radius:8px;box-shadow:none}
+.tile-icon svg{width:18px;height:18px}
+.tile-icon.moon{background:#3730A3}
+.tile-icon.sun{background:#7C6CF0}
+.tile-text b{font-size:17px;font-weight:500}
+.tile-text small{font-size:15px;color:var(--muted)}
+.feedback-sheet{width:min(600px,calc(100% - 40px))}
+@media (prefers-color-scheme:dark){
+  .day-pill{color:#B3A8FF}
+  .step-dots i{background:rgba(120,120,128,.36)}
+  .step-dots i.done{background:#8B7CF6}
+  .step-dots i.now{background:#5B54E8}}
