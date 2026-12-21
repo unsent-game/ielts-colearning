@@ -2947,3 +2947,28 @@ button.vocab-next:active{transform:scale(.98)}
   .vocab-term{font-size:36px}
   .vocab-sentence{font-size:23px}
   .vocab-prompt{font-size:25px}}
+
+/* --- pass 52: teardown — pattern + listening steps. Old: muted
+   one-liner, naked h3 pattern, loose button rows, boxed inputs,
+   seg boxes. New: same iOS skeleton as vocab pass 51 — quiet head,
+   flat segments, white card, grouped rows, solid indigo primary.
+   Glass top/tab bars only; green only done semantics; no emoji. --- */
+.step-pattern{font-size:28px;font-weight:700;letter-spacing:-.01em;
+  line-height:1.3;color:var(--ink);overflow-wrap:anywhere}
+.step-pattern-zh{font-size:15px;line-height:1.55;color:var(--muted);
+  margin:10px 0 0}
+.step-num{display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;border-radius:8px;flex:none;
+  background:rgba(79,70,229,.12);color:var(--accent-text);
+  font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.step-line-card{padding:20px}
+.step-line-en{font-size:20px;font-weight:700;letter-spacing:-.01em;
+  line-height:1.4;color:var(--ink)}
+.step-line-actions{margin:16px 0 0}
+.step-line-actions .row{margin:0}
+.step-line-actions .row button{box-shadow:none;
+  background:rgba(120,120,128,.12)}
+@media (prefers-color-scheme:dark){
+  .step-num{background:rgba(139,124,246,.22)}
+  .step-line-actions .row button{background:rgba(120,120,128,.24)}}
+@media (max-width:420px){.step-pattern{font-size:25px}}

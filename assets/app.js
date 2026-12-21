@@ -1844,20 +1844,30 @@ function renderPattern() {
   }
   if (s.idx >= lesson.patterns.length) return flowShell(`<p>句型都练完了 能自己造句，比背单词管用。</p>`, true);
   const p = lesson.patterns[s.idx];
-  let inner = `<p class="muted">句型 ${s.idx + 1}/${lesson.patterns.length}</p>
-    <h3>${esc(p.pattern)}</h3><p>${esc(p.zh)}</p>${playBtns(p.pattern.replace(/\.\.\./g, ""))}`;
+  /* Pass 52 teardown: quiet head + two flat segments (place inside the
+     pattern without reading), white pattern card, grouped actions, one
+     flat solid indigo primary — same skeleton as vocab pass 51. */
+  const patSegs = [0, 1].map(i =>
+    `<span class="${i < s.stage ? "done" : i === s.stage ? "now" : ""}"></span>`).join("");
+  let inner = `<div class="vocab-head"><span class="vocab-count">句型 ${s.idx + 1}/${lesson.patterns.length}</span>
+      <span class="vocab-phase">${s.stage + 1}/2 · ${s.stage === 0 ? "翻成英文" : "自己造句"}</span></div>
+    <div class="vocab-segs">${patSegs}</div>
+    <div class="vocab-card"><p class="vocab-kicker">句型</p>
+      <div class="step-pattern">${esc(p.pattern)}</div>
+      <p class="step-pattern-zh">${esc(p.zh)}</p></div>
+    <div class="vocab-actions">${playBtns(p.pattern.replace(/\.\.\./g, ""))}</div>`;
   if (s.stage === 0) {
-    inner += `<h3>把这句翻成英文：${esc(p.backTranslation.zh)}</h3>
-      <input type="text" id="pattern-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="用上面的句型写出来">
-      ${s.emptyWarn ? `<div class="feedback bad">先写一句再提交，写错没关系，空着学不到。</div>` : ""}
-      ${s.tries === 1 ? `<div class="feedback bad">差一点点。提示：句子里按顺序用上 ${esc(p.skeleton.join(" "))}，再试一次。</div>` : ""}
-      ${s.tries >= 2 ? `<div class="feedback">答案是：<b>${esc(p.backTranslation.answers[0])}</b>。照着打一遍，再点提交，就记住了。</div>` : ""}
-      <div class="row"><button class="btn-teal" data-act="pattern-back">写好了，看对不对</button></div>`;
+    inner += `<p class="vocab-q">把这句翻成英文：${esc(p.backTranslation.zh)}</p>
+      <input class="vocab-input" type="text" id="pattern-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="用上面的句型写出来">
+      ${s.emptyWarn ? `<div class="feedback bad vocab-feedback">先写一句再提交，写错没关系，空着学不到。</div>` : ""}
+      ${s.tries === 1 ? `<div class="feedback bad vocab-feedback">差一点点。提示：句子里按顺序用上 ${esc(p.skeleton.join(" "))}，再试一次。</div>` : ""}
+      ${s.tries >= 2 ? `<div class="feedback vocab-feedback">答案是：<b>${esc(p.backTranslation.answers[0])}</b>。照着打一遍，再点提交，就记住了。</div>` : ""}
+      <button class="vocab-next" data-act="pattern-back">写好了，看对不对</button>`;
   } else {
-    inner += `<h3>自己造一句新的</h3><p>${esc(p.substitutionHint)}</p>
-      <input type="text" id="pattern-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="换个词，造一句和刚才不一样的">
-      ${s.subWrong ? `<div class="feedback bad">还差一点：句子里要有 ${esc(p.skeleton.join(" "))}，后面还要补上词写成整句，而且不能和刚才那句一模一样。再试试。</div>` : ""}
-      <div class="row"><button class="btn-teal" data-act="pattern-sub">写好了</button></div>`;
+    inner += `<p class="vocab-q">自己造一句新的</p><p class="vocab-lede">${esc(p.substitutionHint)}</p>
+      <input class="vocab-input" type="text" id="pattern-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="换个词，造一句和刚才不一样的">
+      ${s.subWrong ? `<div class="feedback bad vocab-feedback">还差一点：句子里要有 ${esc(p.skeleton.join(" "))}，后面还要补上词写成整句，而且不能和刚才那句一模一样。再试试。</div>` : ""}
+      <button class="vocab-next" data-act="pattern-sub">写好了</button>`;
   }
   flowShell(inner, false);
 }
@@ -1884,13 +1894,20 @@ function renderListening() {
   s.dictWrong = s.dictWrong === true ? 1 : (s.dictWrong || 0);
   s.played = s.played || {}; s.qIdx = s.qIdx || 0; s.shadowed = s.shadowed || {};
   if (s.qIdx > li.questions.length) { s.qIdx = 0; s.qWrong = 0; s.opts = null; s.optsFor = null; save(); }
-  let inner = `<p class="muted">${esc(li.title)} · 第 ${s.phase + 1}/4 小步：${["只听不看字", "回答问题", "看文字跟读", "听写一句"][s.phase]}</p>
+  /* Pass 52 teardown: same skeleton as vocab/pattern — quiet head,
+     four flat segments, grouped white rows, one solid indigo primary. */
+  const liSegs = [0, 1, 2, 3].map(i =>
+    `<span class="${i < s.phase ? "done" : i === s.phase ? "now" : ""}"></span>`).join("");
+  let inner = `<div class="vocab-head"><span class="vocab-count">${esc(li.title)}</span>
+      <span class="vocab-phase">${s.phase + 1}/4 · ${["只听不看字", "回答问题", "看文字跟读", "听写一句"][s.phase]}</span></div>
+    <div class="vocab-segs">${liSegs}</div>
 `;
   if (s.phase === 0) {
-    inner += `<h3>先只听，不看文字</h3><p class="muted">一句一句点播放，听不懂的可以多听几遍，能听出几个词算几个。</p>` + li.lines.map((ln, i) =>
-      `<div class="row"><button data-act="listen-play" data-i="${i}">▶ 听第 ${i + 1} 句 ${s.played[i] ? "✓" : ""}</button></div>`).join("");
+    inner += `<p class="vocab-q">先只听，不看文字</p><p class="vocab-lede">一句一句点播放，听不懂的可以多听几遍，能听出几个词算几个。</p>
+      <div class="vocab-group">` + li.lines.map((ln, i) =>
+      `<button class="vocab-row-btn" data-act="listen-play" data-i="${i}"><span><span class="step-num">${i + 1}</span>听第 ${i + 1} 句</span><b class="${s.played[i] ? "is-done" : ""}">${s.played[i] ? "✓ 已听" : "▶ 播放"}</b></button>`).join("") + `</div>`;
     if (li.lines.every((_, i) => s.played[i]))
-      inner += `<button class="big-start btn-teal sticky-cta" data-act="listen-phase">都听过了，回答问题</button>`;
+      inner += `<button class="vocab-next sticky-cta" data-act="listen-phase">都听过了，回答问题</button>`;
   } else if (s.phase === 1) {
     if (s.qIdx >= li.questions.length) { s.phase = 2; save(); return renderListening(); }
     const q = li.questions[s.qIdx];
@@ -1898,30 +1915,33 @@ function renderListening() {
        resuming this breakpoint next day left nothing to hear again,
        so the learner guessed from stale memory and the miss counted.
        Buttons only — line text stays hidden until phase 2. */
-    inner += `<p class="muted">忘了刚才听到的？先再听一遍，不扣分。</p>` +
+    inner += `<p class="vocab-lede">忘了刚才听到的？先再听一遍，不扣分。</p>
+      <div class="vocab-group">` +
       li.lines.map((ln, i) =>
-        `<div class="row"><button data-act="listen-play" data-i="${i}">▶ 再听第 ${i + 1} 句</button></div>`).join("");
-    inner += `<h3>问题 ${s.qIdx + 1}/${li.questions.length}：${esc(q.prompt)}</h3>
-      ${presentedOptions(s, s.qIdx, q.options).map(o => `<button class="opt" data-act="listen-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
-      ${s.qWrong === 1 ? `<div class="feedback bad">差一点。提示：${esc(q.hint)} 回去再听一遍，听完再选。</div>
-        <div class="row"><button data-act="listen-replay">回去重听</button></div>` : ""}
-      ${s.qWrong >= 2 ? `<div class="feedback">答案是 <b>${esc(q.answer)}</b>，已经记下来了，明天复习时会再听一遍。不用担心，点这个正确答案继续就行。</div>` : ""}`;
+        `<button class="vocab-row-btn" data-act="listen-play" data-i="${i}"><span><span class="step-num">${i + 1}</span>再听第 ${i + 1} 句</span><b>▶ 播放</b></button>`).join("") + `</div>`;
+    inner += `<p class="vocab-q">问题 ${s.qIdx + 1}/${li.questions.length}：${esc(q.prompt)}</p>
+      <div class="vocab-opts">${presentedOptions(s, s.qIdx, q.options).map(o => `<button class="opt" data-act="listen-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+      ${s.qWrong === 1 ? `<div class="feedback bad vocab-feedback">差一点。提示：${esc(q.hint)} 回去再听一遍，听完再选。</div>
+        <button class="vocab-ghost" data-act="listen-replay">回去重听</button>` : ""}
+      ${s.qWrong >= 2 ? `<div class="feedback vocab-feedback">答案是 <b>${esc(q.answer)}</b>，已经记下来了，明天复习时会再听一遍。不用担心，点这个正确答案继续就行。</div>` : ""}`;
   } else if (s.phase === 2) {
-    inner += `<h3>看着文字，跟着读</h3><p class="muted">每句先点慢速听，再出声跟读，然后点「我跟读了」。</p>` + li.lines.map((ln, i) =>
-      `<div class="seg"><b>${esc(ln.en)}</b><br><span class="muted">${esc(ln.zh)}</span>
-       <div class="row"><button data-act="speak" data-text="${esc(ln.en)}" data-slow="1">${inlineIcon("slow")}慢速</button>
-       <button data-act="listen-shadow" data-i="${i}">我跟读了 ${s.shadowed[i] ? "✓" : ""}</button></div></div>`).join("");
+    inner += `<p class="vocab-q">看着文字，跟着读</p><p class="vocab-lede">每句先点慢速听，再出声跟读，然后点「我跟读了」。</p>` + li.lines.map((ln, i) =>
+      `<div class="vocab-card step-line-card"><div class="step-line-en">${esc(ln.en)}</div>
+       <p class="step-pattern-zh">${esc(ln.zh)}</p>
+       <div class="vocab-actions step-line-actions"><div class="row"><button data-act="speak" data-text="${esc(ln.en)}" data-slow="1">${inlineIcon("slow")}慢速</button>
+       <button data-act="listen-shadow" data-i="${i}">我跟读了 ${s.shadowed[i] ? "✓" : ""}</button></div></div></div>`).join("");
     if (li.lines.every((_, i) => s.shadowed[i]))
-      inner += `<button class="big-start btn-teal sticky-cta" data-act="listen-phase">跟读完了，听写一句</button>`;
+      inner += `<button class="vocab-next sticky-cta" data-act="listen-phase">跟读完了，听写一句</button>`;
   } else {
-    inner += `<h3>听写一句</h3><p class="muted">点播放，把听到的整句写下来。可以反复听，大小写和标点不用管。</p>${playBtns(li.dictation)}
-      <input type="text" id="dict-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="听到的整句写下来">
-      ${s.dictEmpty ? `<div class="feedback bad">先听一遍，把听到的词写下来再提交。</div>` : ""}
-      ${s.dictWrong === 1 ? `<div class="feedback bad">还差一点，再听一遍，一个词一个词写。</div>` : ""}
-      ${s.dictWrong >= 2 ? `<div class="feedback">这句是：<b>${esc(li.dictation)}</b>。已经记下来了，明天复习时会再听写一遍。照着打一遍，就能继续了。</div>` : ""}
-      ${noSound ? `<p class="muted">现在没声音，这句先跳过不算错，明天复习时会再出现补听。</p>
-        <button class="big-start btn-teal" data-act="listen-defer">先跳过，完成这一步</button>` : ""}
-      <div class="row"><button class="btn-teal" data-act="listen-dict">写好了，看对不对</button></div>`;
+    inner += `<p class="vocab-q">听写一句</p><p class="vocab-lede">点播放，把听到的整句写下来。可以反复听，大小写和标点不用管。</p>
+      <div class="vocab-actions">${playBtns(li.dictation)}</div>
+      <input class="vocab-input" type="text" id="dict-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="听到的整句写下来">
+      ${s.dictEmpty ? `<div class="feedback bad vocab-feedback">先听一遍，把听到的词写下来再提交。</div>` : ""}
+      ${s.dictWrong === 1 ? `<div class="feedback bad vocab-feedback">还差一点，再听一遍，一个词一个词写。</div>` : ""}
+      ${s.dictWrong >= 2 ? `<div class="feedback vocab-feedback">这句是：<b>${esc(li.dictation)}</b>。已经记下来了，明天复习时会再听写一遍。照着打一遍，就能继续了。</div>` : ""}
+      ${noSound ? `<p class="vocab-note">现在没声音，这句先跳过不算错，明天复习时会再出现补听。</p>
+        <button class="vocab-next" data-act="listen-defer">先跳过，完成这一步</button>` : ""}
+      <button class="vocab-next" data-act="listen-dict">写好了，看对不对</button>`;
   }
   /* No-sound escape for the blind phases too (0 只听 / 1 答题): before, only
      dictation could skip, so with dead TTS the user had to blind-guess the
@@ -1929,8 +1949,8 @@ function renderListening() {
      "听力题留到下次补听、答案不提前露" was not true. listen-defer records a
     补听 item due tomorrow instead of silently completing the step. */
   if (noSound && (s.phase === 0 || s.phase === 1))
-    inner += `<p class="muted">现在没声音，不用瞎猜：先跳过这一步，明天复习时会再出现补听，答案不会提前露出来。</p>
-      <button class="big-start btn-teal" data-act="listen-defer">没声音，先跳过这一步</button>`;
+    inner += `<p class="vocab-note">现在没声音，不用瞎猜：先跳过这一步，明天复习时会再出现补听，答案不会提前露出来。</p>
+      <button class="vocab-next" data-act="listen-defer">没声音，先跳过这一步</button>`;
   flowShell(inner, false, null,
     { text: `本步 ${s.phase + 1}/4`, pct: (s.phase + 1) / 4 * 100 });
 }
