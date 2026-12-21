@@ -909,6 +909,17 @@
          stays wrong, and bare "kind"/"sort" stay distinct. */
       .replace(/\bsorts of\b/g, "kinds of")
       .replace(/\bsort of\b(?! (?:you|him|her|them|me|us)\b)/g, "kind of")
+      /* "admit" (d104, 承认） and "concede" (d116/d161, 承认（对方
+         有理）) are taught with the same gloss in parallel stored
+         that-clauses ("She admitted that she had made a mistake." /
+         "I concede that costs are a problem."), but typing one where
+         the other is stored graded wrong. Only the that-clause folds
+         (every verb form), so "admitted to hospital", "admit doing"
+         and "admittedly" stay distinct. */
+      .replace(/\bconcede(s|d)? that\b/g, function (m, suf) {
+        return (suf === "s" ? "admits" : suf === "d" ? "admitted" : "admit") + " that";
+      })
+      .replace(/\bconceding that\b/g, "admitting that")
       /* "deal with" (d90) and "handle" (d103) are taught with the
          identical gloss 处理；应对 in parallel stored examples ("How
          do you deal with stress?" / "Complaints should be handled
