@@ -6184,3 +6184,38 @@ console.log("result-outcome 1.3.130 regressions ok");
     "sea view is not sea perspective");
 }
 console.log("perspective-point-of-view regressions ok");
+
+/* deal-with-handle: "deal with" (d90) and "handle" (d103) share the
+   gloss 处理；应对 in parallel examples, but swapping them graded
+   wrong. Verb forms fold; the noun "a deal with" （交易） and
+   "handle with care" stay distinct. */
+{
+  const pairs = [
+    ["How do you deal with stress?", "How do you handle stress?"],
+    ["Complaints should be handled politely.",
+     "Complaints should be dealt with politely."],
+    ["This problem should be handled seriously.",
+     "This problem should be dealt with seriously."],
+    ["Robots handle the heaviest manual labour.",
+     "Robots deal with the heaviest manual labour."],
+    ["deal with", "handle"],
+    ["She deals with complaints every day.",
+     "She handles complaints every day."],
+    ["They dealt with the problem quickly.",
+     "They handled the problem quickly."],
+    ["Dealing with stress takes practice.",
+     "Handling stress takes practice."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "They made a deal with a local company." },
+    "They made a handle with a local company."),
+    "noun deal （交易） is not handle");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Handle with care." }, "Deal with care."),
+    "handle with care is not deal with care");
+}
+console.log("deal-with-handle regressions ok");
