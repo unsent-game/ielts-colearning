@@ -705,6 +705,21 @@
          their own gloss nuance and stay distinct. */
       .replace(/^in the end(?= [a-z])/, "finally")
       .replace(/ in the end$/, " finally")
+      /* "need" (d30, 需要 "Plants need water and sun") and
+         "require" (d103/d134, 需要；要求 "This course requires
+         regular attendance", quiz fill answer "require") are the
+         same verb before a noun object, but typing one where the
+         other is stored graded wrong. Only that use folds:
+         "need to find" takes a to-infinitive "require to find"
+         cannot take, and passive "are required to sign in" (d103)
+         is obligation, not "are needed to sign in", so a following
+         "to" blocks every form; adjectival "required attendance"
+         (before a noun) never folds either. */
+      .replace(/\brequires\b(?! to\b)/g, "needs")
+      .replace(/\brequire\b(?! to\b)/g, "need")
+      .replace(/\brequiring\b(?! to\b)/g, "needing")
+      .replace(/\b(is|are|was|were|be|been|being) required\b(?! to\b)(?=$| (?:for|by|in|at|on|here|there)\b)/g,
+        "$1 needed")
       /* "chiefly" (d106) and "primarily" (d165) are taught with
          the identical gloss 主要地 in parallel passive examples
          ("The delay was chiefly caused by traffic" / "The change
