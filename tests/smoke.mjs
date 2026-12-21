@@ -7051,3 +7051,45 @@ console.log("title-heading-headline regressions ok");
     "no unconditional shell fallback for document pages");
 }
 console.log("sw-privacy-offline regressions ok");
+
+/* method-approach: "method" (d108 方法) and "approach" (d141
+   方法；途径) are taught in parallel stored examples ("This method
+   is cheaper and faster." / "A different approach may solve the
+   problem faster."), but typing one where the other is stored
+   graded wrong and landed in the wrong book. Only the noun folds,
+   plural included; verb "approach the city / he approaches the
+   problem", "approached/approaching" and the fixed "approach to
+   learning" (method takes of/for) stay distinct. */
+{
+  assert.ok(L.gradeAnswer(
+    { answer: "This method is cheaper and faster." },
+    "This approach is cheaper and faster."),
+    "approach counts for method");
+  assert.ok(L.gradeAnswer(
+    { answer: "A different approach may solve the problem faster." },
+    "A different method may solve the problem faster."),
+    "method counts for approach");
+  assert.ok(L.gradeAnswer({ answer: "method" }, "approach"),
+    "bare approach counts for method");
+  assert.ok(L.gradeAnswer({ answer: "methods" }, "approaches"),
+    "approaches counts for methods");
+  assert.ok(L.gradeAnswer(
+    { answer: "Different methods work for different learners." },
+    "Different approaches work for different learners."),
+    "approaches (plural noun) counts for methods");
+  assert.ok(!L.gradeAnswer(
+    { answer: "We method the city at noon." },
+    "We approach the city at noon."),
+    "approach (verb, go near) stays distinct from method");
+  assert.ok(!L.gradeAnswer(
+    { answer: "He methods the problem carefully." },
+    "He approaches the problem carefully."),
+    "approaches (verb) stays distinct from methods");
+  assert.ok(!L.gradeAnswer(
+    { answer: "A new method to learning helps." },
+    "A new approach to learning helps."),
+    "approach to (fixed phrase) stays distinct from method to");
+  assert.ok(!L.gradeAnswer({ answer: "method" }, "way"),
+    "way stays distinct from method");
+}
+console.log("method-approach regressions ok");
