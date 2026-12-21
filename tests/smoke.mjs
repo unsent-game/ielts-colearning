@@ -6265,3 +6265,36 @@ console.log("deal-with-handle regressions ok");
     "addressing a letter is not tackling it");
 }
 console.log("tackle-address regressions ok");
+
+/* transform-convert: "transform" (d135) and "convert" (d169) are
+   taught with the identical gloss 转换 in parallel "X into Y"
+   examples, but swapping them graded wrong. Only the "into"
+   construction folds; transform = 改变 and convert = 换算 stay
+   distinct. */
+{
+  const pairs = [
+    ["You can transform an active sentence into a passive one.",
+     "You can convert an active sentence into a passive one."],
+    ["Convert the verb into a noun to change sentence structure.",
+     "Transform the verb into a noun to change sentence structure."],
+    ["The warehouse was converted into flats.",
+     "The warehouse was transformed into flats."],
+    ["She converts the data into a chart.",
+     "She transforms the data into a chart."],
+    ["Converting heat into electricity is useful.",
+     "Transforming heat into electricity is useful."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "Automation has transformed factories and warehouses." },
+    "Automation has converted factories and warehouses."),
+    "transform （改变） without into is not convert");
+  assert.ok(!L.gradeAnswer(
+    { answer: "I count correct answers and convert honestly." },
+    "I count correct answers and transform honestly."),
+    "convert （换算） without into is not transform");
+}
+console.log("transform-convert regressions ok");
