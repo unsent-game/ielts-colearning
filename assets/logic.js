@@ -571,6 +571,15 @@
          the connector, so it folds to "however"; the degree sense of
          however ("however hard") is neither taught nor stored. */
       .replace(/\bnevertheless\b/g, "however")
+      /* "furthermore" (d111/d134/d147, 此外；而且) and "moreover"
+         (d147, 而且；此外) are taught in the same discourse-marker
+         lesson, whose reading says "Furthermore and moreover add a
+         second supporting point", but typing one where the other is
+         stored graded wrong. "moreover" is only ever this connector,
+         so it folds to "furthermore". "in addition" is not folded:
+         "in addition to buses, the city has a metro" (d147 fill)
+         takes a complement "moreover to buses" cannot take. */
+      .replace(/\bmoreover\b/g, "furthermore")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
