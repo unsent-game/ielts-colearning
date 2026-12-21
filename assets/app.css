@@ -697,12 +697,6 @@ main{padding-top:14px}
 .home-v2{animation:fade-up .3s var(--ease) both;padding:6px 0 4px}
 .home-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 2px 16px}
 .home-v2 .home-greeting{font-size:26px;font-weight:800;color:var(--ink);margin:0;letter-spacing:.3px}
-.home-capsules{display:flex;gap:8px;flex-wrap:wrap}
-.glass-capsule{display:inline-flex;align-items:center;min-height:36px;padding:6px 13px;
-  border-radius:999px;font-size:14px;font-weight:700;color:var(--accent-text);
-  background:var(--glass-card);border:1px solid var(--glass-border);
-  -webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);
-  box-shadow:inset 0 1px 0 var(--glass-rim),0 4px 14px rgba(28,25,80,.08)}
 .home-hero{position:relative;overflow:hidden;border-radius:32px;padding:24px 22px 22px;
   background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,0) 42%),var(--glass-card);
   border:1px solid var(--glass-border);
@@ -746,13 +740,13 @@ main{padding-top:14px}
 .tile-text small{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .home-tile .menu-arrow{color:var(--muted);font-size:22px;flex:none}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .card,.menu-item,.legal-link,.catalog-lesson,.home-hero,.home-tile,.glass-capsule{background:var(--card)}}
+  .card,.menu-item,.legal-link,.catalog-lesson,.home-hero,.home-tile{background:var(--card)}}
 @media (prefers-reduced-transparency:reduce){
-  .card,.menu-item,.legal-link,.catalog-lesson,.home-hero,.home-tile,.glass-capsule{
+  .card,.menu-item,.legal-link,.catalog-lesson,.home-hero,.home-tile{
     background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
   body{background:var(--bg)}}
 @media (prefers-contrast:more){
-  .card,.menu-item,.legal-link,.catalog-lesson,.home-hero,.home-tile,.glass-capsule{
+  .card,.menu-item,.legal-link,.catalog-lesson,.home-hero,.home-tile{
     background:var(--card);border-color:var(--muted);
     -webkit-backdrop-filter:none;backdrop-filter:none}
   body{background:var(--bg)}}
@@ -939,7 +933,22 @@ details.fold>summary .ui-icon,details:not(.fold)>summary .ui-icon{width:30px;hei
 .tile-icon.sun{background:linear-gradient(150deg,#7C6CF0,#4F46E5)}
 .welcome-icon{color:#fff}
 .welcome-icon svg{display:block}
-.glass-capsule .ui-icon{width:22px;height:22px;border-radius:7px;background:none;box-shadow:none}
 /* type: large titles negative tracking, numbers tabular (Apple/Things) */
 h1,.home-title,.page-title{letter-spacing:-.02em}
 .stat b,.timer,.day-pill{font-variant-numeric:tabular-nums}
+/* in-text line icons: aligned to the label, inherit its colour (state
+   colour comes from the label: muted queued / accent current / red bad) */
+.inline-icon{display:inline-flex;vertical-align:-3px;margin-right:5px;color:inherit}
+.inline-icon svg{display:block}
+td .inline-icon{margin-right:0;color:var(--muted)}
+
+/* --- pass 10 (boss 11:20 self-check): home decluttered — greeting alone,
+   no stats capsules/task list. Type and spacing carry the hierarchy
+   (Apple restraint): bigger greeting, roomier hero, tiles keep the
+   lower half composed instead of empty. No new glass, no button decor. */
+.home-head{margin:10px 2px 18px}
+.home-v2 .home-greeting{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.home-hero{padding:28px 24px 24px}
+.home-v2 .home-title{letter-spacing:-.02em}
+.home-tiles{margin-top:16px}
+.home-tile{min-height:84px}

@@ -363,11 +363,11 @@ function speak(text, slow, onDone) {
     if (CONTENT && !bedtimeState.playing) render(); } }
 }
 function playBtns(text) {
-  return `<div class="row"><button data-act="speak" data-text="${esc(text)}" data-slow="1">🐢 慢速听</button>
+  return `<div class="row"><button data-act="speak" data-text="${esc(text)}" data-slow="1">${inlineIcon("slow")}慢速听</button>
   <button data-act="speak" data-text="${esc(text)}">▶ 正常速听</button></div>`;
 }
 function soundBanner() {
-  return noSound ? `<div class="feedback bad">🔇 没听到声音？先检查：手机是不是静音、音量开大一点。
+  return noSound ? `<div class="feedback bad">${inlineIcon("mute")}没听到声音？先检查：手机是不是静音、音量开大一点。
     然后点任意一个播放按钮再试。实在没声音也不耽误学：先看文字自己读，听力题会留到下次补听，答案不会提前露出来。</div>` : "";
 }
 /* Recording state lives outside the DOM: render() rebuilds the page on many
@@ -384,7 +384,7 @@ function isRecording() { return !!(recorder && recorder.state === "recording"); 
    against the previous card. Same card re-renders keep the clip. */
 function recordUi(key) {
   const show = recUrl && recUrlKey === key;
-  return `<button data-act="record" data-rec-key="${esc(key || "")}">${isRecording() ? "⏹ 停止录音" : "🎙 录我的发音"}</button>
+  return `<button data-act="record" data-rec-key="${esc(key || "")}">${isRecording() ? inlineIcon("stop") + "停止录音" : inlineIcon("mic") + "录我的发音"}</button>
     <audio id="rec-play" controls ${show ? `src="${recUrl}"` : "hidden"} style="width:100%"></audio>`;
 }
 function stopRecording() {
@@ -394,7 +394,7 @@ function stopRecording() {
 }
 async function toggleRecord(btn) {
   if (isRecording()) { clearTimeout(recTimer); recTimer = null;
-    recorder.stop(); btn.textContent = "🎙 录我的发音"; return; }
+    recorder.stop(); btn.innerHTML = inlineIcon("mic") + "录我的发音"; return; }
   if (recStarting) return;
   /* Mirror of speak(): starting to record while TTS (or the previous
      clip) is still playing records that voice into the new clip.
@@ -435,18 +435,18 @@ async function toggleRecord(btn) {
         const a = document.getElementById("rec-play");
         if (a) { a.src = recUrl; a.hidden = false; }
       }
-      if (b) b.textContent = "🎙 录我的发音";
+      if (b) b.innerHTML = inlineIcon("mic") + "录我的发音";
     };
     rec.onerror = () => { try { rec.stop(); } catch (e) {
       /* stop() itself failed: never leave the mic tracks open. */
       stream.getTracks().forEach(t => t.stop());
       if (recorder === rec) recorder = null; } };
-    rec.start(); started = true; btn.textContent = "⏹ 停止录音";
+    rec.start(); started = true; btn.innerHTML = inlineIcon("stop") + "停止录音";
     /* A re-render while permission was pending replaced the button:
        update the visible one too, or it still says 录我的发音 while
        the mic is live and the next tap stops instead of starts. */
     const liveBtn = document.querySelector('[data-act="record"]');
-    if (liveBtn) liveBtn.textContent = "⏹ 停止录音";
+    if (liveBtn) liveBtn.innerHTML = inlineIcon("stop") + "停止录音";
     /* Forgotten recording = mic left open, chunks growing in memory.
        One minute is plenty to compare a word or symbol. */
     clearTimeout(recTimer);
@@ -527,10 +527,24 @@ const UI_ICONS = {
   doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   x: '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
-  refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/>' };
+  refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2.5"/>',
+  mute: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
+  volume: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/>',
+  type: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5M12 2.5V5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/>',
+  alert: '<path d="M12 3 2.5 20h19z"/><path d="M12 9.5V14M12 17.2h.01"/>',
+  slow: '<path d="M4 16a8 6.5 0 0 1 15-2.5A6.5 6.5 0 0 1 20 16z"/><circle cx="21" cy="13.5" r="1.6"/><path d="M7 16v2.5M16 16v2.5M8.5 11.5c1.5 1.2 5.5 1.2 7 0"/>' };
 function uiIcon(name, size) {
   const px = size || 20;
   return `<span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${UI_ICONS[name] || ""}</svg></span>`;
+}
+/* Small in-text icon (buttons, status labels): same line icons, no tile. */
+function inlineIcon(name) {
+  return `<span class="inline-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${UI_ICONS[name] || ""}</svg></span>`;
 }
 function bareIcon(name, size) {
   const px = size || 24;
@@ -681,18 +695,15 @@ function dueMaskTerms() { return L.maskTermsForDue(dueItems()); }
    the home screen before the closed-book review step starts. */
 function renderHome() {
   const lesson = currentLesson();
-  const streak = streakDays();
-  const due = dueItems().length;
-  const capsules = `<div class="home-capsules">
-      ${streak ? `<span class="glass-capsule">${uiIcon("flame",16)}连续 ${streak} 天</span>` : ""}
-      ${due ? `<span class="glass-capsule">↩ 今天复习 ${due} 项</span>` : `<span class="glass-capsule">${uiIcon("check",16)}今天没有到期复习</span>`}
-    </div>`;
+  /* Boss 2026-12-21 self-check: home is greeting + today's lesson card +
+     one start button + bedtime/tomorrow tiles only. No streak/due stats
+     capsules, no task list — stats live in 记录. */
   let html = soundBanner() + `<section class="home-v2">
-    <div class="home-head"><p class="home-greeting">${greetingWord()}</p>${capsules}</div>`;
+    <div class="home-head"><p class="home-greeting">${greetingWord()}</p></div>`;
   if (!lesson) {
     html += `<div class="home-hero">
       <p class="home-kicker">全部课程</p>
-      <h1 class="home-title">🎉 已学课程全部完成</h1>
+      <h1 class="home-title">已学课程全部完成</h1>
       <button class="big-start primary" data-act="start">${finalCarryPending() ? "▶ 学完最后排队的词" : "开始复习"}</button>
       <p class="home-note">大概一到两个小时，可以拆开学，累了关掉下次接着学</p></div>`;
   } else {
@@ -789,7 +800,7 @@ function lessonStatus(l, curDay) {
   const done = ((S.lessonsProgress || {})[l.day] || {}).doneSteps || [];
   if (done.length >= STEPS.length) return ["done", "✓ 已学完"];
   if (curDay != null && l.day === curDay) return ["now", "▶ 当前在学"];
-  return ["queued", "🔒 排队中"];
+  return ["queued", inlineIcon("lock") + "排队中"];
 }
 function lessonTitle(l, dueTerms) {
   return L.maskInline(String(l.title || "")
@@ -837,7 +848,7 @@ function renderLessonOverview(day) {
   else if (state === "done")
     action = `<p class="guide">这一课已经学完了。里面的内容会按间隔复习自动安排再测，不用自己排。</p>`;
   else
-    action = `<p class="guide">🔒 这一课还在排队，前面还有 ${Math.max(0, l.day - (cur ? cur.day : l.day))} 课。按顺序学完前面的课，它会自动解锁，不能跳课直接学——这样复习节奏才不会乱。</p>`;
+    action = `<p class="guide">${inlineIcon("lock")}这一课还在排队，前面还有 ${Math.max(0, l.day - (cur ? cur.day : l.day))} 课。按顺序学完前面的课，它会自动解锁，不能跳课直接学——这样复习节奏才不会乱。</p>`;
   $app.innerHTML = soundBanner() + backHeader("课程概览") + `<div class="card">
     <div class="muted today-kicker">${levelOf(l)} · ${esc(unitLabelOf(l))} · 第 ${l.day} 课 · ${stateText}</div>
     <h2>${esc(lessonTitle(l, dueTerms))}</h2>
@@ -974,9 +985,9 @@ function completeStep() {
   const next = nextStepIdx(lesson);
   if (next >= STEPS.length) {
     S.resume = null; save();
-    $app.innerHTML = `<div class="card celebrate"><h1>🎉 第 ${lesson.day} 天完成</h1>
+    $app.innerHTML = `<div class="card celebrate"><h1>第 ${lesson.day} 天完成</h1>
       <p class="praise">${praiseFor(lesson.day + S.activityDates.length)}</p>
-      <p>今天的九步全部学完了，辛苦啦 👏 ${currentLesson() ? "下一课已经排好，休息一下再学、或者明天再来都行。哪天没学也没关系，课程只往后排，学过的不会删。" : "新课好了会自动更新到这里。"}</p>
+      <p>今天的九步全部学完了，辛苦啦。${currentLesson() ? "下一课已经排好，休息一下再学、或者明天再来都行。哪天没学也没关系，课程只往后排，学过的不会删。" : "新课好了会自动更新到这里。"}</p>
       <button class="big-start primary" data-act="back">回到学习页</button></div>`;
     bind(); scrollPageTo(0); return;
   }
@@ -991,7 +1002,7 @@ function completeStep() {
 function renderRestPoint(lesson) {
   const doneCount = lessonProgress(lesson.day).doneSteps.length;
   $app.innerHTML = `<div class="card celebrate rest-point">
-    <h1>🎉 已经学完 ${doneCount} 步啦</h1>
+    <h1>已经学完 ${doneCount} 步啦</h1>
     <p class="praise">${praiseFor(lesson.day + doneCount)}</p>
     <p>可以歇一歇。进度存好了，关掉下次接着学。</p>
     <button class="big-start primary" data-act="rest-continue">继续学下一步</button>
@@ -1015,7 +1026,7 @@ function flowShell(inner, canComplete, completeLabel, prog) {
     <h2>${title}</h2></div>
     ${guide}
     ${inner}
-    ${canComplete ? `<button class="big-start btn-teal sticky-cta" data-act="complete-step">${completeLabel || "✅ 这一步学完了，下一步"}</button>` : ""}
+    ${canComplete ? `<button class="big-start btn-teal sticky-cta" data-act="complete-step">${completeLabel || inlineIcon("check") + "这一步学完了，下一步"}</button>` : ""}
     </div>`;
   bind();
   /* Only a NEW step/question opens at the top. Scrolling on every render
@@ -1343,13 +1354,13 @@ function renderReview() {
         save(); return renderReview();
       }
       s.secondRound = false; s.queueDate = L.todayStr(); s.deferred = 0; save();
-      return flowShell(`<p>复习测完了，做得好 👏</p>`, true);
+      return flowShell(`<p>复习测完了，做得好 </p>`, true);
     }
     else {
       /* Deferred items are exactly the ones still due, so the count
          can never exceed today's due list (junk breakpoint: 9999). */
       s.deferred = Math.min(s.deferred || 0, dueItems().length);
-      return flowShell(`<p>${total ? "复习测完了，做得好 👏" : "今天没有要复习的，直接学新内容。"}</p>
+      return flowShell(`<p>${total ? "复习测完了，做得好 " : "今天没有要复习的，直接学新内容。"}</p>
       ${s.deferred ? `<p class="muted">还有 ${s.deferred} 项这次没测，留到下次，不会删，也不会一次全砸给你。</p>` : ""}`, true);
     }
   }
@@ -1438,9 +1449,9 @@ function renderPhoneme() {
     s.percept = {}; s.perceptWrong = false; save();
   }
   if (!batch.items.length)
-    return flowShell(`<p>声音符号都学完了 🎉 以后在新词下面点「这个词怎么读」，还能随时回看每个符号对应哪个声音。</p>`, true);
+    return flowShell(`<p>声音符号都学完了 以后在新词下面点「这个词怎么读」，还能随时回看每个符号对应哪个声音。</p>`, true);
   if (s.idx >= batch.items.length)
-    return flowShell(`<p>今天的 ${batch.items.length} 个符号学完了 👏${batch.remaining ? " 后面的明天再学，不用一次学完。" : ""}</p>`, true);
+    return flowShell(`<p>今天的 ${batch.items.length} 个符号学完了 ${batch.remaining ? " 后面的明天再学，不用一次学完。" : ""}</p>`, true);
   const p = batch.items[s.idx];
   const queue = L.phonemeQueue(CONTENT.lessons);
   const qi = queue.findIndex(x => x.symbol === p.symbol);
@@ -1463,7 +1474,7 @@ function renderPhoneme() {
     <div class="symbol-big">${esc(p.symbol)}</div>
     <p class="correspondence">${correspondenceLine(p)}</p>
     ${playBtns(p.example)}
-    <p>👄 嘴巴这样放：${esc(guideFirstSentence(p.guide))}</p>
+    <p><b>嘴巴这样放：</b>${esc(guideFirstSentence(p.guide))}</p>
     ${p.confusable && !S.hidePhonetic ? `<p class="muted">容易混的：${phoneticSmall(p.confusable)}</p>` : ""}
     <h3>跟着读（要出声）</h3>
     <div class="row"><button data-act="phoneme-shadow">我跟读了 1 遍（${s.shadow}/2）</button></div>
@@ -1471,7 +1482,7 @@ function renderPhoneme() {
     ${shadowed ? `<h3>小测一下：点播放听 ${esc(p.example)}，它里面的声音是哪个符号？</h3>
     ${s.opts.map(o => `<button class="opt ${perceptOk && o === p.symbol ? "right" : ""}" data-act="phoneme-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
     ${s.perceptWrong && !perceptOk ? `<div class="feedback bad">差一点点，没关系。再听一遍 ${esc(p.example)}，想想它里面的 ${esc(p.letters || "")} 发什么声音，再选一次。</div>` : ""}
-    ${perceptOk ? `<div class="feedback good">✅ 对上了！${correspondenceLine(p)}。</div>
+    ${perceptOk ? `<div class="feedback good">${inlineIcon("check")}对上了！${correspondenceLine(p)}。</div>
     <button class="big-start btn-teal" data-act="phoneme-next">${s.idx + 1 >= batch.items.length ? "今天的符号学完了" : "下一个符号"}</button>` : ""}`
     : `<p class="muted">先跟着读 2 遍，读完这里会出现一个小测，选对就过。</p>`}`;
   flowShell(inner, false, null,
@@ -1539,7 +1550,7 @@ function howToReadHtml(w) {
   const p = keySoundFor(w);
   html += `<div class="how-read">` + (p
     ? `<p>${correspondenceLine(p)}。${esc(w.term)} 里也有这个声音。</p>
-       <p>👄 嘴巴这样放：${esc(guideFirstSentence(p.guide))}</p>`
+       <p><b>嘴巴这样放：</b>${esc(guideFirstSentence(p.guide))}</p>`
     : `<p>先点播放听几遍，跟着声音读。拆开是 ${esc(w.syllables || w.term)}，大写的部分读重一点。</p>`)
     + playBtns(w.term)
     + `<div class="row"><button data-act="phonetic-toggle">${S.hidePhonetic ? "把小符号显示出来" : "小符号看不懂？先藏起来"}</button></div></div>`;
@@ -1656,7 +1667,7 @@ function renderVocab() {
     <button class="big-start btn-teal sticky-cta" data-act="vocab-next">看懂了，下一步</button>`;
   else if (phase === 2) inner += `<div class="term">${esc(w.term)}</div>
     <p>跟着声音一起读：慢速读 3 遍，再正常速度读 1 遍。要出声，读错没关系。</p>
-    <div class="row"><button data-act="vocab-shadow-slow">🐢 慢速跟读（${s.shadowSlow}/3）</button>
+    <div class="row"><button data-act="vocab-shadow-slow">${inlineIcon("slow")}慢速跟读（${s.shadowSlow}/3）</button>
     <button data-act="vocab-shadow-normal">▶ 正常速跟读（${s.shadowNormal}/1）</button></div>
     <div class="row">${recordUi("vocab:" + w.term)}</div>${howToReadHtml(w)}
     ${s.shadowSlow >= 3 && s.shadowNormal >= 1 ? `<button class="big-start btn-teal" data-act="vocab-next">跟读完成，下一步</button>` : ""}`;
@@ -1729,7 +1740,7 @@ function renderVocabRetest(words, lesson) {
         很正常，已经帮你记下来了，现在再学一遍，稍后再练一次，不用担心。</p>
         <button class="big-start btn-teal sticky-cta" data-act="rerender">再学一遍这几个</button>`, false);
     }
-    return flowShell(`<p>抽测全对，新词都记住了 🎉</p>`, true);
+    return flowShell(`<p>抽测全对，新词都记住了 </p>`, true);
   }
   const w = words[r.order[r.pos]];
   if (meaningOptsStale(r.opts, w.meaning) || r.optsFor !== r.pos) {
@@ -1758,7 +1769,7 @@ function renderPattern() {
     s.idx = 0; s.stage = 0; s.tries = 0; s.emptyWarn = false;
     s.subWrong = false; s.backAnswer = ""; save();
   }
-  if (s.idx >= lesson.patterns.length) return flowShell(`<p>句型都练完了 👏 能自己造句，比背单词管用。</p>`, true);
+  if (s.idx >= lesson.patterns.length) return flowShell(`<p>句型都练完了 能自己造句，比背单词管用。</p>`, true);
   const p = lesson.patterns[s.idx];
   let inner = `<p class="muted">句型 ${s.idx + 1}/${lesson.patterns.length}</p>
     <h3>${esc(p.pattern)}</h3><p>${esc(p.zh)}</p>${playBtns(p.pattern.replace(/\.\.\./g, ""))}`;
@@ -1825,7 +1836,7 @@ function renderListening() {
   } else if (s.phase === 2) {
     inner += `<h3>看着文字，跟着读</h3><p class="muted">每句先点慢速听，再出声跟读，然后点「我跟读了」。</p>` + li.lines.map((ln, i) =>
       `<div class="seg"><b>${esc(ln.en)}</b><br><span class="muted">${esc(ln.zh)}</span>
-       <div class="row"><button data-act="speak" data-text="${esc(ln.en)}" data-slow="1">🐢 慢速</button>
+       <div class="row"><button data-act="speak" data-text="${esc(ln.en)}" data-slow="1">${inlineIcon("slow")}慢速</button>
        <button data-act="listen-shadow" data-i="${i}">我跟读了 ${s.shadowed[i] ? "✓" : ""}</button></div></div>`).join("");
     if (li.lines.every((_, i) => s.shadowed[i]))
       inner += `<button class="big-start btn-teal sticky-cta" data-act="listen-phase">跟读完了，听写一句</button>`;
@@ -1908,13 +1919,13 @@ function renderReading() {
       if (readingTick && readingTick.unref) readingTick.unref();
     }
   } else {
-    if (s.qIdx >= rd.questions.length) return flowShell(`<p>短文读完了，问题也答完了 👏</p>`, true);
+    if (s.qIdx >= rd.questions.length) return flowShell(`<p>短文读完了，问题也答完了 </p>`, true);
     const q = rd.questions[s.qIdx];
     /* The passage must stay reachable while answering: it used to vanish
        in the question phase while the hint said "回去看看那一段", leaving
        nowhere to go back to. Collapsed English-only look-back (no Chinese
        translation) keeps it a reading task, like IELTS reading. */
-    inner += `<details class="fold"><summary>📖 回看短文</summary>
+    inner += `<details class="fold"><summary>${uiIcon("book")}回看短文</summary>
       ${rd.segments.map(g => `<div class="seg"><b>${esc(g.en)}</b></div>`).join("")}</details>
       <h3>问题 ${s.qIdx + 1}/${rd.questions.length}：${esc(q.prompt)}</h3>
       ${presentedOptions(s, s.qIdx, q.options).map(o => `<button class="opt" data-act="read-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
@@ -1974,7 +1985,7 @@ function renderQuiz() {
       不用重答，错题已经记下来，之后会再练几次，不用担心。</p>
       <div class="row"><button data-act="quiz-review">看题目与讲解</button></div>
       ${s.reviewing ? set.questions.map(q => quizReviewLocked(q)
-        ? `<div class="seg">🔒 这道题今天要先测，测完再看讲解。</div>`
+        ? `<div class="seg">${inlineIcon("lock")}这道题今天要先测，测完再看讲解。</div>`
         : `<div class="seg"><b>${esc(q.prompt)}</b><br>
         答案：${esc(q.answer)}<br><span class="muted">${esc(q.explanation)}</span></div>`).join("") : ""}`, true);
   }
@@ -2035,7 +2046,7 @@ function renderQuiz() {
     }
     touchActivity(); save();
     return flowShell(`<p>${attempted > 0
-      ? `答完了：<b>${s.score}/${attempted}</b> ${s.score === attempted ? "全对，太棒了 🎉" : "错的题已经记下来，稍后再练几次就记住了，不用担心。"}`
+      ? `答完了：<b>${s.score}/${attempted}</b> ${s.score === attempted ? "全对，太棒了 " : "错的题已经记下来，稍后再练几次就记住了，不用担心。"}`
       : "这套题都是听音题，没声音先都跳过了，不算错。"}${skipped
       ? ` 有 ${skipped} 道听音题没声音先跳过、不算错，明天复习时会补听。` : ""}</p>`, true);
   }
@@ -2170,15 +2181,15 @@ function renderGame() {
   if (!s.mode) {
     return flowShell(`<p>选一种玩法，答对 ${target} 次就过关。答错的词会反复出现，直到记住，不用怕错。</p>
       ${noSound ? `<p class="muted">现在没声音，建议选点字母拼词或 15 秒选词。</p>` : ""}
-      <div class="row"><button data-act="game-mode" data-mode="listen">🎧 听声音选词<br><span class="muted small">最轻松</span></button>
-      <button data-act="game-mode" data-mode="spell">🔤 点字母拼词<br><span class="muted small">练拼写</span></button>
-      <button data-act="game-mode" data-mode="recall">⏱ 15秒选词<br><span class="muted small">有点挑战</span></button></div>`, false);
+      <div class="row"><button data-act="game-mode" data-mode="listen">${inlineIcon("headphones")}听声音选词<br><span class="muted small">最轻松</span></button>
+      <button data-act="game-mode" data-mode="spell">${inlineIcon("type")}点字母拼词<br><span class="muted small">练拼写</span></button>
+      <button data-act="game-mode" data-mode="recall">${inlineIcon("timer")}15秒选词<br><span class="muted small">有点挑战</span></button></div>`, false);
   }
   /* Cap at the target: an imported/cloud breakpoint can carry done
      past it (sanitize only caps at 999) and the pass screen read
      "答对了 99 次" for a 10-correct game. */
   s.done = Math.min(target, Math.max(0, s.done || 0));
-  if (s.done >= target) return flowShell(`<p>游戏过关，答对了 ${s.done} 次 🎉</p>`, true);
+  if (s.done >= target) return flowShell(`<p>游戏过关，答对了 ${s.done} 次 </p>`, true);
   const pool = gamePool();
   s.pos = Math.max(0, s.pos || 0);
   if (!s.queue) { s.queue = L.shuffle(pool.map(w => w.term)); s.pos = 0; save(); }
@@ -2340,7 +2351,7 @@ function renderNotes() {
     <h3>3. 今天错的一道题，为什么错？</h3>
     <textarea id="note-cause" rows="3" placeholder="比如：重音记错了，下次先听再读">${esc(d.cause)}</textarea>
     ${s.error ? `<div class="feedback bad">${esc(s.error)}</div>` : ""}
-    <button class="big-start primary sticky-cta" data-act="notes-save">保存笔记，完成今天 🎉</button>`, false);
+    <button class="big-start primary sticky-cta" data-act="notes-save">保存笔记，完成今天 </button>`, false);
   for (const id of ["note-w0", "note-w1", "note-w2", "note-pattern", "note-cause"]) {
     const el = document.getElementById(id);
     el.addEventListener("input", () => {
@@ -2451,7 +2462,7 @@ function renderRecords() {
        whole row (term+meaning are the two sides of the card). */
     const locked = (next && next <= today && !(sch && sch.retired)) ||
       [...due].some(t => L.containsTerm(x.term, t));
-    return `<tr><td>${locked ? "🔒" : esc(L.maskInline(x.term, [...due]))}</td><td>${locked ? "今天要先测，测完再看" :
+    return `<tr><td>${locked ? inlineIcon("lock") : esc(L.maskInline(x.term, [...due]))}</td><td>${locked ? "今天要先测，测完再看" :
       (S.hidePhonetic || !x.phonetic ? "" : `<span class="phonetic-small">${esc(x.phonetic)}</span> `) + esc(L.maskInline(x.meaning, [...due]))}</td><td>${esc(next || "不用再测了")}</td></tr>`;
   }).join("") || `<tr><td colspan="3" class="muted">还没学过的内容，学完新词这里就会出现。</td></tr>`;
   const wrongRows = S.wrong.map(w => {
@@ -2460,7 +2471,7 @@ function renderRecords() {
        "moth__（妈妈 mother）"), so a due row locks the prompt too, not
        just the answer column; non-due rows still mask other due terms
        that happen to appear in their text. */
-    return `<tr><td>${locked ? "🔒" : esc(L.maskInline(w.prompt, [...due]))}</td><td>${locked ? "🔒 今天要再测，测完再看答案" :
+    return `<tr><td>${locked ? inlineIcon("lock") : esc(L.maskInline(w.prompt, [...due]))}</td><td>${locked ? inlineIcon("lock") + "今天要再测，测完再看答案" :
       "答案 " + esc(L.maskInline(w.answer, [...due])) + "；" + esc(L.maskInline(w.explanation || "", [...due]))}</td><td>${esc(w.nextDate || "")}</td></tr>`;
   }).join("") || `<tr><td colspan="3" class="muted">还没有错题，做题错了会自动记到这里。</td></tr>`;
   const weakRows = Object.values(S.weak).map(w => {
@@ -2469,7 +2480,7 @@ function renderRecords() {
        would still leave its meaning paired with the row. */
     const locked = (w.status !== "retired" && w.nextDate && w.nextDate <= today) ||
       [...due].some(t => L.containsTerm(w.term, t));
-    return `<tr><td>${locked ? "🔒" : esc(L.maskInline(w.term, [...due]))}</td><td>${locked ? "今天要再测，测完再看" :
+    return `<tr><td>${locked ? inlineIcon("lock") : esc(L.maskInline(w.term, [...due]))}</td><td>${locked ? "今天要再测，测完再看" :
       (S.hidePhonetic || !w.phonetic ? "" : `<span class="phonetic-small">${esc(w.phonetic)}</span> `) + esc(L.maskInline(w.meaning, [...due])) + " · " + ({ active: "还没记住", conquered: "已经记住", retired: "记住了，不用再测" }[w.status] || w.status)}</td><td>${esc(w.nextDate || "")}</td></tr>`;
   }).join("") || `<tr><td colspan="3" class="muted">还没有，游戏和抽测里没记住的词会记到这里。</td></tr>`;
   const cats = (S.stats.byCategory || []).map(c =>
@@ -2487,7 +2498,7 @@ function renderRecords() {
     游戏答对 ${S.stats.gameCorrect}/${S.stats.gameAttempts} 次</p>
     ${cats ? `<table><tr><th>类别</th><th>对/总</th><th>答对</th></tr>${cats}</table>` : "<p class='muted'>还没做过题，学完一课这里就有成绩了。</p>"}</details>
     <details class="fold"><summary>${uiIcon("book")}学过的内容（${learnedLedger.length} 条）</summary>
-    <p class="muted">带 🔒 的今天要先测，测完就能看。</p>
+    <p class="muted">带 ${inlineIcon("lock")} 的今天要先测，测完就能看。</p>
     <table><tr><th>内容</th><th>意思</th><th>下次测</th></tr>${ledgerRows}</table></details>
     <details class="fold"><summary>${uiIcon("note")}每日笔记</summary>
     ${CONTENT.logs.map(l => `<details><summary>第 ${l.dayNumber} 天 · ${esc(L.maskInline(l.title, [...due]))}</summary>
@@ -2630,7 +2641,7 @@ function renderResource(id) {
     if (line.startsWith("EN: ")) {
       const en = line.slice(4);
       return `<div class="seg"><b>${esc(en)}</b>
-        <div class="row"><button data-act="speak" data-text="${esc(en)}" data-slow="1">🐢 慢速</button>
+        <div class="row"><button data-act="speak" data-text="${esc(en)}" data-slow="1">${inlineIcon("slow")}慢速</button>
         <button data-act="speak" data-text="${esc(en)}">▶ 正常速</button></div></div>`;
     }
     if (line.startsWith("- ")) return `<p>· ${esc(line.slice(2))}</p>`;
@@ -2732,7 +2743,7 @@ function renderMine() {
     : guestChosen() ? "游客模式，只存在这台手机里" : "还没登录，登录后换手机也不丢";
   $app.innerHTML = `<h1 class="page-title">我的</h1>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
-    ${syncConflict ? `<div class="feedback bad">⚠️ ${syncConflict.reason === "account-switch"
+    ${syncConflict ? `<div class="feedback bad">${inlineIcon("alert")}${syncConflict.reason === "account-switch"
       ? "这台手机上的进度是上一个账号留下的，已暂停自动同步，不会传到当前账号。"
       : "本机和云端都有新进度，已暂停自动同步，不会悄悄覆盖任何一边。"}
       <div class="row"><button data-act="sync-use-cloud">用云端进度（覆盖本机）</button>
@@ -2756,8 +2767,8 @@ function renderMine() {
     </div>
     ${syncStatus ? `<p class="muted">${esc(syncStatus)}</p>` : ""}
     <details class="fold"><summary>更多</summary>
-      <div class="row"><button data-act="voice">${S.voice === "en-GB" ? "🇬🇧 现在是英音（点一下换美音）" : "🇺🇸 现在是美音（点一下换英音）"}</button>
-      <button data-act="test-sound">🔊 试一下有没有声音</button></div>
+      <div class="row"><button data-act="voice">${S.voice === "en-GB" ? inlineIcon("globe") + "现在是英音（点一下换美音）" : inlineIcon("globe") + "现在是美音（点一下换英音）"}</button>
+      <button data-act="test-sound">${inlineIcon("volume")}试一下有没有声音</button></div>
       <p class="version-small">说英语 · 版本 ${VERSION ? esc(VERSION.appVersion) : ""}</p>
     </details>`;
   bind();
@@ -2864,7 +2875,7 @@ function renderAccount() {
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     ${syncStatus ? `<p class="muted">${esc(syncStatus)}</p>` : ""}`;
   if (!account.configured) {
-    html += `<div class="feedback">☁️ 云端账号未开通，当前为本机模式：学习数据只存在这台设备，
+    html += `<div class="feedback">${inlineIcon("cloud")}云端账号未开通，当前为本机模式：学习数据只存在这台设备，
       不会上传，也不会出现在公开网站上。开通步骤见软件 README「个人账号与隐私」。</div>`;
   } else if (!user) {
     html += `<p class="muted">注册一个账号，进度就能存到云端，换手机也不丢。
@@ -2884,7 +2895,7 @@ function renderAccount() {
       <div class="muted">账号邮箱（仅自己可见）：${esc(user.email)}</div>
       <div class="muted">${meta.lastSyncAt ? "上次同步 " + esc(formatSyncTime(meta.lastSyncAt)) : "还没同步过"}${meta.pending ? " · 有改动待同步（联网后自动同步）" : ""}</div>
       </div></div>
-      ${syncConflict ? `<div class="feedback bad">⚠️ ${syncConflict.reason === "account-switch"
+      ${syncConflict ? `<div class="feedback bad">${inlineIcon("alert")}${syncConflict.reason === "account-switch"
         ? "这台手机上的进度是上一个账号留下的，不会自动传到当前账号。请选一份保留："
         : "本机和云端都有新进度，请选一份保留，另一份会被覆盖："}
         <div class="row"><button data-act="sync-use-cloud">用云端进度</button>
@@ -2927,7 +2938,7 @@ function renderProfile() {
       aria-label="点头像换照片">${avatarHtml(96)}<span class="avatar-hint">点头像换照片</span></label><div>
       <h1>${esc(pr.nickname || "未设置昵称")}</h1>
       <p>${esc(pr.bio || "还没有简介。")}</p>
-      <p class="muted">${pr.visibility === "public" ? "🌐 主页摘要公开" : "🔒 私密，仅自己可见"}
+      <p class="muted">${pr.visibility === "public" ? inlineIcon("globe") + "主页摘要公开" : inlineIcon("lock") + "私密，仅自己可见"}
       ${user ? " · 账号 " + esc(user.email) + "（仅自己可见）" : " · 本机模式，未登录"}</p>
     </div></div>
     <div class="stat-grid">
@@ -4097,7 +4108,7 @@ function render() {
        notes: renderNotes })[key]();
   }
   if (storageFailed) {
-    const banner = `<div class="feedback bad" role="alert">⚠️ 本机存储写不进去了` +
+    const banner = `<div class="feedback bad" role="alert">${inlineIcon("alert")}本机存储写不进去了` +
       `（空间满或隐私模式），关掉页面进度就会丢。先别关：去「记录」把进度存成备份文件` +
       (account.currentUser() ? `，或等云端同步完成再关。</div>`
         : `，或登录账号同步到云端。</div>`);
@@ -4439,7 +4450,7 @@ async function boot() {
     const dayTimer = setInterval(refreshIfNewDay, 60000);
     if (dayTimer && dayTimer.unref) dayTimer.unref();
   } catch (e) {
-    $app.innerHTML = `<div class="card"><h2>课本没打开 😕</h2>
+    $app.innerHTML = `<div class="card"><h2>课本没打开</h2>
       <p>第一次打开需要联网把课程下载下来，之后没网也能学。检查一下网络，再点下面重试。你的进度不会丢。</p>
       <button class="big-start primary" onclick="location.reload()">再试一次</button></div>`;
   }
