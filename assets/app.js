@@ -1710,28 +1710,40 @@ function renderVocab() {
   }
   const w = words[s.idx], phase = s.phase;
   const phaseNames = ["听一听", "拆开看", "跟着读", "想意思", "选意思", "拼一拼", "读例句"];
-  let inner = `<p class="muted">新词 ${s.idx + 1}/${words.length} 个 · 这个词的第 ${phase + 1}/7 小步：${phaseNames[phase]}${s.backlog >= 10 ? ` · 要复习的比较多，今天新词少学几个，学扎实` : ""}</p>
-`;
-  if (phase === 0) inner += `<div class="term">${esc(w.term)}</div>${phoneticHtml(w)}
-    <p>先点播放听几遍，中文意思等会儿再揭晓。</p>${playBtns(w.term)}${howToReadHtml(w)}
-    <button class="big-start btn-teal sticky-cta" data-act="vocab-next">听好了，下一步</button>`;
-  else if (phase === 1) inner += `<div class="term">${esc(w.term)}</div>${phoneticHtml(w)}
-    <p class="syll">拆开读：${esc(w.syllables)}（大写的部分读重一点）</p>${playBtns(w.term)}${howToReadHtml(w)}
-    <button class="big-start btn-teal sticky-cta" data-act="vocab-next">看懂了，下一步</button>`;
-  else if (phase === 2) inner += `<div class="term">${esc(w.term)}</div>
-    <p>跟着声音一起读：慢速读 3 遍，再正常速度读 1 遍。要出声，读错没关系。</p>
-    <div class="row"><button data-act="vocab-shadow-slow">${inlineIcon("slow")}慢速跟读（${s.shadowSlow}/3）</button>
-    <button data-act="vocab-shadow-normal">▶ 正常速跟读（${s.shadowNormal}/1）</button></div>
-    <div class="row">${recordUi("vocab:" + w.term)}</div>${howToReadHtml(w)}
-    ${s.shadowSlow >= 3 && s.shadowNormal >= 1 ? `<button class="big-start btn-teal" data-act="vocab-next">跟读完成，下一步</button>` : ""}`;
-  else if (phase === 3) inner += `<div class="term">${esc(w.term)}</div>
-    ${s.revealed ? `<p>意思：<b>${esc(w.meaning)}</b></p>
-      ${s.guess ? `<p class="muted">你猜的是：「${esc(s.guess)}」对一下，猜错很正常。</p>` : ""}
-      <button class="big-start btn-teal" data-act="vocab-next">记住了，下一步</button>`
-    : `<p>先自己想想：这个词是什么意思？把你猜的写下来，再看答案对一下。猜错很正常。</p>
-      <input type="text" id="recall-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="我猜是…">
-      <div class="row"><button class="btn-teal" data-act="vocab-reveal">看答案对一下</button>
-      <button data-act="vocab-reveal">想不起来，直接看</button></div>`}`;
+  /* pass 51 teardown: word step as iOS system skeleton — quiet head
+     row (count left, micro-step right), seven flat segments so the
+     place inside this word reads without words, one white word card
+     (term is the only big thing), grouped action rows, one solid
+     primary. Same phases, same actions, same grading. */
+  let inner = `<div class="vocab-head"><span class="vocab-count">新词 ${s.idx + 1}/${words.length} 个</span><span class="vocab-phase">${phase + 1}/7 · ${phaseNames[phase]}</span></div>
+    <div class="vocab-segs" aria-hidden="true">${phaseNames.map((_, i) =>
+      `<span class="${i < phase ? "done" : i === phase ? "now" : ""}"></span>`).join("")}</div>
+    ${s.backlog >= 10 ? `<p class="vocab-note">要复习的比较多，今天新词少学几个，学扎实。</p>` : ""}`;
+  const wordCard = extra => `<section class="vocab-card"><div class="vocab-term">${esc(w.term)}</div>${phoneticHtml(w)}${extra || ""}</section>`;
+  if (phase === 0) inner += `${wordCard()}
+    <p class="vocab-lede">先点播放听几遍，中文意思等会儿再揭晓。</p>
+    <div class="vocab-actions">${playBtns(w.term)}${howToReadHtml(w)}</div>
+    <button class="big-start btn-teal vocab-next sticky-cta" data-act="vocab-next">听好了，下一步</button>`;
+  else if (phase === 1) inner += `${wordCard(`<div class="vocab-syll"><span>拆开读</span><b>${esc(w.syllables)}</b><small>大写的部分读重一点</small></div>`)}
+    <div class="vocab-actions">${playBtns(w.term)}${howToReadHtml(w)}</div>
+    <button class="big-start btn-teal vocab-next sticky-cta" data-act="vocab-next">看懂了，下一步</button>`;
+  else if (phase === 2) inner += `${wordCard()}
+    <p class="vocab-lede">跟着声音一起读：慢速读 3 遍，再正常速度读 1 遍。要出声，读错没关系。</p>
+    <div class="vocab-group">
+      <button class="vocab-row-btn" data-act="vocab-shadow-slow"><span>${inlineIcon("slow")}慢速跟读（${s.shadowSlow}/3）</span><b class="is-done">${s.shadowSlow >= 3 ? "完成" : ""}</b></button>
+      <button class="vocab-row-btn" data-act="vocab-shadow-normal"><span>▶ 正常速跟读（${s.shadowNormal}/1）</span><b class="is-done">${s.shadowNormal >= 1 ? "完成" : ""}</b></button>
+    </div>
+    <div class="vocab-actions"><div class="row">${recordUi("vocab:" + w.term)}</div>${howToReadHtml(w)}</div>
+    ${s.shadowSlow >= 3 && s.shadowNormal >= 1 ? `<button class="big-start btn-teal vocab-next" data-act="vocab-next">跟读完成，下一步</button>` : ""}`;
+  else if (phase === 3) inner += s.revealed
+    ? `${wordCard(`<div class="vocab-meaning"><span>意思</span><b>${esc(w.meaning)}</b></div>`)}
+      ${s.guess ? `<p class="vocab-note">你猜的是：「${esc(s.guess)}」对一下，猜错很正常。</p>` : ""}
+      <button class="big-start btn-teal vocab-next" data-act="vocab-next">记住了，下一步</button>`
+    : `${wordCard()}
+      <p class="vocab-lede">先自己想想：这个词是什么意思？把你猜的写下来，再看答案对一下。猜错很正常。</p>
+      <input class="vocab-input" type="text" id="recall-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="我猜是…" aria-label="我猜的意思">
+      <button class="big-start btn-teal vocab-next" data-act="vocab-reveal">看答案对一下</button>
+      <button class="vocab-ghost" data-act="vocab-reveal">想不起来，直接看</button>`;
   else if (phase === 4) {
     if (meaningOptsStale(s.quizOpts, w.meaning) || s.quizFor !== s.idx) {
       const pool = words.length >= 4 ? words : lesson.vocab;
@@ -1743,19 +1755,24 @@ function renderVocab() {
         !seenM.has(x.meaning) && seenM.add(x.meaning))).slice(0, 3);
       s.quizOpts = L.shuffle([w.meaning, ...others.map(x => x.meaning)]); s.quizFor = s.idx; s.quizWrong = false; save();
     }
-    inner += `<div class="term">${esc(w.term)}</div><h3>${esc(w.term)} 是什么意思？</h3>
-      ${s.quizOpts.map(o => `<button class="opt" data-act="vocab-quiz" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
-      ${s.quizWrong ? `<div class="feedback bad">差一点。想想刚才看到的意思，再选一次，选对就过。</div>` : ""}`;
+    inner += `${wordCard()}<h3 class="vocab-q">${esc(w.term)} 是什么意思？</h3>
+      <div class="vocab-opts">${s.quizOpts.map(o => `<button class="opt" data-act="vocab-quiz" data-val="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+      ${s.quizWrong ? `<div class="feedback bad vocab-feedback">差一点。想想刚才看到的意思，再选一次，选对就过。</div>` : ""}`;
   }
-  else if (phase === 5) inner += `<p>把这个词拼出来：「${esc(w.meaning)}」 ${phoneticSmall(w.phonetic)}，第一个字母是 ${esc(w.term[0])}。大小写不用管。</p>
-    <input type="text" id="spell-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="拼出这个词">
-    ${s.spellEmpty ? `<div class="feedback bad">先把词拼出来再提交，第一个字母是 ${esc(w.term[0])}。</div>` : ""}
-    ${s.spellWrong ? `<div class="feedback bad">拼错了，没关系，再试一次。提示：拆开是 ${esc(w.syllables)}。</div>` : ""}
-    <div class="row"><button class="btn-teal" data-act="vocab-spell">提交拼写</button></div>`;
-  else inner += `<div class="term" style="font-size:24px">${esc(w.example)}</div>
-    <p class="muted">${esc(w.exampleZh)}</p><p>最后把这句例句跟着读 2 遍，这个词就学完了。</p>${playBtns(w.example)}
-    <div class="row"><button data-act="vocab-example-shadow">我跟读了 1 遍（${s.exShadow || 0}/2）</button></div>
-    ${(s.exShadow || 0) >= 2 ? `<button class="big-start btn-teal" data-act="vocab-word-done">这个词学完，下一个</button>` : ""}`;
+  else if (phase === 5) inner += `<section class="vocab-card"><div class="vocab-kicker">拼出这个词</div>
+      <div class="vocab-prompt">${esc(w.meaning)} ${phoneticSmall(w.phonetic)}</div>
+      <p class="vocab-hint">第一个字母是 ${esc(w.term[0])} · 大小写不用管</p></section>
+    <input class="vocab-input" type="text" id="spell-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="拼出这个词" aria-label="拼出这个词">
+    ${s.spellEmpty ? `<div class="feedback bad vocab-feedback">先把词拼出来再提交，第一个字母是 ${esc(w.term[0])}。</div>` : ""}
+    ${s.spellWrong ? `<div class="feedback bad vocab-feedback">拼错了，没关系，再试一次。提示：拆开是 ${esc(w.syllables)}。</div>` : ""}
+    <button class="big-start btn-teal vocab-next" data-act="vocab-spell">提交拼写</button>`;
+  else inner += `<section class="vocab-card"><div class="vocab-kicker">例句</div>
+      <div class="vocab-sentence">${esc(w.example)}</div>
+      <p class="vocab-sentence-zh">${esc(w.exampleZh)}</p></section>
+    <p class="vocab-lede">最后把这句例句跟着读 2 遍，这个词就学完了。</p>
+    <div class="vocab-actions">${playBtns(w.example)}</div>
+    <div class="vocab-group"><button class="vocab-row-btn" data-act="vocab-example-shadow"><span>我跟读了 1 遍（${s.exShadow || 0}/2）</span><b class="is-done">${(s.exShadow || 0) >= 2 ? "完成" : ""}</b></button></div>
+    ${(s.exShadow || 0) >= 2 ? `<button class="big-start btn-teal vocab-next" data-act="vocab-word-done">这个词学完，下一个</button>` : ""}`;
   flowShell(inner, false, null,
     { text: `本步 ${s.idx + 1}/${words.length}`, pct: (s.idx + (phase + 1) / 7) / words.length * 100 });
 }
@@ -1789,9 +1806,11 @@ function renderVocabRetest(words, lesson) {
       s.wordDays = r.wrong.map(i => (s.wordDays || [])[i] || 0);
       s.words = missed; s.idx = 0; s.phase = 0; s.shadowSlow = 0; s.shadowNormal = 0; s.retest = null;
       s.relearn = true; save();
-      return flowShell(`<p>抽测里有 ${missed.length} 个没记住：${missed.map(esc).join("、")}。
-        很正常，已经帮你记下来了，现在再学一遍，稍后再练一次，不用担心。</p>
-        <button class="big-start btn-teal sticky-cta" data-act="rerender">再学一遍这几个</button>`, false);
+      return flowShell(`<section class="vocab-card"><div class="vocab-kicker">抽测结果</div>
+        <div class="vocab-prompt">有 ${missed.length} 个没记住</div>
+        <p class="vocab-hint">${missed.map(esc).join("、")}</p></section>
+        <p class="vocab-lede">很正常，已经帮你记下来了，现在再学一遍，稍后再练一次，不用担心。</p>
+        <button class="big-start btn-teal vocab-next sticky-cta" data-act="rerender">再学一遍这几个</button>`, false);
     }
     return flowShell(`<p>抽测全对，新词都记住了 </p>`, true);
   }
@@ -1804,9 +1823,10 @@ function renderVocabRetest(words, lesson) {
       !seenM.has(x.meaning) && seenM.add(x.meaning))).slice(0, 3);
     r.opts = L.shuffle([w.meaning, ...others.map(x => x.meaning)]); r.optsFor = r.pos; save();
   }
-  flowShell(`<p class="muted">最后抽测一下刚学的词 ${r.pos + 1}/${r.order.length}（顺序打乱了，凭记忆选）</p>
-    <div class="term">${esc(w.term)}</div><h3>什么意思？</h3>
-    ${r.opts.map(o => `<button class="opt" data-act="vocab-retest" data-val="${esc(o)}">${esc(o)}</button>`).join("")}`, false);
+  flowShell(`<div class="vocab-head"><span class="vocab-count">最后抽测一下 ${r.pos + 1}/${r.order.length}</span><span class="vocab-phase">顺序打乱了，凭记忆选</span></div>
+    <section class="vocab-card"><div class="vocab-term">${esc(w.term)}</div></section>
+    <h3 class="vocab-q">什么意思？</h3>
+    <div class="vocab-opts">${r.opts.map(o => `<button class="opt" data-act="vocab-retest" data-val="${esc(o)}">${esc(o)}</button>`).join("")}</div>`, false);
 }
 
 /* ---------- step 4: patterns ---------- */

@@ -2843,3 +2843,107 @@ td.empty-cell .ui-icon{border-radius:12px}
   .flow-seg i{background:#8B7CF6}
   .flow-card .step-badge,.done-icon{background:#5B54E8}}
 @media (prefers-reduced-motion:reduce){.flow-seg i{transition:none}}
+
+/* --- pass 51: teardown — vocab step (all 7 micro-steps + retest).
+   Old: muted one-liner, naked 36px term on grey, loose button rows,
+   boxed inputs, example shrunk inline. New iOS skeleton: quiet head
+   row + seven flat segments (place inside the word without reading),
+   one white word card (40pt term, phonetic, syllable/meaning under a
+   hairline), instruction lede, grouped white action rows with tabular
+   counts, one flat solid indigo primary. Glass top/tab bars only;
+   green only as done-count semantics; no emoji. --- */
+.vocab-head{display:flex;align-items:baseline;justify-content:space-between;
+  gap:12px;margin:0 2px 8px}
+.vocab-count{font-size:15px;font-weight:600;color:var(--ink);
+  font-variant-numeric:tabular-nums}
+.vocab-phase{font-size:13px;font-weight:600;color:var(--accent-text);
+  font-variant-numeric:tabular-nums;text-align:right}
+.vocab-segs{display:flex;gap:4px;margin:0 0 16px}
+.vocab-segs span{flex:1;height:5px;border-radius:3px;
+  background:rgba(120,120,128,.24)}
+.vocab-segs span.done{background:#4F46E5}
+.vocab-segs span.now{background:rgba(79,70,229,.45)}
+.vocab-card{background:var(--surface);border-radius:20px;
+  box-shadow:var(--card-shadow);padding:24px 20px;margin:0 0 16px}
+.vocab-kicker{font-size:13px;font-weight:700;letter-spacing:.06em;
+  color:var(--accent-text);margin:0 0 8px}
+.vocab-term{font-size:40px;font-weight:700;letter-spacing:-.02em;
+  line-height:1.15;color:var(--ink);overflow-wrap:anywhere}
+.vocab-card .phonetic{font-size:17px;color:var(--muted);margin-top:6px}
+.vocab-syll,.vocab-meaning{display:flex;align-items:baseline;gap:10px;
+  flex-wrap:wrap;margin-top:18px;padding-top:16px;
+  border-top:1px solid var(--hair)}
+.vocab-syll span,.vocab-meaning span{font-size:13px;font-weight:600;
+  color:var(--muted)}
+.vocab-syll b{font-size:22px;font-weight:700;color:var(--ink);
+  letter-spacing:.01em}
+.vocab-syll small{font-size:13px;color:var(--muted)}
+.vocab-meaning b{font-size:24px;font-weight:700;color:var(--ink)}
+.vocab-prompt{font-size:28px;font-weight:700;letter-spacing:-.01em;
+  line-height:1.3;color:var(--ink)}
+.vocab-hint{font-size:15px;line-height:1.55;color:var(--muted);
+  margin:12px 0 0}
+.vocab-sentence{font-size:26px;font-weight:700;letter-spacing:-.01em;
+  line-height:1.35;color:var(--ink)}
+.vocab-sentence-zh{font-size:15px;line-height:1.55;color:var(--muted);
+  margin:10px 0 0}
+.vocab-lede{font-size:15px;line-height:1.6;color:var(--muted);
+  margin:0 4px 16px}
+.vocab-note{font-size:15px;line-height:1.6;color:var(--muted);
+  margin:0 4px 16px}
+.vocab-actions{margin:0 0 12px}
+.vocab-actions .row{display:flex;gap:10px;margin:0 0 10px}
+.vocab-actions .row button{flex:1;min-height:52px;border-radius:14px;
+  background:var(--surface);border:none;box-shadow:var(--card-shadow);
+  color:var(--accent-text);font-size:16px;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.vocab-actions .row button:active{transform:scale(.98)}
+.vocab-actions .how-read{background:var(--surface);border-radius:20px;
+  box-shadow:var(--card-shadow);padding:16px 20px 6px;margin:0 0 10px}
+.vocab-actions .how-read p{font-size:15px;line-height:1.65;
+  color:var(--body);margin:0 0 12px}
+.vocab-group{background:var(--surface);border-radius:20px;
+  box-shadow:var(--card-shadow);padding:4px 20px;margin:0 0 12px}
+.vocab-row-btn{display:flex;align-items:center;justify-content:space-between;
+  gap:12px;width:100%;min-height:60px;padding:8px 0;background:transparent;
+  border:none;box-shadow:none;border-radius:0;text-align:left;
+  font-size:17px;font-weight:500;color:var(--ink)}
+.vocab-row-btn+.vocab-row-btn{border-top:1px solid var(--hair)}
+.vocab-row-btn span{display:inline-flex;align-items:center;gap:8px}
+.vocab-row-btn b{font-size:15px;font-weight:600;color:var(--muted);
+  font-variant-numeric:tabular-nums}
+.vocab-row-btn b.is-done{color:var(--good)}
+.vocab-row-btn:active{opacity:.55}
+.vocab-input{width:100%;min-height:56px;border-radius:14px;
+  background:var(--surface);border:none;box-shadow:var(--card-shadow);
+  padding:14px 16px;font-size:17px;color:var(--ink);margin:0 0 12px}
+.vocab-input:focus{outline:2px solid #4F46E5;outline-offset:-2px}
+.vocab-q{font-size:20px;font-weight:700;letter-spacing:-.01em;
+  color:var(--ink);margin:4px 2px 12px}
+.vocab-opts{background:var(--surface);border-radius:20px;
+  box-shadow:var(--card-shadow);padding:4px 20px;margin:0 0 12px}
+.vocab-opts .opt{display:flex;align-items:center;width:100%;min-height:60px;
+  margin:0;padding:10px 0;background:transparent;border:none;
+  border-radius:0;box-shadow:none;text-align:left;font-size:17px;
+  color:var(--ink)}
+.vocab-opts .opt+.opt{border-top:1px solid var(--hair)}
+.vocab-opts .opt:active{opacity:.55;transform:none}
+.vocab-feedback{border-radius:14px;font-size:15px;line-height:1.6;
+  padding:14px 16px;margin:0 0 12px}
+button.vocab-next{width:100%;min-height:52px;border-radius:14px;
+  background:#4F46E5;border:none;box-shadow:none;color:#fff;
+  font-size:17px;font-weight:600;margin:4px 0 0}
+button.vocab-next:active{transform:scale(.98)}
+.vocab-ghost{display:block;width:100%;min-height:52px;margin-top:6px;
+  background:transparent;border:none;box-shadow:none;
+  color:var(--accent-text);font-size:17px;font-weight:600}
+@media (prefers-color-scheme:dark){
+  .vocab-segs span{background:rgba(120,120,128,.36)}
+  .vocab-segs span.done{background:#8B7CF6}
+  .vocab-segs span.now{background:rgba(139,124,246,.5)}
+  button.vocab-next{background:#5B54E8}
+  .vocab-input:focus{outline-color:#8B7CF6}}
+@media (max-width:420px){
+  .vocab-term{font-size:36px}
+  .vocab-sentence{font-size:23px}
+  .vocab-prompt{font-size:25px}}
