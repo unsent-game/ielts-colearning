@@ -1520,6 +1520,76 @@
     return foldWidth(s).toLowerCase().replace(/[’‘]/g, "'")
       .match(/[a-z]+(?:'[a-z]+)?/g) || [];
   }
+  /* Inflected forms give a due term away just as surely as the base
+     form: 214 stored examples use only an inflection of their term
+     (eye/eyes, get up/gets up, look for/looking for, cry/cries,
+     spend/spent), and exact-token matching let those lines through
+     bedtime listening and inline masking before the closed-book
+     test. Match when two tokens share a plausible base form
+     (regular -s/-es/-ies, -ed/-d, -ing with e-drop/undoubling,
+     plus common irregulars). Guards keep short words exact: "hi"
+     still does not match "his"/"this", "ten" not "tens" is fine to
+     mask but "one" never matches "money". */
+  var IRREGULAR_BASE = {
+    children: "child", men: "man", women: "woman", feet: "foot",
+    teeth: "tooth", mice: "mouse", geese: "goose",
+    went: "go", gone: "go", did: "do", done: "do",
+    has: "have", had: "have", was: "be", were: "be", been: "be",
+    rang: "ring", fell: "fall", fallen: "fall", spent: "spend",
+    lent: "lend", ate: "eat", eaten: "eat", took: "take",
+    taken: "take", saw: "see", seen: "see", bought: "buy",
+    thought: "think", brought: "bring", taught: "teach",
+    caught: "catch", wrote: "write", written: "write",
+    spoke: "speak", spoken: "speak", broke: "break",
+    broken: "break", chose: "choose", chosen: "choose",
+    drove: "drive", driven: "drive", gave: "give", given: "give",
+    knew: "know", known: "know", grew: "grow", grown: "grow",
+    began: "begin", begun: "begin", drank: "drink", drunk: "drink",
+    sang: "sing", sung: "sing", sat: "sit", ran: "run",
+    came: "come", became: "become", left: "leave", felt: "feel",
+    kept: "keep", slept: "sleep", met: "meet", paid: "pay",
+    said: "say", made: "make", found: "find", told: "tell",
+    sold: "sell", sent: "send", built: "build", lost: "lose",
+    won: "win", heard: "hear", understood: "understand",
+    forgot: "forget", forgotten: "forget", wore: "wear",
+    worn: "wear", drew: "draw", drawn: "draw", flew: "fly",
+    flown: "fly", threw: "throw", thrown: "throw", shown: "show",
+    risen: "rise", news: "news"
+  };
+  function tokenForms(w) {
+    w = String(w || "").toLowerCase().replace(/'/g, "");
+    var out = {}, add = function (x) { if (x) out[x] = 1; };
+    add(w);
+    if (IRREGULAR_BASE[w]) add(IRREGULAR_BASE[w]);
+    var undouble = function (x) {
+      return /([bcdfghjklmnpqrstvwxz])\1$/.test(x) ? x.slice(0, -1) : x;
+    };
+    if (/ies$/.test(w) && w.length > 4) add(w.slice(0, -3) + "y");
+    if (/ves$/.test(w) && w.length > 4) {
+      add(w.slice(0, -3) + "f"); add(w.slice(0, -3) + "fe");
+    }
+    if (/es$/.test(w) && w.length >= 4) add(w.slice(0, -2));
+    if (/s$/.test(w) && w.length >= 4 && !/(ss|is|us)$/.test(w))
+      add(w.slice(0, -1));
+    if (/ed$/.test(w) && w.length >= 5) {
+      add(w.slice(0, -2)); add(w.slice(0, -1));
+      add(undouble(w.slice(0, -2)));
+    }
+    if (/ing$/.test(w) && w.length >= 5) {
+      var stem = w.slice(0, -3);
+      add(stem); add(stem + "e"); add(undouble(stem));
+      if (/y$/.test(stem)) add(stem.slice(0, -1) + "ie");
+    }
+    return out;
+  }
+  function tokenMatch(a, b) {
+    if (a === b) return true;
+    var fa = tokenForms(a), fb = tokenForms(b);
+    for (var k in fa)
+      if (fb[k] && (k.length >= 3 || k === "go" || k === "do"))
+        return true;
+    return false;
+  }
   function containsTerm(text, term) {
     var want = termTokens(term);
     if (!want.length)
@@ -1529,7 +1599,7 @@
     for (var i = 0; i + want.length <= got.length; i++) {
       var hit = true;
       for (var j = 0; j < want.length; j++)
-        if (got[i + j] !== want[j]) { hit = false; break; }
+        if (!tokenMatch(got[i + j], want[j])) { hit = false; break; }
       if (hit) return true;
     }
     return false;
@@ -1608,7 +1678,7 @@
       for (var i = 0; i + term.toks.length <= toks.length; i++) {
         var hit = true;
         for (var j = 0; j < term.toks.length; j++) {
-          if (toks[i + j].norm !== term.toks[j]) { hit = false; break; }
+          if (!tokenMatch(toks[i + j].norm, term.toks[j])) { hit = false; break; }
           if (j > 0) {
             var gap = out.slice(toks[i + j - 1].end, toks[i + j].start);
             if (!/^[^\w\u4e00-\u9fff\n]{1,6}$/.test(gap)) { hit = false; break; }
