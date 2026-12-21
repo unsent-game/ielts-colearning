@@ -616,6 +616,17 @@
          （几乎不；勉强， d105) is not folded: "barely passed" means
          just passed, the opposite of "hardly passed". */
       .replace(/\bscarcely\b/g, "hardly")
+      /* Sentence-opening "overall" (d111/d147/d158/d164, 总的来说）
+         and "in general" (d70/d168, same gloss) are the same
+         summarising adverb, both stored sentence-initially (d111/
+         d115 translates, d168 back-translation, d136/d158 fills),
+         but typing one where the other is stored graded wrong.
+         Only the opening adverb folds to "overall"; adjectival
+         "the overall trend/layout" never becomes "in general"
+         because that phrase only folds at the very start, and the
+         guard keeps "in general trend" from matching it. */
+      .replace(/^in general\b(?! (?:trend|layout|meaning|judgement)\b)/,
+        "overall")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
