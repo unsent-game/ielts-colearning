@@ -6601,3 +6601,44 @@ console.log("besides-hence-clause regressions ok");
     "unlikely stays distinct");
 }
 console.log("probably-likely regressions ok");
+
+/* essay-discuss-examine 1.3.145: the essay-opener pattern is taught
+   as "This essay will discuss both sides..." (d112) and "This essay
+   will examine the causes..." (d134), and d134's own back-translation
+   accepts the discuss variant, but typing one verb where the other
+   is stored (quiz, substitution skeleton) graded wrong. Only the
+   "this essay will" opener folds; bare discuss/examine and other
+   subjects keep their form. */
+{
+  const pairs = [
+    ["This essay will discuss both sides of the argument.",
+     "This essay will examine both sides of the argument."],
+    ["This essay will examine the causes and possible solutions.",
+     "This essay will discuss the causes and possible solutions."],
+    ["this essay will discuss the advantages and disadvantages of remote work",
+     "this essay will examine the advantages and disadvantages of remote work"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(L.skeletonSentenceOk(
+    "This essay will discuss the causes of pollution.",
+    ["this", "essay", "will", "examine"]),
+    "discuss opener meets examine skeleton");
+  assert.ok(L.skeletonSentenceOk(
+    "This essay will examine both sides of the issue.",
+    ["this essay will discuss"]),
+    "examine opener meets discuss skeleton");
+  assert.ok(!L.gradeAnswer({ answer: "examine" }, "discuss"),
+    "bare examine is not discuss");
+  assert.ok(!L.gradeAnswer(
+    { answer: "We will examine the problem carefully." },
+    "We will discuss the problem carefully."),
+    "non-essay subject does not fold");
+  assert.ok(!L.gradeAnswer(
+    { answer: "This essay will discuss both sides." },
+    "This essay will discuss about both sides."),
+    "discuss about stays wrong");
+}
+console.log("essay-discuss-examine regressions ok");
