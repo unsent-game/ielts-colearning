@@ -50,7 +50,7 @@ jobs:
           VER=$(node -p "require('./content/version.json').appVersion")
           mkdir -p dist Payload
           cp -R ios/DerivedData/Build/Products/Release-iphoneos/App.app Payload/
-          zip -qry "dist/shuo-yingyu-$VER-unsigned.ipa" Payload
+          zip -qry "dist/qibushuo-$VER-unsigned.ipa" Payload
           shasum -a 256 dist/*.ipa
       - uses: actions/upload-artifact@v4
         with:
