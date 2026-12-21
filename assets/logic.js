@@ -549,6 +549,19 @@
          iOS Safari), so the be-verb is captured instead. */
       .replace(/(^| )((?:is|are|was|were|be|been|being) (?:(?:[a-z]+ly|also|not) )?)?owing to\b/g,
         function (m, pre, be) { return be ? m : pre + "due to"; })
+      /* "consequently" (d110/d141) and "therefore" (d110/d171) are
+         both taught for 因此 and the d110 pattern hint itself says
+         换 therefore; "as a result" (d71/d90/d113/d147, 结果；因此)
+         is stored the same way with a d113 hint saying 换
+         consequently, but typing one where another is stored
+         ("prices rose consequently demand fell") graded wrong.
+         Only the adverbial folds: "as a result of an ageing
+         population" takes a complement "therefore of" cannot take,
+         so that form never folds. "hence" is not folded: its only
+         taught example is "hence the delay", where "therefore the
+         delay" does not work. */
+      .replace(/\bconsequently\b/g, "therefore")
+      .replace(/\bas a result\b(?! of\b)/g, "therefore")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
