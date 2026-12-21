@@ -7167,3 +7167,58 @@ console.log("disadvantage-drawback regressions ok");
     "different phrase still does not match");
 }
 console.log("mask-inflections regressions ok");
+
+/* whereas-while: contrast "whereas" (d111/d143/d158/d170) and
+   contrast "while" (d114/d161) are taught as interchangeable (d111
+   hint 换 while 对比, d114 hint 换 whereas, d111 fill accepts both),
+   but typing one where the other is stored graded wrong. Temporal
+   while (d33 "While I was cooking") must stay distinct. */
+{
+  const ok = [
+    ["Research shows that sleep matters whereas some students ignore it.",
+     "Research shows that sleep matters while some students ignore it."],
+    ["While cities offer jobs, villages offer peace.",
+     "Whereas cities offer jobs, villages offer peace."],
+    ["He likes tea, whereas she prefers coffee.",
+     "He likes tea, while she prefers coffee."],
+    ["Exports rose, whereas imports fell.",
+     "Exports rose, while imports fell."],
+    ["While it is true that X has some merit, I largely disagree.",
+     "Whereas it is true that X has some merit, I largely disagree."],
+    ["Cities are crowded, whereas villages are quiet.",
+     "Cities are crowded, whilst villages are quiet."],
+    ["A further 60 walked, while 40 cycled to college.",
+     "A further 60 walked, whereas 40 cycled to college."],
+  ];
+  for (const [answer, input] of ok)
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `whereas/while contrast counts: ${input}`);
+  const bad = [
+    ["While I was cooking, the phone rang.",
+     "Whereas I was cooking, the phone rang."],
+    ["The doorbell rang while we were eating.",
+     "The doorbell rang whereas we were eating."],
+    ["Build on a strength while you repair a weakness.",
+     "Build on a strength whereas you repair a weakness."],
+    ["While it charges, let's have a coffee.",
+     "Whereas it charges, let's have a coffee."],
+    ["While listening, they write short notes.",
+     "Whereas listening, they write short notes."],
+    ["Note what to adjust while memory is fresh.",
+     "Note what to adjust whereas memory is fresh."],
+    ["whereas", "while"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `temporal/bare whereas stays wrong: ${input}`);
+}
+console.log("whereas-while regressions ok");
+{
+  assert.ok(L.skeletonOk(
+    "Some people support the plan whereas others oppose it.", ["whereas"]),
+    "whereas skeleton matches its own sentence");
+  assert.ok(L.skeletonOk(
+    "Some people support the plan while others oppose it.", ["whereas"]),
+    "while counts in a whereas skeleton");
+}
+console.log("whereas-skeleton regressions ok");
