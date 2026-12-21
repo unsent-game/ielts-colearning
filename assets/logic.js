@@ -677,6 +677,21 @@
          "certainly"; adjectival "certain" ("I am certain") and
          weaker "probably" （很可能） stay distinct. */
       .replace(/\bdefinitely\b/g, "certainly")
+      /* "put off" (d98, 推迟） and "postpone" (d103, same gloss)
+         are the same transitive verb in parallel stored examples
+         ("Do not put off your homework" / "The meeting had to be
+         postponed", quiz "put off until Friday"), but typing one
+         where the other is stored graded wrong. Every postpone
+         form folds onto the phrasal verb, and a split pronoun
+         ("put it off") rejoins so it meets "postpone it";
+         "cancel" （取消） and the noun "postponement" stay
+         distinct. */
+      .replace(/\bpostpon(e|es|ed|ing)\b/g, function (m, suf) {
+        return suf === "es" ? "puts off"
+          : suf === "ing" ? "putting off" : "put off";
+      })
+      .replace(/\b(put|puts|putting) (it|this|that|them) off\b/g,
+        "$1 off $2")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
