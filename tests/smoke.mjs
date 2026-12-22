@@ -8247,6 +8247,42 @@ console.log("plenty-of-a-lot-of regressions ok");
 }
 console.log("meet-meet-up regressions ok");
 
+/* movie-film: "movie" is the taught term (d20 电影 "We watch a
+   movie on Friday night") while "film" is the word stored across
+   the course ("Did you see the film?" d32 back-translation,
+   dictation "The film was about a doctor." d70, "makes short
+   films" d66), but typing one where the other is stored graded
+   wrong. Only the cinema noun folds: verb "film the concert /
+   to film it", "filming/filmed" and science "thin film" stay
+   distinct. */
+{
+  const ok = [
+    ["Did you see the film?", "Did you see the movie?"],
+    ["We watch a movie on Friday night.",
+     "We watch a film on Friday night."],
+    ["The film was about a doctor.", "The movie was about a doctor."],
+    ["He makes short films.", "He makes short movies."],
+    ["movie", "film"],
+    ["Have you seen this film before?",
+     "Have you seen this movie before?"],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `film/movie counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `movie/film counts: ${answer}`);
+  }
+  const bad = [
+    ["We film the concert tonight.", "We movie the concert tonight."],
+    ["I want to film it.", "I want to movie it."],
+    ["A thin film covers the glass.", "A thin movie covers the glass."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `verb/thin film stays wrong: ${input}`);
+}
+console.log("movie-film regressions ok");
+
 // pass 65: welcome teardown — left-aligned brand row + headline,
 // features as bare hairline rows, no centred onboarding template.
 {
