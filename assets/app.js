@@ -45,7 +45,7 @@ function activeTab() {
   }
   if (view.name === "bedtime") return "home";
   if (["resource", "lesson"].includes(view.name)) return "courses";
-  if (["account", "profile", "privacy", "privacy-policy", "terms", "about"]
+  if (["account", "profile", "privacy", "privacy-policy", "terms", "about", "friends", "friend-profile"]
       .includes(view.name)) return "mine";
   return null;
 }
@@ -570,7 +570,8 @@ const UI_ICONS = {
   slow: '<path d="M4 16a8 6.5 0 0 1 15-2.5A6.5 6.5 0 0 1 20 16z"/><circle cx="21" cy="13.5" r="1.6"/><path d="M7 16v2.5M16 16v2.5M8.5 11.5c1.5 1.2 5.5 1.2 7 0"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m5 19 5-5 3 3 3-3 3 3"/>',
   camera: '<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/>',
-  tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>' };
+  tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>',
+  people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 15.2c2.4.3 4.2 1.9 4.9 4.8"/>' };
 function uiIcon(name, size) {
   const px = size || 20;
   return `<span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${UI_ICONS[name] || ""}</svg></span>`;
@@ -3036,6 +3037,7 @@ function avatarHtml(size) {
    privacy. Sound + version folded under 更多. --- */
 function renderMine() {
   const user = account.currentUser();
+  if (user) loadFriends(false);
   const meta = syncMeta();
   const pr = profile();
   const accountLine = !account.configured
@@ -3060,6 +3062,10 @@ function renderMine() {
       : "本机和云端都有新进度，已暂停自动同步，不会悄悄覆盖任何一边。"}
       <div class="mine-conflict-actions"><button data-act="sync-use-cloud">用云端进度（覆盖本机）</button>
       <button data-act="sync-use-local">用本机进度（覆盖云端）</button></div></div>` : ""}
+    <h2 class="mine-quiet-head">好友</h2>
+    <div class="menu-list">
+      <button class="menu-item" data-act="nav" data-view="friends">${uiIcon("people")}<span>好友</span><span class="menu-value">${user ? (pendingIncomingCount() ? pendingIncomingCount() + " 条申请待处理" : acceptedFriendCount() != null ? acceptedFriendCount() + " 位好友" : "") : "登录后可用"}</span>${pendingIncomingCount() ? `<span class="friend-badge">${pendingIncomingCount()}</span>` : ""}<span class="menu-arrow">›</span></button>
+    </div>
     <h2 class="mine-quiet-head">账号与隐私</h2>
     <div class="menu-list">
       <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}<span>${user ? "账号" : "登录 / 注册账号"}</span><span class="menu-arrow">›</span></button>
@@ -3108,8 +3114,12 @@ function renderLegal(kind) {
       <p>登录后，学习数据会通过云服务 <b>Supabase</b> 同步到你的账号下，这样换手机也能接着学。
       数据按账号隔离，只有你自己的账号能读写；本应用没有广告追踪，也不会把你的记录卖给或分享给第三方做营销。</p>
       <h3>默认私密，公开主页只露摘要</h3>
-      <p>你的主页<b>默认私密、仅自己可见</b>。就算你主动在「隐私设置」里选公开，别人也只能看到
-      <b>昵称、头像、简介和学习统计摘要</b>（如累计学习天数）；<b>账号邮箱、错题、笔记、答题记录永远只有你自己能看</b>，不会公开。</p>
+      <p>你的主页<b>默认私密、仅自己可见</b>：私密时别人按昵称搜不到你；知道你的起步说号的人能精确输入编号找到你并申请，申请前只看到你的头像和昵称。起步说号是注册后自动生成的固定随机编号，不是邮箱或手机号，也不是连续序号。
+      你主动在「隐私设置」里选公开后，别人能按昵称搜到你并发送好友申请，也只能看到
+      <b>昵称、头像、简介和学习统计摘要</b>（如累计学习天数）。
+      成为好友后，好友能看你的主页摘要；你之后改回私密，已是好友的人仍能看，
+      在「我的 → 好友」里删掉好友，对方就看不到了。
+      <b>账号邮箱、错题、笔记、答题记录永远只有你自己能看</b>，好友也看不到。</p>
       <h3>导出你的数据</h3>
       <p>在「记录」页的「备份进度」里，点「把进度存成备份文件」即可把全部学习数据导出成一个文件，
       保存在你自己手里，换设备时也能用它恢复。</p>
@@ -3263,7 +3273,9 @@ function privacyCard(user) {
     <section class="group-card privacy-group">
       <div class="privacy-status">${uiIcon(pub ? "globe" : "lock")}<span><b>${pub ? "公开主页摘要" : "私密（仅自己可见，默认）"}</b><small>${pub ? "别人能看到昵称、头像、简介和学了多少天" : "别人看不到你的主页"}</small></span></div>
       <div class="choice-row bedtime-seg privacy-seg" role="group" aria-label="主页可见范围"><button data-act="profile-visibility" data-v="private" class="${pr.visibility === "private" ? "on" : ""}">私密（仅自己）</button><button data-act="profile-visibility" data-v="public" class="${pub ? "on" : ""}">公开主页摘要</button></div>
-      <div class="privacy-row"><span>公开时别人能看到</span><small>昵称、头像、简介、学习天数</small></div>
+      <div class="privacy-row"><span>公开时别人能看到</span><small>昵称、头像、简介、学习天数；也能被搜到、被加好友</small></div>
+      <div class="privacy-row"><span>私密时</span><small>按昵称搜不到你；知道你的起步说号的人能精确找到你申请（只看到头像和昵称）；已是好友的人仍能看主页摘要，删掉好友就看不到了</small></div>
+      <div class="privacy-row"><span>好友能看到</span><small>昵称、头像、简介、学习统计摘要</small></div>
       <div class="privacy-row"><span>永远只有自己能看</span><small>邮箱、错题、笔记、答题记录</small></div>
     </section>
     <h2 class="group-title">学习记录</h2>
@@ -3293,6 +3305,7 @@ function renderProfile() {
      line, hairline stats with dividers), inset edit group, solid blue
      save pill, privacy grouped row. Actions/ids/copy unchanged. */
   const pr = profile(), st = statsSummary(), user = account.currentUser();
+  if (user) loadFriends(false);
   $app.innerHTML = backHeader("") + `<div class="profile-v2"><h1 class="page-title">个人主页</h1>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     <section class="profile-id">
@@ -3307,8 +3320,13 @@ function renderProfile() {
         <div><b>${st.days}</b><span>累计学习天数</span></div>
         <div><b>${st.ledger}</b><span>学过的内容</span></div>
         <div><b>${st.conquered}</b><span>已经记住的难词</span></div>
+        <div><b>${user && acceptedFriendCount() != null ? acceptedFriendCount() : "—"}</b><span>好友</span></div>
       </div>
     </section>
+    ${user ? myFriendCodeHtml() : ""}
+    <div class="menu-list profile-privacy">
+      <button class="menu-item" data-act="nav" data-view="friends">${uiIcon("people")}<span>好友</span><span class="menu-value">${user ? (pendingIncomingCount() ? pendingIncomingCount() + " 条申请待处理" : acceptedFriendCount() != null ? acceptedFriendCount() + " 位" : "") : "登录后可用"}</span>${pendingIncomingCount() ? `<span class="friend-badge">${pendingIncomingCount()}</span>` : ""}<span class="menu-arrow">›</span></button>
+    </div>
     <h2 class="group-title">编辑主页</h2>
     <section class="profile-edit">
       <label class="field"><span>昵称</span><input type="text" id="profile-nickname" maxlength="30" enterkeyhint="next" value="${esc(pr.nickname)}" placeholder="给自己起个昵称"></label>
@@ -3327,6 +3345,274 @@ function renderProfile() {
     const f = fi.files && fi.files[0]; fi.value = "";
     if (f) processAvatar(f);
   });
+}
+/* ---------- 好友 (friends) ----------
+   Search only finds PUBLIC profiles; requests, accept/reject/withdraw
+   and the friend list are real friendships rows (RLS: parties only).
+   Friends see each other's profile summary (avatar/nickname/bio/stats)
+   — never email, wrong questions, notes or answers. */
+let friendsState = { loadedFor: "", loading: false, error: "", rows: [],
+  profiles: {}, searchTerm: "", searchResults: null, searching: false,
+  searchMsg: "", busyId: "", fetchedAt: 0 };
+let friendCodeEnsuring = false, friendCodeTriedAt = 0;
+function ensureFriendCode() {
+  const me = account.currentUser();
+  if (!me || profile().friendCode || friendCodeEnsuring) return;
+  if (Date.now() - friendCodeTriedAt < 60000) return;
+  friendCodeEnsuring = true; friendCodeTriedAt = Date.now();
+  account.ensureFriendCode(profile(), statsSummary()).then(code => {
+    if (code && account.currentUser() && account.currentUser().id === me.id) {
+      profile().friendCode = code; save();
+      if (["friends", "profile", "mine"].includes(view.name)) render();
+    }
+  }).catch(() => { /* offline / migration pending: retry later, no fake code */ })
+    .finally(() => { friendCodeEnsuring = false; });
+}
+function myFriendCodeHtml() {
+  const code = account.formatFriendCode(profile().friendCode);
+  if (!account.currentUser()) return "";
+  ensureFriendCode();
+  return `<section class="group-card privacy-group friend-code-card">
+    <div class="friend-code-row"><span><b>我的起步说号</b>
+    <small>朋友输入这个编号就能精确找到你，不用公开主页。</small></span>
+    <span class="friend-code-value">${code || "生成中…"}</span></div>
+    ${code ? `<button class="privacy-action acct-nav" data-act="friend-copy-code" data-code="${code}"><span>复制起步说号</span><span class="menu-arrow">›</span></button>` : ""}
+  </section>`;
+}
+function friendOtherId(row, me) {
+  return row.requester === me ? row.addressee : row.requester;
+}
+function friendRelation(userId) {
+  const me = account.currentUser();
+  if (!me) return null;
+  return friendsState.rows.find(r =>
+    friendOtherId(r, me.id) === userId) || null;
+}
+function pendingIncomingCount() {
+  const me = account.currentUser();
+  if (!me || friendsState.loadedFor !== me.id) return 0;
+  return friendsState.rows.filter(r =>
+    r.status === "pending" && r.addressee === me.id).length;
+}
+function acceptedFriendCount() {
+  const me = account.currentUser();
+  if (!me || friendsState.loadedFor !== me.id) return null;
+  return friendsState.rows.filter(r => r.status === "accepted").length;
+}
+async function loadFriends(force) {
+  const me = account.currentUser();
+  if (!me) { friendsState.loadedFor = ""; friendsState.rows = []; return; }
+  if (friendsState.loading) return;
+  if (!force && friendsState.loadedFor === me.id &&
+      Date.now() - friendsState.fetchedAt < 60000) return;
+  friendsState.loading = true;
+  try {
+    const rows = await account.listFriendships();
+    const ids = [...new Set(rows.map(r => friendOtherId(r, me.id)))];
+    const profs = await account.profilesByIds(ids);
+    if (!account.currentUser() || account.currentUser().id !== me.id) return;
+    friendsState.rows = rows;
+    for (const p of profs) friendsState.profiles[p.user_id] = p;
+    friendsState.loadedFor = me.id;
+    friendsState.fetchedAt = Date.now();
+    friendsState.error = "";
+  } catch (e) {
+    friendsState.error = "好友数据没加载出来：" + e.message;
+  } finally {
+    friendsState.loading = false;
+    if (["friends", "friend-profile", "mine", "profile"].includes(view.name))
+      render();
+  }
+}
+function friendAvatarHtml(p, size) {
+  if (p && p.avatar_data)
+    return `<img class="avatar" src="${esc(p.avatar_data)}" alt="头像" style="width:${size}px;height:${size}px">`;
+  const initial = [...((p && p.nickname) || "学")][0] || "学";
+  return `<div class="avatar-fallback" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.42)}px">${esc(initial)}</div>`;
+}
+function friendStatsLine(p) {
+  const st = (p && p.stats_summary) || {};
+  const days = Number(st.days) || 0, ledger = Number(st.ledger) || 0;
+  return `累计学习 ${days} 天 · 学过 ${ledger} 条`;
+}
+function friendRowHtml(p, actionHtml) {
+  const name = (p && p.nickname) || "未设置昵称";
+  const minimal = p && p._minimal;
+  const bio = minimal ? "主页私密，确认是朋友再申请" : (p && p.bio) || "还没有简介";
+  return `<div class="friend-row">
+    <button class="friend-main" data-act="friend-open" data-id="${esc(p.user_id)}"
+      aria-label="查看${esc(name)}的主页">${friendAvatarHtml(p, 52)}
+      <span class="friend-text"><b>${esc(name)}</b><small>${esc(bio)}</small>
+      ${minimal ? "" : `<small class="friend-stats">${esc(friendStatsLine(p))}</small>`}</span></button>
+    ${actionHtml || ""}</div>`;
+}
+function relationActionHtml(p) {
+  const rel = friendRelation(p.user_id);
+  const me = account.currentUser();
+  const busy = friendsState.busyId === p.user_id ? " disabled" : "";
+  if (!rel)
+    return `<button class="friend-btn primary" data-act="friend-add" data-id="${esc(p.user_id)}"${p._code ? ` data-code="${esc(p._code)}"` : ""}${busy}>加好友</button>`;
+  if (rel.status === "accepted")
+    return `<span class="friend-tag">已是好友</span>`;
+  if (rel.requester === me.id)
+    return `<span class="friend-tag">已申请</span>`;
+  return `<button class="friend-btn primary" data-act="friend-accept" data-id="${esc(rel.id)}" data-uid="${esc(p.user_id)}"${busy}>同意</button>`;
+}
+function renderFriends() {
+  const me = account.currentUser();
+  let html = backHeader("") + `<div class="friends-v1"><h1 class="page-title">好友</h1>`;
+  if (!me) {
+    html += `<p class="page-lede">登录后才能加好友、看好友的学习天数。</p>
+      <section class="group-card privacy-group">
+        <div class="privacy-status">${uiIcon("people")}<span><b>还没登录</b>
+        <small>好友只看得到你的昵称、头像、简介和学习统计，邮箱、错题、笔记永远只有你自己能看。</small></span></div>
+      </section>
+      <button class="big-start primary" data-act="nav" data-view="account">去登录 / 注册</button>
+      <p class="acct-footnote">游客模式可以完整学习，只是不能加好友。</p></div>`;
+    $app.innerHTML = html; bind(); return;
+  }
+  loadFriends(false);
+  const pr = profile();
+  html += `<p class="page-lede">输入朋友的起步说号精确加好友，也可以搜公开昵称。好友只看得到主页摘要。</p>
+    ${myFriendCodeHtml()}
+    ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
+    ${friendsState.error ? `<div class="feedback bad">${esc(friendsState.error)}
+      <div class="mine-conflict-actions"><button data-act="friend-reload">重新加载</button></div></div>` : ""}
+    ${pr.visibility !== "public" ? `<section class="group-card privacy-group friend-hint">
+      <div class="privacy-status">${uiIcon("lock")}<span><b>你的主页现在是私密的</b>
+      <small>别人按昵称搜不到你，但输入你的起步说号可以精确找到你并申请。想被按昵称搜到，去隐私设置把主页设为公开。</small></span></div>
+      <button class="privacy-action acct-nav" data-act="nav" data-view="privacy"><span>去隐私设置</span><span class="menu-arrow">›</span></button>
+    </section>` : ""}
+    <h2 class="mine-quiet-head">找好友</h2>
+    <section class="group-card privacy-group friend-search-card">
+      <label class="field"><span>起步说号或昵称</span>
+      <input type="search" id="friend-search" enterkeyhint="search"
+        autocapitalize="off" autocorrect="off" spellcheck="false"
+        placeholder="比如 QS-7K3M-9QX2，或朋友的昵称" value="${esc(friendsState.searchTerm)}"></label>
+      <button class="big-start primary friend-search-btn" data-act="friend-search"
+        ${friendsState.searching ? "disabled" : ""}>${friendsState.searching ? "正在搜…" : "搜索"}</button>
+      <p class="friend-note">起步说号精确匹配才出结果，对方私密也能申请（只显示头像和昵称确认）。昵称搜索只能搜到主页公开的人。</p>
+    </section>`;
+  if (friendsState.searchMsg)
+    html += `<div class="feedback">${esc(friendsState.searchMsg)}</div>`;
+  if (friendsState.searchResults) {
+    html += `<h2 class="mine-quiet-head">搜索结果</h2>`;
+    html += friendsState.searchResults.length
+      ? `<div class="friend-list">${friendsState.searchResults.map(p =>
+          friendRowHtml(p, relationActionHtml(p))).join("")}</div>`
+      : `<section class="group-card privacy-group"><div class="privacy-row privacy-row-tall">
+          <span>没搜到这个昵称<small>检查一下昵称有没有打错；对方主页如果是私密的，这里也搜不到，可以请对方先把主页设为公开。</small></span></div></section>`;
+  }
+  const incoming = friendsState.rows.filter(r =>
+    r.status === "pending" && r.addressee === me.id);
+  const outgoing = friendsState.rows.filter(r =>
+    r.status === "pending" && r.requester === me.id);
+  const accepted = friendsState.rows.filter(r => r.status === "accepted");
+  const profOf = r => friendsState.profiles[friendOtherId(r, me.id)] ||
+    { user_id: friendOtherId(r, me.id), nickname: "", bio: "", stats_summary: {} };
+  if (incoming.length) {
+    html += `<h2 class="mine-quiet-head">好友申请（${incoming.length}）</h2>
+      <div class="friend-list">${incoming.map(r => friendRowHtml(profOf(r),
+        `<span class="friend-actions">
+          <button class="friend-btn primary" data-act="friend-accept" data-id="${esc(r.id)}" data-uid="${esc(friendOtherId(r, me.id))}">同意</button>
+          <button class="friend-btn" data-act="friend-delete" data-id="${esc(r.id)}" data-kind="reject">拒绝</button>
+        </span>`)).join("")}</div>`;
+  }
+  html += `<h2 class="mine-quiet-head">我的好友${accepted.length ? "（" + accepted.length + "）" : ""}</h2>`;
+  html += accepted.length
+    ? `<div class="friend-list">${accepted.map(r => friendRowHtml(profOf(r),
+        `<button class="friend-btn danger" data-act="friend-delete" data-id="${esc(r.id)}" data-kind="remove">删除</button>`)).join("")}</div>`
+    : `<section class="group-card privacy-group"><div class="privacy-row privacy-row-tall">
+        <span>${friendsState.loading ? "正在加载好友…" : "还没有好友"}<small>在上面搜朋友的昵称，点「加好友」，对方同意后就会出现在这里。</small></span></div></section>`;
+  if (outgoing.length) {
+    html += `<h2 class="mine-quiet-head">我发出的申请</h2>
+      <div class="friend-list">${outgoing.map(r => friendRowHtml(profOf(r),
+        `<span class="friend-actions"><span class="friend-tag">等对方同意</span>
+          <button class="friend-btn" data-act="friend-delete" data-id="${esc(r.id)}" data-kind="withdraw">撤回</button></span>`)).join("")}</div>`;
+  }
+  html += `</div>`;
+  $app.innerHTML = html; bind();
+}
+function renderFriendProfile(userId) {
+  const me = account.currentUser();
+  let html = backHeader("") + `<div class="friends-v1"><h1 class="page-title">好友主页</h1>`;
+  if (!me) {
+    html += `<p class="page-lede">登录后才能看好友主页。</p>
+      <button class="big-start primary" data-act="nav" data-view="account">去登录 / 注册</button></div>`;
+    $app.innerHTML = html; bind(); return;
+  }
+  loadFriends(false);
+  const p = friendsState.profiles[userId];
+  if (!p) {
+    html += `<section class="group-card privacy-group"><div class="privacy-row privacy-row-tall">
+      <span>${friendsState.loading ? "正在加载…" : "看不到这个主页"}<small>对方主页可能是私密的，或者你们还不是好友。</small></span></div></section></div>`;
+    $app.innerHTML = html; bind();
+    if (!friendsState.loading && !friendsState.error) {
+      account.profilesByIds([userId]).then(rows => {
+        if (rows.length) friendsState.profiles[userId] = rows[0];
+        if (view.name === "friend-profile" && view.id === userId) render();
+      }).catch(() => {});
+    }
+    return;
+  }
+  const st = p.stats_summary || {};
+  const rel = friendRelation(userId);
+  html += `${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
+    <section class="profile-id friend-id">
+      <div class="profile-head">${friendAvatarHtml(p, 84)}
+        <div class="profile-id-text"><b>${esc(p.nickname || "未设置昵称")}</b>
+        <p>${esc(p.bio || "还没有简介。")}</p>
+        <p class="profile-vis">${rel && rel.status === "accepted"
+          ? inlineIcon("people") + "你的好友"
+          : p.visibility === "public" ? inlineIcon("globe") + "主页公开"
+          : inlineIcon("lock") + "主页私密"}</p></div></div>
+      <div class="profile-stats">
+        <div><b>${Number(st.days) || 0}</b><span>累计学习天数</span></div>
+        <div><b>${Number(st.ledger) || 0}</b><span>学过的内容</span></div>
+        <div><b>${Number(st.conquered) || 0}</b><span>已经记住的难词</span></div>
+      </div>
+    </section>
+    <div class="friend-profile-actions">${relationActionHtml(p)}
+    ${rel && rel.status === "accepted"
+      ? `<button class="friend-btn danger" data-act="friend-delete" data-id="${esc(rel.id)}" data-kind="remove">删除好友</button>` : ""}
+    ${rel && rel.status === "pending" && rel.requester === me.id
+      ? `<button class="friend-btn" data-act="friend-delete" data-id="${esc(rel.id)}" data-kind="withdraw">撤回申请</button>` : ""}
+    ${rel && rel.status === "pending" && rel.addressee === me.id
+      ? `<button class="friend-btn" data-act="friend-delete" data-id="${esc(rel.id)}" data-kind="reject">拒绝申请</button>` : ""}
+    </div>
+    <p class="acct-footnote">这里只显示主页摘要。对方的邮箱、错题、笔记和答题记录永远只有对方自己能看。</p></div>`;
+  $app.innerHTML = html; bind();
+}
+async function friendAction(kind, b) {
+  if (friendsState.busyId) return;
+  const id = b.dataset.id, uid = b.dataset.uid || id;
+  friendsState.busyId = uid;
+  if (b) b.disabled = true;
+  try {
+    if (kind === "add") {
+      if (b.dataset.code) await account.sendFriendRequestByCode(b.dataset.code);
+      else await account.sendFriendRequest(id);
+      authMsg = "好友申请已发出，等对方同意。";
+    } else if (kind === "accept") {
+      await account.acceptFriendRequest(id);
+      authMsg = "已同意，你们现在是好友了。";
+    } else if (kind === "delete") {
+      const what = b.dataset.kind;
+      if (what === "remove" && !confirm("确定删除这个好友吗？删了以后对方就看不到你的主页摘要了。")) {
+        friendsState.busyId = ""; render(); return;
+      }
+      await account.deleteFriendship(id);
+      authMsg = what === "remove" ? "好友已删除。"
+        : what === "withdraw" ? "申请已撤回。" : "已拒绝这条申请。";
+    }
+    await loadFriends(true);
+  } catch (e) {
+    authMsg = "没成功：" + e.message;
+    await loadFriends(true);
+  } finally {
+    friendsState.busyId = "";
+    render();
+  }
 }
 /* Typed-but-unsaved nickname/bio must survive the re-render that changing
    or removing the avatar triggers; read them back before rendering. */
@@ -3495,7 +3781,8 @@ async function pullAll() {
   }
   if (pr) {
     S.profile = Sync.normalizeProfile({ nickname: pr.nickname, bio: pr.bio,
-      avatar: pr.avatar_data, visibility: pr.visibility });
+      avatar: pr.avatar_data, visibility: pr.visibility,
+      friendCode: pr.friend_code });
     save(false);
   }
   const meta = syncMeta();
@@ -4234,7 +4521,8 @@ async function galleryDetect(photo) {
 const ENTER_ACT = { "review-input": "review-submit", "spell-input": "vocab-spell",
   "pattern-input": null, "dict-input": "listen-dict", "quiz-input": "quiz-submit",
   "recall-input": "vocab-reveal", "auth-password": "auth-login",
-  "new-password": "auth-change-password", "profile-bio": "profile-save" };
+  "new-password": "auth-change-password", "profile-bio": "profile-save",
+  "friend-search": "friend-search" };
 /* Form fields where return means "next field", not submit: without these
    the phone keyboard's return only blurred the field, so a typed new
    password / nickname / note word looked like it did nothing. */
@@ -4535,14 +4823,72 @@ function act(name, b, e) {
       profile().visibility = b.dataset.v; save();
       authMsg = b.dataset.v === "public"
         ? (account.currentUser()
-          ? "主页摘要已设为公开（仅昵称/头像/简介/统计，邮箱错题笔记永不公开）。"
+          ? "主页已设为公开，别人能搜到你、加你好友（只露昵称/头像/简介/统计，邮箱错题笔记永不公开）。"
           : "已记下这个设置：登录后才会同步公开；现在只是这台手机上的设置，别人还看不到。")
-        : "主页已设为私密，仅自己可见。";
+        : "主页已设为私密，别人搜不到你；已是好友的人仍能看主页摘要，删掉好友就看不到了。";
       render(); break;
     case "avatar-remove":
       avatarSeq++; /* a decode still in flight must not resurrect it */
       captureProfileInputs();
       profile().avatar = ""; save(); authMsg = "头像已移除。"; render(); break;
+    case "friend-copy-code": {
+      const code = b.dataset.code || "";
+      const done = () => { authMsg = "起步说号已复制：" + code + "，发给朋友就能加你。"; render(); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done).catch(() => {
+          authMsg = "复制没成功，你的起步说号是 " + code + "，长按记下来发给朋友。"; render();
+        });
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = code; document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); }
+        catch (e) { authMsg = "复制没成功，你的起步说号是 " + code + "。"; render(); }
+        ta.remove();
+      } } break;
+    case "friend-search": {
+      const input = document.getElementById("friend-search");
+      const term = input ? input.value.trim() : "";
+      friendsState.searchTerm = term;
+      if (!term) { friendsState.searchMsg = "先输入朋友的起步说号或昵称再搜。"; friendsState.searchResults = null; render(); break; }
+      if (friendsState.searching) break;
+      friendsState.searching = true; friendsState.searchMsg = ""; render();
+      (async () => {
+        try {
+          const code = account.normalizeFriendCode(term);
+          if (code) {
+            const hit = await account.lookupFriendCode(code);
+            if (hit) {
+              hit._code = code;
+              hit._minimal = hit.visibility !== "public";
+              friendsState.profiles[hit.user_id] = hit;
+              friendsState.searchResults = [hit];
+              friendsState.searchMsg = "";
+            } else {
+              friendsState.searchResults = [];
+              friendsState.searchMsg = "没找到这个起步说号，检查一下有没有输错（编号是固定的，输错一位就找不到）。";
+            }
+          } else {
+            const rows = await account.searchProfiles(term);
+            for (const r of rows) friendsState.profiles[r.user_id] = r;
+            friendsState.searchResults = rows;
+            friendsState.searchMsg = rows.length ? "" :
+              "没搜到「" + term + "」。昵称可能打错了，或者对方主页是私密的（私密主页按昵称搜不到，可以让对方把起步说号发给你）。";
+          }
+          await loadFriends(true);
+        } catch (e) {
+          friendsState.searchResults = null;
+          friendsState.searchMsg = "搜索没成功：" + e.message;
+        }
+        friendsState.searching = false; render();
+      })(); } break;
+    case "friend-open":
+      navigate({ name: "friend-profile", id: b.dataset.id }); break;
+    case "friend-add": friendAction("add", b); break;
+    case "friend-accept": friendAction("accept", b); break;
+    case "friend-delete": friendAction("delete", b); break;
+    case "friend-reload":
+      friendsState.error = ""; loadFriends(true); render(); break;
     case "voice": S.voice = S.voice === "en-GB" ? "en-US" : "en-GB"; save(); render(); break;
     case "test-sound": speak("Hello. Good morning.", false, ok => { if (ok) { noSound = false; render(); } }); break;
     case "speak": speak(b.dataset.text, b.dataset.slow === "1", ok => { if (ok && noSound) { noSound = false; render(); } }); break;
@@ -4945,7 +5291,8 @@ function act(name, b, e) {
 const PRESERVE_INPUTS = ["auth-email", "auth-password", "review-input", "pattern-input",
   "quiz-input", "dict-input", "spell-input", "recall-input",
   "profile-nickname", "profile-bio", "note-w0", "note-w1", "note-w2",
-  "note-pattern", "note-cause", "new-password", "gallery-en", "gallery-zh"];
+  "note-pattern", "note-cause", "new-password", "gallery-en", "gallery-zh",
+  "friend-search"];
 /* Which page/question the on-screen inputs belong to. Preserving by id
    alone carried a correct pattern sentence into the substitution box
    (the one sentence that must differ from it) and into the next
@@ -5037,6 +5384,8 @@ function render() {
   else if (view.name === "mine") renderMine();
   else if (view.name === "account") renderAccount();
   else if (view.name === "profile") renderProfile();
+  else if (view.name === "friends") renderFriends();
+  else if (view.name === "friend-profile") renderFriendProfile(view.id);
   else if (view.name === "privacy") renderPrivacy();
   else if (view.name === "resource") renderResource(view.id);
   else if (view.name === "lesson") renderLessonOverview(view.day);
@@ -5534,6 +5883,7 @@ async function boot() {
     let x = null, v = 0, target = null, raf = 0, lastT = 0;
     let pressed = false, dragging = false, pointerId = null;
     let startX = 0, suppressClick = false, nearIdx = -1;
+    let lastMoveT = 0, lastMoveX = null;
     const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
     let cachedCenters = null;
     function centers() {
@@ -5552,7 +5902,7 @@ async function boot() {
       if (x === null) return;
       const lag = target === null ? 0 : target - x;
       const stretch = reduced ? 0 :
-        Math.min(0.22, Math.abs(lag) / 320 + Math.abs(v) / 3200);
+        Math.min(0.26, Math.abs(lag) / 260 + Math.abs(v) / 2400);
       const growX = pressed ? 1.05 : 1, growY = pressed ? 1.12 : 1;
       const px = x.toFixed(1) + "px";
       const psx = (growX + stretch).toFixed(3);
@@ -5563,6 +5913,10 @@ async function boot() {
         lens.style.setProperty("--lens-sx", psx); }
       if (paint._sy !== psy) { paint._sy = psy;
         lens.style.setProperty("--lens-sy", psy); }
+      /* Specular highlight flows with motion direction/speed. */
+      const glow = (50 + clamp(v / 28, -38, 38)).toFixed(1) + "%";
+      if (paint._glow !== glow) { paint._glow = glow;
+        lens.style.setProperty("--lens-glow", glow); }
       /* Icons tint + magnify by lens proximity, sequentially as
          the lens passes — state readable without reading labels. */
       const cs = centers();
@@ -5572,7 +5926,7 @@ async function boot() {
       cs.forEach((it, i) => {
         let t = clamp(1 - Math.abs(lc - it.c) / (it.w * 0.95), 0, 1);
         t = t * t * (3 - 2 * t);
-        const ts = t.toFixed(2);
+        const ts = t.toFixed(3);
         if (it.btn._tint !== ts) { it.btn._tint = ts;
           it.btn.style.setProperty("--tab-tint", ts); }
         const d = Math.abs(lc - it.c);
@@ -5589,13 +5943,14 @@ async function boot() {
       if (x === null || target === null) return;
       const dt = clamp((t - lastT) / 1000, 0.001, 0.034);
       lastT = t;
-      if (reduced) { x = target; v = 0; }
+      if (reduced || dragging) { x = target;
+        if (reduced) v = 0; else v *= Math.exp(-dt * 9); }
       else {
         /* Dragging: stiffer, slight under-damp for liquid lag.
            Settling after release/click: softer with bounce, the
            gesture's velocity hands straight into the spring. */
-        const omega = dragging ? 24 : 17;
-        const zeta = dragging ? 1.0 : 0.78;
+        const omega = dragging ? 24 : 19;
+        const zeta = dragging ? 1.0 : 0.72;
         const steps = 3, h = dt / steps;
         for (let i = 0; i < steps; i++) {
           v += (omega * omega * (target - x) - 2 * zeta * omega * v) * h;
@@ -5657,7 +6012,10 @@ async function boot() {
           e.target.closest("[data-nav]");
         if (!btn || pointerId !== null) return;
         pointerId = e.pointerId;
+        /* Interruptible: grabbing mid-animation keeps current x/v,
+           the spring hands over with no jump. */
         pressed = true; dragging = false; startX = e.clientX;
+        lastMoveT = performance.now(); lastMoveX = x;
         nearIdx = btns().indexOf(bar.querySelector("button.on"));
         cachedCenters = null; centers();
         try { btn.setPointerCapture(e.pointerId); } catch (err) {}
@@ -5666,7 +6024,11 @@ async function boot() {
       });
       bar.addEventListener("pointermove", e => {
         if (!pressed || e.pointerId !== pointerId) return;
-        if (!dragging && Math.abs(e.clientX - startX) < 8) return;
+        if (e.getCoalescedEvents) {
+          const evs = e.getCoalescedEvents();
+          if (evs && evs.length) e = evs[evs.length - 1];
+        }
+        if (!dragging && Math.abs(e.clientX - startX) < 3) return;
         const cs = centers();
         if (!cs.length) return;
         if (!dragging) {
@@ -5678,7 +6040,20 @@ async function boot() {
         const c = clamp(rel, cs[0].c, cs[cs.length - 1].c);
         lens.style.width = (cs[0].w - 16) + "px";
         target = c - cs[0].w / 2; /* lens centre glued to finger */
-        kick();
+        /* 1:1 follow: paint in the move handler itself, no rAF
+           wait, no spring lag while the finger is down. Velocity
+           is tracked (smoothed) for stretch + release momentum. */
+        const now = performance.now();
+        const dtm = Math.max(1, now - lastMoveT) / 1000;
+        if (lastMoveX !== null && !reduced) {
+          const instV = (target - lastMoveX) / dtm;
+          v = v * 0.55 + instV * 0.45;
+        }
+        lastMoveT = now; lastMoveX = target;
+        x = target;
+        if (bar.classList) bar.classList.add("tinting");
+        paint();
+        kick(); /* keeps tint/glow decaying if finger pauses */
       });
       const release = (e, cancelled) => {
         if (!pressed || e.pointerId !== pointerId) return;
@@ -5694,7 +6069,7 @@ async function boot() {
         if (cancelled) { sync(false); return; }
         /* Momentum projection: snap where the flick is heading,
            not merely where the finger lifted. */
-        const lc = x + cs[0].w / 2 + clamp(v * 0.10, -48, 48);
+        const lc = x + cs[0].w / 2 + clamp(v * 0.16, -90, 90);
         let best = cs[0], bestD = 1e9;
         for (const it of cs) {
           const d = Math.abs(lc - it.c);

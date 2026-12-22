@@ -185,7 +185,7 @@
   }
   /* Profile defaults: private unless the user explicitly opts in. */
   function defaultProfile() {
-    return { nickname: "", bio: "", avatar: "", visibility: "private" };
+    return { nickname: "", bio: "", avatar: "", visibility: "private", friendCode: "" };
   }
   /* Truncate by character, not UTF-16 code unit: slice(0, 30) on a
      nickname whose 30th unit is half of an emoji left a lone surrogate
@@ -259,7 +259,11 @@
          that rejection failed every sync's profile push, so even switching
          visibility back to private never reached the cloud. */
       avatar: isValidAvatar(p.avatar) ? p.avatar : "",
-      visibility: p.visibility === "public" ? "public" : "private"
+      visibility: p.visibility === "public" ? "public" : "private",
+      /* 起步说号: 8 random chars, unambiguous charset (no I/L/O/0/1).
+         Anything else (import junk) is dropped, never pushed. */
+      friendCode: /^[A-HJ-KM-NP-Z2-9]{8}$/.test(String(p.friendCode || ""))
+        ? String(p.friendCode) : ""
     };
   }
   /* Public-safe stats summary: counts only, never answers/notes/email. */

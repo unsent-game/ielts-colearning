@@ -96,6 +96,15 @@
       if (/rate limit|too many|for security purposes|over_email_send_rate_limit|over_request_rate_limit/i.test(raw + code) || status === 429)
         return "操作太频繁了，等一分钟再试（上一封邮件可能已经发了，先看一下邮箱和垃圾邮件箱）。";
       if (/signups not allowed/i.test(raw)) return "云端暂时不接受新注册，稍后再试。";
+      /* Friendships: duplicate pair (unique index) / RLS refusal when
+         the target profile is private or was just switched private. */
+      if (status === 409 || /duplicate key|friendships_pair_unique/i.test(raw))
+        return "已经申请过了，或者你们已经是好友了。";
+      if (/friend code not found/i.test(raw))
+        return "没找到这个起步说号，检查一下有没有输错。";
+      if (/cannot add yourself/i.test(raw)) return "不能加自己为好友。";
+      if (/row-level security|violates row-level/i.test(raw))
+        return "对方主页没有公开，暂时加不了好友。";
       return raw || ("请求失败（" + status + "）");
     }
     function parseAuthHash(hash) {
@@ -364,7 +373,7 @@
       async pullProfile() {
         return withSession(async function (s) {
         var rows = await call(
-          "/rest/v1/profiles?select=nickname,bio,avatar_data,visibility,stats_summary,updated_at&user_id=eq." +
+          "/rest/v1/profiles?select=nickname,bio,avatar_data,visibility,stats_summary,friend_code,updated_at&user_id=eq." +
             encodeURIComponent(s.user.id), { token: s.access_token });
         return rows && rows.length ? rows[0] : null;
         });
@@ -374,12 +383,147 @@
         var rows = await call("/rest/v1/profiles?on_conflict=user_id", {
           method: "POST", token: s.access_token,
           prefer: "resolution=merge-duplicates,return=representation",
-          body: { user_id: s.user.id, nickname: profile.nickname || "",
+          body: Object.assign({ user_id: s.user.id,
+            nickname: profile.nickname || "",
             bio: profile.bio || "", avatar_data: profile.avatar || "",
             visibility: profile.visibility === "public" ? "public" : "private",
             stats_summary: statsSummary || {},
-            updated_at: new Date().toISOString() } });
+            updated_at: new Date().toISOString() },
+            /* Omit when unknown: DB default/backfill owns generation,
+               and an update without the column keeps the fixed code. */
+            /^[A-HJ-KM-NP-Z2-9]{8}$/.test(profile.friendCode || "")
+              ? { friend_code: profile.friendCode } : {}) });
         return rows && rows.length ? rows[0] : null;
+        });
+      },
+      /* ---------- friends （好友） ----------
+         Search reads ONLY public profiles (RLS + explicit filter);
+         email/wrong/notes never leave their own tables. Friendships
+         rows are visible only to the two parties (RLS). */
+      async searchProfiles(nickname) {
+        return withSession(async function (s) {
+        var term = String(nickname || "").trim()
+          .replace(/[%_\\]/g, "\\$&").replace(/[,()*]/g, " ").trim();
+        if (!term) return [];
+        var rows = await call(
+          "/rest/v1/profiles?select=user_id,nickname,bio,avatar_data,visibility,stats_summary" +
+          "&visibility=eq.public&user_id=neq." + encodeURIComponent(s.user.id) +
+          "&nickname=ilike." + encodeURIComponent("*" + term + "*") +
+          "&order=nickname.asc&limit=20",
+          { token: s.access_token });
+        return rows || [];
+        });
+      },
+      async listFriendships() {
+        return withSession(async function (s) {
+        var me = encodeURIComponent(s.user.id);
+        var rows = await call(
+          "/rest/v1/friendships?select=id,requester,addressee,status,created_at" +
+          "&or=(requester.eq." + me + ",addressee.eq." + me + ")" +
+          "&order=created_at.asc",
+          { token: s.access_token });
+        return rows || [];
+        });
+      },
+      async profilesByIds(ids) {
+        return withSession(async function (s) {
+        var clean = (ids || []).filter(function (x) {
+          return /^[0-9a-f-]{36}$/i.test(String(x || ""));
+        });
+        if (!clean.length) return [];
+        var rows = await call(
+          "/rest/v1/profiles?select=user_id,nickname,bio,avatar_data,visibility,stats_summary" +
+          "&user_id=in.(" + clean.join(",") + ")",
+          { token: s.access_token });
+        return rows || [];
+        });
+      },
+      async sendFriendRequest(addresseeId) {
+        return withSession(async function (s) {
+        if (!addresseeId || addresseeId === s.user.id)
+          throw new Error("不能加自己为好友。");
+        var rows = await call("/rest/v1/friendships", {
+          method: "POST", token: s.access_token,
+          prefer: "return=representation",
+          body: { requester: s.user.id, addressee: addresseeId,
+                  status: "pending" } });
+        return rows && rows.length ? rows[0] : null;
+        });
+      },
+      async acceptFriendRequest(id) {
+        return withSession(async function (s) {
+        var rows = await call(
+          "/rest/v1/friendships?id=eq." + encodeURIComponent(id) +
+          "&addressee=eq." + encodeURIComponent(s.user.id) +
+          "&status=eq.pending",
+          { method: "PATCH", token: s.access_token,
+            prefer: "return=representation",
+            body: { status: "accepted" } });
+        if (!rows || !rows.length)
+          throw new Error("这条申请已经处理过了，刷新看看。");
+        return rows[0];
+        });
+      },
+      /* Reject / withdraw / remove friend: delete the row (either
+         party may, enforced by RLS). */
+      async deleteFriendship(id) {
+        return withSession(async function (s) {
+        await call("/rest/v1/friendships?id=eq." + encodeURIComponent(id),
+          { method: "DELETE", token: s.access_token });
+        });
+      },
+      /* 起步说号 helpers: display QS-XXXX-XXXX, stored 8 chars. */
+      normalizeFriendCode: function (input) {
+        var code = String(input || "").trim().toUpperCase()
+          .replace(/^QS-?/, "").replace(/[^A-Z0-9]/g, "");
+        return /^[A-HJ-KM-NP-Z2-9]{8}$/.test(code) ? code : "";
+      },
+      formatFriendCode: function (code) {
+        var c = String(code || "");
+        return /^[A-HJ-KM-NP-Z2-9]{8}$/.test(c)
+          ? "QS-" + c.slice(0, 4) + "-" + c.slice(4) : "";
+      },
+      generateFriendCode: function () {
+        var charset = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
+        var buf = new Uint8Array(8);
+        if (root.crypto && root.crypto.getRandomValues)
+          root.crypto.getRandomValues(buf);
+        else for (var i = 0; i < 8; i++) buf[i] = Math.floor(Math.random() * 256);
+        for (var j = 0; j < 8; j++) out += charset[buf[j] % 31];
+        return out;
+      },
+      /* Old accounts get a code automatically: pull, and if the row
+         has none yet, generate + push (unique index arbitrates;
+         retry on the rare collision). Returns the fixed code. */
+      async ensureFriendCode(profile, statsSummary) {
+        var existing = await this.pullProfile();
+        if (existing && existing.friend_code) return existing.friend_code;
+        for (var attempt = 0; attempt < 5; attempt++) {
+          var code = this.generateFriendCode();
+          try {
+            var row = await this.pushProfile(
+              Object.assign({}, profile, { friendCode: code }), statsSummary);
+            return (row && row.friend_code) || code;
+          } catch (e) {
+            if (e && e.status === 409 && attempt < 4) continue;
+            throw e;
+          }
+        }
+        return "";
+      },
+      /* Exact code lookup only (RPC): private profiles return just
+         avatar + nickname for confirmation, never bio/stats/email. */
+      async lookupFriendCode(code) {
+        return withSession(async function (s) {
+        var rows = await call("/rest/v1/rpc/lookup_friend_code", {
+          method: "POST", token: s.access_token, body: { p_code: code } });
+        return rows && rows.length ? rows[0] : null;
+        });
+      },
+      async sendFriendRequestByCode(code) {
+        return withSession(async function (s) {
+        return call("/rest/v1/rpc/send_friend_request_by_code", {
+          method: "POST", token: s.access_token, body: { p_code: code } });
         });
       },
       async deleteCloudState() {
@@ -398,6 +542,22 @@
           await call("/rest/v1/profiles?user_id=eq." + encodeURIComponent(s.user.id),
             { method: "DELETE", token: s.access_token });
         } catch (e) { profileErr = e; }
+        /* Friendships too: deleting cloud data must not leave ghost
+           friend rows pointing at a deleted profile. Best-effort on
+           top of the two main rows; a failure here is reported as
+           partial like the others. */
+        var friendErr = null;
+        try {
+          var me = encodeURIComponent(s.user.id);
+          await call("/rest/v1/friendships?or=(requester.eq." + me +
+            ",addressee.eq." + me + ")",
+            { method: "DELETE", token: s.access_token });
+        } catch (e) { friendErr = e; }
+        if (friendErr && !stateErr && !profileErr) {
+          var ferr = new Error("云端进度和主页已删，但好友关系没删掉");
+          ferr.partial = true; ferr.status = friendErr.status;
+          throw ferr;
+        }
         if (stateErr && profileErr) throw stateErr;
         if (stateErr || profileErr) {
           var err = new Error(stateErr
