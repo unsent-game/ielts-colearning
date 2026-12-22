@@ -4732,3 +4732,52 @@ button.mine-hero{padding:22px 20px;border-radius:20px}
 @media (prefers-color-scheme:dark){
   .res-sec .res-li::before{background:#0A84FF}
   .res-sec .res-speak button{background:rgba(10,132,255,.18);color:#0A84FF}}
+
+/* --- pass 92: teardown — learning flow steps (2026-12-22). Pass 51-54
+   skeleton kept hardcoded indigo #4F46E5/#5B54E8 primaries, purple
+   segment bars and 14px buttons while the rest of the app moved to
+   blue/grey/black/white (pass 80) — the daily flow read as another
+   app. Whole flow re-skeletoned to the iOS system language: flat
+   blue segments, white question card, inset grouped option rows
+   with pale-blue press, solid system-blue 50px pill primary incl.
+   feedback sheet, blue focus ring, pale-blue mode/number tiles,
+   letter tiles white with blue press. Glass stays top/tab bars +
+   feedback focus; green/red only answer semantics; no emoji. --- */
+.vocab-segs span.done{background:#007AFF}
+.vocab-segs span.now{background:rgba(0,122,255,.45)}
+.vocab-kicker{color:#007AFF;letter-spacing:.02em}
+.vocab-phase{color:#007AFF}
+button.vocab-next,.feedback-sheet button.big-start,
+.feedback-sheet button.vocab-next{min-height:50px;border-radius:999px;
+  background:#007AFF;background-image:none;color:#fff;font-size:17px;
+  font-weight:600;box-shadow:none}
+.vocab-ghost{color:#007AFF}
+.vocab-input{border-radius:14px}
+.vocab-input:focus{outline:2px solid #007AFF;outline-offset:-2px}
+.vocab-opts{border-radius:20px;padding:4px 16px}
+.vocab-opts .opt{min-height:60px;padding:10px 4px;border-radius:12px}
+.vocab-opts .opt:active{opacity:1;background:rgba(0,122,255,.10)}
+.vocab-group,.vocab-card,.step-read-done,.step-review{border-radius:20px}
+.step-num,.step-mode-icon{background:#E8F1FE;color:#007AFF}
+.step-mode-icon svg{stroke:#007AFF;color:#007AFF}
+.step-letters button{border-radius:14px;color:var(--ink)}
+.step-letters button:active{background:#E8F1FE;color:#007AFF}
+.notes-row:focus-within{box-shadow:inset 0 -2px 0 #007AFF}
+.notes-num{background:#E8F1FE;color:#007AFF}
+.flow-seg i{background:#007AFF}
+@media (prefers-color-scheme:dark){
+  .vocab-segs span.done{background:#0A84FF}
+  .vocab-segs span.now{background:rgba(10,132,255,.45)}
+  .vocab-kicker,.vocab-phase,.vocab-ghost{color:#0A84FF}
+  button.vocab-next,.feedback-sheet button.big-start,
+  .feedback-sheet button.vocab-next{background:#0A84FF}
+  .vocab-input:focus{outline-color:#0A84FF}
+  .vocab-opts .opt:active{background:rgba(10,132,255,.18)}
+  .step-num,.step-mode-icon,.notes-num{background:rgba(10,132,255,.18);
+    color:#0A84FF}
+  .step-mode-icon svg{stroke:#0A84FF;color:#0A84FF}
+  .step-letters button:active{background:rgba(10,132,255,.18);color:#0A84FF}
+  .notes-row:focus-within{box-shadow:inset 0 -2px 0 #0A84FF}
+  .flow-seg i{background:#0A84FF}}
+@media (prefers-reduced-motion:reduce){
+  button.vocab-next,.vocab-opts .opt,.step-letters button{transition:none}}
