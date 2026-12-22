@@ -3938,3 +3938,18 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 108px)}
   .home-kicker{color:#B3A8FF}
   .tile-icon.moon,.tile-icon.sun{background:#23204D;color:#B3A8FF}
   .tile-icon svg{stroke:#B3A8FF}}
+
+/* pass 74 fix: old passes out-specified the teardown — .home-v2
+   .home-kicker{display:none} hid the kicker, .home-head flex put
+   date and greeting on one row, and the grouped-list inset hack
+   (.home-tile+.home-tile margin/padding/::before, icon -48px)
+   pushed the tomorrow icon out of the card. Same specificity or
+   higher, later in file, wins. */
+.home-v2 .home-head{display:block;margin:2px 0 18px}
+.home-v2 .home-kicker{display:block;margin:0 0 6px;font-size:13px;
+  font-weight:600;letter-spacing:.02em;color:#4F46E5}
+.home-v2 .home-tile+.home-tile{margin-left:0;padding-left:16px}
+.home-v2 .home-tile+.home-tile::before{display:none}
+.home-v2 .home-tile+.home-tile .tile-icon{margin-left:0}
+@media (prefers-color-scheme:dark){
+  .home-v2 .home-kicker{color:#B3A8FF}}
