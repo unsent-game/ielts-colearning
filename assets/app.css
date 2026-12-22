@@ -6141,3 +6141,19 @@ body .four-v3.records-v6 .rec-more-card details.fold.rec-fold>summary{
   min-height:52px;padding:6px 16px}
 @media (prefers-color-scheme:dark){
   body .four-v3.records-v6 .rec-metric:first-child b{color:#fff}}
+
+/* pass 117 fix 2: still one row short at 648px — tab bar covered
+   备份进度. Compress another ~56px (title/summary/week/heads/
+   empty/rows 48px touch floor) so all four rows clear the bar
+   even on a short screen; iPhone tall screens gain breathing
+   room instead of a half-hidden row. */
+body .four-v3.records-v6 .page-title{font-size:30px;margin:2px 2px 8px}
+body .four-v3.records-v6 .rec-summary-v3{padding:12px 16px}
+body .four-v3.records-v6 .rec-metric b{font-size:28px}
+body .four-v3.records-v6 .rec-week{margin-top:10px;padding-top:8px}
+body .four-v3.records-v6 .week-day i{width:26px;height:26px}
+body .four-v3.records-v6 .rec-quiet-head{margin:14px 6px 5px}
+body .four-v3.records-v6 .rec-review-card .rec-empty{min-height:40px;
+  padding:4px 2px}
+body .four-v3.records-v6 .rec-more-card details.fold.rec-fold>summary{
+  min-height:48px;padding:4px 16px}
