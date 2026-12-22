@@ -2620,30 +2620,29 @@ function renderRecords() {
        whole row (term+meaning are the two sides of the card). */
     const locked = (next && next <= today && !(sch && sch.retired)) ||
       [...due].some(t => L.containsTerm(x.term, t));
-    return `<tr><td>${locked ? inlineIcon("lock") : esc(L.maskInline(x.term, [...due]))}</td><td>${locked ? "今天要先测，测完再看" :
-      (S.hidePhonetic || !x.phonetic ? "" : `<span class="phonetic-small">${esc(x.phonetic)}</span> `) + esc(L.maskInline(x.meaning, [...due]))}</td><td>${esc(next || "不用再测了")}</td></tr>`;
-  }).join("") || `<tr><td colspan="3" class="muted empty-cell">${uiIcon("book")}<b>还没学过的内容</b><span>学完新词，这里就会出现。</span></td></tr>`;
+    return `<div class="rec-row"><span class="rec-main"><b>${locked ? inlineIcon("lock") : esc(L.maskInline(x.term, [...due]))}</b><small>${locked ? "今天要先测，测完再看" :
+      (S.hidePhonetic || !x.phonetic ? "" : `<span class="phonetic-small">${esc(x.phonetic)}</span> `) + esc(L.maskInline(x.meaning, [...due]))}</small></span><span class="rec-meta">${esc(next || "不用再测了")}</span></div>`;
+  }).join("") || `<div class="rec-empty">${uiIcon("book")}<span><b>还没学过的内容</b><small>学完新词，这里就会出现。</small></span></div>`;
   const wrongRows = S.wrong.map(w => {
     const locked = w.status === "active" && w.nextDate && w.nextDate <= today;
     /* The prompt itself often quotes the answer ("姐妹…（sister）",
        "moth__（妈妈 mother）"), so a due row locks the prompt too, not
        just the answer column; non-due rows still mask other due terms
        that happen to appear in their text. */
-    return `<tr><td>${locked ? inlineIcon("lock") : esc(L.maskInline(w.prompt, [...due]))}</td><td>${locked ? inlineIcon("lock") + "今天要再测，测完再看答案" :
-      "答案 " + esc(L.maskInline(w.answer, [...due])) + "；" + esc(L.maskInline(w.explanation || "", [...due]))}</td><td>${esc(w.nextDate || "")}</td></tr>`;
-  }).join("") || `<tr><td colspan="3" class="muted empty-cell">${uiIcon("check")}<b>还没有错题</b><span>做题错了会自动记到这里，到了时间再测一次。</span></td></tr>`;
+    return `<div class="rec-row"><span class="rec-main"><b>${locked ? inlineIcon("lock") : esc(L.maskInline(w.prompt, [...due]))}</b><small>${locked ? inlineIcon("lock") + "今天要再测，测完再看答案" :
+      "答案 " + esc(L.maskInline(w.answer, [...due])) + "；" + esc(L.maskInline(w.explanation || "", [...due]))}</small></span><span class="rec-meta">${esc(w.nextDate || "")}</span></div>`;
+  }).join("") || `<div class="rec-empty">${uiIcon("check")}<span><b>还没有错题</b><small>做题错了会自动记到这里，到了时间再测一次。</small></span></div>`;
   const weakRows = Object.values(S.weak).map(w => {
     /* Same cross-row leak: weak hello due tomorrow showed the word and
        meaning while ledger hello was due today; masking only the word
        would still leave its meaning paired with the row. */
     const locked = (w.status !== "retired" && w.nextDate && w.nextDate <= today) ||
       [...due].some(t => L.containsTerm(w.term, t));
-    return `<tr><td>${locked ? inlineIcon("lock") : esc(L.maskInline(w.term, [...due]))}</td><td>${locked ? "今天要再测，测完再看" :
-      (S.hidePhonetic || !w.phonetic ? "" : `<span class="phonetic-small">${esc(w.phonetic)}</span> `) + esc(L.maskInline(w.meaning, [...due])) + " · " + ({ active: "还没记住", conquered: "已经记住", retired: "记住了，不用再测" }[w.status] || w.status)}</td><td>${esc(w.nextDate || "")}</td></tr>`;
-  }).join("") || `<tr><td colspan="3" class="muted empty-cell">${uiIcon("refresh")}<b>没有待记的词</b><span>游戏和抽测里没记住的词会记到这里。</span></td></tr>`;
+    return `<div class="rec-row"><span class="rec-main"><b>${locked ? inlineIcon("lock") : esc(L.maskInline(w.term, [...due]))}</b><small>${locked ? "今天要再测，测完再看" :
+      (S.hidePhonetic || !w.phonetic ? "" : `<span class="phonetic-small">${esc(w.phonetic)}</span> `) + esc(L.maskInline(w.meaning, [...due])) + " · " + ({ active: "还没记住", conquered: "已经记住", retired: "记住了，不用再测" }[w.status] || w.status)}</small></span><span class="rec-meta">${esc(w.nextDate || "")}</span></div>`;
+  }).join("") || `<div class="rec-empty">${uiIcon("refresh")}<span><b>没有待记的词</b><small>游戏和抽测里没记住的词会记到这里。</small></span></div>`;
   const cats = (S.stats.byCategory || []).map(c =>
-    `<tr><td>${esc(L.maskInline(c.category, [...due]))}<span class="cat-bar"><i style="width:${c.attempts ? Math.round(c.correct / c.attempts * 100) : 0}%"></i></span></td><td>${c.correct}/${c.attempts}</td>
-     <td>${c.attempts ? Math.round(c.correct / c.attempts * 100) + "%" : "-"}</td></tr>`).join("");
+    `<div class="rec-row rec-cat"><span class="rec-main"><b>${esc(L.maskInline(c.category, [...due]))}</b><span class="cat-bar"><i style="width:${c.attempts ? Math.round(c.correct / c.attempts * 100) : 0}%"></i></span></span><span class="rec-meta"><b>${c.attempts ? Math.round(c.correct / c.attempts * 100) + "%" : "—"}</b><small>${c.correct}/${c.attempts}</small></span></div>`).join("");
   const streak = streakDays();
   const totalDays = S.activityDates.filter(d => d <= today).length;
   const accuracy = S.stats.quizAttempts ? Math.round(S.stats.quizCorrect / S.stats.quizAttempts * 100) + "%" : "—";
@@ -2657,27 +2656,27 @@ function renderRecords() {
       </div>
     </section>
     <section class="group"><h2 class="group-title">${uiIcon("x")}错题本${S.wrong.length ? `<span class="group-count">${S.wrong.length}</span>` : ""}</h2>
-    <div class="group-card"><table><tr><th>题目</th><th>答案</th><th>再测</th></tr>${wrongRows}</table></div></section>
+    <div class="group-card rec-list">${wrongRows}</div></section>
     <section class="group"><h2 class="group-title">${uiIcon("refresh")}还没记住的词${Object.keys(S.weak).length ? `<span class="group-count">${Object.keys(S.weak).length}</span>` : ""}</h2>
-    <div class="group-card"><table><tr><th>词</th><th>意思</th><th>再测</th></tr>${weakRows}</table></div></section>
+    <div class="group-card rec-list">${weakRows}</div></section>
     <details class="fold"><summary>${uiIcon("chart")}<span class="fold-text">我的成绩<small>做题、游戏答对率和类别明细</small></span><span class="fold-arrow">›</span></summary>
-    <p class="muted">做题答对 ${S.stats.quizCorrect}/${S.stats.quizAttempts} · 游戏答对 ${S.stats.gameCorrect}/${S.stats.gameAttempts}</p>
-    ${cats ? `<table><tr><th>类别</th><th>对/总</th><th>答对</th></tr>${cats}</table>` : "<p class='muted'>还没做过题，学完一课这里就有成绩了。</p>"}</details>
+    <p class="rec-note">做题答对 ${S.stats.quizCorrect}/${S.stats.quizAttempts} · 游戏答对 ${S.stats.gameCorrect}/${S.stats.gameAttempts}</p>
+    ${cats ? `<div class="rec-list rec-cats">${cats}</div>` : "<p class='rec-note'>还没做过题，学完一课这里就有成绩了。</p>"}</details>
     <details class="fold"><summary>${uiIcon("book")}<span class="fold-text">学过的内容（${learnedLedger.length} 条）<small>到期的先测，测完再看</small></span><span class="fold-arrow">›</span></summary>
-    <p class="muted">带 ${inlineIcon("lock")} 的今天要先测，测完就能看。</p>
-    <table><tr><th>内容</th><th>意思</th><th>下次测</th></tr>${ledgerRows}</table></details>
+    <p class="rec-note">带 ${inlineIcon("lock")} 的今天要先测，测完就能看。</p>
+    <div class="rec-list">${ledgerRows}</div></details>
     <details class="fold"><summary>${uiIcon("note")}<span class="fold-text">每日笔记<small>每天学了什么、忘了什么</small></span><span class="fold-arrow">›</span></summary>
-    ${CONTENT.logs.map(l => `<details><summary>第 ${l.dayNumber} 天 · ${esc(L.maskInline(l.title, [...due]))}</summary>
+    ${CONTENT.logs.map(l => `<details class="rec-note-item"><summary><span>第 ${l.dayNumber} 天 · ${esc(L.maskInline(l.title, [...due]))}</span><span class="fold-arrow">›</span></summary>
       <pre class="content">${esc(L.maskContent([l.phonemes, l.reviewSummary, l.newContent, l.learnerWriting, l.tomorrow].filter(Boolean).join("\n"), [...due]))}</pre></details>`).join("")}
-    ${Object.keys(S.notes).map(d => `<details><summary>我的笔记 · 第 ${esc(d)} 天</summary>
+    ${Object.keys(S.notes).map(d => `<details class="rec-note-item"><summary><span>我的笔记 · 第 ${esc(d)} 天</span><span class="fold-arrow">›</span></summary>
       <pre class="content">最难的3个词：${esc(L.maskInline(S.notes[d].hardWords.join("、"), [...due]))}\n句型：${esc(L.maskInline(S.notes[d].pattern, [...due]))}\n为什么错：${esc(L.maskInline(S.notes[d].cause, [...due]))}</pre></details>`).join("")}</details>
     <details class="fold"><summary>${uiIcon("save")}<span class="fold-text">备份进度<small>导出文件，换手机不丢</small></span><span class="fold-arrow">›</span></summary>
-    <p class="muted">${account.currentUser()
+    <p class="rec-note">${account.currentUser()
       ? "已登录 " + esc(account.currentUser().email) + "，进度会自动存到你的账号里，只有你自己能看。"
       : account.configured ? "还没登录，进度只存在这台手机里。登录后换手机也不丢。"
       : "进度只存在这台手机里。"}换手机之前，可以先把进度存成一个备份文件。</p>
-    <div class="row"><button data-act="export">把进度存成备份文件</button>
-    <label class="btn-like" for="import-input">从备份文件恢复进度</label>
+    <div class="rec-actions"><button class="rec-action" data-act="export"><span>把进度存成备份文件</span><span class="menu-arrow">›</span></button>
+    <label class="rec-action" for="import-input"><span>从备份文件恢复进度</span><span class="menu-arrow">›</span></label>
     <input type="file" id="import-input" class="visually-hidden-input" accept=".json,.txt,application/json,text/plain"></div>
     </details>`;
   bind(); bindImportInput();

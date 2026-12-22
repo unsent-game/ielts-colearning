@@ -3660,3 +3660,71 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 108px)}
 @media (max-width:420px){
   .legal-card{padding:4px 16px}
   .legal-sec{margin-top:24px}}
+
+/* --- pass 69: teardown — records page lists.
+   Boss named records ugly (22:38) and it was still built on
+   <table> rows under the paint: three-column spreadsheet cells,
+   hidden headers, empty state squeezed into a td, notes as bare
+   <details> + <pre>, backup as two equal grey buttons. Tear the
+   skeleton down to the iOS Settings grouped list used on mine:
+   one white card, 17/15 two-line rows, inset hairlines, date /
+   rate as quiet right-aligned tabular meta, compact empty row,
+   notes and backup as grouped rows with chevrons. Masking,
+   locking, wording and actions unchanged. Glass = top/tab
+   layering + selected state only; primary solid; one indigo
+   family; no orange/green theme, no emoji, gallery deleted. --- */
+.rec-list{padding:2px 20px}
+.group-card.rec-list{padding:2px 20px}
+.rec-row{display:flex;align-items:center;gap:16px;min-height:60px;
+  padding:11px 0}
+.rec-row+.rec-row{border-top:1px solid var(--hair)}
+.rec-main{flex:1;min-width:0}
+.rec-main>b{display:block;font-size:17px;font-weight:600;
+  line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+.rec-main>small{display:block;font-size:15px;font-weight:400;
+  line-height:1.5;color:var(--muted);margin-top:2px;
+  overflow-wrap:anywhere}
+.rec-meta{flex:none;text-align:right;font-size:13px;font-weight:500;
+  color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.4}
+.rec-meta b{display:block;font-size:20px;font-weight:700;
+  letter-spacing:-.01em;color:var(--ink)}
+.rec-meta small{display:block;font-size:13px;color:var(--muted)}
+.rec-cat .cat-bar{margin-top:8px}
+.rec-empty{display:flex;align-items:center;gap:14px;padding:14px 0}
+.rec-empty .ui-icon{width:36px;height:36px;border-radius:10px;flex:none;
+  background:#ECEBFF;color:#4F46E5}
+.rec-empty b{display:block;font-size:16px;font-weight:600;color:var(--ink)}
+.rec-empty small{display:block;font-size:14px;line-height:1.5;
+  color:var(--muted);margin-top:1px}
+.rec-note{font-size:15px;line-height:1.6;color:var(--muted);
+  margin:4px 2px 10px}
+.rec-cats{padding:0}
+.rec-note-item{border-top:1px solid var(--hair)}
+.rec-note-item:first-of-type{border-top:none}
+.rec-note-item>summary{display:flex;align-items:center;gap:12px;
+  min-height:52px;padding:8px 0;font-size:16px;font-weight:500;
+  color:var(--ink);cursor:pointer;list-style:none}
+.rec-note-item>summary::-webkit-details-marker{display:none}
+.rec-note-item>summary>span:first-child{flex:1;min-width:0;
+  overflow-wrap:anywhere}
+.rec-note-item .fold-arrow{transition:transform .25s ease}
+.rec-note-item[open ] .fold-arrow{transform:rotate(90deg)}
+.rec-note-item pre.content{margin:0 0 14px;padding:14px 16px;
+  background:var(--surface-2);border-radius:14px;font-size:15px;
+  line-height:1.65;color:var(--body);white-space:pre-wrap;
+  overflow-wrap:anywhere;font-family:inherit}
+.rec-actions{margin-top:6px}
+.rec-action{display:flex;align-items:center;gap:12px;width:100%;
+  min-height:56px;padding:8px 0;font-size:17px;font-weight:500;
+  color:var(--ink);background:none;border:none;box-shadow:none;
+  text-align:left;cursor:pointer}
+.rec-action>span:first-child{flex:1;min-width:0}
+.rec-action+.rec-action{border-top:1px solid var(--hair)}
+.rec-action:active{opacity:.55}
+@media (prefers-color-scheme:dark){
+  .rec-empty .ui-icon{background:#23204D;color:#B3A8FF}}
+@media (prefers-reduced-motion:reduce){
+  .rec-note-item .fold-arrow{transition:none}}
+@media (max-width:420px){
+  .rec-list,.group-card.rec-list{padding:2px 16px}
+  .rec-row{gap:12px;min-height:56px}}
