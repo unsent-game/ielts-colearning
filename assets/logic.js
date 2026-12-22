@@ -1027,6 +1027,29 @@
           return verb + " " + (the || "") +
             (noun === "figures" ? "numbers" : "number");
         })
+      /* "proportion" (比例 "A large proportion of students work
+         part-time", "The proportion was only 40% last year",
+         "Housing accounted for the largest proportion, at 40%")
+         and "percentage" (百分比 "The percentage of women rose to
+         45%", "A high percentage of students own laptops") name
+         the same share in chart language, but typing one where the
+         other is stored graded wrong. Only the share frames fold
+         percentage onto proportion: size adjective + percentage,
+         percentage of <group>, what percentage, or the percentage
+         with a trend/copula verb. The bare terms and "percentage
+         point(s)" cannot swap and stay distinct. */
+      .replace(/\b(large|big|high|low|small|higher|lower|larger|smaller|great|greater|greatest|largest|smallest|highest|lowest|significant|substantial|considerable|moderate|tiny|growing|increasing|same) (percentages?)\b/g,
+        function (m, adj, noun) {
+          return adj + " " + (noun === "percentages" ? "proportions" : "proportion");
+        })
+      .replace(/\b(percentages?)(?= of\b)/g,
+        function (m) { return m === "percentages" ? "proportions" : "proportion"; })
+      .replace(/\bwhat (percentages?)\b/g,
+        function (m, noun) {
+          return "what " + (noun === "percentages" ? "proportions" : "proportion");
+        })
+      .replace(/\b(percentages?)(?= (?:rose|risen|fell|fallen|remained|remains|stayed|increased|decreased|declined|grew|dropped|doubled|halved|is|are|was|were)\b)/g,
+        function (m) { return m === "percentages" ? "proportions" : "proportion"; })
       /* "in fact" (d71, 事实上 "In fact, the shop closes early",
          reading "In fact, it was the best picnic") and "actually"
          (d96, 其实；实际上 "Actually, I prefer tea to coffee") are
