@@ -8945,3 +8945,51 @@ console.log("turn-down-refuse regressions ok");
       `bare term/plain idea stays wrong: ${input}`);
 }
 console.log("gist-main-idea regressions ok");
+
+/* important-significant: "important" (d36 重要的, "Sleep is
+   important for mental health", "You raise an important point") and
+   "significant" in its 重要的 sense (d117/d134/d164, "Cost savings
+   are significant for low-income families", "A significant factor
+   is ...", "plays a significant role") graded wrong when swapped.
+   Magnitude "significant increase" (显著增长), "significantly" and
+   the bare terms stay distinct. */
+{
+  const ok = [
+    ["Sleep is important for mental health.",
+     "Sleep is significant for mental health."],
+    ["Cost savings are significant for low-income families.",
+     "Cost savings are important for low-income families."],
+    ["A significant factor is the cost of housing.",
+     "An important factor is the cost of housing."],
+    ["Education plays a significant role in reducing poverty.",
+     "Education plays an important role in reducing poverty."],
+    ["You raise an important point.",
+     "You raise a significant point."],
+    ["The difference was significant.",
+     "The difference was important."],
+    ["Clarity is more important than complexity.",
+     "Clarity is more significant than complexity."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `important/significant counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `significant/important counts: ${answer}`);
+  }
+  const bad = [
+    ["significant", "important"],
+    ["important", "significant"],
+    ["There was a significant increase in online sales.",
+     "There was an important increase in online sales."],
+    ["A dramatic headline may exaggerate a small event.",
+     "A significant headline may exaggerate a small event."],
+    ["Education plays a significant role in reducing poverty.",
+     "Education plays a dramatic role in reducing poverty."],
+    ["The number of visitors rose significantly.",
+     "The number of visitors rose importantly."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `magnitude/bare/adverb stays wrong: ${input}`);
+}
+console.log("important-significant regressions ok");
