@@ -1180,6 +1180,33 @@
       .replace(/\bpurchase(?= [a-z])/g, "buy")
       .replace(/([a-z]+) purchase$/g, "$1 buy")
       .replace(/purchaseword/g, "purchase")
+      /* "choose" (d64, 选择 "Choose a topic you know well" d93,
+         "Which subjects will you choose next year?" d78) and
+         "select" (stored "Writers should select the main trends"
+         d115, dictation "Then select key points" d156) are the
+         same transitive verb, but typing one where the other is
+         stored graded wrong. Only that use folds: "choose to
+         stay" takes a to-infinitive "select to stay" cannot take,
+         adjectival "a select few" (elite) cannot take "choose",
+         and the bare terms / nouns "choice" vs "selection" stay
+         distinct. Passive/adjectival "selected" is "chosen";
+         active past "selected" is "chose". */
+      .replace(/\b(am|is|are|was|were|be|been|being|has|have|had|having) selected\b/g,
+        "$1 chosen")
+      .replace(/\b(a|an|the|these|those|this|that|each|every|all|any|no) selected(?= [a-z])/g,
+        "$1 chosen")
+      .replace(/^selected(?= [a-z]+s\b)/, "chosen")
+      .replace(/\bselected\b(?! to\b)/g, "chose")
+      .replace(/\bselecting\b(?! to\b)/g, "choosing")
+      .replace(/\bselects\b(?! to\b)/g, "chooses")
+      .replace(/\bselect\b/g, function (m, offset, whole) {
+        var before = whole.slice(0, offset),
+            after = whole.slice(offset + m.length);
+        if (!/^ (?!(?:to|few|group|groups|audience|company)\b)[a-z]/.test(after))
+          return m;
+        if (/\b(a|an|the|this|that|very) $/.test(before)) return m;
+        return "choose";
+      })
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
          first" (d167, 起初 "At first, I found it extremely
