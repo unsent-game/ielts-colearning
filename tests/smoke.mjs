@@ -8172,3 +8172,16 @@ console.log("demonstrate-show-suggest regressions ok");
       `形容词 fast stays wrong: ${input}`);
 }
 console.log("fast-quickly regressions ok");
+
+// pass 65: welcome teardown — left-aligned brand row + headline,
+// features as bare hairline rows, no centred onboarding template.
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  assert.ok(app.includes('class="welcome-brand"') &&
+            app.includes("从零开始，<br>一天一课。"),
+    "welcome brand row + left headline");
+  assert.ok(css.includes("pass 65") &&
+            css.includes(".welcome-features{background:none"),
+    "welcome features de-carded to hairline rows");
+}
+console.log("pass 65 welcome teardown ok");
