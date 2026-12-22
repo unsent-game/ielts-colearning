@@ -1126,6 +1126,17 @@
             " " + (det ? det + " " : "") + noun;
         })
       .replace(/\bscheduled for\b/g, "arranged for")
+      /* "start" (d30, 开始, stored "The lesson starts at nine") and
+         "begin" (stored "Every study begins with a question", "the
+         show began") are the same verb, but typing one where the
+         other is stored graded wrong. Only verb forms fold: the
+         noun "the beginning of the story", noun "a good start /
+         from the start" and the bare terms stay distinct. */
+      .replace(/\bbegins\b/g, "starts")
+      .replace(/\b(began|begun)\b/g, "started")
+      .replace(/\b(am|is|are|was|were|be|been) beginning\b/g, "$1 starting")
+      .replace(/\bbeginning(?= (?:to|with)\b)/g, "starting")
+      .replace(/\bbegin(?= [a-z])/g, "start")
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
          first" (d167, 起初 "At first, I found it extremely
