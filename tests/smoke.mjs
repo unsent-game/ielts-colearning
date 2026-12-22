@@ -8865,6 +8865,7 @@ console.log("topic-theme regressions ok");
       `headline/role/factor/bare stays wrong: ${input}`);
 }
 assert.ok(css.includes("pass 79") && css.includes(".tl-item.done .tl-dot.c0") && css.includes(".lesson-segs i.done"), "pass 79 indigo purge + glyph contrast");
+assert.ok(css.includes("pass 81") && css.includes(".mine-hero .avatar-fallback") && css.includes("max-height:760px"), "pass 81 monochrome residuals + first-screen fit");
 console.log("dramatic-significant regressions ok");
 
 /* turn-down-refuse: "turn down" (d98 拒绝；调低, "She turned down
