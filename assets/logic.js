@@ -1241,6 +1241,34 @@
               .test(before)) return m;
         return m === "effects" ? "impacts" : "impact";
       })
+      /* Verb "forecast" (d173, 预测， "Forecast the answer type
+         before the recording starts") and verb "predict" (d89/d168,
+         预测， "It is hard to predict the weather", plus the d173
+         pattern "Before listening, I predict answer types") are the
+         same verb in parallel stored examples, but typing one where
+         the other is stored graded wrong. Only the verb folds: the
+         noun "weather forecast" / "the forecast says ..." (d35),
+         noun "weather forecasting", plural noun "weather
+         forecasts" and the bare terms stay distinct. */
+      .replace(/\bforecast(ing|ed|s)?\b/g,
+        function (m, suf, offset, whole) {
+          var before = whole.slice(0, offset),
+              after = whole.slice(offset + m.length);
+          if (suf === "ing")
+            return /\bweather $/.test(before) ? m : "predicting";
+          if (suf === "ed") return "predicted";
+          if (suf === "s")
+            return /\b(he|she|it) $/.test(before) ? "predicts" : m;
+          if (!before.trim() && !after.trim()) return m;
+          if (/\b(the|a|an|this|that|weather|latest|official|economic|annual|daily) $/
+                .test(before)) return m;
+          if (/^ (says|is|was|for)\b/.test(after)) return m;
+          if (!before.trim() && /^ [a-z]/.test(after)) return "predict";
+          if (/\b(to|will|would|can|could|may|might|must|should|i|you|he|she|we|they|hard|difficult|easy|try|tries|tried|need|needs|want|wants|help|helps|then|first|please|do|does|did|not|never|always|often) $/
+                .test(before) && /^ [a-z]/.test(after))
+            return "predict";
+          return m;
+        })
       /* "advice" (d64) and "recommendation" (d144) are taught with
          the identical gloss 建议 in parallel stored examples
          ("take his advice" / "Her recommendation is that the
