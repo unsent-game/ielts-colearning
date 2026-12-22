@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.315";
+const SHELL_VERSION = "1.3.316";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -817,10 +817,7 @@ function renderHome() {
         <span class="home-row-label">睡前听一听</span>
         <span class="home-row-value">只听学过的</span>
         <span class="menu-arrow">›</span></button>
-      ${next ? `<div class="home-row static">${uiIcon("sun")}
-        <span class="home-row-label">明日预览</span>
-        <span class="home-row-value">第 ${next.day} 课 · ${esc(lessonTitle(next, dueMaskTerms()))}</span>
-      </div>` : ""}
+      ${next ? `<p class="home-tomorrow">明日预览：第 ${next.day} 课 · ${esc(lessonTitle(next, dueMaskTerms()))}</p>` : ""}
     </div>`;
   }
   $app.innerHTML = html + `</section>`; bind();
@@ -868,14 +865,13 @@ function renderCourses() {
      overview card (big count, track, A1→C1 route), level
      summary carries its own track, current lesson inset. */
   const curLevel = levelOf(lesson);
-  $app.innerHTML = soundBanner() + `<div class="courses-v2 four-v3 courses-v3 courses-v4">
+  $app.innerHTML = soundBanner() + `<div class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5">
     <h1 class="page-title">课程</h1>
     <section class="course-hero course-hero-v2">
       <div class="course-hero-top"><p class="course-kicker">第 ${lesson.day} 课 · ${doneCount >= STEPS.length ? "已学完" : doneCount ? "正在学" : "今天开始"}</p>
         <span class="course-steps-num course-step-pill">${doneCount}/${STEPS.length} 步</span></div>
       <h2 class="course-hero-title">${esc(lessonTitle(lesson, dueTerms))}</h2>
       <p class="course-hero-sub">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型</p>
-      <span class="hero-segments" aria-label="已完成 ${doneCount} / ${STEPS.length} 步">${STEPS.map(([k],i)=>`<i class="${doneSteps.includes(k)?"done":i===idx?"now":""}"></i>`).join("")}</span>
       <p class="course-hero-meta course-next-row"><span>下一步</span><b>${doneCount < STEPS.length && idx < STEPS.length ? STEPS[idx][1].replace(/^第\d步 /, "") : "这一课的九步都学完了"}</b></p>
       ${doneCount < STEPS.length ? `<button class="big-start primary" data-act="start">${doneCount ? "继续学习" : "开始学习"}</button>` : ""}
     </section>
@@ -2785,7 +2781,7 @@ function renderRecords() {
      kicker row with a 待复习 pill, streak owns the band, week
      strip under it, 累计/本周 one inset translucent row, quiet
      heads below. Masking/locking/actions untouched. */
-  $app.innerHTML = `<div class="four-v3 records-v3 records-v4"><h1 class="page-title">记录</h1>
+  $app.innerHTML = `<div class="four-v3 records-v3 records-v4 records-v5"><h1 class="page-title">记录</h1>
     <section class="records-hero rec-summary rec-summary-v2">
       <div class="rec-band-top"><span class="rec-band-kicker">连续天数</span><span class="rec-review-pill">待复习 ${S.wrong.length + Object.keys(S.weak).length}</span></div>
       <div class="rec-streak"><b>${streak}<small> 天</small></b></div>
@@ -2795,12 +2791,12 @@ function renderRecords() {
         <div><span>本周学习</span><b>${weekOn} 天</b></div>
       </div>
     </section>
-    <section class="group rec-group"><h2 class="rec-quiet-head">待复习${(S.wrong.length + Object.keys(S.weak).length) ? `<span class="group-count">${S.wrong.length + Object.keys(S.weak).length}</span>` : ""}</h2>
+    <section class="group rec-group"><h2 class="rec-quiet-head">待复习</h2>
     <div class="group-card rec-list rec-review-card">
-    <div class="rec-subhead"><span>错题本</span><span class="rec-subcount">${S.wrong.length}</span></div>
-    ${wrongRows}
-    <div class="rec-subhead"><span>还没记住的词</span><span class="rec-subcount">${Object.keys(S.weak).length}</span></div>
-    ${weakRows}
+    ${S.wrong.length || Object.keys(S.weak).length ? `
+    ${S.wrong.length ? `<div class="rec-subhead"><span>错题本</span><span class="rec-subcount">${S.wrong.length}</span></div>${wrongRows}` : ""}
+    ${Object.keys(S.weak).length ? `<div class="rec-subhead"><span>还没记住的词</span><span class="rec-subcount">${Object.keys(S.weak).length}</span></div>${weakRows}` : ""}` :
+    `<div class="rec-empty"><span><b>暂时没有要复习的</b><small>做错的题和没记住的词会自动记到这里，到了时间再测。</small></span></div>`}
     </div></section>
     <section class="group rec-group"><h2 class="rec-quiet-head">更多记录</h2>
     <div class="rec-more-card">
@@ -3079,8 +3075,7 @@ function renderMine() {
       : "本机和云端都有新进度，已暂停自动同步，不会悄悄覆盖任何一边。"}
       <div class="mine-conflict-actions"><button data-act="sync-use-cloud">用云端进度（覆盖本机）</button>
       <button data-act="sync-use-local">用本机进度（覆盖云端）</button></div></div>` : ""}
-    <h2 class="mine-quiet-head">好友</h2>
-    <div class="menu-list">
+    <div class="menu-list mine-friends-list">
       <button class="menu-item" data-act="nav" data-view="friends">${uiIcon("people")}<span>好友</span><span class="menu-value">${user ? (pendingIncomingCount() ? pendingIncomingCount() + " 条申请待处理" : acceptedFriendCount() != null ? acceptedFriendCount() + " 位好友" : "") : "登录后可用"}</span>${pendingIncomingCount() ? `<span class="friend-badge">${pendingIncomingCount()}</span>` : ""}<span class="menu-arrow">›</span></button>
     </div>
     <h2 class="mine-quiet-head">账号与隐私</h2>
@@ -3090,7 +3085,7 @@ function renderMine() {
     </div>
     <h2 class="mine-quiet-head">声音</h2>
     <div class="menu-list">
-      <button class="menu-item" data-act="voice" aria-label="发音，现在是${S.voice === "en-GB" ? "英音" : "美音"}，点一下切换">${uiIcon("globe")}<span>发音</span><span class="menu-value">${S.voice === "en-GB" ? "英音" : "美音"}</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="voice" aria-label="发音，现在是${S.voice === "en-GB" ? "英音" : "美音"}，点一下切换">${uiIcon("globe")}<span>发音</span><span class="menu-value">${S.voice === "en-GB" ? "英音" : "美音"} · 点一下切换</span></button>
       <button class="menu-item" data-act="test-sound">${uiIcon("volume")}<span>试声音</span><span class="menu-arrow">›</span></button>
     </div>
     <h2 class="mine-quiet-head">关于</h2>
@@ -3537,8 +3532,6 @@ function renderFriends() {
       <p class="friend-band-code">${myCode || "生成中…"}</p>
       <p class="friend-band-sub">朋友输入这个编号就能精确找到你，不用把主页设为公开。</p>
       ${myCode ? `<button class="big-start primary friend-band-btn" data-act="friend-copy-code" data-code="${myCode}">复制起步说号</button>` : ""}
-      <div class="friend-band-stats">
-        <div><b>${accepted0.length}</b><span>好友</span></div>
         <div><b>${incoming0.length}</b><span>待处理申请</span></div>
         <div><b>${pr.visibility === "public" ? "公开" : "私密"}</b><span>我的主页</span></div>
       </div>
@@ -3546,11 +3539,6 @@ function renderFriends() {
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     ${friendsState.error ? `<div class="feedback bad">${esc(friendsState.error)}
       <div class="mine-conflict-actions"><button data-act="friend-reload">重新加载</button></div></div>` : ""}
-    ${pr.visibility !== "public" ? `<section class="group-card privacy-group friend-hint">
-      <div class="privacy-status">${uiIcon("lock")}<span><b>你的主页现在是私密的</b>
-      <small>别人按昵称搜不到你，但输入你的起步说号可以精确找到你并申请。想被按昵称搜到，去隐私设置把主页设为公开。</small></span></div>
-      <button class="privacy-action acct-nav" data-act="nav" data-view="privacy"><span>去隐私设置</span><span class="menu-arrow">›</span></button>
-    </section>` : ""}
     <h2 class="mine-quiet-head">找好友</h2>
     <section class="group-card privacy-group friend-search-card">
       <label class="field"><span>起步说号或昵称</span>
@@ -3561,6 +3549,11 @@ function renderFriends() {
         ${friendsState.searching ? "disabled" : ""}>${friendsState.searching ? "正在搜…" : "搜索"}</button>
       <p class="friend-note">起步说号精确匹配才出结果，对方私密也能申请（只显示头像和昵称确认）。昵称搜索只能搜到主页公开的人。</p>
     </section>`;
+  html += `${pr.visibility !== "public" ? `<section class="group-card privacy-group friend-hint">
+      <div class="privacy-status">${uiIcon("lock")}<span><b>你的主页现在是私密的</b>
+      <small>别人按昵称搜不到你，但输入你的起步说号可以精确找到你并申请。想被按昵称搜到，去隐私设置把主页设为公开。</small></span></div>
+      <button class="privacy-action acct-nav" data-act="nav" data-view="privacy"><span>去隐私设置</span><span class="menu-arrow">›</span></button>
+    </section>` : ""}`;
   if (friendsState.searchMsg)
     html += `<div class="feedback">${esc(friendsState.searchMsg)}</div>`;
   if (friendsState.searchResults) {
