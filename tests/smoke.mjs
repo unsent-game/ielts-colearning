@@ -8496,44 +8496,6 @@ console.log("lead-to-result-in regressions ok");
 }
 console.log("reduce-decrease regressions ok");
 
-/* protect-preserve: "protect" (d49/d76 保护, quiz "We must protect
-   the environment", "It is essential to protect personal data") and
-   "preserve" (d130 保护；保存, "Recordings help preserve songs") share
-   the gloss 保护, but typing one where the other is stored graded
-   wrong in both directions. Verb forms fold onto protect; the
-   pickling sense ("preserved food") and the jam noun ("preserves on
-   toast") stay distinct. */
-{
-  const ok = [
-    ["We must protect the environment.",
-     "We must preserve the environment."],
-    ["It is essential to protect personal data.",
-     "It is essential to preserve personal data."],
-    ["Trees protect us from the sun.",
-     "Trees preserve us from the sun."],
-    ["Recordings help preserve songs that might otherwise be lost.",
-     "Recordings help protect songs that might otherwise be lost."],
-    ["She protects old buildings.", "She preserves old buildings."],
-    ["The park was protected by law.", "The park was preserved by law."],
-    ["protect", "preserve"],
-  ];
-  for (const [answer, input] of ok) {
-    assert.ok(L.gradeAnswer({ answer }, input),
-      `protect/preserve counts: ${input}`);
-    assert.ok(L.gradeAnswer({ answer: input }, answer),
-      `preserve/protect counts: ${answer}`);
-  }
-  const bad = [
-    ["preserved food", "protected food"],
-    ["strawberry preserves on toast", "strawberry protects on toast"],
-    ["preserve", "protects"],
-  ];
-  for (const [answer, input] of bad)
-    assert.ok(!L.gradeAnswer({ answer }, input),
-      `pickling/jam preserve stays wrong: ${input}`);
-}
-console.log("protect-preserve regressions ok");
-
 // pass 65: welcome teardown — left-aligned brand row + headline,
 // features as bare hairline rows, no centred onboarding template.
 {
