@@ -10274,3 +10274,43 @@ console.log("buy-purchase regressions ok");
     "pass 106 home teardown missing");
 }
 console.log("pass 106 home teardown ok");
+
+/* choose-select: "choose" (d64 选择, stored "Choose a topic you
+   know well" d93 / "Which subjects will you choose next year?"
+   d78) and "select" (stored "Writers should select the main
+   trends" d115, dictation "Then select key points" d156) are the
+   same transitive verb, but typing one where the other is stored
+   graded wrong. Only that use folds: "choose to stay",
+   adjectival "a select few", the bare terms and nouns
+   "choice" vs "selection" stay distinct. */
+{
+  const pairs = [
+    ["Writers should select the main trends and compare categories.",
+     "Writers should choose the main trends and compare categories."],
+    ["Then select key points: start, peak and end.",
+     "Then choose key points: start, peak and end."],
+    ["Choose a topic you know well.", "Select a topic you know well."],
+    ["Which subjects will you choose next year?",
+     "Which subjects will you select next year?"],
+    ["She chose the red dress.", "She selected the red dress."],
+    ["He is choosing a gift for his mother.",
+     "He is selecting a gift for his mother."],
+    ["The winner was selected yesterday.",
+     "The winner was chosen yesterday."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["choose", "select"],
+    ["She chose to stay at home.", "She selected to stay at home."],
+    ["Only a select few were invited.", "Only a choose few were invited."],
+    ["Her choice was clear.", "Her selection was clear."]
+  ];
+  for (const [a, b] of bad) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("choose-select regressions ok");
