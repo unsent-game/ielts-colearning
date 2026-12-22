@@ -8712,3 +8712,37 @@ console.log("pass 73 courses teardown ok");
       `consistent-with/adverb stays wrong: ${input}`);
 }
 console.log("stable-consistent regressions ok");
+
+/* customer-client: "customer" (d47 顾客；客户, "We answer customers'
+   questions every day") and "client" (d74 客户, "We meet our clients
+   every Monday") share the gloss 客户, but typing one where the other
+   is stored graded wrong in both directions. "client-side" (technical)
+   and "clientele" stay distinct. */
+{
+  const ok = [
+    ["We answer customers' questions every day.",
+     "We answer clients' questions every day."],
+    ["We meet our clients every Monday.",
+     "We meet our customers every Monday."],
+    ["Good service brings customers back.",
+     "Good service brings clients back."],
+    ["customer", "client"],
+    ["customers", "clients"],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `customer/client counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `client/customer counts: ${answer}`);
+  }
+  const bad = [
+    ["The client-side code runs in the browser.",
+     "The customer-side code runs in the browser."],
+    ["client", "clientele"],
+    ["customer", "custom"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `client-side/clientele stays wrong: ${input}`);
+}
+console.log("customer-client regressions ok");
