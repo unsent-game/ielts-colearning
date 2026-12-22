@@ -4361,3 +4361,35 @@ button.primary,button.btn-teal,.home-hero .big-start.primary,
   .home-title{font-size:24px}
   .tl-item{min-height:50px}
   .section-title,.group-title,.catalog-title{margin-top:14px}}
+
+/* --- pass 82: monochrome specificity kill + iOS tokens (2026-12-22).
+   Root cause of mine-page indigo tiles: pass 77 nth-child selectors
+   (.menu-list .menu-item:nth-child(2) .ui-icon, specificity 0-4-0)
+   beat pass 80 nth-child(n) (0-3-0). Override at equal-or-higher
+   specificity for every nth variant. Also Claude tokens: group
+   radius 20, separator inset aligned to icon+gap, row min 56. --- */
+.menu-list .menu-item:nth-child(n) .ui-icon,
+.menu-list .legal-link:nth-child(n) .ui-icon,
+.legal-list .menu-item:nth-child(n) .ui-icon,
+details.fold:nth-of-type(n)>summary .ui-icon,
+.group .menu-item:nth-child(n) .ui-icon{
+  background:#E8F1FE;background-image:none;color:#007AFF;border:none;box-shadow:none}
+.menu-list .menu-item:nth-child(n) .ui-icon svg,
+.menu-list .legal-link:nth-child(n) .ui-icon svg,
+details.fold:nth-of-type(n)>summary .ui-icon svg{stroke:#007AFF;color:#007AFF}
+.tile-icon,.tile-icon.moon,.tile-icon.sun,.home-tile .tile-icon,
+.home-tile.static .tile-icon{background:#E8F1FE;background-image:none;color:#007AFF}
+.tile-icon svg,.home-tile .tile-icon svg{stroke:#007AFF;color:#007AFF}
+@media (prefers-color-scheme:dark){
+  .menu-list .menu-item:nth-child(n) .ui-icon,
+  .menu-list .legal-link:nth-child(n) .ui-icon,
+  details.fold:nth-of-type(n)>summary .ui-icon,
+  .tile-icon,.tile-icon.moon,.tile-icon.sun{
+    background:rgba(10,132,255,.18);color:#0A84FF}
+  .menu-list .menu-item:nth-child(n) .ui-icon svg,
+  details.fold:nth-of-type(n)>summary .ui-icon svg,
+  .tile-icon svg{stroke:#0A84FF;color:#0A84FF}}
+/* iOS grouped-list tokens: 20 radius, hairline inset past icon */
+.menu-list,.group,.steps-card,.catalog-level,.rec-group{border-radius:20px}
+.menu-item{min-height:56px}
+main{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom))}
