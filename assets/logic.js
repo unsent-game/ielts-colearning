@@ -1178,6 +1178,20 @@
         function (m, det, noun) {
           return det + " " + (noun === "reasons" ? "causes" : "cause") + " of ";
         })
+      /* "subject" (d78 科目；主题) and "topic" (d93 主题；话题
+         "Choose a topic you know well") are the same noun in
+         theme frames, but swapping them graded wrong. Only the
+         theme use folds onto topic: choose/pick/change/discuss
+         + determiner + subject, determiner + subject of,
+         main/central subject of/is/was, on the subject of.
+         The school-subject sense ("my favourite subject", "a
+         school subject"), "subject to change", "subject matter"
+         and the bare terms stay distinct. */
+      .replace(/\b(choose|choosing|chose|pick|picking|picked|select|selecting|selected|change|changing|changed|discuss|discussing|discussed) (a|the|this|that|another|new) subject\b/g,
+        "$1 $2 topic")
+      .replace(/\b(the|this|that|a|an|one|each) subject of\b/g, "$1 topic of")
+      .replace(/\b(main|central) subject (of|is|was)\b/g, "$1 topic $2")
+      .replace(/\bon the subject of\b/g, "on the topic of")
       /* "in fact" (d71, 事实上 "In fact, the shop closes early",
          reading "In fact, it was the best picnic") and "actually"
          (d96, 其实；实际上 "Actually, I prefer tea to coffee") are
