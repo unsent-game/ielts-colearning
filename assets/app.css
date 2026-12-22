@@ -6486,3 +6486,77 @@ body .lesson-v2 .lesson-note{color:#8E8E93;font-size:13px;
 @media (max-width:420px){
   body .lesson-v2 .lesson-hero{padding:16px}
   body .lesson-v2 .lesson-title{font-size:27px}}
+
+/* --- pass 122: friends teardown, iOS Settings/Fitness skeleton.
+   Last blue-gradient band (pass 111) while tabs/welcome/lesson
+   (116-121) are white compact cards. Now: white summary card
+   (blue kicker, black title/code, grey sub, solid blue action),
+   pale-blue 32px tiles, 60px grouped rows, friend profile white
+   card with black stats. Also drops orphan stats markup left by
+   pass 113. Glass only top/tab layers; blue/grey/black/white,
+   no orange/green theme, no emoji. --- */
+body .friends-v3 .friend-band{background:var(--card,#fff);color:#000;
+  border-radius:24px;padding:18px;margin:0;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .friends-v3 .friend-band-kicker{color:#007AFF;font-size:13px;
+  font-weight:700;letter-spacing:.02em}
+body .friends-v3 .friend-band-pill{color:#6E6E73;
+  background:rgba(120,120,128,.12);font-weight:600}
+body .friends-v3 .friend-band-title{font-size:30px;color:#000;
+  margin-top:8px}
+body .friends-v3 .friend-band-code{font-size:34px;color:#000;
+  margin-top:8px}
+body .friends-v3 .friend-band-sub{color:#6E6E73;font-size:15px;
+  margin-top:8px}
+body .friends-v3 .friend-band-btn{background:#007AFF;color:#fff;
+  min-height:54px;font-size:17px;font-weight:700;box-shadow:none;
+  border-radius:999px;margin-top:16px}
+body .friends-v3 .friend-band-foot{color:#8E8E93;margin-top:12px}
+body .friends-v3 .mine-quiet-head{margin:24px 6px 8px}
+body .friends-v3 .friend-feature-row{min-height:60px;
+  padding:10px 16px;gap:12px}
+body .friends-v3 .friend-feature-row+.friend-feature-row{
+  margin-left:60px}
+body .friends-v3 .friend-tile{width:32px;height:32px;
+  border-radius:9px;background:#E8F1FE;color:#007AFF}
+body .friends-v3 .friend-feature-row+.friend-feature-row .friend-tile{
+  margin-left:-44px}
+body .friends-v3 .friend-feature-text b{font-size:16px;font-weight:600}
+body .friends-v3 .friend-search-card{padding:16px}
+body .friends-v3 .friend-search-btn{background:#007AFF;min-height:54px;
+  font-size:17px;box-shadow:none}
+body .friends-v3 .friend-row{min-height:64px;padding:10px 16px}
+body .friends-v3 .profile-id.friend-id{background:var(--card,#fff);
+  color:#000;border-radius:24px;padding:18px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .friends-v3 .profile-id.friend-id .profile-id-text b{color:#000;
+  font-size:24px}
+body .friends-v3 .profile-id.friend-id .profile-id-text p,
+body .friends-v3 .profile-id.friend-id .profile-vis{color:#6E6E73}
+body .friends-v3 .profile-id.friend-id .profile-stats{
+  border-top:.5px solid rgba(60,60,67,.14)}
+body .friends-v3 .profile-id.friend-id .profile-stats b{color:#000}
+body .friends-v3 .profile-id.friend-id .profile-stats span{color:#8E8E93}
+@media (prefers-color-scheme:dark){
+  body .friends-v3 .friend-band,
+  body .friends-v3 .profile-id.friend-id{background:#1C1C1E;color:#fff}
+  body .friends-v3 .friend-band-title,
+  body .friends-v3 .friend-band-code,
+  body .friends-v3 .profile-id.friend-id .profile-id-text b,
+  body .friends-v3 .profile-id.friend-id .profile-stats b{color:#fff}
+  body .friends-v3 .friend-band-kicker{color:#0A84FF}
+  body .friends-v3 .friend-band-sub,
+  body .friends-v3 .profile-id.friend-id .profile-id-text p,
+  body .friends-v3 .profile-id.friend-id .profile-vis{color:#98989F}
+  body .friends-v3 .friend-band-pill{color:#AEAEB2;
+    background:rgba(120,120,128,.24)}
+  body .friends-v3 .friend-tile{background:rgba(10,132,255,.18);
+    color:#0A84FF}
+  body .friends-v3 .friend-band-btn,
+  body .friends-v3 .friend-search-btn{background:#0A84FF}
+  body .friends-v3 .profile-id.friend-id .profile-stats{
+    border-top-color:rgba(84,84,88,.4)}}
+@media (max-width:420px){
+  body .friends-v3 .friend-band{padding:16px}
+  body .friends-v3 .friend-band-title{font-size:27px}
+  body .friends-v3 .friend-band-code{font-size:30px}}

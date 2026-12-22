@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.333";
+const SHELL_VERSION = "1.3.334";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -3522,7 +3522,7 @@ function friendFeatureRowsHtml() {
 }
 function renderFriends() {
   const me = account.currentUser();
-  let html = backHeader("") + `<div class="four-v3 friends-v2"><h1 class="page-title">好友</h1>`;
+  let html = backHeader("") + `<div class="four-v3 friends-v2 friends-v3"><h1 class="page-title">好友</h1>`;
   if (!me) {
     html += `<section class="friend-band">
         <div class="friend-band-top"><span class="friend-band-kicker">一起学，不孤单</span>
@@ -3561,9 +3561,6 @@ function renderFriends() {
       <p class="friend-band-code">${myCode || "生成中…"}</p>
       <p class="friend-band-sub">朋友输入这个编号就能精确找到你，不用把主页设为公开。</p>
       ${myCode ? `<button class="big-start primary friend-band-btn" data-act="friend-copy-code" data-code="${myCode}">复制起步说号</button>` : ""}
-        <div><b>${incoming0.length}</b><span>待处理申请</span></div>
-        <div><b>${pr.visibility === "public" ? "公开" : "私密"}</b><span>我的主页</span></div>
-      </div>
     </section>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     ${friendsState.error ? `<div class="feedback bad">${esc(friendsState.error)}
@@ -3625,7 +3622,7 @@ function renderFriends() {
 }
 function renderFriendProfile(userId) {
   const me = account.currentUser();
-  let html = backHeader("") + `<div class="four-v3 friends-v2"><h1 class="page-title">好友主页</h1>`;
+  let html = backHeader("") + `<div class="four-v3 friends-v2 friends-v3"><h1 class="page-title">好友主页</h1>`;
   if (!me) {
     html += `<section class="friend-band">
         <div class="friend-band-top"><span class="friend-band-kicker">一起学，不孤单</span>
