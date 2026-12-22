@@ -9742,7 +9742,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -10162,6 +10162,24 @@ console.log("speak-talk regressions ok");
     "pass 104 mine teardown missing");
 }
 console.log("pass 104 mine teardown ok");
+
+// pass 105: courses teardown — band is today only, overall
+// progress heads the catalog once, every level one white card,
+// 更多 quiet head.
+{
+  const tail = css.slice(css.indexOf("pass 105: teardown"));
+  const courses = app.slice(app.indexOf("function renderCourses"),
+    app.indexOf("function renderLessonOverview"));
+  assert.ok(tail.includes(".courses-v3 .course-overall") &&
+    tail.includes(".courses-v3 details.catalog-level") &&
+    tail.includes(".courses-quiet-head") &&
+    courses.includes("courses-v3") &&
+    courses.includes("courses-quiet-head") &&
+    courses.indexOf("course-overall") > courses.indexOf("</section>") &&
+    !courses.includes("courses-group-title"),
+    "pass 105 courses teardown missing");
+}
+console.log("pass 105 courses teardown ok");
 /* big-large: "big" (d18 大的, stored "They live in a big house")
    and "large" (stored "Africa is a large continent" / "A large
    proportion of students...") are the same size adjective, but
