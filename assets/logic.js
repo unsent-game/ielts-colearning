@@ -1222,6 +1222,19 @@
         "$1 $2 sick")
       .replace(/\bill (people|person|child|children|man|woman|patient|patients|baby|boy|girl|mother|father|worker|workers|student|students)\b/g,
         "sick $1")
+      /* "sad" (d26, 难过的 "She feels sad when it rains", stored
+         "She was sad because she had lost her phone") and
+         "unhappy" (d99, 不开心的 "She felt unhappy about the
+         result") are the same predicative adjective for feeling
+         down, but typing one where the other is stored graded
+         wrong. Only that use folds: attributive "a sad movie /
+         sad news" cannot take "unhappy", the d99 prefix lesson
+         "Add un- to happy and you get unhappy" is about the word
+         itself, and the bare terms stay distinct. */
+      .replace(/\b(am|is|are|was|were|be|been|being|feel|feels|felt|look|looks|looked|seem|seems|seemed|become|becomes|became|stay|stays|stayed|remain|remains|remained) unhappy\b/g,
+        "$1 sad")
+      .replace(/\b(and|but) unhappy(?=$| (?:because|about|when|after|before)\b)/g,
+        "$1 sad")
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
          first" (d167, 起初 "At first, I found it extremely
