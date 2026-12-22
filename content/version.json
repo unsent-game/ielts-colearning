@@ -1,6 +1,6 @@
 {
- "appVersion": "1.3.267",
- "contentVersion": "2026.12.22-368",
- "notes": "benefit 和 advantage 互换不再判错。你的学习进度不变。",
+ "appVersion": "1.3.268",
+ "contentVersion": "2026.12.22-369",
+ "notes": "crime 和 offence 互换不再判错。你的学习进度不变。",
  "updatedAt": "2026-12-22"
 }
