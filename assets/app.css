@@ -6055,3 +6055,68 @@ body .four-v3.mine-v6 .mine-brand-mark{width:30px;height:30px;
   body .four-v3.mine-v6 .menu-value{color:#98989F;background:none}}
 @media (max-width:420px){
   body .four-v3.mine-v6 .mine-band{padding:16px}}
+
+/* --- pass 117: records teardown, iOS Fitness/Settings skeleton.
+   Live v1.3.320 screenshot self-pick: blue band ~360px of a
+   648px screen, 待复习 counted in a pill and again as the group
+   below, 更多记录 head half under the floating tab bar, empty
+   state card tall and blank. Root cause: pass 107 blue-band
+   stacking. Now: white summary card (three metrics one row,
+   week strip under hairline), heads 24px rhythm, rows 56px
+   with 32px tiles and plain grey values like mine pass 116 —
+   待复习 and 更多记录 both on the first screen. Glass only
+   top/tab functional layers; blue/grey/black/white, no
+   orange/green, no emoji, gallery stays deleted. --- */
+body .four-v3.records-v6 .page-title{font-size:34px;margin:10px 2px 14px}
+body .four-v3.records-v6 .rec-summary-v3{background:var(--card,#fff);
+  color:var(--ink,#000);border-radius:24px;padding:18px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .four-v3.records-v6 .rec-metrics{display:flex;gap:12px}
+body .four-v3.records-v6 .rec-metric{flex:1;min-width:0}
+body .four-v3.records-v6 .rec-metric span{display:block;font-size:13px;
+  font-weight:600;color:#6E6E73;letter-spacing:.02em}
+body .four-v3.records-v6 .rec-metric b{display:block;margin-top:4px;
+  font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em;
+  color:#000;font-variant-numeric:tabular-nums}
+body .four-v3.records-v6 .rec-metric:first-child b{color:#007AFF}
+body .four-v3.records-v6 .rec-metric b small{font-size:15px;
+  font-weight:600;color:#6E6E73;letter-spacing:0}
+body .four-v3.records-v6 .rec-week{display:flex;margin-top:16px;
+  padding-top:14px;border-top:.5px solid rgba(60,60,67,.14)}
+body .four-v3.records-v6 .week-day i{width:32px;height:32px;
+  background:#F2F2F7;color:transparent}
+body .four-v3.records-v6 .week-day.on i{background:#007AFF;color:#fff}
+body .four-v3.records-v6 .week-day.today i{box-shadow:0 0 0 2px #fff,
+  0 0 0 4px #007AFF}
+body .four-v3.records-v6 .week-day small{color:#6E6E73}
+body .four-v3.records-v6 .week-day.today small{color:#007AFF}
+body .four-v3.records-v6 .rec-quiet-head{margin:24px 6px 8px}
+body .four-v3.records-v6 .rec-review-card,
+body .four-v3.records-v6 .rec-more-card{border-radius:24px}
+body .four-v3.records-v6 .rec-review-card .rec-empty{min-height:52px;
+  padding:10px 2px}
+body .four-v3.records-v6 .rec-more-card details.fold.rec-fold>summary{
+  min-height:56px;padding:8px 16px;gap:12px}
+body .four-v3.records-v6 .rec-more-card details.fold.rec-fold>summary
+  span.ui-icon{width:32px;height:32px;min-width:32px;border-radius:9px}
+body .four-v3.records-v6 .rec-more-card .menu-value{flex:none;
+  margin-left:auto;padding:0;background:none;color:#8E8E93;
+  font-size:16px;font-weight:400}
+@media (prefers-color-scheme:dark){
+  body .four-v3.records-v6 .rec-summary-v3{background:#1C1C1E}
+  body .four-v3.records-v6 .rec-metric b{color:#fff}
+  body .four-v3.records-v6 .rec-metric:first-child b{color:#0A84FF}
+  body .four-v3.records-v6 .rec-metric span,
+  body .four-v3.records-v6 .rec-metric b small,
+  body .four-v3.records-v6 .week-day small{color:#98989F}
+  body .four-v3.records-v6 .week-day.today small{color:#0A84FF}
+  body .four-v3.records-v6 .rec-week{border-top-color:rgba(84,84,88,.4)}
+  body .four-v3.records-v6 .week-day i{background:#2C2C2E}
+  body .four-v3.records-v6 .week-day.on i{background:#0A84FF}
+  body .four-v3.records-v6 .week-day.today i{box-shadow:0 0 0 2px #1C1C1E,
+    0 0 0 4px #0A84FF}
+  body .four-v3.records-v6 .rec-more-card .menu-value{color:#98989F}}
+@media (max-width:420px){
+  body .four-v3.records-v6 .rec-summary-v3{padding:16px}
+  body .four-v3.records-v6 .rec-metric b{font-size:30px}
+  body .four-v3.records-v6 .week-day i{width:30px;height:30px}}

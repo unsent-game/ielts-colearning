@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.320";
+const SHELL_VERSION = "1.3.321";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -2781,15 +2781,22 @@ function renderRecords() {
      kicker row with a 待复习 pill, streak owns the band, week
      strip under it, 累计/本周 one inset translucent row, quiet
      heads below. Masking/locking/actions untouched. */
-  $app.innerHTML = `<div class="four-v3 records-v3 records-v4 records-v5"><h1 class="page-title">记录</h1>
-    <section class="records-hero rec-summary rec-summary-v2">
-      <div class="rec-band-top"><span class="rec-band-kicker">连续天数</span><span class="rec-review-pill">待复习 ${S.wrong.length + Object.keys(S.weak).length}</span></div>
-      <div class="rec-streak"><b>${streak}<small> 天</small></b></div>
-      <div class="rec-week" aria-label="最近七天学习情况">${weekDots}</div>
-      <div class="rec-side-stats">
-        <div><span>累计学习</span><b>${totalDays} 天</b></div>
-        <div><span>本周学习</span><b>${weekOn} 天</b></div>
+  /* pass 117 teardown: blue band took half the first screen
+     (64px streak + week + inset stats stacked), 待复习 reported
+     twice (pill + group below), 更多记录 head sat under the
+     floating tab bar — same disease mine pass 116 cured. iOS
+     Fitness/Settings now: white summary card, three plain
+     metrics in one row, week strip under a hairline, quiet
+     heads at 24px rhythm, 56px rows with plain grey values.
+     Masking/locking/actions untouched. */
+  $app.innerHTML = `<div class="four-v3 records-v3 records-v4 records-v5 records-v6"><h1 class="page-title">记录</h1>
+    <section class="rec-summary-v3">
+      <div class="rec-metrics">
+        <div class="rec-metric"><span>连续天数</span><b>${streak}<small> 天</small></b></div>
+        <div class="rec-metric"><span>累计学习</span><b>${totalDays}<small> 天</small></b></div>
+        <div class="rec-metric"><span>本周学习</span><b>${weekOn}<small> 天</small></b></div>
       </div>
+      <div class="rec-week" aria-label="最近七天学习情况">${weekDots}</div>
     </section>
     <section class="group rec-group"><h2 class="rec-quiet-head">待复习</h2>
     <div class="group-card rec-list rec-review-card">
