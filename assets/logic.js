@@ -880,6 +880,25 @@
          前者） and adjectival "previous" are different words and
          never fold. */
       .replace(/\bformerly\b/g, "previously")
+      /* "now" (d10, 现在 "I am busy now, call me later", "I am
+         studying English now") and "currently" (d102, 目前；现在
+         "She is currently working in another city", "Currently I
+         can only order coffee") are the same present-time adverb
+         inside a clause, but typing one where the other is stored
+         graded wrong. Only the in-clause adverb folds: the bare
+         terms keep their own gloss, and the fixed phrases "right
+         now", "just now", "from now on", "until/by now", "now
+         that" and "now and then" cannot take "currently", so a
+         "currently" in those slots never folds. */
+      .replace(/\bcurrently\b/g, function (m, offset, whole) {
+        var before = whole.slice(0, offset);
+        var after = whole.slice(offset + m.length);
+        if (!before && !after) return m;
+        if (/(?:^| )(?:right|just|from|until|by) $/.test(before))
+          return m;
+        if (/^ (?:that|and then)\b/.test(after)) return m;
+        return "now";
+      })
       /* "nowadays" (d69, 如今 "Nowadays, people shop online") and
          "currently" (d102, 目前；现在 "Currently I can only order
          coffee") are the same present-time adverb at the edges of
@@ -887,9 +906,12 @@
          wrong. Only clause-initial/final "nowadays" folds: mid-
          clause "She is currently working in another city" cannot
          take "nowadays", and the bare words keep their own gloss
-         （如今 vs 目前）, so neither of those folds. */
-      .replace(/^nowadays(?= [a-z])/, "currently")
-      .replace(/ nowadays$/, " currently")
+         （如今 vs 目前）, so neither of those folds. Clause-edge
+         "nowadays" lands on "now" (the same canon form in-clause
+         "currently" folds to above), so all three present-time
+         adverbs agree at clause edges. */
+      .replace(/^nowadays(?= [a-z])/, "now")
+      .replace(/ nowadays$/, " now")
       /* "finally" (d60/d71/d93/d160, 最后；终于 "Finally, they
          reached the top of the mountain") and "in the end"
          (d60/d167, 最后；最终 "In the end, everything worked out
