@@ -599,6 +599,47 @@
                       searched: "looked", searching: "looking" };
           return sp + (pre || "") + map[verb] + " for";
         })
+      /* "lead to" and "result in" are taught side by side in d110
+         with the same gloss 导致 ("Poor diet can lead to illness" /
+         "The delay resulted in higher costs", and the d110 pattern
+         hint itself says 换 result in), but typing one where the
+         other is stored graded wrong. Only the cause verb folds
+         (result/results/resulted/resulting in -> the lead forms,
+         bare term included): the noun "the result in the table",
+         physical "the road leads to the station" (a place object
+         cannot take "result in"), "led the team to victory" and
+         the fixed phrase "as a result" stay distinct. */
+      .replace(/^result in$/, "lead to")
+      /* Skeleton fragments end at the phrase ("which results in",
+         d163): fold the trailing form too, or the skeleton no
+         longer sits inside its own canon-folded answer. */
+      .replace(/(^| )([a-z']+ )?(result|results|resulted|resulting) in$/g,
+        function (m, sp, pre, verb) {
+          if ((verb === "result" || verb === "results") && pre &&
+              /^(a|an|the|this|that|these|those|my|your|his|her|its|our|their|same|final|main|overall) $/.test(pre))
+            return m;
+          var map = { result: "lead", results: "leads",
+                      resulted: "led", resulting: "leading" };
+          return sp + (pre || "") + map[verb] + " to";
+        })
+      .replace(/(^| )([a-z']+ )?(result|results|resulted|resulting) in ([a-z]+)(?: ([a-z]+))?/g,
+        function (m, sp, pre, verb, obj, obj2) {
+          var place = /^(station|school|college|university|hospital|airport|village|town|city|door|gate|bridge|park|shop|store|market|office|home|house|room|building|centre|center|library|museum|hotel|restaurant|beach|sea|river|lake|mountain|forest|garden|street|road)$/;
+          if (place.test(obj) ||
+              (/^(a|an|the|this|that)$/.test(obj) && obj2 && place.test(obj2)))
+            return m;
+          if (verb === "result" && pre &&
+              /^(a|an|the|this|that|these|those|my|your|his|her|its|our|their|same|final|main|overall|first|last) $/.test(pre))
+            return m;
+          if (verb === "results" && pre &&
+              /^(the|these|those) $/.test(pre) &&
+              /^(a|an|the|this|that|these|those)$/.test(obj))
+            return m;
+          var map = { result: "lead", results: "leads",
+                      resulted: "led", resulting: "leading" };
+          return sp + (pre || "") + map[verb] + " to " + obj +
+            (obj2 ? " " + obj2 : "");
+        })
       /* "for example" (d71/d171) and "for instance" (d147/d168) are
          both taught terms for 例如 and both appear in
          back-translations / quiz fill; typing one where the other
