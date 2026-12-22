@@ -257,7 +257,7 @@ assert.ok(app.includes("ielts7-update-dismissed"), "update banner dismiss sticks
 
 console.log("smoke ok: content, scheduling, caps, grading, masking, update detection, SW shell, privacy/sync/profile");
 // --- update-button regressions (1.1.3) ---
-assert.ok(app.includes("const local = VERSION ||"), "update check compares loaded version");
+assert.ok(app.includes("L.compareVersion(remote.appVersion, SHELL_VERSION)"), "update check compares remote to embedded shell version");
 assert.ok(app.includes('lsSet(LS_VER, JSON.stringify(version))'), "version marker tracks loaded version");
 assert.ok(app.includes('btn.textContent = "更新中…"'), "update button shows progress + guards double tap");
 assert.ok(app.includes('location.replace(location.pathname + "?v="'), "cache-busting reload after update");
@@ -9398,7 +9398,7 @@ console.log("crime-offence regressions ok");
 // pass 90: welcome teardown — solid blue brand, white grouped
 // features, guest grouped row; indigo gradient gone from welcome.
 {
-  assert.ok(app.includes('class="welcome welcome-v2"'),
+  assert.ok(app.includes('class="welcome welcome-v2 welcome-v3"'),
     "welcome v2 skeleton");
   assert.ok(css.includes("pass 90: teardown — welcome page") &&
             css.includes(".welcome-v2 .welcome-features{background:var(--card)"),
@@ -10586,6 +10586,19 @@ console.log("pass 109 courses teardown ok");
   assert.ok(migration.includes(
     "grant update (status) on public.friendships to authenticated"),
     "migration restricts friendship update to status column");
+  // is_accepted_friend is security-definer and PostgREST-exposed with
+  // default PUBLIC execute: without a caller check, anyone (even anon)
+  // could RPC-probe whether any two user ids are accepted friends.
+  // The profiles RLS policy calls it as is_accepted_friend(auth.uid(),
+  // user_id), so requiring the caller to be one of the two parties
+  // keeps the policy working and makes third-party probes false.
+  for (const sql of [schema, migration]) {
+    assert.ok(sql.includes("auth.uid() = a or auth.uid() = b"),
+      "is_accepted_friend only answers for a party to the pair");
+    assert.ok(sql.includes(
+      "revoke all on function public.gen_friend_code() from public, anon"),
+      "gen_friend_code not anon-callable");
+  }
 }
 console.log("friends regressions ok");
 
@@ -10628,4 +10641,52 @@ console.log("friends regressions ok");
       "where friend_code is null"])
     assert.ok(schema.includes(needle), "schema code has " + needle);
 }
+// pass 112: welcome joins blue-band system; tab inertia clamped.
+{
+  assert.ok(app.includes('class="welcome-band"') &&
+            css.includes("pass 112: welcome teardown"),
+    "welcome blue band skeleton");
+  assert.ok(app.includes("clamp(v * 0.07") &&
+            app.includes("lastMoveT > 90"),
+    "tab lens fast-drag overshoot clamped");
+}
+console.log("pass 112 welcome + tab inertia ok");
 console.log("friend-code regressions ok");
+
+// shell-version / fake-new-version regression (2026-12-22): VERSION is
+// fetched network-first, so comparing remote to it never showed the
+// update banner and stale shells displayed the new version number.
+{
+  const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const shell = appJs.match(/const SHELL_VERSION = "([^"]+)"/);
+  assert.ok(shell, "embedded SHELL_VERSION exists");
+  assert.equal(shell[1], version.appVersion,
+    "SHELL_VERSION matches version.json appVersion (bump together)");
+  const idx = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.ok(idx.includes("assets/app.js?v=" + shell[1]),
+    "index.html asset ?v= matches SHELL_VERSION");
+  const swJs = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  assert.ok(swJs.includes('CACHE_VERSION = "shuo-yingyu-v' + shell[1] + '"'),
+    "sw CACHE_VERSION matches SHELL_VERSION");
+  assert.ok(swJs.includes("assets/app.js?v=" + shell[1]),
+    "sw precache app.js ?v= matches SHELL_VERSION");
+  const seg = appJs.slice(appJs.indexOf("async function checkUpdate"),
+    appJs.indexOf("/* ---------- boot ---------- */"));
+  assert.ok(seg.includes("L.compareVersion(remote.appVersion, SHELL_VERSION)"),
+    "checkUpdate compares remote against embedded shell, not VERSION");
+  assert.ok(!seg.includes("const local = VERSION"),
+    "checkUpdate no longer compares server version to itself");
+  assert.ok(seg.includes("ielts7-auto-update-"),
+    "stale shell auto-updates once per session (loop-guarded)");
+  assert.ok(appJs.includes('updateViaCache: "none"'),
+    "SW registration bypasses HTTP cache for sw.js");
+  assert.ok(!appJs.includes("VERSION ? esc(VERSION.appVersion)"),
+    "displayed version is the running shell, not remote version.json");
+  assert.ok(swJs.includes('cache: "reload"'),
+    "precache bypasses HTTP cache (no stale index in new cache)");
+  assert.ok(swJs.includes('cache: "no-cache"'),
+    "navigation/content revalidate instead of max-age HTTP cache");
+  assert.ok(swJs.includes("await self.skipWaiting()"),
+    "new SW activates immediately so broken old shells heal");
+}
+console.log("shell-version regressions ok");
