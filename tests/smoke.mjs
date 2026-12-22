@@ -10814,3 +10814,49 @@ console.log("friend-profile-cooldown regressions ok");
     "pass 117 plain grey values, white card");
 }
 console.log("pass-117 records settings skeleton ok");
+
+// so-therefore (1.3.322): causal "so" (d60 所以；因此) is the same
+// connector as therefore/consequently/as a result, but typing one
+// where the other is stored graded wrong. Only clause-joining so
+// folds; degree so, purpose so that, agreement so do I, I think so
+// and the bare term stay distinct.
+{
+  const eq = [
+    ["It rained hard, so we stayed inside",
+     "It rained hard, therefore we stayed inside"],
+    ["He was ill, therefore he stayed home",
+     "He was ill, so he stayed home"],
+    ["Therefore, we should walk more often",
+     "So we should walk more often"],
+    ["She studied hard and therefore passed",
+     "She studied hard and so passed"],
+    ["Summer is hot, so we swim in the river",
+     "Summer is hot, therefore we swim in the river"],
+    ["The passage does not mention the price, so the answer is not given",
+     "The passage does not mention the price, therefore the answer is not given"],
+    ["People will work from home more often, so traffic may fall",
+     "People will work from home more often, therefore traffic may fall"],
+    ["Each type needs a different fix, so do not just do more tests",
+     "Each type needs a different fix, therefore do not just do more tests"],
+    ["He missed the bus; consequently, he was late",
+     "He missed the bus; so he was late"],
+  ];
+  for (const [a, b] of eq)
+    assert.ok(L.sameAnswer(a, b), `causal so = therefore: ${a} <> ${b}`);
+  const ne = [
+    ["I think so", "I think therefore"],
+    ["It is so hot that we stayed inside",
+     "It is therefore hot that we stayed inside"],
+    ["so that", "therefore that"],
+    ["So do I", "Therefore do I"],
+    ["so", "therefore"],
+    ["So much will change", "Therefore much will change"],
+    ["There are so many people here", "There are therefore many people here"],
+    ["He stayed home so that he could rest",
+     "He stayed home therefore that he could rest"],
+    ["so far", "therefore far"],
+  ];
+  for (const [a, b] of ne)
+    assert.ok(!L.sameAnswer(a, b), `non-causal so stays distinct: ${a} <> ${b}`);
+}
+console.log("so-therefore regressions ok");
