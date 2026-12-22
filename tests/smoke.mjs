@@ -10774,3 +10774,23 @@ console.log("pass-115 home first-screen ok");
     "pass 116 plain grey values, no stretched pills");
 }
 console.log("pass-116 mine settings skeleton ok");
+
+// friend-profile missing-profile cooldown (1.3.320): opening the
+// profile of a pending/private friend returns no row (RLS), and the
+// old code re-rendered unconditionally after the empty result, so
+// render -> profilesByIds -> render looped forever hammering the
+// backend. The fetch must be cooldown-guarded and an empty result
+// must not re-render.
+{
+  const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const fn = appJs.slice(appJs.indexOf("function renderFriendProfile"),
+                         appJs.indexOf("async function friendAction"));
+  assert.ok(fn.includes("friendsState.profileTried"),
+    "friend-profile fetch records a per-profile cooldown");
+  assert.ok(fn.includes("Date.now() - (friendsState.profileTried[") &&
+            fn.includes(">= 60000"),
+    "friend-profile refetch is cooldown-guarded");
+  assert.ok(!fn.includes("if (rows.length) friendsState.profiles[userId] = rows[0];\n        if (view.name"),
+    "empty friend-profile result does not re-render (no loop)");
+}
+console.log("friend-profile-cooldown regressions ok");
