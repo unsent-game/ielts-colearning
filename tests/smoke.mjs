@@ -10370,3 +10370,7 @@ console.log("pass 107 records teardown ok");
   }
 }
 console.log("sick-ill regressions ok");
+assert.ok(css.includes("pass 107 fix") &&
+  css.slice(css.indexOf("pass 107 fix")).includes("flex-direction:row"),
+  "pass 107 fix missing");
+console.log("pass 107 fix ok");
