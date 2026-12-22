@@ -9684,6 +9684,51 @@ console.log("pass 95 records teardown ok");
 }
 console.log("call-ring regressions ok");
 
+/* like-enjoy 1.3.281: "like" (d23 喜欢 "I like tea without sugar",
+   "I like swimming") and "enjoy" (d23 享受；喜欢 "I enjoy dancing
+   too", d67 "I enjoy learning English every day", d70 "I like my
+   job" vs d166 "I quite enjoy my job") are the same verb with a
+   noun/-ing object, but swapping them there graded wrong. Only
+   the object use folds; bare terms, imperative "Enjoy your
+   dinner!", reflexive "enjoy yourself", ungrammatical "enjoy to
+   swim" and "I would like" (want) vs "I would enjoy" (pleasure)
+   stay distinct. */
+{
+  const pairs = [
+    ["I like tea without sugar.", "I enjoy tea without sugar."],
+    ["I like swimming.", "I enjoy swimming."],
+    ["I enjoy dancing too.", "I like dancing too."],
+    ["We hope you will enjoy your trip.",
+     "We hope you will like your trip."],
+    ["I enjoy cooking for my family.",
+     "I like cooking for my family."],
+    ["I enjoy learning English every day.",
+     "I like learning English every day."],
+    ["In general, I like my job.", "In general, I enjoy my job."],
+    ["She enjoys reading.", "She likes reading."],
+    ["He doesn't like coffee.", "He doesn't enjoy coffee."],
+    ["Do you enjoy running?", "Do you like running?"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["like", "enjoy"],
+    ["Enjoy your dinner!", "Like your dinner!"],
+    ["Did you enjoy yourself?", "Did you like yourself?"],
+    ["I like to swim.", "I enjoy to swim."],
+    ["I would like some rice, please.",
+     "I would enjoy some rice, please."],
+    ["What is the weather like today?",
+     "What is the weather enjoy today?"]
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("like-enjoy regressions ok");
+
 // pass 96: courses teardown — one summary card (today + overall),
 // plain level headers over inset lesson lists, no stacked cards.
 {
