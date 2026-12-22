@@ -1670,6 +1670,24 @@
       .replace(/^themes?\b(?= (?:is|are|of)\b)/g, function (m) {
         return m === "themes" ? "topics" : "topic";
       })
+      /* "dramatic" (d109 显著的；剧烈的, "There was a dramatic
+         increase in costs", "a dramatic decline") and "significant"
+         (d117/d134/d164 显著的；重要的, "There was a significant
+         increase in online sales") share the gloss 显著的 for trend
+         nouns, but typing one where the other is stored graded
+         wrong, as did "rose significantly" for stored "rose
+         dramatically" (d109). Only the trend use folds: before
+         increase/decline/rise/fall/drop/growth/change/difference,
+         predicative after those nouns, and the adverb after a
+         trend verb. "dramatic headline/force" (戏剧性的), "significant
+         factor/role/problem/benefit" (重要的) and the bare terms
+         stay distinct. */
+      .replace(/\bdramatic\b(?= (?:increase|decrease|decline|rise|fall|drop|growth|change|difference)\b)/g,
+        "significant")
+      .replace(/\b(increase|decrease|decline|rise|fall|drop|growth|change|difference) (was|is|became|becomes) dramatic\b/g,
+        "$1 $2 significant")
+      .replace(/\b(rise|rises|rose|risen|increase|increases|increased|decline|declines|declined|fall|falls|fell|drop|drops|dropped|grow|grows|grew) dramatically\b/g,
+        "$1 significantly")
       /* "be against" (d72) and "oppose" (d111) are taught with the
          identical gloss 反对 in parallel examples ("He is against
          building the road" / "Many residents oppose the new road",
