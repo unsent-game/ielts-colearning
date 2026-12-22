@@ -1,12 +1,12 @@
 /* Service worker: versioned shell cache + network-first content (cloud updates).
    Bump CACHE_VERSION whenever the app shell changes; content updates only need
    content/version.json + the changed content JSON on the host. */
-const CACHE_VERSION = "shuo-yingyu-v1.3.228";
+const CACHE_VERSION = "shuo-yingyu-v1.3.229";
 const CACHE_PREFIX = "shuo-yingyu-";
 const CORE = [
   ".", "index.html", "manifest.json", "privacy.html", "terms.html",
-  "assets/app.css?v=1.3.228", "assets/logic.js?v=1.3.228", "assets/sync.js?v=1.3.228",
-  "assets/config.js?v=1.3.228", "assets/account.js?v=1.3.228", "assets/app.js?v=1.3.228",
+  "assets/app.css?v=1.3.229", "assets/logic.js?v=1.3.229", "assets/sync.js?v=1.3.229",
+  "assets/config.js?v=1.3.229", "assets/account.js?v=1.3.229", "assets/app.js?v=1.3.229",
   "content/lessons.json", "content/quiz.json", "content/version.json"
 ];
 /* Icons are nice-to-have offline; one missing icon must not kill the whole
