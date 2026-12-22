@@ -10738,3 +10738,21 @@ console.log("pass-113 audit regressions ok");
     "tab bar clear glass restored");
 }
 console.log("pass-114 home pills + tab clarity ok");
+
+// pass 115: home first-screen fit (tab bar covered tonight rows).
+{
+  const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  assert.ok(appJs.includes("home-v5") &&
+            css.includes("pass 115: home first-screen teardown"),
+    "pass 115 home skeleton present");
+  const homeFn = appJs.slice(appJs.indexOf("function renderHome"),
+                             appJs.indexOf("function renderCourses"));
+  assert.ok(homeFn.indexOf("home-greeting") <
+            homeFn.indexOf("home-date"),
+    "greeting and date share one header row");
+  assert.ok(homeFn.includes("home-tomorrow") &&
+            homeFn.includes("明日预览"),
+    "tomorrow is a grouped row, not a loose paragraph");
+}
+console.log("pass-115 home first-screen ok");
