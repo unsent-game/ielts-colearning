@@ -7224,3 +7224,52 @@ body input:focus,body textarea:focus{border-color:#007AFF;
     box-shadow:0 0 0 3px rgba(10,132,255,.25)}}
 @media (prefers-reduced-motion:reduce){
   body .choice-row button{transition:none}}
+
+/* --- pass 134: whole-app iOS system palette teardown.
+   Every page went white-card (116-133) with hardcoded iOS blue,
+   but the root variables were still the indigo era
+   (blue-black dark ground), so progress bars,
+   step dots, links, old components and the page ground still
+   carried purple while new pages were system blue — two accent
+   families on one screen. Now one system: iOS grouped grey
+   ground, black ink, system blue accent, neutral shadows;
+   dark = true iOS dark (black ground, #1C1C1E cards, #0A84FF).
+   Primary buttons solid system blue, no indigo gradient.
+   Glass stays only on top/tab functional layers + lens state;
+   blue/grey/black/white, green/red semantic only, no emoji. --- */
+:root{--bg:#F2F2F7;--card:#FFFFFF;--line:rgba(60,60,67,.12);
+  --ink:#000000;--body:#1C1C1E;--muted:#6E6E73;--faint:#8E8E93;
+  --accent:#007AFF;--accent-deep:#0062CC;--accent-bright:#409CFF;
+  --accent-ink:#FFFFFF;--accent-soft:rgba(0,122,255,.12);
+  --orange:#007AFF;--orange-deep:#0062CC;
+  --orange-soft:rgba(0,122,255,.12);--orange-ink:#FFFFFF;
+  --gold:#8E8E93;
+  --shadow:0 2px 8px rgba(0,0,0,.05),0 12px 32px rgba(0,0,0,.07);
+  --card-grad:#FFFFFF;
+  --hero:#007AFF}
+html,body{background:#F2F2F7}
+body button.primary,body button.btn-teal,
+body .update-banner #update-btn{background:#007AFF;
+  background-image:none;color:#fff;box-shadow:none}
+body .tabbar button{color:#8E8E93}
+body .tabbar button[aria-current="page"],body .tabbar button.on,
+body .tabbar button.active{color:#007AFF}
+body a{color:#007AFF}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000000;--card:#1C1C1E;--line:rgba(84,84,88,.40);
+  --ink:#FFFFFF;--body:#F2F2F7;--muted:#98989F;--faint:#8E8E93;
+  --accent:#0A84FF;--accent-deep:#409CFF;--accent-bright:#64D2FF;
+  --accent-ink:#FFFFFF;--accent-soft:rgba(10,132,255,.18);
+  --orange:#0A84FF;--orange-deep:#409CFF;
+  --orange-soft:rgba(10,132,255,.18);--orange-ink:#FFFFFF;
+  --gold:#98989F;
+  --shadow:0 2px 8px rgba(0,0,0,.40),0 12px 32px rgba(0,0,0,.35);
+  --card-grad:#1C1C1E;
+  --hero:#0A84FF}
+  html,body{background:#000000}
+  body button.primary,body button.btn-teal,
+  body .update-banner #update-btn{background:#0A84FF;color:#fff}
+  body .tabbar button{color:#8E8E93}
+  body .tabbar button[aria-current="page"],body .tabbar button.on,
+  body .tabbar button.active{color:#0A84FF}
+  body a{color:#0A84FF}}
