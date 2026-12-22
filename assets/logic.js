@@ -1556,6 +1556,21 @@
         if (prev === "my" && prev2 === "in") return m;
         return m === "opinions" ? "perspectives" : "perspective";
       })
+      /* "pupil" (d78, （中小学）学生 "The class has thirty pupils")
+         and "student" (d1, 学生 "There are thirty students in my
+         class", "How many students are there?") are the same class
+         headcount after a number / "many", but typing one where the
+         other is stored graded wrong. Only that counted plural
+         folds: the bare terms keep their gloss distinction, and
+         singular "I am a student" never takes "pupil" for an adult
+         learner, so neither of those folds. */
+      .replace(/\bpupils\b/g, function (m, offset, whole) {
+        var before = whole.slice(0, offset).trim().split(" ");
+        var prev = before[before.length - 1] || "";
+        var counted = /^\d+$/.test(prev)
+          || /^(?:many|several|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)$/.test(prev);
+        return counted ? "students" : m;
+      })
       /* "congestion" (d121) and "heavy traffic" (d172) are taught
          with the same gloss 交通拥堵 in parallel stored examples
          ("Traffic congestion wastes time..." / "Heavy traffic
