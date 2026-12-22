@@ -9456,3 +9456,13 @@ console.log("pass 90 welcome teardown ok");
       `noun/bare stays wrong: ${input}`);
 }
 console.log("paraphrase-rephrase-reword regressions ok");
+
+// pass 91: resource detail teardown — grouped document sections.
+{
+  assert.ok(app.includes('class="res-sec"') && app.includes('class="res-sec-h"'),
+    "resource grouped sections");
+  assert.ok(css.includes("pass 91: teardown — resource detail") &&
+            css.includes(".res-sec .res-speak button{min-height:44px"),
+    "resource section cards + speak pills");
+}
+console.log("pass 91 resource teardown ok");
