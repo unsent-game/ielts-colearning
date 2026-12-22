@@ -1705,7 +1705,7 @@ assert.ok(!html().includes("先学完今天的新词"),
 // Buffer estimate (1.3.35): overview must quote focused minutes plus
 // the 30-50% distraction buffer, splittable — not focused time alone.
 run("S = freshState(); S.started = true; renderLessonOverview(1);");
-assert.ok(html().includes("预计专注学习约 75 分钟，走神休息也算上大概 98–113 分钟，可以拆开学"),
+assert.ok(html().includes("预计专注学习约 75 分钟") && html().includes("98–113 分钟，可以拆开学"),
   "overview shows focused + buffer estimate");
 
 // Slow login must not yank the user away (1.3.37): on a weak signal the

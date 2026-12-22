@@ -8277,3 +8277,20 @@ console.log("pass 65 welcome teardown ok");
     "profile grouped edit rows");
 }
 console.log("pass 66 profile teardown ok");
+
+// pass 67: lesson overview teardown — label-over-number stats,
+// flat nine segments, done state indigo family not green.
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const seg = app.slice(app.indexOf("function renderLessonOverview"),
+    app.indexOf("function startFlow"));
+  assert.ok(seg.includes('class="step-dots lesson-segs"') &&
+            !seg.includes("hero-progress lesson-progress"),
+    "lesson overview flat segments, old progress bar gone");
+  assert.ok(seg.indexOf("<span>新词</span>") < seg.indexOf("(l.vocab"),
+    "lesson stats label over number");
+  assert.ok(css.includes("pass 67") &&
+            css.includes(".tl-item.done .tl-dot{background:#ECEBFF"),
+    "done steps indigo family, not green");
+}
+console.log("pass 67 lesson overview teardown ok");
