@@ -6120,3 +6120,24 @@ body .four-v3.records-v6 .rec-more-card .menu-value{flex:none;
   body .four-v3.records-v6 .rec-summary-v3{padding:16px}
   body .four-v3.records-v6 .rec-metric b{font-size:30px}
   body .four-v3.records-v6 .week-day i{width:30px;height:30px}}
+
+/* pass 117 fix: live screenshot self-pick — at 648px height the
+   floating tab bar covered 更多记录 row 3 and row 4 was below
+   the fold; streak number blue vs other metrics black read as
+   inconsistent emphasis. Compress the whole vertical rhythm
+   (title/summary/week/heads/empty/rows) so all four rows sit
+   above the bar, metrics all black like iOS Fitness. */
+body .four-v3.records-v6 .page-title{margin:6px 2px 10px}
+body .four-v3.records-v6 .rec-summary-v3{padding:14px 16px}
+body .four-v3.records-v6 .rec-metric b{font-size:30px;margin-top:2px}
+body .four-v3.records-v6 .rec-metric:first-child b{color:#000}
+body .four-v3.records-v6 .rec-week{margin-top:12px;padding-top:10px}
+body .four-v3.records-v6 .week-day i{width:28px;height:28px}
+body .four-v3.records-v6 .week-day{gap:4px}
+body .four-v3.records-v6 .rec-quiet-head{margin:18px 6px 6px}
+body .four-v3.records-v6 .rec-review-card .rec-empty{min-height:44px;
+  padding:6px 2px}
+body .four-v3.records-v6 .rec-more-card details.fold.rec-fold>summary{
+  min-height:52px;padding:6px 16px}
+@media (prefers-color-scheme:dark){
+  body .four-v3.records-v6 .rec-metric:first-child b{color:#fff}}
