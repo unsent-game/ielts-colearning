@@ -1635,6 +1635,27 @@
          space here) and "clientele" never match. */
       .replace(/\bclients\b/g, "customers")
       .replace(/\bclient\b(?! side\b)/g, "customer")
+      /* "depart" (d44 出发；离开, "Trains depart from this station
+         every hour") and "leave" (d62 离开；落下, "He had left the
+         office before six") are the same go-away verb, but typing
+         one where the other is stored graded wrong. Only the
+         go-away use folds, tense agreeing: before "from"/"for", a
+         time adverbial, a place object, or clause-final after a
+         subject; "leave me alone / leave a message" cannot take
+         "depart", so those forms never fold, and the bare terms
+         and "departure/department" stay distinct. */
+      .replace(/\b(depart|departs|departed|departing)\b(?= (?:from|for|at|on|every|early|late|soon|tomorrow|today|tonight|now|then|before|after)\b| (?:the|this|that) (?:office|station|school|college|university|hospital|airport|hotel|building|room|city|town|village|country|house|home|platform|harbour|harbor|port)\b)/g,
+        function (m, verb) {
+          var map = { depart: "leave", departs: "leaves",
+                      departed: "left", departing: "leaving" };
+          return map[verb];
+        })
+      .replace(/([a-z']+) (depart|departs|departed|departing)$/g,
+        function (m, pre, verb) {
+          var map = { depart: "leave", departs: "leaves",
+                      departed: "left", departing: "leaving" };
+          return pre + " " + map[verb];
+        })
       /* "be against" (d72) and "oppose" (d111) are taught with the
          identical gloss 反对 in parallel examples ("He is against
          building the road" / "Many residents oppose the new road",
