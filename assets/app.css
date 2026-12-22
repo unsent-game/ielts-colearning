@@ -4194,3 +4194,32 @@ input[type=text],input[type=email],input[type=password],textarea{
 .tab-lens{background:rgba(0,122,255,.14);border-radius:28px}
 @media (prefers-reduced-transparency:reduce){.tabbar{background:var(--card);
   -webkit-backdrop-filter:none;backdrop-filter:none}}
+/* --- pass 78: fix pass 77 screenshot defects (2026-12-22 12:57
+   self-review): old negative-margin inset hacks (pass ~57/74)
+   pushed coloured tiles out of the card's left edge; old indigo
+   gradient specificity kept the primary button purple; tile
+   glyphs inherited indigo stroke on solid colour. --- */
+.steps-card{padding:4px 0}
+.tl-item+.tl-item{margin-left:0;padding-left:16px;border-top:none}
+.tl-item+.tl-item .tl-dot{margin-left:0}
+.home-tile+.home-tile{margin-left:0;padding-left:16px;border-top:none}
+.home-tile+.home-tile .tile-icon{margin-left:0}
+.home-hero .big-start.primary,.course-hero .big-start.primary,
+button.primary.big-start{background:#007AFF;background-image:none;color:#fff;
+  min-height:50px;border-radius:999px}
+@media (prefers-color-scheme:dark){
+  .home-hero .big-start.primary,.course-hero .big-start.primary,
+  button.primary.big-start{background:#0A84FF}}
+.ui-icon svg,.tile-icon svg,.tl-dot svg{stroke:#fff;color:#fff}
+.tile-icon.moon,.tile-icon.sun{background:#5E5CE6;color:#fff}
+.home-tile.static .tile-icon{background:#FFCC00;color:#fff}
+.home-tile.static .tile-icon svg{stroke:#fff}
+.catalog-day{background:rgba(120,120,128,.16);color:var(--muted)}
+.catalog-lesson.now .catalog-day{background:#007AFF;color:#fff;box-shadow:none}
+.catalog-lesson.done .catalog-day{background:rgba(0,122,255,.12);color:#007AFF}
+.catalog-lesson.now .catalog-state{color:#007AFF}
+.level-badge,details.catalog-level[open] .level-badge{background:#007AFF;color:#fff}
+.menu-list>*:nth-child(n) .ui-icon{color:#fff}
+details.fold>summary .ui-icon{color:#fff}
+.rec-empty .ui-icon,.group .ui-icon{color:#fff}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
