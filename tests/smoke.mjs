@@ -10962,3 +10962,50 @@ console.log("punish-penalise regressions ok");
     "pass 119 white card, solid blue button");
 }
 console.log("pass-119 home settings skeleton ok");
+
+// article-text-passage (1.3.329): article (d51/d80 文章), text
+// (d95 文章；文本) and passage (d152 文章；段落) are the same noun
+// in the same slot, but swapping them graded wrong. The verb
+// text (d58 发短信), definite article, text message and passage
+// of time stay distinct.
+{
+  const eq = [
+    ["The article is about new schools in the city",
+     "The text is about new schools in the city"],
+    ["The article is about new schools in the city",
+     "The passage is about new schools in the city"],
+    ["I read an article about space travel",
+     "I read a text about space travel"],
+    ["I read an article about space travel",
+     "I read a passage about space travel"],
+    ["This text is about saving water",
+     "This article is about saving water"],
+    ["This text is about saving water",
+     "This passage is about saving water"],
+    ["Read the passage before judging the statements",
+     "Read the text before judging the statements"],
+    ["Read the passage before judging the statements",
+     "Read the article before judging the statements"],
+    ["article", "text"],
+    ["article", "passage"],
+    ["text", "passage"],
+    ["Read both passages", "Read both articles"],
+    ["The texts are short", "The articles are short"],
+    ["a short text", "a short article"],
+    ["the following passage", "the following text"],
+  ];
+  for (const [a, b] of eq)
+    assert.ok(L.sameAnswer(a, b), `article = text/passage: ${a} <> ${b}`);
+  const ne = [
+    ["Text me when you arrive", "Article me when you arrive"],
+    ["She texts me every day", "She articles me every day"],
+    ["definite article", "definite passage"],
+    ["definite article", "definite text"],
+    ["a text message", "an article message"],
+    ["the passage of time", "the article of time"],
+    ["a article", "an article"],
+  ];
+  for (const [a, b] of ne)
+    assert.ok(!L.sameAnswer(a, b), `article noun stays distinct: ${a} <> ${b}`);
+}
+console.log("article-text-passage regressions ok");
