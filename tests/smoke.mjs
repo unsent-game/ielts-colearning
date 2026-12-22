@@ -11712,3 +11712,15 @@ console.log("pass 131 feedback sheet teardown ok");
       `stays distinct: ${input}`);
 }
 console.log("consequence-implication regressions ok");
+
+// pass 132: update banner + top bar teardown — iOS glass capsule.
+{
+  const tail = css.slice(css.indexOf("pass 132: update banner"));
+  assert.ok(tail.includes(".update-banner") &&
+    tail.includes("border-radius:999px") &&
+    tail.includes("backdrop-filter:saturate(1.8) blur(20px)") &&
+    tail.includes("background:#007AFF") &&
+    !tail.includes("linear-gradient"),
+    "pass 132 update banner glass capsule, solid blue, no gradient");
+}
+console.log("pass 132 update banner teardown ok");
