@@ -4999,3 +4999,15 @@ details.catalog-level[open]>summary .level-badge{
   .courses-v2 .catalog-lesson.done .catalog-state{color:#0A84FF}}
 @media (prefers-reduced-motion:reduce){
   .courses-v2 .fold-arrow{transition:none}}
+
+/* pass 96 fix: A1 badge rendered white-outline live — pass 94
+   element selector outranked .courses-v2 .level-badge; queued
+   rows showed lock + chevron together. Element-qualified
+   override + drop chevron on queued rows. */
+.courses-v2 details.catalog-level>summary .level-badge{
+  background:#E8F1FE;background-image:none;color:#007AFF;
+  border:none;box-shadow:none}
+.courses-v2 .catalog-lesson.queued .catalog-chev{display:none}
+@media (prefers-color-scheme:dark){
+  .courses-v2 details.catalog-level>summary .level-badge{
+    background:rgba(10,132,255,.18);color:#0A84FF}}
