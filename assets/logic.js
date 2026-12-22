@@ -2392,7 +2392,27 @@
           var n = Number(day);
           return n >= 1 && n <= 31 && (!suffix || ordinalSuffix(n) === suffix)
             ? day + " " + month : m;
-        }).split(" ");
+        })
+      /* "help" (d22 帮助, "Can you help me, please?") and "support"
+         (d83 支持；帮助, "Friends support each other in hard times")
+         share the gloss 帮助 for helping people, but typing one
+         where the other is stored graded wrong. Only the help-people
+         use folds, tense agreeing: support forms before a person
+         object (pronoun, each other, people/others/everyone), the
+         noun after for/a possessive ("ask for support", "thank you
+         for your support"), and the bare term. The endorse sense
+         ("Evidence supports this view", "supports my dreams",
+         "support the plan") cannot take "help", so it stays
+         distinct; "her" only folds clause-final or before
+         please/with/and/to so "supports her dreams" never folds. */
+      .replace(/\b(support|supports|supported|supporting)\b(?= (?:me|you|him|us|them|each other|people|others|everyone|someone|anyone)\b| her(?:$| (?:please|with|and|to|in|at)\b))/g,
+        function (m, verb) {
+          var map = { support: "help", supports: "helps",
+                      supported: "helped", supporting: "helping" };
+          return map[verb];
+        })
+      .replace(/\b(for|your|my|his|her|their|our) support\b/g, "$1 help")
+      .replace(/^support$/, "help").split(" ");
     return numbersToDigits(words).join(" ");
   }
   function sameAnswer(a, b) {
