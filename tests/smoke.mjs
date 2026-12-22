@@ -10724,3 +10724,17 @@ console.log("friends-load-cooldown regressions ok");
     "friends search comes before privacy hint");
 }
 console.log("pass-113 audit regressions ok");
+
+// pass 114: home pills + tab-bar clarity (pass 110 fill was milky).
+{
+  const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  assert.ok(appJs.includes("home-v4") && appJs.includes("home-pills") &&
+            css.includes("pass 114: home teardown"),
+    "pass 114 home pills present");
+  const tail = css.slice(css.indexOf("pass 114: home teardown"));
+  assert.ok(tail.includes("rgba(255,255,255,.20)") &&
+            tail.includes("blur(12px) saturate(220%)"),
+    "tab bar clear glass restored");
+}
+console.log("pass-114 home pills + tab clarity ok");
