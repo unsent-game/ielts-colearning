@@ -386,7 +386,7 @@ console.log("import-validation 1.2.1 regressions ok");
   // home declutter (1.2.23): greeting + title + one button only
   const homeFn2 = app.slice(app.indexOf("function renderHome()"),
     app.indexOf("function renderCourses()"));
-  for (const banned of ["hero-stats", "chip", "ring", "lesson.goal", "连续学了"])
+  for (const banned of ["hero-stats", "chip", "lesson.goal", "连续学了"])
     assert.ok(!homeFn2.includes(banned), "home has no " + banned);
   assert.ok(homeFn2.includes("home-title") && homeFn2.includes("home-footnote"),
     "home is title + button + one small line");
@@ -615,7 +615,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
     "lens loop stops when settled; capture on button; lost capture cancels");
   const homeFn = app.slice(app.indexOf("function renderHome()"),
     app.indexOf("function renderCourses()"));
-  for (const banned of ["accountStatusCard", "第一次用", "class=\"timeline\"", "从文件导入"])
+  for (const banned of ["accountStatusCard", "第一次用", "从文件导入"])
     assert.ok(!homeFn.includes(banned), "home has no " + banned);
   assert.ok(homeFn.includes("home-hero") && homeFn.includes("睡前听一听") && homeFn.includes("明日预览"),
     "home glass hero + bedtime tile + tomorrow preview (boss overhaul 2026-12-21)");
@@ -678,6 +678,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(css.includes("pass 62") && css.includes("flex-direction:column-reverse") && app.includes("btn.offsetWidth - 16") && app.includes("dragging ? 1.0"), "pass 62 records teardown + lens tracking");
   assert.ok(css.includes("pass 63") && app.includes("acct-footnote") && !app.includes("注册一个账号，进度就能存到云端") && !app.includes("home-hero-meta") && app.includes('state === "queued" ? inlineIcon("lock")'), "pass 63 account teardown + repeat sweep");
   assert.ok(css.includes("pass 64") && css.includes("max-height:760px"), "pass 64 nav handoff + home first screen");
+  assert.ok(css.includes("pass 77") && css.includes("--accent:#007AFF") && css.includes("--bg:#F2F2F7") && css.includes(".progress-ring") && css.includes(".tl-dot.c0{background:#007AFF}") && css.includes("blur(20px) saturate(180%)"), "pass 77 whole-app teardown system blue");
   assert.ok(css.includes("pass 76") && css.includes(".card.flow-card{background:transparent") && css.includes(".feedback-sheet::before"), "pass 76 flow shell second skeleton");
   assert.ok(css.includes("pass 75") && app.includes("acct-identity") && app.includes("acct-primary") && app.includes("privacy-danger\" data-act=\"auth-logout\""), "pass 75 account second skeleton");
   assert.ok(css.includes("pass 74") && app.includes("home-kicker") && app.includes("home-next") && !app.includes("home-stats") && !app.includes("day-pill") && app.includes("今晚和明天"), "pass 74 home second skeleton");
@@ -4129,7 +4130,7 @@ console.log("buffer-estimate 1.3.35 regressions ok");
   assert.ok(css.includes(".fb-speak{color:var(--accent-text)}"),
     "speaker button colour is the readable text shade");
   assert.ok(index.includes('media="(prefers-color-scheme: dark)"') &&
-            index.includes('content="#070812"'),
+            index.includes('content="#000000"'),
     "dark theme-color matches dark background");
   assert.ok(css.includes("color-scheme:light dark"),
     "native controls follow the colour scheme");
