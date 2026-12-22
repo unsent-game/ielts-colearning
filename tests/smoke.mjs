@@ -8906,3 +8906,41 @@ console.log("dramatic-significant regressions ok");
       `to-infinitive/volume/literal/bare stays wrong: ${input}`);
 }
 console.log("turn-down-refuse regressions ok");
+
+/* gist-main-idea: "gist" (d153 大意, "Write the gist in three or
+   four words") and "main idea" (d174 主旨；大意, "Match each
+   paragraph with its main idea") are the same thing in
+   reading/writing sentences, but typing one where the other is
+   stored graded wrong. Bare terms and plain "idea" stay distinct. */
+{
+  const ok = [
+    ["Write the gist in three or four words.",
+     "Write the main idea in three or four words."],
+    ["Match each paragraph with its main idea.",
+     "Match each paragraph with its gist."],
+    ["Skim the text first to get the main idea.",
+     "Skim the text first to get the gist."],
+    ["The main idea is stated in the first sentence.",
+     "The gist is stated in the first sentence."],
+    ["Each paragraph needs one main idea.",
+     "Each paragraph needs one gist."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `gist/main idea counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `main idea/gist counts: ${answer}`);
+  }
+  const bad = [
+    ["main idea", "gist"],
+    ["gist", "main idea"],
+    ["Write the gist in three or four words.",
+     "Write the idea in three or four words."],
+    ["He came up with a clever idea.",
+     "He came up with a clever gist."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `bare term/plain idea stays wrong: ${input}`);
+}
+console.log("gist-main-idea regressions ok");
