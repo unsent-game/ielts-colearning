@@ -3807,7 +3807,7 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 108px)}
   font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .bedtime-empty{text-align:left;padding:6px 20px 20px}
 .bedtime-empty .ui-icon{width:32px;height:32px;border-radius:8px;margin:0}
-.bedtime-empty p{margin:0 0 18px;max-width:none;font-size:15px;
+.bedtime-empty p{margin:0 0 18px;padding-left:44px;max-width:none;font-size:15px;
   line-height:1.6;color:var(--muted)}
 @media (prefers-color-scheme:dark){
   .bedtime-now .ui-icon,.bedtime-masked .ui-icon{background:#23204D;color:#B3A8FF}
