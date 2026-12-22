@@ -1085,6 +1085,29 @@
         function (m, det, noun) {
           return det + " " + (noun === "motives" ? "motivations" : "motivation");
         })
+      /* "community" (d83 社区 "Our community helps old people",
+         "Welcome to our community", "the community feels closer")
+         and "neighbourhood" (d166 街区；社区 "My neighbourhood is
+         quiet but convenient", "in every neighbourhood", "protect
+         our neighbourhood together") name the same local area in
+         determiner frames, but typing one where the other is
+         stored graded wrong. Only those frames fold neighbourhood
+         (already spelling-canonicalised to neighborhood) onto
+         community: possessive/the/this/that/every/each/whole/local
+         + noun, and a/an + new/quiet/small/safe/friendly + noun.
+         Fixed compounds stay distinct (community service/gardens/
+         design, wider community), "from the community" (society,
+         prison) never folds, and the bare terms keep their gloss
+         nuance. */
+      .replace(/\b(my|your|his|her|their|our|the|this|that|every|each|whole|local) (neighborhoods?|communities|community)\b(?! (?:service|services|gardens|design)\b)/g,
+        function (m, det, noun, offset, whole) {
+          var before = whole.slice(0, offset).trim().split(" ");
+          if (before[before.length - 1] === "from") return m;
+          var plural = /s$/.test(noun) && noun !== "community";
+          return det + " " + (plural ? "communities" : "community");
+        })
+      .replace(/\b(a|an) (new|quiet|small|safe|friendly) (neighborhood|community)\b(?! (?:service|services|gardens|design)\b)/g,
+        "$1 $2 community")
       /* "in fact" (d71, 事实上 "In fact, the shop closes early",
          reading "In fact, it was the best picnic") and "actually"
          (d96, 其实；实际上 "Actually, I prefer tea to coffee") are
