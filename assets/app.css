@@ -5325,3 +5325,21 @@ body .four-v3 .rec-more-card details.fold.rec-fold>summary span.ui-icon{
    details.fold rule forces svg stroke blue on blue. White
    glyphs on every four-v3 tile. */
 body .four-v3 span.ui-icon svg{stroke:#fff;color:#fff}
+/* pass 103 fix 2: the nth-child tile rules outranked pass 102,
+   so mine/courses tiles stayed pale and records glyphs stayed
+   blue-on-blue. Mirror those selectors under .four-v3. */
+body .four-v3 .menu-list button.menu-item:nth-child(n) span.ui-icon,
+body .four-v3 .menu-list button.legal-link:nth-child(n) span.ui-icon,
+body .four-v3 details.fold:nth-of-type(n)>summary span.ui-icon,
+body .four-v3 .group button.menu-item:nth-child(n) span.ui-icon,
+body .four-v3 .courses-more .courses-more-row span.ui-icon,
+body .four-v3 .courses-more details.courses-more-fold>summary span.ui-icon{
+  width:36px;height:36px;min-width:36px;border-radius:11px;
+  background:#007AFF;background-image:none;color:#fff;box-shadow:none}
+body .four-v3 .menu-list button.menu-item:nth-child(n) span.ui-icon svg,
+body .four-v3 .menu-list button.legal-link:nth-child(n) span.ui-icon svg,
+body .four-v3 details.fold:nth-of-type(n)>summary span.ui-icon svg,
+body .four-v3 .group button.menu-item:nth-child(n) span.ui-icon svg,
+body .four-v3 .courses-more .courses-more-row span.ui-icon svg,
+body .four-v3 .courses-more details.courses-more-fold>summary span.ui-icon svg{
+  stroke:#fff;color:#fff}
