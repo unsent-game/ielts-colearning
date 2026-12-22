@@ -742,17 +742,17 @@ function renderHome() {
   const dateLine = new Intl.DateTimeFormat("zh-CN",
     { timeZone: "Asia/Shanghai", month: "long", day: "numeric", weekday: "long" })
     .format(new Date());
-  let html = soundBanner() + `<section class="home-v2 four-v3">
+  let html = soundBanner() + `<section class="home-v2 four-v3 home-v3">
     <div class="home-head"><p class="home-date">${dateLine} · ${greetingWord()}</p>
     <p class="home-greeting">今天</p></div>`;
   if (!lesson) {
     /* pass 101: completed state runs the same skeleton as the
        normal hero instead of the old bare card. */
     html += `<div class="home-hero home-hero-v2">
-      <div class="home-hero-top"><p class="home-kicker">全部课程</p></div>
+      <div class="home-hero-top"><p class="home-kicker">全部课程</p><span class="home-step-pill">已完成</span></div>
       <h1 class="home-title">已学课程全部完成</h1>
-      <button class="big-start primary" data-act="start">${finalCarryPending() ? "学完最后排队的词" : "开始复习"}</button></div>
-      <p class="home-footnote">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>`;
+      <button class="big-start primary" data-act="start">${finalCarryPending() ? "学完最后排队的词" : "开始复习"}</button>
+      <p class="home-footnote">大概一到两个小时，可以拆开学，累了关掉下次接着学</p></div>`;
   } else {
     const idx = nextStepIdx(lesson);
     const done = lessonProgress(lesson.day).doneSteps.length;
@@ -773,21 +773,33 @@ function renderHome() {
        quiet next-step line, solid button; duration is a quiet
        footnote under the card; tonight/tomorrow are plain
        single-line grouped rows with right grey values. */
+    /* pass 106 teardown: home was the last tab still running the
+       pass 102 band verbatim — progress three times (segments +
+       next-step row + done count), duration footnote floating
+       between band and list, a 22px head competing with 今天,
+       and tonight/tomorrow rows with no icon tiles unlike every
+       other tab. Now: step count is one white pill on the kicker
+       row, meta sits under the title, next step is one inset
+       translucent row inside the band, duration is a quiet line
+       inside the band under the button, and tonight/tomorrow is
+       a quiet 13px head over grouped rows with solid-blue tiles
+       like records/mine/courses. */
     html += `<div class="home-hero home-hero-v2">
-      <div class="home-hero-top"><p class="home-kicker">第 ${lesson.day} 课 · ${done ? "正在学" : "今天开始"}</p><span class="home-meta">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型</span></div>
+      <div class="home-hero-top"><p class="home-kicker">第 ${lesson.day} 课 · ${done ? "正在学" : "今天开始"}</p><span class="home-step-pill">${done}/${STEPS.length} 步</span></div>
       <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
+      <p class="home-meta">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型</p>
       <div class="home-segs" role="img" aria-label="已完成 ${done} / ${STEPS.length} 步">${dots}</div>
-      <p class="home-next">下一步 · <b>${done ? STEPS[idx][1].replace(/^第\d步 /, "") : "从第 1 步开始，一步一步来"}</b><span>已完成 ${done}/${STEPS.length} 步</span></p>
+      <p class="home-next"><span>下一步</span><b>${done ? STEPS[idx][1].replace(/^第\d步 /, "") : "从第 1 步开始，一步一步来"}</b></p>
       <button class="big-start primary" data-act="start">${idx ? "继续学习" : "开始学习"}</button>
+      <p class="home-footnote">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>
     </div>
-    <p class="home-footnote">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>
-    <h2 class="section-title home-section home-group-title">今晚和明天</h2>
+    <h2 class="home-quiet-head home-group-title">今晚和明天</h2>
     <div class="home-rows">
-      <button class="home-row" data-act="nav" data-view="bedtime">
+      <button class="home-row" data-act="nav" data-view="bedtime">${uiIcon("moon")}
         <span class="home-row-label">睡前听一听</span>
         <span class="home-row-value">只听学过的</span>
         <span class="menu-arrow">›</span></button>
-      ${next ? `<div class="home-row static">
+      ${next ? `<div class="home-row static">${uiIcon("sun")}
         <span class="home-row-label">明日预览</span>
         <span class="home-row-value">第 ${next.day} 课 · ${esc(lessonTitle(next, dueMaskTerms()))}</span>
       </div>` : ""}
