@@ -8785,3 +8785,38 @@ console.log("customer-client regressions ok");
       `leave-alone/message/bare stays wrong: ${input}`);
 }
 console.log("depart-leave regressions ok");
+
+/* topic-theme: "topic" (d93 主题；话题, "Choose a topic you know
+   well") and "theme" (d133 主题, "A central theme of the novel is
+   the cost of ambition") share the gloss 主题, but typing one where
+   the other is stored graded wrong. Theme(s) folds onto topic(s) in
+   a sentence; the fixed phrase "topic sentence" (主题句, d93/d171)
+   and the bare terms stay distinct. */
+{
+  const ok = [
+    ["Choose a topic you know well.",
+     "Choose a theme you know well."],
+    ["A central theme of the novel is the cost of ambition.",
+     "A central topic of the novel is the cost of ambition."],
+    ["The title tells you the topic.",
+     "The title tells you the theme."],
+    ["A good introduction states the topic clearly.",
+     "A good introduction states the theme clearly."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `topic/theme counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `theme/topic counts: ${answer}`);
+  }
+  const bad = [
+    ["Which is a good topic sentence?",
+     "Which is a good theme sentence?"],
+    ["topic", "theme"],
+    ["theme", "topic"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `topic-sentence/bare stays wrong: ${input}`);
+}
+console.log("topic-theme regressions ok");
