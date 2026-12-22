@@ -11022,3 +11022,51 @@ console.log("article-text-passage regressions ok");
     "pass 120 white card, solid blue button, no gradient band");
 }
 console.log("pass 120 welcome teardown ok");
+
+// opinion-viewpoint determiners: the guarded opinion fold missed the
+// determiner slots — stored "more than one viewpoint" (d127), "who
+// holds which opinion" and "the opinion is clear" rejected the other
+// word. one/another/each/which/same/this/the and "an opinion" now
+// fold; fact-from-opinion, in-my/in-the-opinion-of, opinion essay
+// and "a opinion" stay distinct.
+{
+  const eq = [
+    ["A good report includes more than one viewpoint",
+     "A good report includes more than one opinion"],
+    ["The key skill is tracking who holds which opinion",
+     "The key skill is tracking who holds which viewpoint"],
+    ["What matters is that the opinion is clear and supported",
+     "What matters is that the viewpoint is clear and supported"],
+    ["Please share another opinion", "Please share another viewpoint"],
+    ["Each opinion needs evidence", "Each viewpoint needs evidence"],
+    ["This opinion is widely shared", "This viewpoint is widely shared"],
+    ["We heard an opinion from the mayor",
+     "We heard a viewpoint from the mayor"],
+    ["The same opinion appears twice", "The same viewpoint appears twice"]
+  ];
+  for (const [a, b] of eq) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["It is hard to distinguish fact from opinion online",
+     "It is hard to distinguish fact from viewpoint online"],
+    ["You can summarise without opinion",
+     "You can summarise without viewpoint"],
+    ["opinion", "viewpoint"],
+    ["In my opinion, reading is the best habit",
+     "In my viewpoint, reading is the best habit"],
+    ["In the opinion of experts, sleep matters",
+     "In the viewpoint of experts, sleep matters"],
+    ["Today we examine opinion essays",
+     "Today we examine viewpoint essays"],
+    ["We heard a viewpoint from the mayor",
+     "We heard a opinion from the mayor"],
+    ["A good report includes more than one viewpoint",
+     "A good report includes more than one point"]
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("opinion-viewpoint-determiners regressions ok");
