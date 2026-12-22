@@ -1701,15 +1701,26 @@
          and only with a problem-like object (determiner/pronoun
          phrase or a bare problem noun) or in the passive; the
          noun "address" （地址， d83 "tell your address"), speaking
-         to an audience, and addressing a letter stay distinct. */
-      .replace(/\baddress(ing|es|ed)? (?!(?:the|a|an) (?:audience|crowd|meeting|conference|class|public|nation|committee|board|letter|envelope|package)\b)(?=(?:the|a|an|this|that|these|those|one|it|them|poverty|pollution|air|crime|unemployment|inequality|homelessness|corruption|traffic|congestion|waste|emissions|hunger|disease|climate|shortage|problem|issue|question|counterargument)\b)/g,
-        function (m, suf) {
-          return suf === "ing" ? "tackling "
-            : suf === "es" ? "tackles "
-            : suf === "ed" ? "tackled " : "tackle ";
+         to an audience, and addressing a letter stay distinct.
+         All four 处理；应对 verbs are one set, though: deal with /
+         handle (above) and tackle / address used to fold only in
+         pairs, so "handle air pollution", "deal with air
+         pollution", "tackle stress" (d90) or "complaints should
+         be tackled/addressed" (d103) still graded wrong. Both
+         now fold onto "handle" under the same object guard
+         (stress/complaints are the stored deal-with/handle
+         objects), so every cross swap meets; bare "tackle" folds
+         like bare "deal with", bare "address" never does （地址）. */
+      .replace(/^tackle$/, "handle")
+      .replace(/\b(addressing|addresses|addressed|address|tackling|tackles|tackled|tackle) (?!(?:the|a|an) (?:audience|crowd|meeting|conference|class|public|nation|committee|board|letter|envelope|package)\b)(?=(?:the|a|an|this|that|these|those|one|it|them|poverty|pollution|air|crime|unemployment|inequality|homelessness|corruption|traffic|congestion|waste|emissions|hunger|disease|climate|shortage|problem|issue|question|counterargument|stress|complaints)\b)/g,
+        function (m, form) {
+          return /ing$/.test(form) ? "handling "
+            : /(?:es|s)$/.test(form) && form !== "address" &&
+              form !== "tackle" ? "handles "
+            : /ed$/.test(form) ? "handled " : "handle ";
         })
-      .replace(/\b(be|is|are|was|were|been|being) addressed\b(?! to\b)/g,
-        "$1 tackled")
+      .replace(/\b(be|is|are|was|were|been|being) (?:addressed|tackled)\b(?! to\b)/g,
+        "$1 handled")
       /* "transform" (d135) and "convert" (d169) are taught with the
          identical gloss 转换 in parallel "X into Y" examples ("You
          can transform an active sentence into a passive one" /
