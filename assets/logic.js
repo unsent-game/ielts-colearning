@@ -686,6 +686,29 @@
          grammatical, so those fold too. Bare "because" (+ clause)
          and "thanks to" never fold. */
       .replace(/\bbecause of\b/g, "due to")
+      /* "because" (d60 因为 "He stayed home because he was ill")
+         and causal "since" (d113 因为；自从 "Since traffic is
+         heavy, leave earlier", listening "Since both measures
+         cost money, which comes first?") are the same causal
+         conjunction before a present-tense clause, but typing one
+         where the other is stored graded wrong. Only the causal
+         present clause folds: temporal "since" + time point
+         (d41/d61 "since 2020", "since June", d61 fill answer
+         "since" before 2019), past temporal clauses ("since she
+         was seven"), "ever since" and the bare term stay
+         distinct, so past was/were never folds. */
+      .replace(/\bsince\b/g, function (m, offset, whole) {
+        var before = whole.slice(0, offset);
+        var after = whole.slice(offset + m.length);
+        if (/(?:^| )ever $/.test(before)) return m;
+        if (/^ (?:i|you|he|she|it|we|they|there) (?:is|are|am|has|have|can|could|do|does|will|would)\b/.test(after))
+          return "because";
+        if (/^ (?:the|a|an|this|that|these|those|both|all|many|most|my|your|his|her|its|our|their) [a-z]+ (?:is|are|has|have|can|could|does|do|will|would|cost|costs|matter|matters|help|helps|work|works)\b/.test(after))
+          return "because";
+        if (/^ [a-z]+ (?:is|are|has|have|can|could|does)\b/.test(after))
+          return "because";
+        return m;
+      })
       /* "despite" (d71 "Despite the rain, the match continued",
          d156/d164 patterns, d71 fill answer) and "in spite of" are
          the same concessive preposition before a noun/gerund, but
