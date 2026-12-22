@@ -922,19 +922,15 @@ function renderLessonOverview(day) {
   $app.innerHTML = soundBanner() + backHeader("") + `
     <div class="lesson-kicker">${levelOf(l)} · ${esc(unitLabelOf(l))} · 第 ${l.day} 课</div>
     <h1 class="page-title lesson-title">${esc(lessonTitle(l, dueTerms))}</h1>
-    <p class="page-lede">${stateText}${l.goal ? " · " + esc(L.maskInline(l.goal, dueTerms)) : ""}</p>
-    <section class="lesson-card">
-      <div class="lesson-stats">
-        <div class="lesson-stat"><span>新词</span><b>${(l.vocab || []).length}</b></div>
-        <div class="lesson-stat"><span>句型</span><b>${(l.patterns || []).length}</b></div>
-        <div class="lesson-stat"><span>已完成步数</span><b>${doneSteps.length}<small>/${STEPS.length}</small></b></div>
-      </div>
+    ${l.goal ? `<p class="page-lede lesson-goal">${esc(L.maskInline(l.goal, dueTerms))}</p>` : ""}
+    <section class="lesson-card lesson-hero">
+      <div class="lesson-meta"><span class="lesson-state">${stateText}</span><span>新词 <b>${(l.vocab || []).length}</b></span><span>句型 <b>${(l.patterns || []).length}</b></span><span>已完成 <b>${doneSteps.length}/${STEPS.length} 步</b></span></div>
       <div class="step-dots lesson-segs" aria-label="已完成 ${doneSteps.length} / ${STEPS.length} 步">${STEPS.map(([k], i) => `<i class="${doneSteps.includes(k) ? "done" : i === nextIdx ? "now" : ""}"></i>`).join("")}</div>
       ${est ? `<p class="lesson-est">预计专注学习约 ${est.focused} 分钟<small>走神休息也算上大概 ${est.low}–${est.high} 分钟，可以拆开学，漏学一天也不会删进度</small></p>` : ""}
       ${action}
     </section>
-    <h2 class="section-title">这一课的九步</h2>
-    <div class="group-card steps-card"><ol class="timeline">${timeline}</ol></div>
+    <h2 class="section-title lesson-steps-title">这一课的九步</h2>
+    <div class="group-card steps-card lesson-steps"><ol class="timeline">${timeline}</ol></div>
     <p class="lesson-note">概览只报主题和个数，不提前显示未学单词和答案，免得闭卷复习时提前看到。</p>`;
   bind();
 }

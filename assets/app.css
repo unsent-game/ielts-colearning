@@ -4538,3 +4538,45 @@ button.mine-hero{padding:22px 20px;border-radius:20px}
 .tabbar button .tab-icon{transition:transform .45s cubic-bezier(.3,1.4,.35,1)}
 @media (prefers-reduced-motion:reduce){
   .tabbar button,.tabbar button .tab-icon{transition:none}}
+
+/* --- pass 87: lesson overview teardown (2026-12-22). Old pass-67
+   skeleton: three big-number stat columns + segment bar + estimate
+   + button all competing in one card, state buried in the lede.
+   New iOS detail-page skeleton (App Store / Fitness summary):
+   blue kicker, 34 title, goal lede, ONE white summary card whose
+   first row is a single meta line (state pill + counts), flat
+   9-segment progress, quiet estimate footnote, one solid blue
+   action; nine steps as inset grouped rows. Glass top/tab only,
+   blue/grey/black/white, no emoji, gallery stays gone. --- */
+.lesson-kicker{color:#007AFF;font-size:13px;font-weight:600;letter-spacing:0;margin:4px 4px 6px}
+.lesson-title{font-size:34px;line-height:1.15;letter-spacing:-.02em;margin:0 4px}
+.lesson-goal{margin:8px 4px 0;font-size:17px;line-height:1.5;color:var(--muted)}
+.lesson-hero{background:var(--card);border-radius:20px;padding:20px;margin:20px 0 0;box-shadow:none}
+.lesson-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lesson-meta b{color:var(--ink);font-weight:600}
+.lesson-state{color:#007AFF;background:rgba(0,122,255,.12);font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px}
+.lesson-hero .lesson-segs{display:flex;gap:4px;margin-top:18px}
+.lesson-hero .lesson-segs i{flex:1;height:5px;border-radius:3px;background:rgba(120,120,128,.22)}
+.lesson-hero .lesson-segs i.done{background:#007AFF}
+.lesson-hero .lesson-segs i.now{background:rgba(0,122,255,.45)}
+.lesson-hero .lesson-est{margin:14px 0 0;font-size:15px;line-height:1.55;color:var(--body)}
+.lesson-hero .lesson-est small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
+.lesson-hero .lesson-start{margin-top:18px;min-height:50px;border-radius:999px;background:#007AFF;color:#fff;font-size:17px;font-weight:600}
+.lesson-hero .lesson-state-note{margin:18px 0 0;padding-top:16px;border-top:.5px solid var(--hair);font-size:15px;line-height:1.6;color:var(--body)}
+.lesson-steps-title{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:28px 4px 10px}
+.lesson-steps{border-radius:20px;padding:4px 0;overflow:hidden}
+.lesson-steps .tl-item{min-height:56px;padding:6px 16px;gap:14px}
+.lesson-steps .tl-name{font-size:17px;font-weight:500}
+.lesson-steps .tl-item.todo .tl-name{color:var(--muted)}
+.lesson-steps .tl-state{font-size:15px;font-weight:500;color:var(--muted)}
+.lesson-steps .tl-item.now .tl-state{color:#007AFF;font-weight:600}
+.lesson-steps .tl-item.done .tl-state{color:#007AFF;font-weight:600}
+.lesson-note{margin:14px 4px 0;font-size:13px;line-height:1.55;color:var(--muted)}
+@media (prefers-color-scheme:dark){
+  .lesson-kicker{color:#0A84FF}
+  .lesson-state{color:#0A84FF;background:rgba(10,132,255,.18)}
+  .lesson-hero .lesson-segs i.done{background:#0A84FF}
+  .lesson-hero .lesson-segs i.now{background:rgba(10,132,255,.45)}
+  .lesson-hero .lesson-start{background:#0A84FF}
+  .lesson-steps .tl-item.now .tl-state,.lesson-steps .tl-item.done .tl-state{color:#0A84FF}}
+@media (prefers-reduced-motion:reduce){.lesson-hero .lesson-start{transition:none}}
