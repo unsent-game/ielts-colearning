@@ -9875,3 +9875,15 @@ console.log("pass 98 records teardown ok");
   }
 }
 console.log("because-since regressions ok");
+
+// pass 99: mine teardown — one account card, no 账号 group title.
+{
+  const mine = app.slice(app.indexOf("function renderMine"),
+    app.indexOf("function renderPrivacy"));
+  assert.ok(mine.includes("mine-account-card") &&
+    mine.includes("mine-account-rows") &&
+    !mine.includes('mine-group-title">账号'),
+    "pass 99 mine teardown missing");
+  assert.ok(css.includes("pass 99: teardown"), "pass 99 css missing");
+}
+console.log("pass 99 mine teardown ok");
