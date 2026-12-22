@@ -1627,6 +1627,14 @@
          (与……一致, where "stable with" is wrong) stays distinct,
          and the adverbs consistently/stably never match. */
       .replace(/\bconsistent\b(?! with\b)/g, "stable")
+      /* "customer" (d47 顾客；客户, "We answer customers' questions
+         every day") and "client" (d74 客户, "We meet our clients
+         every Monday") share the gloss 客户, but typing one where
+         the other is stored graded wrong. Client(s) folds onto
+         customer(s); the technical "client-side" (hyphen already a
+         space here) and "clientele" never match. */
+      .replace(/\bclients\b/g, "customers")
+      .replace(/\bclient\b(?! side\b)/g, "customer")
       /* "be against" (d72) and "oppose" (d111) are taught with the
          identical gloss 反对 in parallel examples ("He is against
          building the road" / "Many residents oppose the new road",
