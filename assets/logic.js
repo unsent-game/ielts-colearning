@@ -1588,6 +1588,28 @@
           return { ring: "call", rings: "calls", rang: "called",
             ringing: "calling", rung: "called" }[verb] + " ";
         })
+      /* "like" (d23, 喜欢 "I like tea without sugar", "I like
+         swimming") and "enjoy" (d23, 享受；喜欢 "I enjoy dancing
+         too", "I enjoy singing while I cook", d67 "I enjoy
+         learning English every day", d70 "I like my job" vs d166
+         "I quite enjoy my job") are the same verb with a noun or
+         -ing object, but typing one where the other is stored
+         graded wrong. Only that object use folds (enjoy forms to
+         the matching like forms): the bare terms keep their gloss
+         distinction, sentence-initial imperative "Enjoy your
+         dinner!" never takes "like", reflexive "enjoy yourself"
+         (= have fun) is not "like yourself", "enjoy to swim" is
+         ungrammatical and stays wrong, and "I would enjoy ..."
+         (pleasure) is not "I would like ..." (want), so a
+         preceding "would"/"please" blocks the fold. Prepositional
+         "like" (weather like, words like) is untouched. */
+      .replace(/(^| )([a-z']+ )?(enjoy|enjoys|enjoyed|enjoying) (?!(?:to|yourself|yourselves|himself|herself|itself|myself|ourselves|themselves|oneself|very|really|quite|so|too|much|more|most|less|today|tomorrow|tonight|yesterday|now|then|here|there|greatly)\b)(?=[a-z])/g,
+        function (m, sp, pre, verb) {
+          if (!pre || /^(?:would|please) $/.test(pre)) return m;
+          var map = { enjoy: "like", enjoys: "likes",
+                      enjoyed: "liked", enjoying: "liking" };
+          return sp + pre + map[verb] + " ";
+        })
       /* "congestion" (d121) and "heavy traffic" (d172) are taught
          with the same gloss 交通拥堵 in parallel stored examples
          ("Traffic congestion wastes time..." / "Heavy traffic
