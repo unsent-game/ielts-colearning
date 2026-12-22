@@ -5080,3 +5080,20 @@ details.catalog-level[open]>summary .level-badge{
 .rec-empty b{font-size:17px;font-weight:500}
 .rec-empty small{font-size:13px;color:var(--muted);margin-top:2px}
 @media (max-height:760px){.rec-summary-v2{padding:16px 20px}}
+
+/* --- pass 99: teardown — mine page, iOS Settings profile card.
+   Identity, account and privacy were three stacked blocks with
+   a redundant 账号 title. Now one white inset card: 60px avatar
+   profile row, hairline, account/privacy rows; 声音/关于 stay
+   grouped lists. Glass top/tab only; solid blue primary;
+   blue/grey/black/white; no emoji; gallery stays deleted. --- */
+.mine-account-card{background:var(--card,#fff);border-radius:20px;
+  overflow:hidden;margin:12px 0 0;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.mine-account-card button.mine-hero{margin:0;padding:16px;border-radius:0;
+  background:transparent;box-shadow:none;width:100%}
+.mine-account-card .mine-hero-head{gap:14px}
+.mine-account-card .avatar{width:60px;height:60px;font-size:24px}
+.mine-account-rows{margin:0;border-radius:0;box-shadow:none;
+  border-top:.5px solid var(--line,rgba(60,60,67,.18))}
+.mine-account-rows .menu-item{min-height:56px}
+@media (prefers-color-scheme:dark){.mine-account-card{background:#1C1C1E}}
