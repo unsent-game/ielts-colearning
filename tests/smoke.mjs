@@ -11420,3 +11420,44 @@ console.log("pass 126 privacy/legal teardown ok");
     "pass 127 2x2 stats, solid save, no gradient");
 }
 console.log("pass 127 profile teardown ok");
+
+// author-writer: author (d95 作者 "What does the author want to
+// say?", d136 "According to the author...") and writer (d14 作家
+// "She is a writer of children's books", d138 "The writer's
+// attitude...") in sentences graded wrong when swapped. Only the
+// in-clause noun folds (with a/an flip); bare terms and compounds
+// stay distinct.
+{
+  const pairs = [
+    ["What does the author want to say?",
+     "What does the writer want to say?"],
+    ["The writer's attitude to the plan is cautiously positive.",
+     "The author's attitude to the plan is cautiously positive."],
+    ["According to the author, bias leads to unfair decisions.",
+     "According to the writer, bias leads to unfair decisions."],
+    ["She is a writer of children's books.",
+     "She is an author of children's books."],
+    ["The book was written by a young author.",
+     "The book was written by a young writer."],
+    ["Good writers balance clarity with formality.",
+     "Good authors balance clarity with formality."],
+    ["Distinguish facts from the writer's view.",
+     "Distinguish facts from the author's view."],
+    ["Overall, the author supports gradual reform.",
+     "Overall, the writer supports gradual reform."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["author", "writer"],
+    ["writer", "author"],
+    ["writers", "authors"],
+    ["She is a screenwriter.", "She is an author."]
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("author-writer regressions ok");
