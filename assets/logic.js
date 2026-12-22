@@ -1149,6 +1149,19 @@
       .replace(/\btalking(?= (?:to|about|with|slowly|quickly|loudly|quietly|clearly|softly)\b)/g, "speaking")
       .replace(/\btalk(?= (?:to|about|with|slowly|quickly|loudly|quietly|clearly|softly)\b)/g, "speak")
       .replace(/\bspoken(?= (?:to|about|with)\b)/g, "spoke")
+      /* "big" (d18, 大的 "They live in a big house") and "large"
+         (stored "Africa is a large continent" / "A large proportion
+         of students...") are the same size adjective attributively
+         and predicatively, but typing one where the other is stored
+         graded wrong. Only that use folds: the bare terms, the
+         idioms "at large / by and large", the size label "medium
+         and large" and "largely" stay distinct. */
+      .replace(/\bby and large\b/g, "byandlarge")
+      .replace(/\bat large\b/g, "atlarge")
+      .replace(/\blargest(?= [a-z])/g, "biggest")
+      .replace(/\blarger(?= (?:[a-z]|than\b))/g, "bigger")
+      .replace(/\blarge(?= [a-z])/g, "big")
+      .replace(/\b(is|are|was|were|be|been|seems|seemed|looks|looked|how|too|very|so|not) large\b/g, "$1 big")
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
          first" (d167, 起初 "At first, I found it extremely
