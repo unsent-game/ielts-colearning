@@ -10214,3 +10214,39 @@ console.log("pass 105 courses teardown ok");
   }
 }
 console.log("big-large regressions ok");
+/* buy-purchase: "buy" (d18 买, stored "I want to buy a new
+   phone") and "purchase" are the same verb — the course itself
+   teaches "'Purchase' is a formal synonym for 'buy'" (d135) and
+   stores "making a large purchase" (d129) — but typing one where
+   the other is stored graded wrong. Only the verb (and noun
+   "a large purchase/buy") folds: the mention sentence,
+   "purchase price", "the purchase of..." and the bare terms
+   stay distinct. */
+{
+  const pairs = [
+    ["I want to buy a new phone.", "I want to purchase a new phone."],
+    ["It is worth waiting a day before making a large purchase.",
+     "It is worth waiting a day before making a large buy."],
+    ["She bought a ticket yesterday.", "She purchased a ticket yesterday."],
+    ["They buy fresh food every week.", "They purchase fresh food every week."],
+    ["He is buying a house.", "He is purchasing a house."],
+    ["We have bought enough rice.", "We have purchased enough rice."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["buy", "purchase"],
+    ["'Purchase' is a formal synonym for 'buy'.",
+     "'Buy' is a formal synonym for 'purchase'."],
+    ["The purchase price is high.", "The buy price is high."],
+    ["The purchase of the house took a month.",
+     "The buy of the house took a month."]
+  ];
+  for (const [a, b] of bad) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("buy-purchase regressions ok");
