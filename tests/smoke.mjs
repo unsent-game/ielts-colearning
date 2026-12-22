@@ -8283,6 +8283,48 @@ console.log("meet-meet-up regressions ok");
 }
 console.log("movie-film regressions ok");
 
+/* difficult-hard: "difficult" (d29 难的 "Chinese characters are
+   difficult for him", d140 "Mark difficult items") and adjectival
+   "hard" (d89/d97 "It is hard to...", d98 "learning is hard",
+   d140 "hard items", d178 "a hard question") are the same
+   adjective, but typing one where the other is stored graded
+   wrong. Only the adjective folds (more/most difficult ->
+   harder/hardest); adverbial "hard" (study/work/rain hard) and
+   the bare terms stay distinct. */
+{
+  const ok = [
+    ["Chinese characters are difficult for him.",
+     "Chinese characters are hard for him."],
+    ["Do not give up when learning is hard.",
+     "Do not give up when learning is difficult."],
+    ["Mark difficult items and return to them later.",
+     "Mark hard items and return to them later."],
+    ["It is hard to predict the weather.",
+     "It is difficult to predict the weather."],
+    ["This book is more difficult.", "This book is harder."],
+    ["Skip a hard question and return if time remains.",
+     "Skip a difficult question and return if time remains."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `difficult/hard counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `hard/difficult counts: ${answer}`);
+  }
+  const bad = [
+    ["You will pass if you study hard.",
+     "You will pass if you study difficult."],
+    ["They work hard during the busy season.",
+     "They work difficult during the busy season."],
+    ["difficult", "hard"],
+    ["hard", "difficult"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `adverbial hard/bare term stays wrong: ${input}`);
+}
+console.log("difficult-hard regressions ok");
+
 // pass 65: welcome teardown — left-aligned brand row + headline,
 // features as bare hairline rows, no centred onboarding template.
 {
