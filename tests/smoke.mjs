@@ -11848,3 +11848,51 @@ console.log("subject-topic regressions ok");
     "pass 134 iOS system palette, no indigo left in root vars");
 }
 console.log("pass 134 iOS palette teardown ok");
+
+/* advantage-strength: advantage (d164 优点；优势 "A clear advantage
+   of online courses is flexibility") and strength (d140 优势 "Build
+   on a strength while you repair a weakness") in the plus-point
+   sense graded wrong when swapped. Only that sense folds onto
+   advantage; physical strength, "take advantage of" and the bare
+   terms stay distinct. */
+{
+  const ok = [
+    ["A clear advantage of online courses is flexibility.",
+     "A clear strength of online courses is flexibility."],
+    ["The main advantage is flexibility.",
+     "The main strength is flexibility."],
+    ["One advantage of studying online is flexibility.",
+     "One strength of studying online is flexibility."],
+    ["Build on a strength while you repair a weakness.",
+     "Build on an advantage while you repair a weakness."],
+    ["The strengths of the plan are clear.",
+     "The advantages of the plan are clear."],
+    ["Flexibility is a key advantage.",
+     "Flexibility is a key strength."],
+    ["List the advantages and disadvantages.",
+     "List the strengths and weaknesses."],
+    ["Another advantage is the low cost.",
+     "Another strength is the low cost."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `advantage/strength counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `strength/advantage counts: ${answer}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "advantage" }, "strength"),
+    "bare advantage is not strength");
+  assert.ok(!L.gradeAnswer(
+    { answer: "He has great physical strength." },
+    "He has great physical advantage."),
+    "physical strength is not advantage");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Take advantage of the offer." },
+    "Take strength of the offer."),
+    "take advantage of is not strength");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Strength training builds muscle." },
+    "Advantage training builds muscle."),
+    "strength training is not advantage");
+}
+console.log("advantage-strength regressions ok");
