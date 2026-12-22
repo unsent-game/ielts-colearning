@@ -90,6 +90,7 @@ assert.ok(html().includes("开始学习") || html().includes("继续学习"), "h
 assert.ok(html().includes("home-title") && html().includes("第 1 课"), "today title only");
 assert.ok(html().includes("大概一到两个小时，可以拆开学") && html().includes("home-meta") && html().includes("今晚和明天"), "pass 74 home summary + section");
 assert.ok(html().includes("home-hero") && html().includes("睡前听一听") && html().includes("明日预览"), "glass hero + bedtime + tomorrow preview");
+assert.ok(html().includes("home-segs") && !html().includes("今天的九步"), "pass 86 home: segs in hero, no step list");
 for (const banned of ["登录 / 注册账号", "从文件导入", "第一次用",
                       "少学一点", "多学一点", "正常学", "分钟", "连续学了", "0/9步"])
   assert.ok(!html().includes(banned), "home decluttered: no " + banned);

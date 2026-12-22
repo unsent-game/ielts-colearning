@@ -9113,6 +9113,20 @@ console.log("forecast-predict regressions ok");
     "tab tinting beats .on residual blue");
 }
 console.log("pass 85 courses catalog + tab tint ok");
+// pass 86: home teardown — no nine-step task list on home, segment
+// progress inside hero, tab colour instant (no residual blue fade).
+{
+  const seg = app.slice(app.indexOf("function renderHome()"),
+    app.indexOf("function renderCourses()"));
+  assert.ok(!seg.includes("今天的九步") && !seg.includes("steps-card") &&
+            !seg.includes("homeSteps"), "home has no nine-step task list");
+  assert.ok(seg.includes("home-segs") && seg.includes("home-next") &&
+            seg.includes("big-start"), "hero ring+segs+next+one button");
+  assert.ok(css.includes("pass 86") && css.includes(".home-segs i.done") &&
+            css.includes(".tabbar button{transition:transform"),
+    "pass 86 segs + instant tab colour");
+}
+console.log("pass 86 home teardown ok");
 
 /* flexible-adaptable: "flexible" (d166 灵活的, "My working hours are
    quite flexible", "flexible hours", "online learning is flexible",
