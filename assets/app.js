@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.338";
+const SHELL_VERSION = "1.3.339";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -1184,15 +1184,20 @@ function flowShell(inner, canComplete, completeLabel, prog) {
     const f = Math.max(0, Math.min(1, pct / 100 * STEPS.length - i)) * 100;
     return `<span class="flow-seg"><i style="width:${f}%"></i></span>`;
   }).join("");
-  $app.innerHTML = soundBanner() + `<div class="card flow-card${inner.includes("feedback-sheet") ? " has-sheet" : ""}">
+  /* pass 124: flow teardown — header (back/count/title/guide/
+     nine segments) becomes one white summary card like tabs
+     pass 116-123, question below is the one focus. */
+  $app.innerHTML = soundBanner() + `<div class="card flow-card flow-v2${inner.includes("feedback-sheet") ? " has-sheet" : ""}">
+    <section class="flow-head">
     <div class="flow-top"><button class="back-btn" data-act="back"
       aria-label="返回上一页，先休息">← 返回</button>
     <span class="progress-count">${progText}</span></div>
-    <div class="progress-row flow-segs" role="progressbar"
-      aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}">${segs}</div>
     <div class="step-title"><span class="step-badge">${stepIcon(key, false)}</span>
     <h2>${title}</h2></div>
     ${guide}
+    <div class="progress-row flow-segs" role="progressbar"
+      aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}">${segs}</div>
+    </section>
     ${inner}
     ${canComplete ? `<button class="big-start btn-teal sticky-cta" data-act="complete-step">${completeLabel || inlineIcon("check") + "这一步学完了，下一步"}</button>` : ""}
     </div>`;

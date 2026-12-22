@@ -6654,3 +6654,58 @@ body .bedtime-v2 .bedtime-empty p{color:#6E6E73;font-size:15px;
   body .bedtime-v2 .bedtime-card,
   body .bedtime-v2 .bedtime-empty{padding:16px}
   body .bedtime-v2 .bedtime-card .timer{font-size:54px}}
+
+/* --- pass 124: learning-flow teardown, iOS Settings/Fitness.
+   Daily-use flow was last bare-grey skeleton: floating back pill,
+   naked 34px title, guide and segments stacked on grey while
+   tabs/subpages are white summary cards (116-123). Now header is
+   one white card radius 24 (back + count pill, pale-blue 32 tile
+   + 28 black title, grey guide, hairline, nine blue/grey
+   segments); question/option cards align radius 24, options 60
+   hairline rows, complete button solid blue 54. Glass only
+   top/tab layers + feedback sheet; blue/grey/black/white,
+   green/red semantic only, no emoji, gallery stays deleted. --- */
+body .flow-v2 .flow-head{background:var(--card,#fff);color:#000;
+  border-radius:24px;padding:14px 18px 18px;margin:0 0 16px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .flow-v2 .flow-top{display:flex;align-items:center;
+  justify-content:space-between;margin:0 0 10px}
+body .flow-v2 .flow-top .back-btn{min-height:48px;padding:8px 4px;
+  background:none;border:none;-webkit-backdrop-filter:none;
+  backdrop-filter:none;color:#007AFF;font-size:17px;font-weight:500}
+body .flow-v2 .progress-count{background:#E8F1FE;color:#007AFF;
+  font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;
+  font-variant-numeric:tabular-nums}
+body .flow-v2 .step-title{display:flex;align-items:center;gap:12px;margin:0}
+body .flow-v2 .step-badge{width:32px;height:32px;border-radius:9px;
+  background:#E8F1FE;color:#007AFF;box-shadow:none;flex:none;
+  display:flex;align-items:center;justify-content:center}
+body .flow-v2 .step-title h2{font-size:28px;line-height:1.15;
+  letter-spacing:-.02em;color:#000;margin:0}
+body .flow-v2 .guide-line{margin:8px 0 0 44px;font-size:15px;
+  line-height:1.45;color:#6E6E73}
+body .flow-v2 .flow-segs{display:flex;gap:4px;margin:16px 0 0;
+  padding-top:16px;border-top:.5px solid rgba(60,60,67,.14)}
+body .flow-v2 .flow-seg{flex:1;height:5px;border-radius:3px;
+  background:rgba(120,120,128,.24);overflow:hidden}
+body .flow-v2 .flow-seg i{display:block;height:100%;background:#007AFF}
+body .flow-v2 .vocab-card,body .flow-v2 .vocab-group,
+body .flow-v2 .vocab-opts{border-radius:24px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .flow-v2 .opt{min-height:60px}
+body .flow-v2 .big-start.btn-teal,body .flow-v2 .big-start.primary{
+  background:#007AFF;background-image:none;color:#fff;box-shadow:none;
+  min-height:54px;border-radius:999px;font-size:17px;font-weight:700}
+@media (prefers-color-scheme:dark){
+  body .flow-v2 .flow-head{background:#1C1C1E;color:#fff}
+  body .flow-v2 .step-title h2{color:#fff}
+  body .flow-v2 .guide-line{color:#98989F}
+  body .flow-v2 .flow-top .back-btn{color:#0A84FF}
+  body .flow-v2 .progress-count,body .flow-v2 .step-badge{
+    background:rgba(10,132,255,.18);color:#0A84FF}
+  body .flow-v2 .flow-segs{border-top-color:rgba(84,84,88,.4)}
+  body .flow-v2 .flow-seg i{background:#0A84FF}
+  body .flow-v2 .big-start.btn-teal,body .flow-v2 .big-start.primary{
+    background:#0A84FF}}
+@media (prefers-reduced-motion:reduce){
+  body .flow-v2 .flow-seg i{transition:none}}
