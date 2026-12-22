@@ -1050,6 +1050,23 @@
         })
       .replace(/\b(percentages?)(?= (?:rose|risen|fell|fallen|remained|remains|stayed|increased|decreased|declined|grew|dropped|doubled|halved|is|are|was|were)\b)/g,
         function (m) { return m === "percentages" ? "proportions" : "proportion"; })
+      /* "author" (d95 作者 "What does the author want to say?",
+         d63 "written by a young author", d136 "According to the
+         author...") and "writer" (d14 作家 "She is a writer of
+         children's books", d138 "The writer's attitude to the
+         plan...", d155 "the writer's view") name the same person
+         in reading/writing sentences, but typing one where the
+         other is stored graded wrong. Only the in-clause noun
+         folds writer(s) onto author(s), with the a/an flip
+         ("a writer" = "an author"); the bare terms keep their
+         gloss nuance （作家 vs 作者） and stay distinct, and
+         compounds like "screenwriter" never match. */
+      .replace(/\ba writer\b/g, "an author")
+      .replace(/\bwriters?\b/g, function (m, offset, whole) {
+        if (!whole.slice(0, offset).trim() &&
+            !whole.slice(offset + m.length).trim()) return m;
+        return m === "writers" ? "authors" : "author";
+      })
       /* "in fact" (d71, 事实上 "In fact, the shop closes early",
          reading "In fact, it was the best picnic") and "actually"
          (d96, 其实；实际上 "Actually, I prefer tea to coffee") are
