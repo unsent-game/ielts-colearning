@@ -627,7 +627,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(!/[\u{1F300}-\u{1FAFF}\u{1F1E6}-\u{1F1FF}]/u.test(
     app.replace(/\/\*[\s\S]*?\*\//g, "")), "no emoji UI icons in app.js");
   assert.ok(app.includes("function renderCourses()") &&
-            app.includes('uiIcon("book")') && app.includes("资料（${CONTENT.resources.length} 份）"),
+            app.includes('uiIcon("book")') && app.includes("${CONTENT.resources.length} 份 · 全在应用内"),
     "courses: step list + bedtime + folded resources");
   const coursesFn = app.slice(app.indexOf("function renderCourses()"),
     app.indexOf("function startFlow()"));
@@ -679,7 +679,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(css.includes("pass 63") && app.includes("acct-footnote") && !app.includes("注册一个账号，进度就能存到云端") && !app.includes("home-hero-meta") && app.includes('state === "queued" ? inlineIcon("lock")'), "pass 63 account teardown + repeat sweep");
   assert.ok(css.includes("pass 64") && css.includes("max-height:760px"), "pass 64 nav handoff + home first screen");
   assert.ok(css.includes("pass 61") && app.includes("home-stats") && app.includes("今晚和明天"), "pass 61 home summary teardown");
-  assert.ok(css.includes("pass 59") && app.includes("course-continue") && !app.includes("mine-privacy-pill"), "pass 59 duplicate teardown");
+  assert.ok(css.includes("pass 59") && app.includes("course-hero") && !app.includes("mine-privacy-pill"), "pass 59 duplicate teardown");
   assert.ok(css.includes("pass 57") && app.includes("hero-segments") && !app.includes("▶ 继续学习"), "pass 57 courses teardown + unified segments");
   assert.ok(css.includes("pass 54") && app.includes("step-symbol-card") && app.includes("复习 ${s.idx + 1}/${total} 项"), "pass 54 review+phoneme teardown");
   assert.ok(app.includes('class="step-read-en"') && app.includes('class="step-question"') &&
@@ -8496,6 +8496,44 @@ console.log("lead-to-result-in regressions ok");
 }
 console.log("reduce-decrease regressions ok");
 
+/* protect-preserve: "protect" (d49/d76 保护, quiz "We must protect
+   the environment", "It is essential to protect personal data") and
+   "preserve" (d130 保护；保存, "Recordings help preserve songs") share
+   the gloss 保护, but typing one where the other is stored graded
+   wrong in both directions. Verb forms fold onto protect; the
+   pickling sense ("preserved food") and the jam noun ("preserves on
+   toast") stay distinct. */
+{
+  const ok = [
+    ["We must protect the environment.",
+     "We must preserve the environment."],
+    ["It is essential to protect personal data.",
+     "It is essential to preserve personal data."],
+    ["Trees protect us from the sun.",
+     "Trees preserve us from the sun."],
+    ["Recordings help preserve songs that might otherwise be lost.",
+     "Recordings help protect songs that might otherwise be lost."],
+    ["She protects old buildings.", "She preserves old buildings."],
+    ["The park was protected by law.", "The park was preserved by law."],
+    ["protect", "preserve"],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `protect/preserve counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `preserve/protect counts: ${answer}`);
+  }
+  const bad = [
+    ["preserved food", "protected food"],
+    ["strawberry preserves on toast", "strawberry protects on toast"],
+    ["preserve", "protects"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `pickling/jam preserve stays wrong: ${input}`);
+}
+console.log("protect-preserve regressions ok");
+
 // pass 65: welcome teardown — left-aligned brand row + headline,
 // features as bare hairline rows, no centred onboarding template.
 {
@@ -8619,3 +8657,17 @@ console.log("pass 71 bedtime teardown ok");
     "mine pass 72 css present");
 }
 console.log("pass 72 mine teardown ok");
+
+// pass 73: courses teardown — one summary card, grouped resources.
+{
+  const seg = app.slice(app.indexOf("function renderCourses()"),
+    app.indexOf("const LEVELS"));
+  assert.ok(seg.includes('class="course-hero"') &&
+            seg.includes('class="resource-list"') &&
+            !seg.includes("course-continue") &&
+            !seg.includes('class="opt resource-row"'),
+    "courses summary card + grouped resource rows");
+  assert.ok(css.includes("pass 73") && css.includes(".course-hero{"),
+    "courses pass 73 css present");
+}
+console.log("pass 73 courses teardown ok");

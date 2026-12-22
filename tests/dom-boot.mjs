@@ -106,7 +106,7 @@ run("navigate({ name: 'courses' }, { tab: true })");
 assert.equal(viewName(), "courses");
 assert.equal(run("window.scrollY"), 0, "tab switch opens at top");
 assert.ok(html().includes("课程") && html().includes("timeline"), "courses timeline");
-assert.ok(html().includes("资料（19 份）") && html().includes("睡前听一听"),
+assert.ok(html().includes("19 份 · 全在应用内") && html().includes("睡前听一听"),
   "courses owns folded resources + bedtime entry");
 assert.ok(html().includes('<details class="fold">') &&
           !html().includes('<details class="fold" open>'),
