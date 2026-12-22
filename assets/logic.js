@@ -1111,6 +1111,21 @@
             { imply: "suggest", implies: "suggests",
               implied: "suggested", implying: "suggesting" }[verb];
         })
+      /* "arrange" (d92 安排, stored "Could we arrange a meeting
+         next week?" / "let us arrange a time") and verb "schedule"
+         (d149 时间表；安排) are the same verb before a meeting/time
+         noun, but typing one where the other is stored graded
+         wrong. Only that use folds: noun "the schedule shows
+         buses...", "follow your schedule", the bare terms, and
+         "schedule to meet" (the taught pattern is "arrange to
+         meet") never fold. */
+      .replace(/\b(schedule|schedules|scheduled|scheduling) (?:(a|an|the|our|your|his|her|their|my|this|that) )?(meetings?|times?|appointments?|interviews?|calls?|lessons?|classes|visits?|tours?|sessions?|events?)\b/g,
+        function (m, verb, det, noun) {
+          return { schedule: "arrange", schedules: "arranges",
+            scheduled: "arranged", scheduling: "arranging" }[verb] +
+            " " + (det ? det + " " : "") + noun;
+        })
+      .replace(/\bscheduled for\b/g, "arranged for")
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
          first" (d167, 起初 "At first, I found it extremely
