@@ -7081,3 +7081,58 @@ body .feedback-sheet button.big-start{width:100%;min-height:54px;
   body .feedback-sheet button.big-start{background:#0A84FF}}
 @media (prefers-reduced-motion:reduce){
   body .feedback-sheet{animation:none}}
+
+/* --- pass 132: update banner + top bar teardown, iOS glass capsule.
+   Every page went white grouped cards (116-131) but the update
+   banner still carried the indigo era: violet gradient button,
+   indigo-tinted shadow, 22px corners, sticky block pushing the
+   lesson down. Now iOS floating glass capsule over content (glass
+   does the focus job: lesson stays visible behind, eye lands on
+   the one solid blue action), 999 radius, hairline rim, neutral
+   shadow, grey circular dismiss. Top bar brand joins black/grey
+   system. Blue/grey/black/white, no emoji, gallery stays deleted. --- */
+body .update-banner{position:fixed;left:12px;right:12px;
+  top:calc(env(safe-area-inset-top) + 12px);z-index:60;
+  max-width:616px;margin:0 auto;border-radius:999px;
+  background:rgba(255,255,255,.78);color:#000;
+  -webkit-backdrop-filter:saturate(1.8) blur(20px);
+  backdrop-filter:saturate(1.8) blur(20px);
+  border:.5px solid rgba(60,60,67,.18);
+  box-shadow:0 12px 36px rgba(0,40,90,.16),
+    inset 0 1px 0 rgba(255,255,255,.9);
+  padding:8px 8px 8px 20px;display:flex;align-items:center;gap:10px;
+  animation:banner-in .45s cubic-bezier(.32,1.4,.44,1) both}
+body .update-banner[hidden]{display:none}
+@keyframes banner-in{from{opacity:0;transform:translateY(-18px) scale(.96)}
+  to{opacity:1;transform:none}}
+body #update-text{flex:1;min-width:0;color:#000;font-size:15px;
+  font-weight:600;line-height:1.35}
+body .update-banner #update-btn{flex:none;background:#007AFF;
+  background-image:none;color:#fff;border:none;border-radius:999px;
+  padding:0 20px;min-height:48px;font-size:16px;font-weight:700;
+  box-shadow:none;transition:transform .16s ease}
+body .update-banner #update-btn:active{transform:scale(.96)}
+body .update-banner #update-dismiss{flex:none;width:48px;height:48px;
+  min-width:48px;min-height:48px;border:none;border-radius:50%;
+  background:rgba(120,120,128,.14);color:#6E6E73;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .16s ease}
+body .update-banner #update-dismiss:active{transform:scale(.94)}
+body .brand{color:#000;letter-spacing:-.01em}
+@media (prefers-color-scheme:dark){
+  body .update-banner{background:rgba(28,28,30,.78);color:#fff;
+    border-color:rgba(84,84,88,.45);
+    box-shadow:0 12px 36px rgba(0,0,0,.5),
+      inset 0 1px 0 rgba(255,255,255,.14)}
+  body #update-text{color:#fff}
+  body .update-banner #update-btn{background:#0A84FF}
+  body .update-banner #update-dismiss{
+    background:rgba(120,120,128,.28);color:#98989F}
+  body .brand{color:#fff}}
+@media (prefers-reduced-transparency:reduce){
+  body .update-banner{background:#fff;
+    -webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){
+  body .update-banner{animation:none}
+  body .update-banner #update-btn,
+  body .update-banner #update-dismiss{transition:none}}
