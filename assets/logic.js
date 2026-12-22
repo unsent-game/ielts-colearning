@@ -1571,6 +1571,23 @@
           || /^(?:many|several|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)$/.test(prev);
         return counted ? "students" : m;
       })
+      /* "call" (d19, 打电话 "Call me when you get home") and
+         "ring" (d33, 响铃；打电话） are the same phone verb with a
+         person/place object in British use ("Ring me when you get
+         home", "Mum rang me at nine", "ring me back" for d58
+         "call me back", "ring the office"), but typing one where
+         the other is stored graded wrong. Only the object use
+         folds (pronoun, "back", or determiner + noun): the sound
+         sense stays distinct, so the bare terms, "the doorbell
+         rang", "when does the alarm clock ring" and "ring the
+         bell" never fold, and noun "video call" is untouched. */
+      .replace(/\b(give|gave|giving) (me|you|him|her|us|them) a ring\b/g,
+        "$1 $2 a call")
+      .replace(/\b(rings|ring|rang|ringing|rung) (?=(?:me|you|him|her|us|them|back)\b|(?:the|a|an|my|your|his|her|our|their) (?!(?:bell|alarm|doorbell|phone)\b)[a-z])/g,
+        function (m, verb) {
+          return { ring: "call", rings: "calls", rang: "called",
+            ringing: "calling", rung: "called" }[verb] + " ";
+        })
       /* "congestion" (d121) and "heavy traffic" (d172) are taught
          with the same gloss 交通拥堵 in parallel stored examples
          ("Traffic congestion wastes time..." / "Heavy traffic
