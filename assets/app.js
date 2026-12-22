@@ -3077,46 +3077,66 @@ function renderLegal(kind) {
 }
 
 function renderAccount() {
+  /* pass 75: iOS Settings grouped skeleton, second skeleton for the
+     account page. Old single card stacked equal-weight button rows
+     (login = register, three sync pills, logout not red). Now: big
+     title, identity/status first, one solid primary action, the
+     rest hairline grouped rows, destructive logout last in red.
+     Actions, ids and copy meaning unchanged. */
   const user = account.currentUser();
   const meta = syncMeta();
   const savedEmail = (() => { try { return localStorage.getItem("ielts7-auth-email") || ""; } catch (e) { return ""; } })();
-  let html = backHeader("账号") + `<div class="acct-page">
+  let html = backHeader("") + `<h1 class="page-title">账号</h1>
     <p class="page-lede acct-lede">${user ? "进度存到云端，换手机也不丢。" : "登录后进度存到云端，换手机也不丢；不登录也能学。"}</p>
-    <div class="card acct-card">
-    ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
-    ${syncStatus ? `<p class="muted">${esc(syncStatus)}</p>` : ""}`;
+    ${authMsg ? `<div class="feedback acct-feedback">${esc(authMsg)}</div>` : ""}
+    ${syncStatus ? `<p class="acct-sync-note">${esc(syncStatus)}</p>` : ""}`;
   if (!account.configured) {
-    html += `<div class="feedback">${inlineIcon("cloud")}云端账号未开通，当前为本机模式：学习数据只存在这台设备，
-      不会上传，也不会出现在公开网站上。开通步骤见软件 README「个人账号与隐私」。</div>`;
+    html += `<section class="group-card privacy-group acct-group">
+      <div class="privacy-status">${uiIcon("cloud")}<span><b>本机模式</b><small>云端账号未开通，学习数据只存在这台设备，不会上传，也不会出现在公开网站上。开通步骤见软件 README「个人账号与隐私」。</small></span></div>
+    </section>`;
   } else if (!user) {
-    html += `<label class="field"><span>邮箱</span><input type="email" id="auth-email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" inputmode="email" placeholder="you@example.com" value="${esc(savedEmail)}"></label>
-      <label class="field"><span>密码</span><span class="auth-pass-wrap">
+    html += `<h2 class="group-title">登录</h2>
+    <section class="group-card privacy-group acct-group acct-form">
+      <label class="field acct-field"><span>邮箱</span><input type="email" id="auth-email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" inputmode="email" placeholder="you@example.com" value="${esc(savedEmail)}"></label>
+      <label class="field acct-field"><span>密码</span><span class="auth-pass-wrap">
       <input type="password" id="auth-password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="至少 6 位">
       <button type="button" class="auth-pass-toggle" data-act="auth-toggle-password">显示</button></span></label>
-      <div class="row"><button class="btn-teal" data-act="auth-login">登录</button>
-      <button data-act="auth-register">第一次用，注册账号</button></div>
-      <div class="acct-links"><button class="ghost" data-act="auth-forgot">忘记密码</button>
-      <button class="ghost" data-act="welcome-guest">先看看，游客模式</button></div>
-      <p class="acct-footnote">进度、错题、笔记只有你自己能看。注册后会收到确认邮件，点邮件里的链接确认再回来登录；没收到就看一下垃圾邮件箱。</p>`;
+    </section>
+    <button class="big-start primary acct-primary" data-act="auth-login">登录</button>
+    <section class="group-card privacy-group acct-group">
+      <button class="privacy-action" data-act="auth-register">第一次用，注册账号</button>
+      <button class="privacy-action" data-act="auth-forgot">忘记密码</button>
+      <button class="privacy-action" data-act="welcome-guest">先看看，游客模式</button>
+    </section>
+    <p class="acct-footnote">进度、错题、笔记只有你自己能看。注册后会收到确认邮件，点邮件里的链接确认再回来登录；没收到就看一下垃圾邮件箱。</p>`;
   } else {
-    html += `<div class="profile-head">${avatarHtml(64)}<div>
+    html += `<section class="group-card privacy-group acct-group">
+      <div class="acct-identity">${avatarHtml(56)}<span>
       <b>${esc(profile().nickname || "未设置昵称")}</b>
-      <div class="muted">账号邮箱（仅自己可见）：${esc(user.email)}</div>
-      <div class="muted">${meta.lastSyncAt ? "上次同步 " + esc(formatSyncTime(meta.lastSyncAt)) : "还没同步过"}${meta.pending ? " · 有改动待同步（联网后自动同步）" : ""}</div>
-      </div></div>
-      ${syncConflict ? `<div class="feedback bad">${inlineIcon("alert")}${syncConflict.reason === "account-switch"
+      <small>账号邮箱（仅自己可见）：${esc(user.email)}</small>
+      <small>${meta.lastSyncAt ? "上次同步 " + esc(formatSyncTime(meta.lastSyncAt)) : "还没同步过"}${meta.pending ? " · 有改动待同步（联网后自动同步）" : ""}</small>
+      </span></div>
+    </section>
+    ${syncConflict ? `<div class="feedback bad acct-feedback">${inlineIcon("alert")}${syncConflict.reason === "account-switch"
         ? "这台手机上的进度是上一个账号留下的，不会自动传到当前账号。请选一份保留："
         : "本机和云端都有新进度，请选一份保留，另一份会被覆盖："}
-        <div class="row"><button data-act="sync-use-cloud">用云端进度</button>
+        <div class="mine-conflict-actions"><button data-act="sync-use-cloud">用云端进度</button>
         <button data-act="sync-use-local">用本机进度</button></div></div>` : ""}
-      <div class="row"><button class="btn-teal" data-act="sync-now">立即同步</button>
-      <button data-act="sync-pull">从云端恢复</button>
-      <button data-act="sync-push">上传本机进度</button></div>
-      <div class="row"><button data-act="nav" data-view="profile">个人主页</button>
-      <button data-act="nav" data-view="privacy">隐私设置</button>
-      <button data-act="auth-logout" ${authBusy ? "disabled" : ""}>${authBusy ? "正在处理…" : "退出登录"}</button></div>`;
+    <h2 class="group-title">同步</h2>
+    <section class="group-card privacy-group acct-group">
+      <button class="privacy-action" data-act="sync-now">立即同步</button>
+      <button class="privacy-action" data-act="sync-pull">从云端恢复</button>
+      <button class="privacy-action" data-act="sync-push">上传本机进度</button>
+    </section>
+    <h2 class="group-title">账号</h2>
+    <section class="group-card privacy-group acct-group">
+      <button class="privacy-action acct-nav" data-act="nav" data-view="profile"><span>个人主页</span><span class="menu-arrow">›</span></button>
+      <button class="privacy-action acct-nav" data-act="nav" data-view="privacy"><span>隐私设置</span><span class="menu-arrow">›</span></button>
+    </section>
+    <section class="group-card privacy-group acct-group acct-logout-group">
+      <button class="privacy-action privacy-danger" data-act="auth-logout" ${authBusy ? "disabled" : ""}>${authBusy ? "正在处理…" : "退出登录"}</button>
+    </section>`;
   }
-  html += `</div></div>`;
   $app.innerHTML = html; bind();
 }
 function privacyCard(user) {

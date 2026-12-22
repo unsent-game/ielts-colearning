@@ -3953,3 +3953,34 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 108px)}
 .home-v2 .home-tile+.home-tile .tile-icon{margin-left:0}
 @media (prefers-color-scheme:dark){
   .home-v2 .home-kicker{color:#B3A8FF}}
+
+/* --- pass 75: teardown — account page, second skeleton.
+   Old single card, equal-weight button rows, logout not red.
+   iOS Settings: big title, identity group, one solid primary,
+   hairline grouped rows, destructive logout last. Glass only
+   top/tab bars; one indigo family; no orange/green, no emoji. --- */
+.acct-lede{margin:0 2px 18px}
+.acct-feedback{margin:0 0 16px;border-radius:14px}
+.acct-sync-note{margin:0 4px 14px;font-size:15px;line-height:1.55;color:var(--muted)}
+.acct-group{margin-bottom:8px}
+.acct-form label.field.acct-field{display:flex;align-items:center;gap:12px;
+  margin:0;padding:6px 0;min-height:56px}
+.acct-form label.field.acct-field+label.field.acct-field{border-top:1px solid var(--hair)}
+.acct-form label.field.acct-field>span:first-child{flex:0 0 64px;margin:0;
+  font-size:17px;font-weight:500;color:var(--ink)}
+.acct-form label.field.acct-field input{flex:1;min-width:0;min-height:48px;
+  border:none;background:transparent;box-shadow:none;padding:8px 0;
+  font-size:17px;color:var(--ink);text-align:left}
+.acct-form .auth-pass-wrap{flex:1;min-width:0;display:block}
+.acct-form .auth-pass-wrap input{width:100%}
+.acct-form label.field.acct-field input:focus{outline:none}
+.acct-primary{margin:16px 0 20px}
+.acct-identity{display:flex;align-items:center;gap:14px;min-height:76px;padding:12px 0}
+.acct-identity>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.acct-identity b{font-size:20px;font-weight:700;color:var(--ink)}
+.acct-identity small{font-size:15px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.acct-nav{justify-content:space-between;color:var(--ink)}
+.acct-logout-group{margin-top:20px}
+.acct-footnote{margin:14px 4px 0}
+@media (max-width:420px){
+  .acct-form label.field.acct-field>span:first-child{flex-basis:56px}}
