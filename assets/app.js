@@ -2748,25 +2748,31 @@ function renderRecords() {
      iOS Fitness/Settings now: title alone, one white summary card
      (streak owns left, quiet right-aligned 累计/答对 values, week
      strip under hairline), 20px section headers, plain empty rows. */
-  $app.innerHTML = `<div class="four-v3 records-v3"><h1 class="page-title">记录</h1>
+  /* pass 107 teardown: records was the last tab on the pass 102
+     band verbatim — streak and two side stats crammed in one row,
+     22px heads competing with 记录 while home/courses/mine moved
+     to quiet 13px heads (pass 104-106). iOS Fitness/Settings now:
+     kicker row with a 待复习 pill, streak owns the band, week
+     strip under it, 累计/本周 one inset translucent row, quiet
+     heads below. Masking/locking/actions untouched. */
+  $app.innerHTML = `<div class="four-v3 records-v3 records-v4"><h1 class="page-title">记录</h1>
     <section class="records-hero rec-summary rec-summary-v2">
-      <div class="rec-summary-top">
-        <div class="rec-streak"><span>连续天数</span><b>${streak}<small> 天</small></b></div>
-        <div class="rec-side-stats">
-          <div><span>累计学习</span><b>${totalDays} 天</b></div>
-          <div><span>本周学习</span><b>${weekOn} 天</b></div>
-        </div>
-      </div>
+      <div class="rec-band-top"><span class="rec-band-kicker">连续天数</span><span class="rec-review-pill">待复习 ${S.wrong.length + Object.keys(S.weak).length}</span></div>
+      <div class="rec-streak"><b>${streak}<small> 天</small></b></div>
       <div class="rec-week" aria-label="最近七天学习情况">${weekDots}</div>
+      <div class="rec-side-stats">
+        <div><span>累计学习</span><b>${totalDays} 天</b></div>
+        <div><span>本周学习</span><b>${weekOn} 天</b></div>
+      </div>
     </section>
-    <section class="group rec-group"><h2 class="group-title">待复习${(S.wrong.length + Object.keys(S.weak).length) ? `<span class="group-count">${S.wrong.length + Object.keys(S.weak).length}</span>` : ""}</h2>
+    <section class="group rec-group"><h2 class="rec-quiet-head">待复习${(S.wrong.length + Object.keys(S.weak).length) ? `<span class="group-count">${S.wrong.length + Object.keys(S.weak).length}</span>` : ""}</h2>
     <div class="group-card rec-list rec-review-card">
     <div class="rec-subhead"><span>错题本</span><span class="rec-subcount">${S.wrong.length}</span></div>
     ${wrongRows}
     <div class="rec-subhead"><span>还没记住的词</span><span class="rec-subcount">${Object.keys(S.weak).length}</span></div>
     ${weakRows}
     </div></section>
-    <section class="group rec-group"><h2 class="group-title">更多记录</h2>
+    <section class="group rec-group"><h2 class="rec-quiet-head">更多记录</h2>
     <div class="rec-more-card">
     <details class="fold rec-fold"><summary>${uiIcon("chart")}<span class="fold-text">我的成绩</span><span class="menu-value">${accuracy}</span><span class="fold-arrow">›</span></summary>
     <p class="rec-note">做题答对 ${S.stats.quizCorrect}/${S.stats.quizAttempts} · 游戏答对 ${S.stats.gameCorrect}/${S.stats.gameAttempts}</p>

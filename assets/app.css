@@ -5468,3 +5468,50 @@ body .four-v3.home-v3 .home-row span.ui-icon svg{stroke:#fff;color:#fff}
 body .four-v3.home-v3 .home-row+.home-row::before{left:68px}
 @media (prefers-color-scheme:dark){
   body .four-v3.home-v3 .home-quiet-head{color:#98989F}}
+
+/* --- pass 107: teardown — records page, iOS Fitness/Settings.
+   Last tab on the pass 102 band verbatim: streak crammed beside
+   two side stats, 22px heads competing with the page title
+   while home/courses/mine use quiet 13px heads. Now: kicker
+   row with a 待复习 pill (state at a glance), streak owns the
+   band, week strip under it, 累计/本周 one inset translucent
+   row like home's next-step row, quiet heads below. Glass
+   top/tab only (layering + selected lens); solid blue band;
+   blue/grey/black/white; no orange/green, no emoji. --- */
+body .four-v3.records-v4 .rec-band-top{display:flex;align-items:center;
+  justify-content:space-between;gap:12px}
+body .four-v3.records-v4 .rec-band-kicker{font-size:15px;font-weight:700;
+  letter-spacing:.02em;color:#D6E9FF}
+body .four-v3.records-v4 .rec-review-pill{flex:none;font-size:13px;
+  font-weight:700;font-variant-numeric:tabular-nums;color:#fff;
+  background:rgba(255,255,255,.22);border-radius:999px;padding:5px 12px}
+body .four-v3.records-v4 .rec-streak{margin-top:10px}
+body .four-v3.records-v4 .rec-streak b{font-size:64px;line-height:1.05;
+  letter-spacing:-.03em}
+body .four-v3.records-v4 .rec-week{border-top:0;margin-top:20px;padding-top:0}
+body .four-v3.records-v4 .week-day i{width:38px;height:38px}
+body .four-v3.records-v4 .week-day.today i{box-shadow:0 0 0 2px #007AFF,
+  0 0 0 4px rgba(255,255,255,.9)}
+body .four-v3.records-v4 .rec-side-stats{display:flex;margin-top:22px;
+  background:rgba(255,255,255,.14);border-radius:16px;padding:14px 16px}
+body .four-v3.records-v4 .rec-side-stats>div{flex:1;min-width:0}
+body .four-v3.records-v4 .rec-side-stats>div+div{
+  border-left:.5px solid rgba(255,255,255,.35);padding-left:16px}
+body .four-v3.records-v4 .rec-side-stats span{display:block;font-size:13px;
+  font-weight:700;letter-spacing:.04em;color:rgba(255,255,255,.85)}
+body .four-v3.records-v4 .rec-side-stats b{display:block;margin-top:3px;
+  font-size:20px;font-weight:700;color:#fff;
+  font-variant-numeric:tabular-nums}
+body .four-v3.records-v4 .rec-quiet-head{display:flex;align-items:baseline;
+  font-size:13px;font-weight:700;letter-spacing:.04em;color:#6E6E73;
+  margin:34px 6px 8px}
+body .four-v3.records-v4 .rec-quiet-head .group-count{margin-left:auto;
+  font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+body .four-v3.records-v4 .rec-review-card,
+body .four-v3.records-v4 .rec-more-card{border-radius:24px;margin:0}
+body .four-v3.records-v4 .rec-review-card .rec-empty{min-height:56px}
+@media (prefers-color-scheme:dark){
+  body .four-v3.records-v4 .rec-quiet-head{color:#98989F}}
+@media (max-width:420px){
+  body .four-v3.records-v4 .rec-streak b{font-size:56px}
+  body .four-v3.records-v4 .week-day i{width:34px;height:34px}}
