@@ -1162,6 +1162,24 @@
       .replace(/\blarger(?= (?:[a-z]|than\b))/g, "bigger")
       .replace(/\blarge(?= [a-z])/g, "big")
       .replace(/\b(is|are|was|were|be|been|seems|seemed|looks|looked|how|too|very|so|not) large\b/g, "$1 big")
+      /* "buy" (d18, 买 "I want to buy a new phone") and
+         "purchase" are the same verb: the course itself teaches
+         "'Purchase' is a formal synonym for 'buy'" (d135) and
+         stores "making a large purchase" (d129), but typing one
+         where the other is stored graded wrong. Only the verb
+         (and noun "a large purchase/buy") folds: the mention
+         "'Purchase' is a formal synonym for 'buy'", compounds
+         "purchase price/order", "the purchase of..." and the
+         bare terms stay distinct. */
+      .replace(/\bpurchase(?= (?:is|was|of|price|order|history|decisions?)\b)/g,
+        "purchaseword")
+      .replace(/\bsynonym for purchase\b/g, "synonym for purchaseword")
+      .replace(/\bpurchases\b/g, "buys")
+      .replace(/\bpurchased\b/g, "bought")
+      .replace(/\bpurchasing\b/g, "buying")
+      .replace(/\bpurchase(?= [a-z])/g, "buy")
+      .replace(/([a-z]+) purchase$/g, "$1 buy")
+      .replace(/purchaseword/g, "purchase")
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
          first" (d167, 起初 "At first, I found it extremely
