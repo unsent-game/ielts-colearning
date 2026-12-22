@@ -390,7 +390,7 @@ console.log("import-validation 1.2.1 regressions ok");
     assert.ok(!homeFn2.includes(banned), "home has no " + banned);
   assert.ok(homeFn2.includes("home-title") && homeFn2.includes("home-footnote"),
     "home is title + button + one small line");
-  assert.ok(app.includes("第 ${lesson.day} 天") && !app.includes("还没到\""), "第X天 + no 还没到");
+  assert.ok(app.includes("第 ${lesson.day} 课") && !app.includes("还没到\""), "第X天 + no 还没到");
   assert.ok(!app.includes("STEP_MINUTES") && app.includes("现在学") &&
             app.includes("待学"), "timeline shows state, no minutes");
   assert.ok(lessons.lessons[0].title.includes("打招呼的话"), "plain lesson title");
@@ -659,7 +659,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
             css.includes(".notes-row:focus-within"),
     "notes step grouped form skeleton");
   /* Flow pass 50: nine segments + done/rest completion skeleton. */
-  assert.ok(app.includes('class="flow-seg"') && app.includes('class="done-page"') &&
+  assert.ok(app.includes('class="flow-seg"') && app.includes('class="done-page done-v2"') &&
             !app.includes('card celebrate'),
     "flow segments + done page, no old celebrate card");
   assert.ok(css.includes("body.flow-focus .topbar"), "flow focus hides chrome");
@@ -9220,3 +9220,13 @@ console.log("claim-contend regressions ok");
     "pass 87 css present");
 }
 console.log("pass 87 lesson overview teardown ok");
+
+// pass 88: done/rest teardown — summary card, no indigo tile.
+{
+  assert.ok(app.includes("done-v2") && app.includes("done-summary") &&
+            app.includes("done-segs") && !app.includes('class="done-icon"'),
+    "done/rest summary skeleton, old icon tile gone");
+  assert.ok(css.includes("pass 88") && css.includes(".done-meta{"),
+    "pass 88 css present");
+}
+console.log("pass 88 done/rest teardown ok");
