@@ -11586,3 +11586,67 @@ console.log("pass 129 done/rest teardown ok");
       `stays distinct: ${input}`);
 }
 console.log("community-neighbourhood regressions ok");
+// pass 130: flow-body teardown — white lede/head cards, radius 24.
+{
+  const tail = css.slice(css.indexOf("pass 130: flow-body teardown"));
+  assert.ok(tail.includes(".flow-v2 .vocab-lede") &&
+    tail.includes(".flow-v2 .notes-card") &&
+    tail.includes(".flow-v2 .step-letters") &&
+    tail.includes("border-radius:24px") &&
+    tail.includes("min-height:54px") &&
+    !tail.includes("linear-gradient"),
+    "pass 130 flow-body white cards, solid 54 capsule, no gradient");
+}
+console.log("pass 130 flow-body teardown ok");
+
+// advantage-merit: advantage (d72/d164 优点 "One advantage is the
+// low price", "A clear advantage of online courses...") and merit
+// (d162 优点；价值 "Each side of the debate has some merit",
+// "both sides have merit") in noun frames graded wrong when
+// swapped. Only determiner/adjective, have/has+(some) and
+// weigh-against frames fold; take advantage of, advantage over,
+// verb merits, on merit, merit badge and bare terms stay distinct.
+{
+  const ok = [
+    ["One advantage is the low price.",
+     "One merit is the low price."],
+    ["Each side of the debate has some merit.",
+     "Each side of the debate has some advantage."],
+    ["A clear advantage of online courses is flexibility.",
+     "A clear merit of online courses is flexibility."],
+    ["To conclude, both sides have merit.",
+     "To conclude, both sides have advantage."],
+    ["Overall, the advantages outweigh the disadvantages.",
+     "Overall, the merits outweigh the disadvantages."],
+    ["One advantage of dense cities is that services are closer.",
+     "One merit of dense cities is that services are closer."],
+    ["While it is true that X has some merit, I largely disagree.",
+     "While it is true that X has some advantage, I largely disagree."],
+    ["Overall, the advantages appear stronger.",
+     "Overall, the merits appear stronger."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `advantage/merit counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `merit/advantage counts: ${answer}`);
+  }
+  const bad = [
+    ["advantage", "merit"],
+    ["merit", "advantage"],
+    ["Do not take advantage of free time.",
+     "Do not take merit of free time."],
+    ["She has an advantage over her rivals.",
+     "She has a merit over her rivals."],
+    ["This idea merits attention.",
+     "This idea advantages attention."],
+    ["Judged on merit alone, she won.",
+     "Judged on advantage alone, she won."],
+    ["He earned a merit badge.",
+     "He earned an advantage badge."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("advantage-merit regressions ok");
