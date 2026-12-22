@@ -2658,7 +2658,7 @@ function renderRecords() {
       [...due].some(t => L.containsTerm(x.term, t));
     return `<div class="rec-row"><span class="rec-main"><b>${locked ? inlineIcon("lock") : esc(L.maskInline(x.term, [...due]))}</b><small>${locked ? "今天要先测，测完再看" :
       (S.hidePhonetic || !x.phonetic ? "" : `<span class="phonetic-small">${esc(x.phonetic)}</span> `) + esc(L.maskInline(x.meaning, [...due]))}</small></span><span class="rec-meta">${esc(next || "不用再测了")}</span></div>`;
-  }).join("") || `<div class="rec-empty">${uiIcon("book")}<span><b>还没学过的内容</b><small>学完新词，这里就会出现。</small></span></div>`;
+  }).join("") || `<div class="rec-empty"><span><b>还没学过的内容</b><small>学完新词，这里就会出现。</small></span></div>`;
   const wrongRows = S.wrong.map(w => {
     const locked = w.status === "active" && w.nextDate && w.nextDate <= today;
     /* The prompt itself often quotes the answer ("姐妹…（sister）",
@@ -2667,7 +2667,7 @@ function renderRecords() {
        that happen to appear in their text. */
     return `<div class="rec-row"><span class="rec-main"><b>${locked ? inlineIcon("lock") : esc(L.maskInline(w.prompt, [...due]))}</b><small>${locked ? inlineIcon("lock") + "今天要再测，测完再看答案" :
       "答案 " + esc(L.maskInline(w.answer, [...due])) + "；" + esc(L.maskInline(w.explanation || "", [...due]))}</small></span><span class="rec-meta">${esc(w.nextDate || "")}</span></div>`;
-  }).join("") || `<div class="rec-empty">${uiIcon("check")}<span><b>还没有错题</b><small>做题错了会自动记到这里，到了时间再测一次。</small></span></div>`;
+  }).join("") || `<div class="rec-empty"><span><b>还没有错题</b><small>做题错了会自动记到这里，到了时间再测一次。</small></span></div>`;
   const weakRows = Object.values(S.weak).map(w => {
     /* Same cross-row leak: weak hello due tomorrow showed the word and
        meaning while ledger hello was due today; masking only the word
@@ -2676,7 +2676,7 @@ function renderRecords() {
       [...due].some(t => L.containsTerm(w.term, t));
     return `<div class="rec-row"><span class="rec-main"><b>${locked ? inlineIcon("lock") : esc(L.maskInline(w.term, [...due]))}</b><small>${locked ? "今天要再测，测完再看" :
       (S.hidePhonetic || !w.phonetic ? "" : `<span class="phonetic-small">${esc(w.phonetic)}</span> `) + esc(L.maskInline(w.meaning, [...due])) + " · " + ({ active: "还没记住", conquered: "已经记住", retired: "记住了，不用再测" }[w.status] || w.status)}</small></span><span class="rec-meta">${esc(w.nextDate || "")}</span></div>`;
-  }).join("") || `<div class="rec-empty">${uiIcon("refresh")}<span><b>没有待记的词</b><small>游戏和抽测里没记住的词会记到这里。</small></span></div>`;
+  }).join("") || `<div class="rec-empty"><span><b>没有待记的词</b><small>游戏和抽测里没记住的词会记到这里。</small></span></div>`;
   const cats = (S.stats.byCategory || []).map(c =>
     `<div class="rec-row rec-cat"><span class="rec-main"><b>${esc(L.maskInline(c.category, [...due]))}</b><span class="cat-bar"><i style="width:${c.attempts ? Math.round(c.correct / c.attempts * 100) : 0}%"></i></span></span><span class="rec-meta"><b>${c.attempts ? Math.round(c.correct / c.attempts * 100) + "%" : "—"}</b><small>${c.correct}/${c.attempts}</small></span></div>`).join("");
   const streak = streakDays();
@@ -2697,14 +2697,20 @@ function renderRecords() {
     const wd = "日一二三四五六"[new Date(d + "T12:00:00").getDay()];
     return `<span class="week-day${on ? " on" : ""}${back === 0 ? " today" : ""}"><i>${on ? "✓" : ""}</i><small>${back === 0 ? "今天" : "周" + wd}</small></span>`;
   }).join("");
+  /* pass 98 teardown: records summary owned four layers (streak,
+     accuracy ring duplicating the scores row, week strip, lede repeating
+     group titles) and empty states still carried icon tiles.
+     iOS Fitness/Settings now: title alone, one white summary card
+     (streak owns left, quiet right-aligned 累计/答对 values, week
+     strip under hairline), 20px section headers, plain empty rows. */
   $app.innerHTML = `<h1 class="page-title">记录</h1>
-    <p class="page-lede">错题、没记住的词和成绩，都收在这里。</p>
-    <section class="records-hero rec-summary">
+    <section class="records-hero rec-summary rec-summary-v2">
       <div class="rec-summary-top">
-        <div class="rec-streak"><span>连续天数</span><b>${streak}<small> 天</small></b>
-        <p>累计学习 ${totalDays} 天</p></div>
-        <div class="rec-ring-wrap"><div class="progress-ring rec-ring" style="--pct:${accuracyPct}" role="img" aria-label="做题答对 ${accuracy}"><b>${accuracy}</b></div>
-        <span>做题答对</span></div>
+        <div class="rec-streak"><span>连续天数</span><b>${streak}<small> 天</small></b></div>
+        <div class="rec-side-stats">
+          <div><span>累计学习</span><b>${totalDays} 天</b></div>
+          <div><span>做题答对</span><b>${accuracy}</b></div>
+        </div>
       </div>
       <div class="rec-week" aria-label="最近七天学习情况">${weekDots}</div>
     </section>

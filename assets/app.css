@@ -5053,3 +5053,30 @@ details.catalog-level[open]>summary .level-badge{
   .home-v2 .home-kicker{color:#0A84FF}
   .home-v2 .home-tile .tile-icon{background:rgba(10,132,255,.18);
     color:#0A84FF}}
+
+/* --- pass 98: teardown — records page, iOS Fitness/Settings.
+   Boss named 记录页; summary stacked streak + accuracy ring
+   (duplicating 我的成绩 value) + week strip under a lede that
+   repeated the group titles, empty states kept icon tiles
+   against the pass 94/95 plain-row language. Now: title alone,
+   one white summary card (streak owns the left, quiet
+   right-aligned 累计学习/做题答对 values, week strip under
+   hairline), 20px section headers with right counts, plain
+   empty rows. Glass top/tab only; solid blue primary;
+   blue/grey/black/white; no emoji; gallery stays deleted. --- */
+.rec-summary-v2{border-radius:24px;padding:20px;margin:12px 0 0}
+.rec-summary-v2 .rec-summary-top{align-items:flex-start}
+.rec-side-stats{margin-left:auto;text-align:right;display:flex;
+  flex-direction:column;gap:14px;padding-top:2px}
+.rec-side-stats span{display:block;font-size:13px;font-weight:500;
+  color:var(--muted)}
+.rec-side-stats b{display:block;font-size:20px;font-weight:700;
+  letter-spacing:-.01em;color:var(--ink);margin-top:1px;
+  font-variant-numeric:tabular-nums}
+.rec-group .group-title{font-size:20px;font-weight:700;
+  letter-spacing:-.01em;color:var(--ink);margin:32px 4px 10px}
+.rec-group .group-count{font-size:15px}
+.rec-empty{min-height:64px;padding:12px 16px}
+.rec-empty b{font-size:17px;font-weight:500}
+.rec-empty small{font-size:13px;color:var(--muted);margin-top:2px}
+@media (max-height:760px){.rec-summary-v2{padding:16px 20px}}
