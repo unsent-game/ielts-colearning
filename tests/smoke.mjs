@@ -10389,9 +10389,9 @@ console.log("pass 107 fix ok");
   assert.ok(tail.includes(".mine-v5 .mine-band") &&
     tail.includes(".mine-account-pill") &&
     tail.includes(".mine-band-action") &&
-    mine.includes("mine-v5") && mine.includes("avatarHtml(88)") &&
+    mine.includes("mine-v5") && mine.includes("avatarHtml(64)") &&
     mine.includes("mine-brand-mark") &&
-    !mine.includes("mine-band-chev"),
+    mine.includes("mine-band-chev"),
     "pass 108 mine teardown missing");
 }
 console.log("pass 108 mine teardown ok");
@@ -10756,3 +10756,21 @@ console.log("pass-114 home pills + tab clarity ok");
     "tomorrow is a grouped row, not a loose paragraph");
 }
 console.log("pass-115 home first-screen ok");
+
+
+// pass 116: mine teardown — iOS Settings profile row, plain values.
+{
+  const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const mine = appJs.slice(appJs.indexOf("function renderMine"),
+                           appJs.indexOf("function renderPrivacy"));
+  assert.ok(mine.includes("mine-v6") && mine.includes("avatarHtml(64)") &&
+            mine.includes("mine-band-chev") &&
+            !mine.includes("查看我的主页"),
+    "pass 116 mine settings skeleton present");
+  const tail = css.slice(css.indexOf("pass 116: mine teardown"));
+  assert.ok(tail.includes(".mine-v6 .menu-value") &&
+            tail.includes("background:none"),
+    "pass 116 plain grey values, no stretched pills");
+}
+console.log("pass-116 mine settings skeleton ok");
