@@ -10051,7 +10051,7 @@ console.log("arrange-schedule regressions ok");
   assert.ok(tail.includes(".home-rows{") &&
     tail.includes(".home-row-label{") &&
     home.includes("home-rows") &&
-    home.includes("home-row-value") &&
+    home.includes("home-row-text") &&
     !home.includes("home-steps-num") &&
     !home.includes("home-tiles") &&
     !home.includes("tile-icon"),
@@ -10730,7 +10730,7 @@ console.log("pass-113 audit regressions ok");
 {
   const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
-  assert.ok(appJs.includes("home-v4") && appJs.includes("home-pills") &&
+  assert.ok(appJs.includes("home-v4") &&
             css.includes("pass 114: home teardown"),
     "pass 114 home pills present");
   const tail = css.slice(css.indexOf("pass 114: home teardown"));
@@ -10749,9 +10749,9 @@ console.log("pass-114 home pills + tab clarity ok");
     "pass 115 home skeleton present");
   const homeFn = appJs.slice(appJs.indexOf("function renderHome"),
                              appJs.indexOf("function renderCourses"));
-  assert.ok(homeFn.indexOf("home-greeting") <
-            homeFn.indexOf("home-date"),
-    "greeting and date share one header row");
+  assert.ok(homeFn.indexOf("home-date") <
+            homeFn.indexOf("home-greeting"),
+    "date eyebrow above large title (pass 136)");
   assert.ok(homeFn.includes("home-tomorrow") &&
             homeFn.includes("明日预览"),
     "tomorrow is a grouped row, not a loose paragraph");
@@ -11851,7 +11851,7 @@ console.log("pass 134 iOS palette teardown ok");
 
 // pass 135: ground + chrome teardown, iOS Settings skeleton.
 {
-  const tail = css.slice(css.indexOf("pass 135: ground"));
+  const tail = css.slice(css.indexOf("pass 135: ground"), css.indexOf("pass 136:"));
   assert.ok(tail.includes("body::before{display:none}") &&
     tail.includes("html,body{background:#F2F2F7}") &&
     tail.includes("html,body{background:#000000}") &&
@@ -11860,6 +11860,23 @@ console.log("pass 134 iOS palette teardown ok");
     "pass 135 plain grouped ground, no ambient wash, lens state");
 }
 console.log("pass 135 ground chrome teardown ok");
+
+// pass 136: home teardown home-v7.
+{
+  const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = appJs.slice(appJs.indexOf("function renderHome"),
+                          appJs.indexOf("function renderCourses"));
+  assert.ok(seg.includes("home-v7") && seg.includes("home-meta-line") &&
+            seg.includes('uiIcon("sun")') && !seg.includes("home-pills"),
+    "pass 136 home-v7 meta line, aligned tomorrow row, no pills");
+  const tail = css.slice(css.indexOf("pass 136: home teardown"));
+  assert.ok(tail.includes(".home-v7 .home-greeting{font-size:34px") &&
+            tail.includes("box-shadow:inset 0 0 0 2px #007AFF") &&
+            tail.includes("border-radius:999px") &&
+            !tail.includes("#4F46E5"),
+    "pass 136 large title, ring now-segment, capsule button");
+}
+console.log("pass 136 home teardown ok");
 
 /* advantage-strength: advantage (d164 优点；优势 "A clear advantage
    of online courses is flexibility") and strength (d140 优势 "Build
