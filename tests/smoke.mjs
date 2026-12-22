@@ -9466,3 +9466,12 @@ console.log("paraphrase-rephrase-reword regressions ok");
     "resource section cards + speak pills");
 }
 console.log("pass 91 resource teardown ok");
+
+// pass 92: learning flow teardown — system blue, no indigo primaries.
+{
+  const tail = css.slice(css.indexOf("pass 92: teardown — learning flow"));
+  assert.ok(tail.includes("button.vocab-next") && tail.includes("background:#007AFF") &&
+            tail.includes("border-radius:999px") && !tail.includes("background:#4F46E5"),
+    "flow primary solid system-blue pill, indigo gone");
+}
+console.log("pass 92 flow teardown ok");
