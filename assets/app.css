@@ -4781,3 +4781,44 @@ button.vocab-next,.feedback-sheet button.big-start,
   .flow-seg i{background:#0A84FF}}
 @media (prefers-reduced-motion:reduce){
   button.vocab-next,.vocab-opts .opt,.step-letters button{transition:none}}
+
+/* --- pass 93: teardown — four-tab skeleton (2026-12-22). Live
+   check: top bar brand + date + large title stacked three title
+   layers; catalog progress sat naked outside any card; records
+   empty states were announcement cards; mine rows oversized.
+   iOS Fitness/Music/Settings: no app-name bar at rest (large
+   title owns the page, glass nav title only materialises once
+   content slides under it — glass does the layering job),
+   progress inside a white summary card, empty state as one
+   quiet grouped row, settings rows 56 with 30 tiles. Blue/grey/
+   black/white only; primary solid; no orange/green/emoji. --- */
+.topbar{background:rgba(242,242,247,calc(var(--scroll-p)*.88));
+  border-bottom-color:rgba(60,60,67,calc(var(--scroll-p)*.18));
+  padding-top:calc(env(safe-area-inset-top) + 2px + var(--scroll-p)*8px);
+  padding-bottom:calc(2px + var(--scroll-p)*8px)}
+.brand{opacity:var(--scroll-p);transform:translateY(calc((1 - var(--scroll-p))*6px));
+  font-size:17px;font-weight:600}
+main{padding-top:6px}
+.page-title,.home-v2 .home-greeting{font-size:34px;font-weight:700;
+  letter-spacing:-.02em;line-height:1.15;margin:4px 4px 4px}
+.page-lede{font-size:15px;color:var(--muted);margin:0 4px 20px;line-height:1.45}
+.catalog-summary{background:var(--card);border-radius:20px;
+  padding:18px 20px 20px;margin:28px 0 16px}
+.catalog-summary .catalog-head{margin:0}
+.catalog-summary .catalog-progress{margin:14px 0 0}
+.rec-empty{min-height:56px;padding:10px 16px;gap:12px}
+.rec-empty .ui-icon{width:30px;height:30px;border-radius:8px;
+  background:#E8F1FE;color:#007AFF}
+.rec-empty .ui-icon svg{stroke:#007AFF;color:#007AFF}
+.rec-empty b{font-size:17px;font-weight:500}
+.rec-empty small{font-size:13px}
+.menu-list .menu-item{min-height:56px;padding-top:8px;padding-bottom:8px}
+.menu-list .menu-item .ui-icon{width:30px;height:30px;border-radius:8px}
+@media (prefers-color-scheme:dark){
+  .topbar{background:rgba(0,0,0,calc(var(--scroll-p)*.88))}
+  .rec-empty .ui-icon{background:rgba(10,132,255,.18);color:#0A84FF}
+  .rec-empty .ui-icon svg{stroke:#0A84FF;color:#0A84FF}}
+@media (prefers-reduced-motion:reduce){
+  .brand{opacity:1;transform:none}}
+@media (prefers-reduced-transparency:reduce){
+  .topbar{background:#F2F2F7}.brand{opacity:1}}

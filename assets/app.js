@@ -871,10 +871,10 @@ function catalogHtml(dueTerms) {
   const curDay = cur ? cur.day : null;
   const openLevel = levelOf(cur || lessons[lessons.length - 1]);
   const totalDone = lessons.filter(l => lessonStatus(l, curDay)[0] === "done").length;
-  let html = `<div class="catalog-head"><div><h2 class="catalog-title">全部课程</h2>
+  let html = `<section class="catalog-summary"><div class="catalog-head"><div><h2 class="catalog-title">全部课程</h2>
     <p class="catalog-sub">A1 到 C1 · 按顺序解锁</p></div>
     <div class="catalog-total"><b>${totalDone}<small>/${lessons.length}</small></b><span>已学完</span></div></div>
-    <div class="catalog-progress" role="img" aria-label="已学完 ${totalDone} / ${lessons.length} 课"><i style="width:${Math.round(totalDone / lessons.length * 100)}%"></i></div>`;
+    <div class="catalog-progress" role="img" aria-label="已学完 ${totalDone} / ${lessons.length} 课"><i style="width:${Math.round(totalDone / lessons.length * 100)}%"></i></div></section>`;
   for (const [code, label, lo, hi] of LEVELS) {
     const inLevel = lessons.filter(l => levelOf(l) === code);
     if (!inLevel.length) continue;
