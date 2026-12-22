@@ -8502,3 +8502,19 @@ console.log("pass 69 records teardown ok");
     "privacy list css present");
 }
 console.log("pass 70 privacy teardown ok");
+
+// pass 71: bedtime teardown — now-playing row, time-only clock.
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const seg = app.slice(app.indexOf("function renderBedtime"),
+    app.indexOf("function bedtimeLoop"));
+  assert.ok(seg.includes('id="bedtime-now"') &&
+            seg.includes('class="bedtime-clock-row"') &&
+            seg.includes('class="bedtime-idx"') &&
+            !seg.includes("bedtime-kicker") &&
+            seg.includes('data-act="bedtime-toggle"'),
+    "bedtime now row + numbered playlist, centred kicker gone");
+  assert.ok(css.includes("pass 71") && css.includes(".bedtime-now{"),
+    "bedtime pass 71 css present");
+}
+console.log("pass 71 bedtime teardown ok");

@@ -1682,10 +1682,12 @@ run("S = freshState(); S.started = true;" +
     " endsAt: Date.now() + 19 * 60000 + 30000, label: 'hello' };" +
     "view = { name: 'bedtime' }; render();");
 assert.ok(html().includes('id="bedtime-clock"'), "bedtime clock element present");
-assert.ok(html().includes("还剩 19:3"), "bedtime clock shows real time left");
+assert.ok(html().includes("还剩") && html().includes("19:3") &&
+  html().includes('id="bedtime-now"') && html().includes("hello"),
+  "bedtime clock shows time left, word on its own now row");
 run("bedtimeState.endsAt = Date.now() + 65000; updateBedtimeClock();");
 assert.ok(run("document.getElementById('bedtime-clock').textContent")
-  .includes("还剩 1:05"), "bedtime clock ticks down without re-render");
+  .includes("1:05"), "bedtime clock ticks down without re-render");
 run("stopBedtime(); bedtimeState.label = '';");
 
 // Bedtime empty because everything learned is due (1.3.67): the empty
@@ -1958,13 +1960,13 @@ run("S = freshState(); S.started = true;" +
     "bedtimeState = { playing: true, idx: 0, minutes: 20," +
     " endsAt: Date.now() + 19 * 60000 + 30000, label: 'hello' };" +
     "view = { name: 'bedtime' }; save(); render();");
-assert.ok(html().includes("还剩 19:3"), "bedtime clock before app switch");
+assert.ok(html().includes("还剩") && html().includes("19:3"), "bedtime clock before app switch");
 run("document.hidden = true;");
 listeners["doc:visibilitychange"]();
 assert.equal(run("bedtimeTick"), null, "bedtime tick stopped while hidden");
 run("bedtimeState.endsAt = Date.now() + 65000; document.hidden = false;");
 listeners["doc:visibilitychange"]();
-assert.ok(/还剩 1:0[45]/.test(html()),
+assert.ok(/1:0[45]/.test(html()),
   "bedtime clock refreshes on return from app switch");
 assert.notEqual(run("bedtimeTick"), null, "bedtime tick re-armed on return");
 run("stopBedtime(); bedtimeState.label = '';");
