@@ -1164,6 +1164,20 @@
           return "there " + verb + " " + (noun === "implications" ? "consequences" : "consequence");
         })
       .replace(/\bimplications(?= for\b)/g, "consequences")
+      /* "cause" (d90/d110 原因 "Smoking is a major cause of
+         disease") and "reason" (d93 原因 "Give a reason for your
+         opinion") are the same noun in explanation frames, but
+         swapping them (with of/for swapped too) graded wrong.
+         Only determiner/adjective + reason for (not death) folds
+         onto cause of: "the main reason for traffic", "a major
+         reason for disease", "several reasons for pollution".
+         "Give a reason for...", "the reason why...", "for this
+         reason", "reason for death", the verb cause and the bare
+         terms stay distinct. */
+      .replace(/\b(one|the|this|that|main|major|key|real|several|many|two|three|common|important) (reasons?) for (?!(?:death|deaths)\b)/g,
+        function (m, det, noun) {
+          return det + " " + (noun === "reasons" ? "causes" : "cause") + " of ";
+        })
       /* "in fact" (d71, 事实上 "In fact, the shop closes early",
          reading "In fact, it was the best picnic") and "actually"
          (d96, 其实；实际上 "Actually, I prefer tea to coffee") are
