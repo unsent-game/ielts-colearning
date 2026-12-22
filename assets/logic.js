@@ -2484,6 +2484,25 @@
             return m;
           return (noun === "diagrams" ? "charts" : "chart") + (tail || "");
         })
+      /* "often" (d24/d39 经常, "He often visits his grandma") and
+         "regularly" (d69 定期地；经常, "She exercises regularly"
+         她经常锻炼） are the same frequency adverb in a clause, but
+         swapping them graded wrong. Only the in-clause adverb
+         folds (initial/medial/final, "more regularly" included);
+         the bare terms, the fixed question "how often", and
+         "regularly scheduled/spaced" （定期安排/等距） stay
+         distinct. */
+      .replace(/^regularly(?= [a-z])(?! (?:scheduled|spaced)\b)/, "often")
+      .replace(/\b([a-z]+) regularly(?= ([a-z]+))/g,
+        function (m, prev, next) {
+          if (prev === "how" || /^(scheduled|spaced)$/.test(next))
+            return m;
+          return prev + " often";
+        })
+      .replace(/\b([a-z]+) regularly$/g,
+        function (m, prev) {
+          return prev === "how" ? m : prev + " often";
+        })
       .split(" ");
     return numbersToDigits(words).join(" ");
   }
