@@ -1535,6 +1535,27 @@
       .replace(/\bviewpoints?\b/g, function (m) {
         return m === "viewpoints" ? "perspectives" : "perspective";
       })
+      /* "opinion" (d96, 观点） and "viewpoint" (d111, 观点） are the
+         same noun after a possessive / "different" / "personal" /
+         "official" ("respect different opinions", "a reason for
+         your opinion", "B's viewpoint", "my own opinion",
+         "official opinion", "personal opinion" are all stored),
+         but swapping them there graded wrong. Fold those guarded
+         forms to "perspective" too, meeting the viewpoint fold
+         above. The fact/opinion distinction ("distinguish fact
+         from opinion", "summarise without opinion"), bare
+         "opinion"/"viewpoint" and the fixed opener "in my
+         opinion" (so "in my viewpoint" stays wrong) never fold. */
+      .replace(/\bopinions?\b/g, function (m, offset, whole) {
+        var before = whole.slice(0, offset).trim().split(" ");
+        var prev = before[before.length - 1] || "";
+        var prev2 = before[before.length - 2] || "";
+        var guarded = /^(?:my|your|his|her|their|our|its|own|different|personal|official)$/.test(prev)
+          || /'s$/.test(prev);
+        if (!guarded) return m;
+        if (prev === "my" && prev2 === "in") return m;
+        return m === "opinions" ? "perspectives" : "perspective";
+      })
       /* "congestion" (d121) and "heavy traffic" (d172) are taught
          with the same gloss 交通拥堵 in parallel stored examples
          ("Traffic congestion wastes time..." / "Heavy traffic
