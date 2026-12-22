@@ -11387,3 +11387,22 @@ console.log("figure-number regressions ok");
       `stays distinct: ${input}`);
 }
 console.log("proportion-percentage regressions ok");
+
+// pass 126: privacy + legal teardown — white header summary card.
+{
+  const priv = app.slice(app.indexOf("function renderPrivacy"),
+    app.indexOf("function privacyCard"));
+  assert.ok(priv.includes("privacy-v2") && priv.includes("sub-head"),
+    "pass 126 privacy-v2 header present");
+  const legal = app.slice(app.indexOf("function renderLegal"),
+    app.indexOf("function renderAccount"));
+  assert.ok(legal.includes("legal-v2") && legal.includes("sub-head"),
+    "pass 126 legal-v2 header present");
+  const tail = css.slice(css.indexOf("pass 126: privacy + legal teardown"));
+  assert.ok(tail.includes(".privacy-v2 .sub-head") &&
+    tail.includes(".legal-v2 .legal-card") &&
+    tail.includes("white-space:nowrap") &&
+    !tail.includes("linear-gradient"),
+    "pass 126 white header cards, no gradient, label no squeeze");
+}
+console.log("pass 126 privacy/legal teardown ok");
