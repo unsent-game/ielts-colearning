@@ -9639,3 +9639,47 @@ console.log("pass 94 mine teardown ok");
     "pass 95 records teardown missing");
 }
 console.log("pass 95 records teardown ok");
+
+/* call-ring 1.3.279: "call" (d19 打电话 "Call me when you get
+   home") and "ring" (d33 响铃；打电话） are the same phone verb with
+   a person/place object ("Ring me...", "Mum rang me...", d58
+   "call me back" / "ring me back"), but swapping them there graded
+   wrong. Only the object use folds; bare terms, the sound sense
+   ("the doorbell rang", "alarm clock ring", "ring the bell") and
+   noun "video call" stay distinct. */
+{
+  const pairs = [
+    ["Call me when you get home.", "Ring me when you get home."],
+    ["Mum called me at nine o'clock.", "Mum rang me at nine o'clock."],
+    ["I promise I will call you tonight.",
+     "I promise I will ring you tonight."],
+    ["Please ask her to call me back.",
+     "Please ask her to ring me back."],
+    ["Did Anna call you this morning?",
+     "Did Anna ring you this morning?"],
+    ["She called the bus company.", "She rang the bus company."],
+    ["He called his son and asked for help.",
+     "He rang his son and asked for help."],
+    ["She calls me every Sunday.", "She rings me every Sunday."],
+    ["Give me a call tonight.", "Give me a ring tonight."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["call", "ring"],
+    ["The doorbell rang while we were eating.",
+     "The doorbell called while we were eating."],
+    ["When does the alarm clock ring?",
+     "When does the alarm clock call?"],
+    ["Ring the bell.", "Call the bell."],
+    ["We have a video call with grandma every Sunday.",
+     "We have a video ring with grandma every Sunday."],
+    ["Call me when you get home.", "Ring you when you get home."]
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("call-ring regressions ok");
