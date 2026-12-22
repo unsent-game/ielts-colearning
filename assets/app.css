@@ -5515,3 +5515,9 @@ body .four-v3.records-v4 .rec-review-card .rec-empty{min-height:56px}
 @media (max-width:420px){
   body .four-v3.records-v4 .rec-streak b{font-size:56px}
   body .four-v3.records-v4 .week-day i{width:34px;height:34px}}
+/* pass 107 fix: inset stats stacked at the right with a tall
+   empty panel — the pre-pass-102 .rec-side-stats rule
+   (flex-direction:column, margin-left:auto, text-align:right)
+   was never overridden. One row, full width, left aligned. */
+body .four-v3.records-v4 .rec-side-stats{flex-direction:row;
+  margin-left:0;text-align:left;gap:0}
