@@ -9475,3 +9475,56 @@ console.log("pass 91 resource teardown ok");
     "flow primary solid system-blue pill, indigo gone");
 }
 console.log("pass 92 flow teardown ok");
+
+/* tackle-address-handle-cross 1.3.273: deal with / handle (d90/d103)
+   and tackle / address (d113/d163) share the gloss 处理；应对 but
+   folded only in pairs, so cross swaps ("handle air pollution",
+   "tackle stress", "complaints should be tackled") graded wrong.
+   All four now meet on "handle" under the problem-object guard;
+   noun address （地址）, addressing an audience/letter and bare
+   "address" stay distinct. */
+{
+  const pairs = [
+    ["Governments must tackle air pollution.",
+     "Governments must handle air pollution."],
+    ["Governments must tackle air pollution.",
+     "Governments must deal with air pollution."],
+    ["We need to address the housing shortage.",
+     "We need to handle the housing shortage."],
+    ["We need to address the housing shortage.",
+     "We need to deal with the housing shortage."],
+    ["How do you deal with stress?", "How do you tackle stress?"],
+    ["How do you deal with stress?", "How do you address stress?"],
+    ["Complaints should be handled politely.",
+     "Complaints should be tackled politely."],
+    ["Complaints should be handled politely.",
+     "Complaints should be addressed politely."],
+    ["She tackles the problem directly.",
+     "She handles the problem directly."],
+    ["They addressed the issue last year.",
+     "They dealt with the issue last year."],
+    ["Addressing a counterargument strengthens an essay.",
+     "Handling a counterargument strengthens an essay."],
+    ["tackle", "handle"],
+    ["tackle", "deal with"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["Do not tell your address to a stranger.",
+     "Do not tell your handle to a stranger."],
+    ["She addressed the audience warmly.",
+     "She handled the audience warmly."],
+    ["She addressed the audience warmly.",
+     "She tackled the audience warmly."],
+    ["He addressed a letter to his teacher.",
+     "He handled a letter to his teacher."],
+    ["address", "handle"]
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("tackle-address-handle-cross regressions ok");
