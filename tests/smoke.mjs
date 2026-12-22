@@ -11083,6 +11083,19 @@ console.log("opinion-viewpoint-determiners regressions ok");
     "pass 121 white card, solid blue button, no gradient");
 }
 console.log("pass 121 lesson overview teardown ok");
+// pass 122: friends teardown — white summary card, no blue band,
+// no orphan stats markup from pass 113.
+{
+  assert.ok(app.includes("friends-v3"), "pass 122 friends-v3 present");
+  assert.ok(!app.includes("待处理申请</span></div>"),
+    "pass 122 orphan stats markup gone");
+  const tail = css.slice(css.indexOf("pass 122: friends teardown"));
+  assert.ok(tail.includes(".friends-v3 .friend-band") &&
+    tail.includes("background:var(--card,#fff)") &&
+    !tail.includes("linear-gradient"),
+    "pass 122 white card, no gradient");
+}
+console.log("pass 122 friends teardown ok");
 
 // chart-diagram: chart (d115 图表) and diagram (d160 图表；示意图)
 // are the same noun in the same slot, but swapping them graded
