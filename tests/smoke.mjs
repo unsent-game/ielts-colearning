@@ -608,6 +608,10 @@ console.log("carry-vocab 1.2.4 regressions ok");
             css.includes(".tabbar{touch-action:none") &&
             css.includes("--tab-tint"),
     "tab bar drag gesture with spring lens + proximity tint");
+  assert.ok(css.includes("pass 110") && app.includes("getCoalescedEvents") &&
+            app.includes("--lens-glow") && app.includes("1:1 follow") &&
+            css.includes(".tabbar.tinting button,.tabbar.tinting button .tab-icon"),
+    "pass 110 liquid tab bar: 1:1 drag, flowing highlight, no transition fight");
   assert.ok(app.includes("Already settled on this tab: do not kick"),
     "lens settle must not re-kick via MutationObserver (page freeze)");
   assert.ok(app.includes("Pressed and settled: stop the loop") &&
@@ -1520,8 +1524,8 @@ console.log("phoneme-batch-guard 1.2.22 regressions ok");
   assert.ok(!/分钟|少学|多学|正常学/.test(homeFn), "home: no pace/minutes copy");
   const mineFn = app.slice(app.indexOf("function renderMine()"),
     app.indexOf("function renderPrivacy()"));
-  assert.equal((mineFn.match(/class="menu-item"/g) || []).length, 4,
-    "mine: account/privacy/voice/test-sound rows, gallery removed");
+  assert.equal((mineFn.match(/class="menu-item"/g) || []).length, 5,
+    "mine: friends/account/privacy/voice/test-sound rows, gallery removed");
   assert.ok(mineFn.includes('class="mine-band" data-act="nav" data-view="profile"'),
     "mine: hero card is the profile entry, no duplicate row");
   assert.ok(mineFn.includes('class="mine-band"') && mineFn.includes('class="menu-value"')
@@ -1652,13 +1656,13 @@ console.log("learned-words-only 1.2.24 regressions ok");
   await assert.rejects(acct.deleteCloudState(),
     e => e.partial === true && /云端进度已删/.test(e.message),
     "partial deletion flagged");
-  assert.equal(seen.length, 2, "both deletes attempted");
+  assert.equal(seen.length, 3, "state+profile+friendships deletes attempted");
   // First fails, second still attempted; both fail -> not partial.
   seed(); seen.length = 0;
   acct = mkA(async url => { seen.push(url); return failRes; });
   await assert.rejects(acct.deleteCloudState(),
     e => !e.partial, "total failure not partial");
-  assert.equal(seen.length, 2, "second delete attempted after first fails");
+  assert.equal(seen.length, 3, "later deletes attempted after first fails");
   // Session without user: readable expiry error, not a TypeError.
   store.set("ielts7-session-v1", JSON.stringify(
     { access_token: "tok", refresh_token: "ref",
@@ -10491,3 +10495,137 @@ console.log("study-learn-language regressions ok");
     "pass 109 courses teardown missing");
 }
 console.log("pass 109 courses teardown ok");
+
+// friends （好友）: search only public profiles, request/accept/delete
+// request shapes, no self-add, duplicate/private errors in Chinese,
+// UI entry points present, schema has pair-unique + party RLS.
+{
+  const me = "11111111-1111-1111-1111-111111111111";
+  const other = "22222222-2222-2222-2222-222222222222";
+  const store = new Map([[Account.SESSION_KEY, JSON.stringify({
+    access_token: "tok", refresh_token: "ref",
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
+    user: { id: me, email: "a@b.c" } })]]);
+  const calls = [];
+  let failMode = "";
+  const acct = Account.createAccount(
+    { SUPABASE_URL: "https://abcd1234.supabase.co", SUPABASE_ANON_KEY: "anon" },
+    { storage: { getItem: k => store.get(k) ?? null,
+                 setItem: (k, v) => store.set(k, v),
+                 removeItem: k => store.delete(k) },
+      fetch: async (url, opts) => {
+        calls.push({ url, method: (opts && opts.method) || "GET",
+                     body: opts && opts.body ? JSON.parse(opts.body) : null });
+        if (failMode === "dup")
+          return { ok: false, status: 409, text: async () =>
+            JSON.stringify({ message: "duplicate key value violates unique constraint friendships_pair_unique" }) };
+        if (failMode === "rls")
+          return { ok: false, status: 403, text: async () =>
+            JSON.stringify({ message: "new row violates row-level security policy" }) };
+        const body = url.includes("/rest/v1/profiles")
+          ? [{ user_id: other, nickname: "小明", bio: "", avatar_data: "",
+               visibility: "public", stats_summary: { days: 3 } }]
+          : url.includes("/rest/v1/friendships") && (!opts || !opts.method || opts.method === "GET")
+            ? [{ id: "f1", requester: other, addressee: me, status: "pending" }]
+            : [{ id: "f1", requester: me, addressee: other, status: "pending" }];
+        return { ok: true, status: 200, text: async () => JSON.stringify(body) };
+      } });
+  const found = await acct.searchProfiles("小明");
+  assert.equal(found.length, 1, "search finds public profile");
+  assert.ok(calls.at(-1).url.includes("visibility=eq.public") &&
+    calls.at(-1).url.includes("user_id=neq." + me) &&
+    decodeURIComponent(calls.at(-1).url).includes("nickname=ilike.*小明*"),
+    "search filters public + excludes self");
+  assert.deepEqual(await acct.searchProfiles("  "), [], "empty search no-op");
+  const rows = await acct.listFriendships();
+  assert.equal(rows[0].status, "pending", "list friendships");
+  assert.ok(decodeURIComponent(calls.at(-1).url).includes(
+    "or=(requester.eq." + me + ",addressee.eq." + me + ")"),
+    "list only own friendships");
+  await acct.sendFriendRequest(other);
+  assert.equal(calls.at(-1).method, "POST");
+  assert.deepEqual(calls.at(-1).body,
+    { requester: me, addressee: other, status: "pending" },
+    "send request body");
+  await assert.rejects(acct.sendFriendRequest(me), /不能加自己/,
+    "self-add blocked client-side");
+  failMode = "dup";
+  await assert.rejects(acct.sendFriendRequest(other), /已经申请过/,
+    "duplicate request Chinese message");
+  failMode = "rls";
+  await assert.rejects(acct.sendFriendRequest(other), /没有公开/,
+    "private target Chinese message");
+  failMode = "";
+  await acct.acceptFriendRequest("f1");
+  assert.equal(calls.at(-1).method, "PATCH");
+  assert.ok(calls.at(-1).url.includes("addressee=eq." + me) &&
+    calls.at(-1).url.includes("status=eq.pending"),
+    "accept only own incoming pending");
+  await acct.deleteFriendship("f1");
+  assert.equal(calls.at(-1).method, "DELETE", "reject/withdraw/remove deletes row");
+  const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  for (const needle of ["renderFriends", "renderFriendProfile",
+      'data-view="friends"', "friend-search", "friend-accept",
+      // pass 111: friends page teardown — blue band skeleton
+      "four-v3 friends-v2", "friend-band", "friend-band-code",
+      "friend-feature-card", "和朋友互相督促",
+      "friend-delete", "pendingIncomingCount", "acceptedFriendCount"])
+    assert.ok(appJs.includes(needle), "friends UI has " + needle);
+  const schema = fs.readFileSync(path.join(root, "supabase/schema.sql"), "utf8");
+  for (const needle of ["create table if not exists public.friendships",
+      "friendships_pair_unique", "least(requester, addressee)",
+      "friendship insert requester", "visibility = 'public'",
+      "friendship accept addressee", "is_accepted_friend",
+      // Accept must not rewrite requester/addressee: column-level
+      // UPDATE(status) only, else addressee could PATCH requester to
+      // a victim and forge an accepted friendship (private-profile read).
+      "grant update (status) on public.friendships to authenticated"])
+    assert.ok(schema.includes(needle), "schema has " + needle);
+  const migration = fs.readFileSync(
+    path.join(root, "supabase/friendships-migration.sql"), "utf8");
+  assert.ok(migration.includes(
+    "grant update (status) on public.friendships to authenticated"),
+    "migration restricts friendship update to status column");
+}
+console.log("friends regressions ok");
+
+// 起步说号: random fixed code, exact lookup, private minimal, copy UI.
+{
+  const store = new Map();
+  const acct = Account.createAccount(
+    { SUPABASE_URL: "https://abcd1234.supabase.co", SUPABASE_ANON_KEY: "anon" },
+    { storage: { getItem: k => store.get(k) ?? null,
+                 setItem: (k, v) => store.set(k, v),
+                 removeItem: k => store.delete(k) },
+      fetch: async () => ({ ok: true, status: 200,
+        text: async () => "[]" }) });
+  const codes = new Set();
+  for (let i = 0; i < 200; i++) {
+    const c = acct.generateFriendCode();
+    assert.match(c, /^[A-HJ-KM-NP-Z2-9]{8}$/, "code charset/length");
+    codes.add(c);
+  }
+  assert.ok(codes.size > 190, "codes are random, not sequential");
+  assert.equal(acct.formatFriendCode("7K3M9QX2"), "QS-7K3M-9QX2");
+  assert.equal(acct.normalizeFriendCode("qs-7k3m-9qx2"), "7K3M9QX2");
+  assert.equal(acct.normalizeFriendCode("7K3M 9QX2"), "7K3M9QX2");
+  assert.equal(acct.normalizeFriendCode("小明"), "", "nickname is not a code");
+  assert.equal(acct.normalizeFriendCode("QS-0000-0000"), "",
+    "ambiguous chars rejected");
+  assert.equal(Sync.normalizeProfile({ friendCode: "7K3M9QX2" }).friendCode,
+    "7K3M9QX2", "valid code kept in profile");
+  assert.equal(Sync.normalizeProfile({ friendCode: "junk!" }).friendCode,
+    "", "junk code dropped");
+  const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  for (const needle of ["myFriendCodeHtml", "friend-copy-code",
+      "lookupFriendCode", "sendFriendRequestByCode", "ensureFriendCode",
+      "我的起步说号"])
+    assert.ok(appJs.includes(needle), "friend code UI has " + needle);
+  const schema = fs.readFileSync(path.join(root, "supabase/schema.sql"), "utf8");
+  for (const needle of ["friend_code", "profiles_friend_code_unique",
+      "gen_friend_code", "lookup_friend_code",
+      "send_friend_request_by_code",
+      "where friend_code is null"])
+    assert.ok(schema.includes(needle), "schema code has " + needle);
+}
+console.log("friend-code regressions ok");
