@@ -9166,3 +9166,44 @@ console.log("pass 86 home teardown ok");
       `bare/noun/verb stays wrong: ${input}`);
 }
 console.log("flexible-adaptable regressions ok");
+
+/* claim-contend: "claim" (d104 声称, "He claimed that he had never
+   seen the letter", "the witness claimed that he had seen the car
+   at midnight") and "contend" (d161 主张；认为, "Some contend that
+   homework should be abolished in primary schools") graded wrong
+   when swapped before a that-clause. Noun claim/claims, claim it,
+   contend with and the bare terms stay distinct. */
+{
+  const ok = [
+    ["He claimed that he had never seen the letter.",
+     "He contended that he had never seen the letter."],
+    ["In court, the witness claimed that he had seen the car at midnight.",
+     "In court, the witness contended that he had seen the car at midnight."],
+    ["Some contend that homework should be abolished in primary schools.",
+     "Some claim that homework should be abolished in primary schools."],
+    ["The critic claims that the policy harms families.",
+     "The critic contends that the policy harms families."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `claim/contend counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `contend/claim counts: ${answer}`);
+  }
+  const bad = [
+    ["claim", "contend"],
+    ["contend", "claim"],
+    ["She rebutted his claim with evidence.",
+     "She rebutted his contend with evidence."],
+    ["An accurate paraphrase adds no new claims.",
+     "An accurate paraphrase adds no new contends."],
+    ["You can claim it at the desk.",
+     "You can contend it at the desk."],
+    ["Students contend with heavy workloads.",
+     "Students claim with heavy workloads."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `noun/bare/other-sense stays wrong: ${input}`);
+}
+console.log("claim-contend regressions ok");
