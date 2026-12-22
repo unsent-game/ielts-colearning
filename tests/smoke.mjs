@@ -8747,3 +8747,40 @@ console.log("stable-consistent regressions ok");
       `client-side/clientele stays wrong: ${input}`);
 }
 console.log("customer-client regressions ok");
+
+/* depart-leave: "depart" (d44 出发；离开, "Trains depart from this
+   station every hour") and "leave" (d62 离开；落下, "He had left the
+   office before six") are the same go-away verb, but typing one
+   where the other is stored graded wrong. "leave me alone / leave
+   a message", the bare terms and "departure/department" stay
+   distinct. */
+{
+  const ok = [
+    ["Trains depart from this station every hour.",
+     "Trains leave from this station every hour."],
+    ["The train departs at nine.", "The train leaves at nine."],
+    ["He had left the office before six.",
+     "He had departed the office before six."],
+    ["We leave for London tomorrow.", "We depart for London tomorrow."],
+    ["She is leaving early.", "She is departing early."],
+    ["When does the bus leave", "When does the bus depart"],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `depart/leave counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `leave/depart counts: ${answer}`);
+  }
+  const bad = [
+    ["Leave me alone.", "Depart me alone."],
+    ["Please leave a message.", "Please depart a message."],
+    ["depart", "leave"],
+    ["leave", "depart"],
+    ["The departure board is over there.",
+     "The leave board is over there."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `leave-alone/message/bare stays wrong: ${input}`);
+}
+console.log("depart-leave regressions ok");
