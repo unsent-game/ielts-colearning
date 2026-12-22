@@ -1541,6 +1541,55 @@
       .replace(/\brequiring\b(?! to\b)/g, "needing")
       .replace(/\b(is|are|was|were|be|been|being) required\b(?! to\b)(?=$| (?:for|by|in|at|on|here|there)\b)/g,
         "$1 needed")
+      /* "demand" the verb (d144 要求 "Workers demand that the
+         company improve safety", "Online study demands
+         considerable self-discipline") is the same 要求 verb as
+         require above ("online learning requires
+         self-discipline", "This problem requires urgent action"),
+         but typing one where the other is stored graded wrong.
+         Only the transitive verb folds onto need (require's canon
+         form): noun demand 需求 ("demand for bicycles rose",
+         "demand fell", "meet demand", "housing demand", "wishes
+         and demands") takes no object here, passive "are demanded
+         to sign in" is ungrammatical where "are required to"
+         (d103) is stored, adjectival "a demanding job" cannot
+         take "needing", and the bare term stays distinct. */
+      .replace(/\b(demand|demands|demanded|demanding)\b/g,
+        function (m, form, offset, whole) {
+          var before = whole.slice(0, offset);
+          var after = whole.slice(offset + m.length);
+          var next = /^ ([a-z]+)/.exec(after);
+          if (!next) return m;
+          if (/^(?:for|and|or|to|by|in|on|at|from|with|is|are|was|were|be|fell|falls|fall|rose|rises|rise|peaked|peaks|spreads|spread|tends|tended|grows|grew|continues|continued|remains|remained|exceeds|dropped|drops|increased|increases|decreased|decreases|declined|declines|decline|shrank|contracted|weakened|eased|slowed|growth|supply)$/.test(next[1]) ||
+              /ly$/.test(next[1]))
+            return m;
+          if (form === "demanding" &&
+              !/^(?:that|a|an|the|this|that|these|those|my|your|his|her|its|our|their)$/.test(next[1]))
+            return m;
+          if (/(?:^| )(?:a|an|the|this|that|these|those|my|your|his|her|its|our|their|meet|of|in|rising|growing|high|low|strong|weak|housing) $/.test(before))
+            return m;
+          if (form === "demanded" &&
+              /(?:^| )(?:is|are|was|were|be|been|being) $/.test(before))
+            return m;
+          return { demand: "need", demands: "needs",
+                   demanded: "needed", demanding: "needing" }[form];
+        })
+      /* Active past "The course required regular attendance" is
+         the same slot as demanded above, but need-require only
+         folded passive required; fold the active form too, never
+         adjectival "the required form / required attendance" or
+         "required by/to/for" (d103/d175). */
+      .replace(/\brequired\b/g, function (m, offset, whole) {
+        var before = whole.slice(0, offset);
+        var after = whole.slice(offset + m.length);
+        var next = /^ ([a-z]+)/.exec(after);
+        if (!next || !before) return m;
+        if (/^(?:to|by|for|in|at|on|here|there|and|or)$/.test(next[1]))
+          return m;
+        if (/(?:^| )(?:is|are|was|were|be|been|being|a|an|the|this|that|these|those|my|your|his|her|its|our|their) $/.test(before))
+          return m;
+        return "needed";
+      })
       /* "finish" (完成；结束 "Finish your homework first", "I had
          finished my homework before dinner") and "complete" (d154,
          完成；填完 "Complete the summary using words from the
