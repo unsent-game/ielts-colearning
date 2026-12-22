@@ -10690,3 +10690,15 @@ console.log("friend-code regressions ok");
     "new SW activates immediately so broken old shells heal");
 }
 console.log("shell-version regressions ok");
+
+// friends-load-failure cooldown (1.3.315): a fast-failing friendships
+// request looped render -> loadFriends -> fail -> render forever on
+// mine/friends/profile. Error path must record a per-account cooldown.
+{
+  const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(appJs.includes("friendsState.retryAfter = Date.now() + 60000"),
+    "failed friends load records a cooldown");
+  assert.ok(appJs.includes("friendsState.retryFor === me.id"),
+    "friends load cooldown is per-account and checked before retry");
+}
+console.log("friends-load-cooldown regressions ok");
