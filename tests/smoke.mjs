@@ -11650,3 +11650,65 @@ console.log("pass 130 flow-body teardown ok");
       `stays distinct: ${input}`);
 }
 console.log("advantage-merit regressions ok");
+
+// pass 131: feedback sheet + options teardown — iOS sheet, radius 24/28.
+{
+  const tail = css.slice(css.indexOf("pass 131: feedback sheet"));
+  assert.ok(tail.includes(".feedback-sheet .fb-answer") &&
+    tail.includes(".flow-v2 .vocab-opts") &&
+    tail.includes("border-radius:28px") &&
+    tail.includes("min-height:54px") &&
+    !tail.includes("linear-gradient"),
+    "pass 131 feedback sheet white, solid 54 capsule, no gradient");
+}
+console.log("pass 131 feedback sheet teardown ok");
+
+// consequence-implication: consequence (d101 后果 "Every decision
+// has consequences") and implication (d142/d165 影响；后果 "The
+// policy has implications for small businesses", "One implication
+// is greater pressure on pensions") in result frames graded wrong
+// when swapped. Only determiner/adjective, have/has, there-be and
+// implications-for frames fold; by implication, in consequence,
+// face the consequences and bare terms stay distinct.
+{
+  const ok = [
+    ["Every decision has consequences.",
+     "Every decision has implications."],
+    ["One implication is greater pressure on pensions.",
+     "One consequence is greater pressure on pensions."],
+    ["The policy has implications for small businesses.",
+     "The policy has consequences for small businesses."],
+    ["The consequences could be serious.",
+     "The implications could be serious."],
+    ["There will be consequences if you break the rules.",
+     "There will be implications if you break the rules."],
+    ["The main consequence was higher prices.",
+     "The main implication was higher prices."],
+    ["This change has serious implications for farmers.",
+     "This change has serious consequences for farmers."],
+    ["An implication is that prices may rise.",
+     "A consequence is that prices may rise."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `consequence/implication counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `implication/consequence counts: ${answer}`);
+  }
+  const bad = [
+    ["consequence", "implication"],
+    ["implication", "consequence"],
+    ["In consequence, prices rose.",
+     "In implication, prices rose."],
+    ["By implication, he agreed.",
+     "By consequence, he agreed."],
+    ["He faced the consequences of his actions.",
+     "He faced the implications of his actions."],
+    ["The policy has implications for small businesses.",
+     "The policy has suggestions for small businesses."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("consequence-implication regressions ok");
