@@ -7422,3 +7422,12 @@ body .tabbar button{padding-top:6px;padding-bottom:7px;gap:3px}
   body .home-v7 .home-greeting{font-size:31px}
   body .home-v7 .home-title{font-size:24px}
   body .home-v7 .home-hero-v2{padding:16px}}
+/* pass 136 fix: screenshot self-pick — wide-screen home-head was
+   still the pass-115 flex row (date/title/greeting side by side),
+   tomorrow second line sat under the floating tab bar on first
+   screen, now-ring too thin. Stack head, clear tab bar, ring up. */
+body .home-v7 .home-head{display:block}
+body .home-v7{padding-bottom:118px}
+body .home-v7 .home-segs i.now{box-shadow:inset 0 0 0 2.5px #007AFF}
+@media (prefers-color-scheme:dark){
+  body .home-v7 .home-segs i.now{box-shadow:inset 0 0 0 2.5px #0A84FF}}
