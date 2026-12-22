@@ -11340,3 +11340,50 @@ console.log("pass 125 account teardown ok");
       `stays distinct: ${input}`);
 }
 console.log("figure-number regressions ok");
+
+// proportion-percentage: proportion (比例 "A large proportion of
+// students work part-time", "The proportion was only 40% last
+// year") and percentage (百分比 "The percentage of women rose to
+// 45%", "A high percentage of students own laptops") in share
+// frames graded wrong when swapped. Only share frames fold; bare
+// terms and percentage point(s) stay distinct.
+{
+  const eq = [
+    ["The percentage of women rose to 45%.",
+     "The proportion of women rose to 45%."],
+    ["The proportion was only 40% last year.",
+     "The percentage was only 40% last year."],
+    ["A large proportion of students work part-time.",
+     "A large percentage of students work part-time."],
+    ["A high percentage of students own laptops.",
+     "A high proportion of students own laptops."],
+    ["Housing accounted for the largest proportion, at 40%.",
+     "Housing accounted for the largest percentage, at 40%."],
+    ["What proportion of orders are online now?",
+     "What percentage of orders are online now?"],
+    ["The proportion of older workers is growing.",
+     "The percentage of older workers is growing."],
+    ["A large proportion of income may go on housing.",
+     "A large percentage of income may go on housing."],
+    ["Should everyone save the same percentage?",
+     "Should everyone save the same proportion?"],
+    ["The proportion of elderly residents doubled.",
+     "The percentage of elderly residents doubled."]
+  ];
+  for (const [a, b] of eq) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["proportion", "percentage"],
+    ["percentage", "proportion"],
+    ["It rose by five percentage points.",
+     "It rose by five proportion points."],
+    ["A percentage point is not a percent.",
+     "A proportion point is not a percent."]
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("proportion-percentage regressions ok");
