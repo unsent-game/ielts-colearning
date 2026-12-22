@@ -9049,3 +9049,52 @@ console.log("important-significant regressions ok");
       `side/idiom/bare stays wrong: ${input}`);
 }
 console.log("effect-impact regressions ok");
+
+/* forecast-predict: verb "forecast" (d173 预测, "Forecast the answer
+   type before the recording starts") and verb "predict" (d89/d168
+   预测, "It is hard to predict the weather", d173 pattern "I predict
+   answer types") graded wrong when swapped. Noun "weather forecast"
+   / "the forecast says" (d35), "weather forecasting", plural noun
+   "weather forecasts" and bare terms stay distinct. */
+{
+  const ok = [
+    ["Before listening, I predict answer types and underline keywords.",
+     "Before listening, I forecast answer types and underline keywords."],
+    ["Forecast the answer type before the recording starts.",
+     "Predict the answer type before the recording starts."],
+    ["It is hard to predict the weather.",
+     "It is hard to forecast the weather."],
+    ["It is hard to predict exactly how work will change.",
+     "It is hard to forecast exactly how work will change."],
+    ["In the future, I predict that telemedicine will spread.",
+     "In the future, I forecast that telemedicine will spread."],
+    ["Predict the word type for each blank.",
+     "Forecast the word type for each blank."],
+    ["He predicts rain tomorrow.", "He forecasts rain tomorrow."],
+    ["They predicted rain yesterday.", "They forecasted rain yesterday."],
+    ["Forecasting the weather is hard.", "Predicting the weather is hard."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `forecast/predict counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `predict/forecast counts: ${answer}`);
+  }
+  const bad = [
+    ["The weather forecast says it will be sunny.",
+     "The weather predict says it will be sunny."],
+    ["The forecast says it will be sunny on Saturday.",
+     "The predict says it will be sunny on Saturday."],
+    ["I hope the forecast is right.", "I hope the predict is right."],
+    ["Weather forecasting is difficult.",
+     "Weather predicting is difficult."],
+    ["Weather forecasts are often wrong.",
+     "Weather predicts are often wrong."],
+    ["forecast", "predict"],
+    ["predict", "forecast"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `noun/bare stays wrong: ${input}`);
+}
+console.log("forecast-predict regressions ok");
