@@ -8407,6 +8407,53 @@ console.log("kind-friendly regressions ok");
 }
 console.log("look-for-search-for regressions ok");
 
+/* lead-to-result-in: "lead to" and "result in" are taught side by
+   side in d110 with the same gloss 导致 ("Poor diet can lead to
+   illness" / "The delay resulted in higher costs", pattern hint
+   换 result in), but typing one where the other is stored graded
+   wrong. Only the cause verb folds; the noun "the result in the
+   table", physical "the road leads to the station" and the fixed
+   phrase "as a result" stay distinct. */
+{
+  const ok = [
+    ["Poor diet can lead to illness.",
+     "Poor diet can result in illness."],
+    ["The delay resulted in higher costs.",
+     "The delay led to higher costs."],
+    ["Lack of sleep can lead to poor concentration.",
+     "Lack of sleep can result in poor concentration."],
+    ["Failure to plan leads to problems.",
+     "Failure to plan results in problems."],
+    ["The introduction of bus lanes led to a reduction in journey times.",
+     "The introduction of bus lanes resulted in a reduction in journey times."],
+    ["which results in graduates failing to find suitable jobs",
+     "which leads to graduates failing to find suitable jobs"],
+    ["lead to", "result in"],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `lead to/result in counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `result in/lead to counts: ${answer}`);
+  }
+  const bad = [
+    ["The road leads to the station.",
+     "The road results in the station."],
+    ["She led the team to victory.",
+     "She resulted in the team to victory."],
+    ["The result in the table is clear.",
+     "The lead to in the table is clear."],
+    ["The results in the table are clear.",
+     "The leads to in the table are clear."],
+    ["as a result", "as a lead to"],
+    ["result", "lead to"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `noun/physical lead stays wrong: ${input}`);
+}
+console.log("lead-to-result-in regressions ok");
+
 // pass 65: welcome teardown — left-aligned brand row + headline,
 // features as bare hairline rows, no centred onboarding template.
 {
