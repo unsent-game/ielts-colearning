@@ -10066,3 +10066,38 @@ console.log("pass 101 home teardown ok");
     "pass 102 four-tab skeleton missing");
 }
 console.log("pass 102 four-tab skeleton ok");
+
+/* begin-start 1.3.292: "start" (d30 开始, stored "The lesson starts
+   at nine") and "begin" (stored "Every study begins with a
+   question" / "the show began") are the same verb, but typing one
+   where the other is stored graded wrong. Only verb forms fold:
+   noun "the beginning of...", "a good start" and bare terms stay
+   distinct. */
+{
+  const pairs = [
+    ["The lesson starts at nine.", "The lesson begins at nine."],
+    ["No sooner had we arrived than the show began.",
+     "No sooner had we arrived than the show started."],
+    ["Every study begins with a question.",
+     "Every study starts with a question."],
+    ["We will start tomorrow.", "We will begin tomorrow."],
+    ["They are starting now.", "They are beginning now."],
+    ["It has started to rain.", "It has begun to rain."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["start", "begin"],
+    ["The beginning of the story is sad.",
+     "The starting of the story is sad."],
+    ["It was a good start.", "It was a good begin."],
+    ["Read from the start.", "Read from the begin."]
+  ];
+  for (const [a, b] of bad) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("begin-start regressions ok");
