@@ -1235,6 +1235,25 @@
         "$1 sad")
       .replace(/\b(and|but) unhappy(?=$| (?:because|about|when|after|before)\b)/g,
         "$1 sad")
+      /* "study" (d9, 学习 "I study English for one hour a day",
+         stored "I am studying English now" d25, "I studied English
+         for an hour last night" d31) and "learn" (d30, 学习；学会
+         "She is going to learn English", "Learning a language
+         takes time" d48, "interested in learning French" d67) are
+         the same verb before a language object, but typing one
+         where the other is stored graded wrong. Only that use
+         folds: "study hard" (d37), "Children learn fast" (d30),
+         "learn from every mistake" (d100), "learn to swim", the
+         noun "the study / studies suggest" and "online/machine
+         learning" cannot swap and stay distinct. */
+      .replace(/\bstudying(?= (?:english|chinese|french|spanish|german|japanese|korean|italian|portuguese|russian|arabic|(?:a |the |this |that |foreign )?languages?)\b)/g,
+        "learning")
+      .replace(/\bstudies(?= (?:english|chinese|french|spanish|german|japanese|korean|italian|portuguese|russian|arabic|(?:a |the |this |that |foreign )?languages?)\b)/g,
+        "learns")
+      .replace(/\bstudied(?= (?:english|chinese|french|spanish|german|japanese|korean|italian|portuguese|russian|arabic|(?:a |the |this |that |foreign )?languages?)\b)/g,
+        "learned")
+      .replace(/\bstudy(?= (?:english|chinese|french|spanish|german|japanese|korean|italian|portuguese|russian|arabic|(?:a |the |this |that |foreign )?languages?)\b)/g,
+        "learn")
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
          first" (d167, 起初 "At first, I found it extremely
