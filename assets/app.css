@@ -4335,3 +4335,29 @@ button.primary,button.btn-teal,.home-hero .big-start.primary,
 .opt.right{border-color:#007AFF;background:rgba(0,122,255,.07)}
 .opt.wrong{border-color:#FF3B30;background:var(--card)}
 .feedback-sheet.good,.feedback-sheet.bad{background:var(--card)}
+
+/* --- pass 81: monochrome residuals + first-screen fit (2026-12-22).
+   Avatar / privacy / bedtime / mine rows still carried indigo tiles
+   pass 80 missed; purge to pale blue + system blue. Short screens:
+   hero ring/title/rows one notch tighter so the floating tab bar
+   stops cutting the next row in half. Glass stays top/tab bars. --- */
+.mine-hero .avatar-fallback,.avatar-fallback,.privacy-status .ui-icon,
+.bedtime-now .ui-icon,.bedtime-masked .ui-icon,.rec-empty .ui-icon{
+  background:#E8F1FE;background-image:none;color:#007AFF;border:none}
+.bedtime-state{background:#E8F1FE;color:#007AFF}
+.privacy-action,.mine-conflict-actions button,.account-row .row-value{color:#007AFF}
+.seg button.on,.choice-row button.on{background:#E8F1FE;color:#007AFF}
+@media (prefers-color-scheme:dark){
+  .mine-hero .avatar-fallback,.avatar-fallback,.privacy-status .ui-icon,
+  .bedtime-now .ui-icon,.bedtime-masked .ui-icon,.rec-empty .ui-icon{
+    background:rgba(10,132,255,.18);color:#0A84FF}
+  .bedtime-state{background:rgba(10,132,255,.18);color:#0A84FF}
+  .privacy-action,.mine-conflict-actions button{color:#0A84FF}
+  .seg button.on,.choice-row button.on{background:rgba(10,132,255,.18);color:#0A84FF}}
+@media (max-height:760px){
+  .home-hero,.course-hero{padding:14px 18px}
+  .progress-ring{width:76px;height:76px}
+  .progress-ring b{width:60px;height:60px;font-size:21px}
+  .home-title{font-size:24px}
+  .tl-item{min-height:50px}
+  .section-title,.group-title,.catalog-title{margin-top:14px}}
