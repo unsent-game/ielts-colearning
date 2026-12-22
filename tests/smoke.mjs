@@ -8864,4 +8864,44 @@ console.log("topic-theme regressions ok");
     assert.ok(!L.gradeAnswer({ answer }, input),
       `headline/role/factor/bare stays wrong: ${input}`);
 }
+assert.ok(css.includes("pass 79") && css.includes(".tl-item.done .tl-dot.c0") && css.includes(".lesson-segs i.done"), "pass 79 indigo purge + glyph contrast");
 console.log("dramatic-significant regressions ok");
+
+/* turn-down-refuse: "turn down" (d98 拒绝；调低, "She turned down
+   the job offer", reading "turned down a place at a music school")
+   and "refuse" (d104 拒绝） are the same reject verb before a noun
+   object, but typing one where the other is stored graded wrong.
+   "refuse to answer" (to-infinitive), "turn down the music"
+   （调低）, "turn down the road" (literal) and the bare terms stay
+   distinct. */
+{
+  const ok = [
+    ["She turned down the job offer.",
+     "She refused the job offer."],
+    ["When Mei was eighteen, she turned down a place at a music school.",
+     "When Mei was eighteen, she refused a place at a music school."],
+    ["She turned the offer down.", "She refused the offer."],
+    ["Do not turn down a good opportunity.",
+     "Do not refuse a good opportunity."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `turn down/refuse counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `refuse/turn down counts: ${answer}`);
+  }
+  const bad = [
+    ["He refused to answer the question.",
+     "He turned down to answer the question."],
+    ["Please turn down the music.",
+     "Please refuse the music."],
+    ["Turn down the road at the bank.",
+     "Refuse the road at the bank."],
+    ["turn down", "refuse"],
+    ["refuse", "turn down"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `to-infinitive/volume/literal/bare stays wrong: ${input}`);
+}
+console.log("turn-down-refuse regressions ok");
