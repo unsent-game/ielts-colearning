@@ -6954,3 +6954,59 @@ body .done-v3 .done-btn-quiet{background:var(--card,#fff);color:#007AFF;
   body .done-v3 .done-segs i.now{background:rgba(10,132,255,.45)}
   body .done-v3 .done-btn{background:#0A84FF}
   body .done-v3 .done-btn-quiet{background:#1C1C1E;color:#0A84FF}}
+
+/* --- pass 130: flow-body teardown, iOS Settings/Fitness skeleton.
+   Header went white card pass 124, but every step body still opened
+   with bare grey lede/head text and radius-20 notes/mode/letter
+   pieces. Now lede is its own white card, vocab head+segments read
+   as one white summary card, notes/modes/letters join radius-24
+   grouped cards, primary solid blue 54 capsule. Glass only
+   top/tab layers + feedback sheet; blue/grey/black/white,
+   green/red semantic only, no emoji, gallery stays deleted. --- */
+body .flow-v2 .vocab-lede,body .flow-v2 .notes-lede{
+  background:var(--card,#fff);color:#3A3A3C;border-radius:24px;
+  padding:16px 18px;margin:0 0 16px;font-size:15px;line-height:1.6;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .flow-v2 .vocab-head{background:var(--card,#fff);
+  border-radius:24px 24px 0 0;padding:16px 18px 0;margin:0}
+body .flow-v2 .vocab-count{font-size:17px;font-weight:700;color:#000}
+body .flow-v2 .vocab-phase{color:#007AFF;background:#E8F1FE;
+  border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+body .flow-v2 .vocab-segs{background:var(--card,#fff);
+  border-radius:0 0 24px 24px;padding:14px 18px 18px;margin:0 0 16px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .flow-v2 .vocab-segs span{height:5px;border-radius:3px;
+  background:rgba(120,120,128,.22)}
+body .flow-v2 .vocab-segs span.done{background:#007AFF}
+body .flow-v2 .vocab-segs span.now{background:rgba(0,122,255,.45)}
+body .flow-v2 .notes-card{border-radius:24px;padding:18px 18px 6px;
+  margin:0 0 16px;box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .flow-v2 .notes-num{width:32px;height:32px;border-radius:9px;
+  background:#E8F1FE;color:#007AFF}
+body .flow-v2 .notes-head h3{font-size:17px;color:#000}
+body .flow-v2 .notes-row{min-height:60px;
+  border-top:.5px solid rgba(60,60,67,.14)}
+body .flow-v2 .step-modes{padding:6px 18px}
+body .flow-v2 .step-modes .vocab-row-btn{min-height:64px}
+body .flow-v2 .step-mode-icon{width:32px;height:32px;border-radius:9px;
+  background:#E8F1FE;color:#007AFF}
+body .flow-v2 .step-letters{background:var(--card,#fff);
+  border-radius:24px;padding:16px;margin:0 0 16px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .flow-v2 .step-letters button{background:rgba(120,120,128,.12);
+  box-shadow:none;border-radius:12px;min-height:52px}
+body .flow-v2 button.vocab-next{background:#007AFF;color:#fff;
+  min-height:54px;border-radius:999px;font-size:17px;font-weight:700}
+@media (prefers-color-scheme:dark){
+  body .flow-v2 .vocab-lede,body .flow-v2 .notes-lede,
+  body .flow-v2 .vocab-head,body .flow-v2 .vocab-segs,
+  body .flow-v2 .step-letters{background:#1C1C1E}
+  body .flow-v2 .vocab-lede,body .flow-v2 .notes-lede{color:#D1D1D6}
+  body .flow-v2 .vocab-count,body .flow-v2 .notes-head h3{color:#fff}
+  body .flow-v2 .vocab-phase,body .flow-v2 .notes-num,
+  body .flow-v2 .step-mode-icon{background:rgba(10,132,255,.18);
+    color:#0A84FF}
+  body .flow-v2 .vocab-segs span.done{background:#0A84FF}
+  body .flow-v2 .vocab-segs span.now{background:rgba(10,132,255,.45)}
+  body .flow-v2 .notes-row{border-top-color:rgba(84,84,88,.4)}
+  body .flow-v2 button.vocab-next{background:#0A84FF}}
