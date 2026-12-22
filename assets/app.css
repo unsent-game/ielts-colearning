@@ -5419,3 +5419,12 @@ body .four-v3 .courses-more details.courses-more-fold>summary span.ui-icon svg{
   .four-v3.courses-v3 .catalog-progress{background:rgba(120,120,128,.32)}
   .four-v3.courses-v3 .catalog-progress i{background:#0A84FF}
   .four-v3.courses-v3 details.catalog-level{background:#1C1C1E}}
+/* pass 105 fix: 下一步 meta stayed muted-on-blue (pass 100
+   .courses-v2 .course-hero-v2 .course-hero-meta outranked the
+   pass 103 white rule) and the last level card lost its top
+   corners to an old fold-stack radius rule. Mirror at higher
+   weight. */
+body .four-v3.courses-v3 .course-hero-v2 .course-hero-meta{
+  color:rgba(255,255,255,.88)}
+body .four-v3.courses-v3 details.catalog-level:last-of-type{
+  border-radius:24px}
