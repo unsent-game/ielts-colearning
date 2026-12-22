@@ -2412,7 +2412,23 @@
           return map[verb];
         })
       .replace(/\b(for|your|my|his|her|their|our) support\b/g, "$1 help")
-      .replace(/^support$/, "help").split(" ");
+      .replace(/^support$/, "help")
+      /* "punish" (d81 惩罚, "The law can punish people who break
+         it") and "penalise" (d163 惩罚；使受不利, "Policy should
+         not penalise low-income commuters") are the same verb in
+         the same slot, but swapping them graded wrong. Every
+         inflected form folds tense-agreeing (CANON already turned
+         penalise/penalised into the -ize spelling, so both
+         spellings are listed); the nouns "punishment"/"penalty"
+         are different words and never fold. */
+      .replace(/\b(penalise|penalize|penalises|penalizes|penalised|penalized|penalising|penalizing)\b/g,
+        function (m, verb) {
+          var map = { penalise: "punish", penalize: "punish",
+                      penalises: "punishes", penalizes: "punishes",
+                      penalised: "punished", penalized: "punished",
+                      penalising: "punishing", penalizing: "punishing" };
+          return map[verb];
+        }).split(" ");
     return numbersToDigits(words).join(" ");
   }
   function sameAnswer(a, b) {
