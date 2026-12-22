@@ -6709,3 +6709,41 @@ body .flow-v2 .big-start.btn-teal,body .flow-v2 .big-start.primary{
     background:#0A84FF}}
 @media (prefers-reduced-motion:reduce){
   body .flow-v2 .flow-seg i{transition:none}}
+
+/* --- pass 125: account/login teardown, iOS Settings skeleton.
+   Account was pass-75 bare grey title + lede while every tab and
+   subpage is a white summary card (116-124); first screen a new
+   user meets looked unfinished. Now white header card radius 24
+   (pale-blue 32 tile + 28 black title + grey lede), form/group
+   cards radius 24, rows 56-60 hairline, login solid blue 54.
+   Glass only top/tab layers; blue/grey/black/white, red only
+   destructive logout, no emoji, gallery stays deleted. --- */
+body .acct-v2 .back-row{margin:0 0 6px}
+body .acct-v2 .back-btn{min-height:48px;padding:8px 4px;background:none;
+  border:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+  color:#007AFF;font-size:17px;font-weight:500}
+body .acct-v2 .acct-head{background:var(--card,#fff);color:#000;
+  border-radius:24px;padding:18px;margin:0 0 20px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .acct-v2 .acct-head-row{display:flex;align-items:center;gap:12px}
+body .acct-v2 .acct-tile{width:32px;height:32px;border-radius:9px;
+  background:#E8F1FE;color:#007AFF;flex:none;display:flex;
+  align-items:center;justify-content:center}
+body .acct-v2 .acct-head .page-title{font-size:28px;line-height:1.15;
+  letter-spacing:-.02em;color:#000;margin:0}
+body .acct-v2 .acct-lede{margin:8px 0 0 44px;font-size:15px;
+  line-height:1.45;color:#6E6E73}
+body .acct-v2 .group-card{border-radius:24px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .acct-v2 .acct-form label.field.acct-field{min-height:60px}
+body .acct-v2 .privacy-action{min-height:56px}
+body .acct-v2 .big-start.primary.acct-primary{background:#007AFF;
+  background-image:none;color:#fff;box-shadow:none;min-height:54px;
+  border-radius:999px;font-size:17px;font-weight:700;width:100%}
+@media (prefers-color-scheme:dark){
+  body .acct-v2 .acct-head{background:#1C1C1E;color:#fff}
+  body .acct-v2 .acct-head .page-title{color:#fff}
+  body .acct-v2 .acct-lede{color:#98989F}
+  body .acct-v2 .back-btn{color:#0A84FF}
+  body .acct-v2 .acct-tile{background:rgba(10,132,255,.18);color:#0A84FF}
+  body .acct-v2 .big-start.primary.acct-primary{background:#0A84FF}}

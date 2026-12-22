@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.340";
+const SHELL_VERSION = "1.3.341";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -3248,7 +3248,8 @@ function renderLegal(kind) {
 }
 
 function renderAccount() {
-  /* pass 75: iOS Settings grouped skeleton, second skeleton for the
+  /* pass 125 teardown: account/login was pass-75 bare-title skeleton;
+     white summary card like tabs/subpages 116-124. (pass 75:
      account page. Old single card stacked equal-weight button rows
      (login = register, three sync pills, logout not red). Now: big
      title, identity/status first, one solid primary action, the
@@ -3257,8 +3258,9 @@ function renderAccount() {
   const user = account.currentUser();
   const meta = syncMeta();
   const savedEmail = (() => { try { return localStorage.getItem("ielts7-auth-email") || ""; } catch (e) { return ""; } })();
-  let html = backHeader("") + `<h1 class="page-title">账号</h1>
-    <p class="page-lede acct-lede">${user ? "进度存到云端，换手机也不丢。" : "登录后进度存到云端，换手机也不丢；不登录也能学。"}</p>
+  let html = `<div class="acct-v2">` + backHeader("") + `<section class="acct-head">
+    <div class="acct-head-row"><span class="acct-tile">${uiIcon("cloud")}</span><h1 class="page-title">账号</h1></div>
+    <p class="page-lede acct-lede">${user ? "进度存到云端，换手机也不丢。" : "登录后进度存到云端，换手机也不丢；不登录也能学。"}</p></section>
     ${authMsg ? `<div class="feedback acct-feedback">${esc(authMsg)}</div>` : ""}
     ${syncStatus ? `<p class="acct-sync-note">${esc(syncStatus)}</p>` : ""}`;
   if (!account.configured) {
@@ -3308,7 +3310,7 @@ function renderAccount() {
       <button class="privacy-action privacy-danger" data-act="auth-logout" ${authBusy ? "disabled" : ""}>${authBusy ? "正在处理…" : "退出登录"}</button>
     </section>`;
   }
-  $app.innerHTML = html; bind();
+  $app.innerHTML = html + "</div>"; bind();
 }
 function privacyCard(user) {
   /* pass 70: grouped iOS lists — visibility first (the one choice),
