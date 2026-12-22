@@ -565,6 +565,21 @@
         "$1 hard")
       .replace(/\bdifficult (?=(?:items?|questions?|projects?|decisions?|times?|tasks?|sections?|paragraphs?|final|training|words?|language|subjects?|exams?|tests?|lessons?|work)\b)/g,
         "hard ")
+      /* "kind" (d53 善良的；友好的 "My English teacher is kind",
+         "a kind driver found the bag") and "friendly" (d59 友好的
+         "The young teacher is friendly", "My colleagues are friendly
+         and helpful") are the same adjective in these sentences, but
+         typing one where the other is stored graded wrong. "friendly"
+         is always that adjective, so it folds onto "kind" (including
+         friendlier/friendliest and "it was friendly of you"); only
+         "what/which friendly of" — the noun sense "what kind of
+         house" mistyped — must stay wrong, so that form is parked
+         before the fold and restored after. */
+      .replace(/\b(what|which) friendly of\b/g, "$1 friendlyof")
+      .replace(/\bfriendlier\b/g, "kinder")
+      .replace(/\bfriendliest\b/g, "kindest")
+      .replace(/\bfriendly\b/g, "kind")
+      .replace(/\bfriendlyof\b/g, "friendly of")
       /* "for example" (d71/d171) and "for instance" (d147/d168) are
          both taught terms for 例如 and both appear in
          back-translations / quiz fill; typing one where the other
