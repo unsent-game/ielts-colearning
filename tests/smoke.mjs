@@ -11223,3 +11223,16 @@ console.log("often-regularly regressions ok");
       `stays distinct: ${input}`);
 }
 console.log("ultimately-finally regressions ok");
+
+// pass 124: flow teardown — white header summary card.
+{
+  const seg = app.slice(app.indexOf("function flowShell"),
+    app.indexOf("function flowShell") + 2600);
+  assert.ok(seg.includes("flow-v2") && seg.includes("flow-head"),
+    "pass 124 flow-v2 header present");
+  const tail = css.slice(css.indexOf("pass 124: learning-flow teardown"));
+  assert.ok(tail.includes(".flow-v2 .flow-head") &&
+    tail.includes("border-radius:24px") && !tail.includes("linear-gradient"),
+    "pass 124 white header card, no gradient");
+}
+console.log("pass 124 flow teardown ok");
