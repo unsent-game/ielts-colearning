@@ -665,7 +665,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
             css.includes(".notes-row:focus-within"),
     "notes step grouped form skeleton");
   /* Flow pass 50: nine segments + done/rest completion skeleton. */
-  assert.ok(app.includes('class="flow-seg"') && app.includes('class="done-page done-v2"') &&
+  assert.ok(app.includes('class="flow-seg"') && app.includes('class="done-page done-v3"') &&
             !app.includes('card celebrate'),
     "flow segments + done page, no old celebrate card");
   assert.ok(css.includes("body.flow-focus .topbar"), "flow focus hides chrome");
@@ -9276,7 +9276,7 @@ console.log("pass 87 lesson overview teardown ok");
 
 // pass 88: done/rest teardown — summary card, no indigo tile.
 {
-  assert.ok(app.includes("done-v2") && app.includes("done-summary") &&
+  assert.ok(app.includes("done-v3") && app.includes("done-summary") &&
             app.includes("done-segs") && !app.includes('class="done-icon"'),
     "done/rest summary skeleton, old icon tile gone");
   assert.ok(css.includes("pass 88") && css.includes(".done-meta{"),
@@ -11524,3 +11524,17 @@ console.log("author-writer regressions ok");
       `stays distinct: ${input}`);
 }
 console.log("motive-motivation regressions ok");
+
+// pass 129: done/rest teardown — one white hero card, radius 24.
+{
+  assert.ok((app.match(/done-page done-v3/g) || []).length === 2 &&
+    app.includes("done-hero") && app.includes('uiIcon("check")'),
+    "pass 129 done-v3 hero card on both done and rest screens");
+  const tail = css.slice(css.indexOf("pass 129: done/rest teardown"));
+  assert.ok(tail.includes(".done-v3 .done-hero") &&
+    tail.includes("border-radius:24px") &&
+    tail.includes("min-height:54px") &&
+    !tail.includes("linear-gradient"),
+    "pass 129 radius-24 hero, solid 54 capsule, no gradient");
+}
+console.log("pass 129 done/rest teardown ok");
