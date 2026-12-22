@@ -388,7 +388,7 @@ console.log("import-validation 1.2.1 regressions ok");
     app.indexOf("function renderCourses()"));
   for (const banned of ["hero-stats", "chip", "ring", "lesson.goal", "连续学了"])
     assert.ok(!homeFn2.includes(banned), "home has no " + banned);
-  assert.ok(homeFn2.includes("home-title") && homeFn2.includes("home-note"),
+  assert.ok(homeFn2.includes("home-title") && homeFn2.includes("home-footnote"),
     "home is title + button + one small line");
   assert.ok(app.includes("第 ${lesson.day} 天") && !app.includes("还没到\""), "第X天 + no 还没到");
   assert.ok(!app.includes("STEP_MINUTES") && app.includes("现在学") &&
@@ -678,7 +678,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(css.includes("pass 62") && css.includes("flex-direction:column-reverse") && app.includes("btn.offsetWidth - 16") && app.includes("dragging ? 1.0"), "pass 62 records teardown + lens tracking");
   assert.ok(css.includes("pass 63") && app.includes("acct-footnote") && !app.includes("注册一个账号，进度就能存到云端") && !app.includes("home-hero-meta") && app.includes('state === "queued" ? inlineIcon("lock")'), "pass 63 account teardown + repeat sweep");
   assert.ok(css.includes("pass 64") && css.includes("max-height:760px"), "pass 64 nav handoff + home first screen");
-  assert.ok(css.includes("pass 61") && app.includes("home-stats") && app.includes("今晚和明天"), "pass 61 home summary teardown");
+  assert.ok(css.includes("pass 74") && app.includes("home-kicker") && app.includes("home-next") && !app.includes("home-stats") && !app.includes("day-pill") && app.includes("今晚和明天"), "pass 74 home second skeleton");
   assert.ok(css.includes("pass 59") && app.includes("course-hero") && !app.includes("mine-privacy-pill"), "pass 59 duplicate teardown");
   assert.ok(css.includes("pass 57") && app.includes("hero-segments") && !app.includes("▶ 继续学习"), "pass 57 courses teardown + unified segments");
   assert.ok(css.includes("pass 54") && app.includes("step-symbol-card") && app.includes("复习 ${s.idx + 1}/${total} 项"), "pass 54 review+phoneme teardown");

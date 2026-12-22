@@ -87,8 +87,8 @@ assert.equal(viewName(), "home", "guest enters home");
 assert.equal(store.get("ielts7-guest-v1"), "1", "guest choice remembered");
 assert.equal(run("shouldWelcome()"), false, "guest not walled again");
 assert.ok(html().includes("开始学习") || html().includes("继续学习"), "home start button");
-assert.ok(html().includes("home-title") && html().includes("DAY 1"), "today title only");
-assert.ok(html().includes("大概一到两个小时，可以拆开学") && html().includes("home-stats") && html().includes("今晚和明天"), "pass 61 home summary + section");
+assert.ok(html().includes("home-title") && html().includes("第 1 课"), "today title only");
+assert.ok(html().includes("大概一到两个小时，可以拆开学") && html().includes("home-meta") && html().includes("今晚和明天"), "pass 74 home summary + section");
 assert.ok(html().includes("home-hero") && html().includes("睡前听一听") && html().includes("明日预览"), "glass hero + bedtime + tomorrow preview");
 for (const banned of ["timeline", "登录 / 注册账号", "从文件导入", "第一次用",
                       "少学一点", "多学一点", "正常学", "分钟", "ring", "连续学了", "0/9步"])
