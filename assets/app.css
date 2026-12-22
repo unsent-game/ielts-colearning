@@ -4895,3 +4895,107 @@ details.catalog-level[open]>summary .level-badge{
 .rec-more-card .rec-actions{margin:0 0 8px}
 @media (prefers-reduced-motion:reduce){
   .rec-more-card .fold-arrow{transition:none}}
+
+/* --- pass 96: teardown — courses page, iOS Music/Fitness.
+   Boss named 课程页; it stacked three cards reporting the same
+   thing: continue card, catalog summary card (0/180 + bar),
+   then level fold-cards each with badge + subtitle + bar.
+   Now one white summary card owns today + overall progress
+   (hairline row + bar inside), 全部课程 is a plain group
+   header with right-aligned count, each level is a plain
+   header (small pale-blue badge, name, count right) over one
+   white inset lesson list, unit labels quiet inside, lesson
+   rows hairline-separated with pale-blue day discs, state as
+   plain right text (no pills). Glass top/tab only; solid
+   blue primary; blue/grey/black/white; no emoji. --- */
+.courses-v2 .course-hero{border-radius:24px;padding:20px;
+  margin:12px 0 0}
+.courses-v2 .course-kicker{color:#007AFF;font-size:13px;
+  font-weight:700;letter-spacing:.04em;margin:0 0 6px}
+.courses-v2 .course-hero-title{font-size:28px;font-weight:700;
+  letter-spacing:-.02em;line-height:1.2;margin:0 0 16px}
+.courses-v2 .course-hero-meta{margin:10px 0 16px}
+.course-overall{display:flex;align-items:baseline;gap:12px;
+  border-top:.5px solid var(--hair);margin-top:18px;
+  padding-top:14px;font-size:15px;color:var(--muted)}
+.course-overall b{margin-left:auto;font-size:17px;
+  color:var(--ink);font-variant-numeric:tabular-nums;
+  white-space:nowrap}
+.course-overall b small{font-size:13px;font-weight:500;
+  color:var(--muted)}
+.courses-v2 .catalog-progress{height:6px;border-radius:999px;
+  margin:10px 0 0;background:rgba(120,120,128,.18);
+  overflow:hidden}
+.courses-v2 .catalog-progress i{display:block;height:100%;
+  background:#007AFF;border-radius:999px}
+.courses-v2 .catalog-summary{background:transparent;
+  box-shadow:none;border:none;border-radius:0;
+  padding:0 4px;margin:30px 0 4px}
+.courses-v2 .catalog-head{display:flex;align-items:baseline;
+  gap:12px}
+.courses-v2 .catalog-title{font-size:22px;font-weight:700;
+  letter-spacing:-.01em;margin:0;color:var(--ink)}
+.courses-v2 .catalog-total{margin-left:auto;font-size:15px;
+  color:var(--muted);font-variant-numeric:tabular-nums;
+  white-space:nowrap}
+.courses-v2 details.catalog-level{background:transparent;
+  border:none;box-shadow:none;border-radius:0;
+  padding:0;margin:20px 0 0}
+.courses-v2 details.catalog-level[open]{padding-bottom:0}
+.courses-v2 details.catalog-level>summary{min-height:44px;
+  padding:0 4px;gap:10px;list-style:none}
+.courses-v2 details.catalog-level>summary::after{content:none}
+.courses-v2 .level-badge{width:34px;height:34px;
+  border-radius:9px;font-size:14px;font-weight:700;
+  background:#E8F1FE;background-image:none;color:#007AFF}
+.courses-v2 .catalog-level .fold-text{font-size:20px;
+  font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.courses-v2 .catalog-level .fold-text small{display:inline;
+  margin-left:8px;font-size:13px;font-weight:500;
+  color:var(--muted)}
+.courses-v2 .level-count{margin-left:auto;font-size:15px;
+  color:var(--muted);font-variant-numeric:tabular-nums}
+.courses-v2 .level-lessons{background:var(--card);
+  border-radius:20px;overflow:hidden;margin-top:8px;
+  box-shadow:var(--shadow)}
+.courses-v2 .catalog-unit{margin:0;padding:16px 16px 2px;
+  font-size:13px;font-weight:600;letter-spacing:.04em;
+  color:var(--muted)}
+.courses-v2 .catalog-lesson{min-height:62px;padding:10px 16px;
+  gap:12px;background:transparent;border:none;
+  border-radius:0;box-shadow:none;position:relative;
+  width:100%}
+.courses-v2 .catalog-lesson+.catalog-lesson{border-top:none}
+.courses-v2 .catalog-lesson+.catalog-lesson::before{
+  content:"";position:absolute;left:64px;right:0;top:0;
+  height:.5px;background:var(--hair)}
+.courses-v2 .catalog-day{width:36px;height:36px;min-width:36px;
+  border-radius:50%;background:#E8F1FE;color:#007AFF;
+  font-size:15px;font-weight:700;box-shadow:none}
+.courses-v2 .catalog-lesson.now{background:rgba(0,122,255,.06)}
+.courses-v2 .catalog-lesson.now .catalog-day{background:#007AFF;
+  color:#fff;box-shadow:none}
+.courses-v2 .catalog-lesson.done .catalog-day{background:#007AFF;
+  color:#fff}
+.courses-v2 .catalog-lesson.queued .catalog-day{
+  background:rgba(120,120,128,.12);color:var(--muted)}
+.courses-v2 .catalog-state{background:none;padding:0;
+  font-size:13px;font-weight:500;color:var(--muted);
+  white-space:nowrap}
+.courses-v2 .catalog-lesson.now .catalog-state{color:#007AFF;
+  font-weight:600}
+.courses-v2 .catalog-lesson.done .catalog-state{color:#007AFF}
+@media (prefers-color-scheme:dark){
+  .courses-v2 .course-kicker{color:#0A84FF}
+  .courses-v2 .catalog-progress i{background:#0A84FF}
+  .courses-v2 .level-badge{background:rgba(10,132,255,.18);
+    color:#0A84FF}
+  .courses-v2 .catalog-day{background:rgba(10,132,255,.18);
+    color:#0A84FF}
+  .courses-v2 .catalog-lesson.now{background:rgba(10,132,255,.10)}
+  .courses-v2 .catalog-lesson.now .catalog-day,
+  .courses-v2 .catalog-lesson.done .catalog-day{background:#0A84FF}
+  .courses-v2 .catalog-lesson.now .catalog-state,
+  .courses-v2 .catalog-lesson.done .catalog-state{color:#0A84FF}}
+@media (prefers-reduced-motion:reduce){
+  .courses-v2 .fold-arrow{transition:none}}

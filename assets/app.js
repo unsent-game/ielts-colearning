@@ -805,14 +805,19 @@ function renderCourses() {
      title, segments, next step, solid button); the nine steps and
      the catalog no longer repeat it in a pill row. Resources become
      grouped rows like every other list. */
-  $app.innerHTML = soundBanner() + `<h1 class="page-title">课程</h1>
-    <p class="page-lede">一天一课，按顺序往前走。</p>
+  const totalDone = CONTENT.lessons.filter(l =>
+    lessonStatus(l, lesson.day)[0] === "done").length;
+  $app.innerHTML = soundBanner() + `<div class="courses-v2">
+    <h1 class="page-title">课程</h1>
     <section class="course-hero">
       <p class="course-kicker">第 ${lesson.day} 课 · ${doneCount >= STEPS.length ? "已学完" : doneCount ? "正在学" : "今天开始"}</p>
       <h2 class="course-hero-title">${esc(lessonTitle(lesson, dueTerms))}</h2>
       <span class="hero-segments" aria-label="已完成 ${doneCount} / ${STEPS.length} 步">${STEPS.map(([k],i)=>`<i class="${doneSteps.includes(k)?"done":i===idx?"now":""}"></i>`).join("")}</span>
       <p class="course-hero-meta">已完成 ${doneCount} / ${STEPS.length} 步${doneCount < STEPS.length && idx < STEPS.length ? ` · 下一步 ${STEPS[idx][1].replace(/^第\d步 /, "")}` : ""}</p>
       ${doneCount < STEPS.length ? `<button class="big-start primary" data-act="start">${doneCount ? "继续学习" : "开始学习"}</button>` : ""}
+      <div class="course-overall"><span>全部课程 · A1 到 C1 按顺序解锁</span>
+        <b>${totalDone}<small>/${CONTENT.lessons.length} 已学完</small></b></div>
+      <div class="catalog-progress" role="img" aria-label="已学完 ${totalDone} / ${CONTENT.lessons.length} 课"><i style="width:${Math.round(totalDone / CONTENT.lessons.length * 100)}%"></i></div>
     </section>
     ${catalogHtml(dueTerms)}
     <h2 class="section-title">更多</h2>
@@ -822,7 +827,7 @@ function renderCourses() {
     <details class="fold"><summary>${uiIcon("book")}<span class="fold-text">资料<small>${CONTENT.resources.length} 份 · 全在应用内，不用跳转</small></span><span class="fold-arrow">›</span></summary>
       <div class="resource-list">${CONTENT.resources.map(r => `<button class="resource-row" data-act="resource" data-id="${r.id}">
         <span class="resource-text"><b>${esc(L.maskInline(r.title, dueTerms))}</b><small>${esc(L.maskInline(r.stage, dueTerms))} · ${esc(L.maskInline(r.note, dueTerms))}</small></span><span class="menu-arrow">›</span></button>`).join("")}</div>
-    </details>`;
+    </details></div>`;
   bind();
 }
 
@@ -871,16 +876,16 @@ function catalogHtml(dueTerms) {
   const curDay = cur ? cur.day : null;
   const openLevel = levelOf(cur || lessons[lessons.length - 1]);
   const totalDone = lessons.filter(l => lessonStatus(l, curDay)[0] === "done").length;
-  let html = `<section class="catalog-summary"><div class="catalog-head"><div><h2 class="catalog-title">全部课程</h2>
-    <p class="catalog-sub">A1 到 C1 · 按顺序解锁</p></div>
-    <div class="catalog-total"><b>${totalDone}<small>/${lessons.length}</small></b><span>已学完</span></div></div>
-    <div class="catalog-progress" role="img" aria-label="已学完 ${totalDone} / ${lessons.length} 课"><i style="width:${Math.round(totalDone / lessons.length * 100)}%"></i></div></section>`;
+  let html = `<section class="catalog-summary"><div class="catalog-head">
+    <h2 class="catalog-title">全部课程</h2>
+    <span class="catalog-total">${totalDone} / ${lessons.length} 已学完</span></div></section>`;
   for (const [code, label, lo, hi] of LEVELS) {
     const inLevel = lessons.filter(l => levelOf(l) === code);
     if (!inLevel.length) continue;
     const doneCount = inLevel.filter(l => lessonStatus(l, curDay)[0] === "done").length;
     html += `<details class="fold catalog-level"${code === openLevel ? " open" : ""}>
-      <summary><span class="level-badge lv-${code.toLowerCase()}">${code}</span><span class="fold-text">${label}<small>第 ${lo}–${hi} 课 · 学完 ${doneCount} / ${inLevel.length} 课</small>${doneCount ? `<span class="level-bar"><i style="width:${Math.round(doneCount / inLevel.length * 100)}%"></i></span>` : ""}</span><span class="fold-arrow">›</span></summary>`;
+      <summary><span class="level-badge lv-${code.toLowerCase()}">${code}</span><span class="fold-text">${label}<small>第 ${lo}–${hi} 课</small></span><span class="level-count">${doneCount} / ${inLevel.length}</span><span class="fold-arrow">›</span></summary>
+      <div class="level-lessons">`;
     let lastUnit = null;
     for (const l of inLevel) {
       const unit = unitLabelOf(l);
@@ -891,7 +896,7 @@ function catalogHtml(dueTerms) {
         <span class="catalog-main"><span class="catalog-name">${esc(lessonTitle(l, dueTerms))}</span><small>${(l.vocab || []).length} 个新词 · ${(l.patterns || []).length} 个句型</small></span>
         <span class="catalog-state">${state === "queued" ? inlineIcon("lock") : stateText}</span><span class="catalog-chev">›</span></button>`;
     }
-    html += `</details>`;
+    html += `</div></details>`;
   }
   return html;
 }
