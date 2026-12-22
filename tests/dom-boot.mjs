@@ -2272,3 +2272,29 @@ assert.ok(html().includes('id="review-input"'),
   "answerless options fall back to typed review input");
 assert.ok(!html().includes('data-act="review-opt"'),
   "no impossible review options are rendered");
+
+// Friends load failure must not loop (1.3.315): loadFriends' finally
+// re-renders mine/friends/profile and those renders call loadFriends
+// again; with no cooldown recorded on error, a fast-failing request
+// looped render -> load -> fail -> render forever, freezing the page
+// (this also hung this very test at the delete-local case, whose mock
+// account had no listFriendships). One attempt, then cool down.
+run("__friendCalls = 0;" +
+    "account.currentUser = () => ({ id: 'u-friend-fail', email: 'f@example.com' });" +
+    "account.listFriendships = async () => { __friendCalls++;" +
+    "  throw new Error('offline'); };" +
+    "friendsState.loadedFor = ''; friendsState.retryFor = '';" +
+    "friendsState.retryAfter = 0; friendsState.error = '';" +
+    "navigate({ name: 'mine' }, { tab: true })");
+await new Promise(r => setTimeout(r, 200));
+assert.equal(run("__friendCalls"), 1,
+  "failed friends load cools down instead of render-looping");
+assert.ok(run("friendsState.error").includes("好友数据没加载出来"),
+  "friends load error is recorded for the friends page");
+run("render(); render()");
+await new Promise(r => setTimeout(r, 50));
+assert.equal(run("__friendCalls"), 1,
+  "re-rendering mine during cooldown does not retry friends load");
+
+console.log("dom-boot ok: all assertions passed");
+process.exit(0);
