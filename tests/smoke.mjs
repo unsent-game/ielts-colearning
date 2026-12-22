@@ -8325,6 +8325,47 @@ console.log("movie-film regressions ok");
 }
 console.log("difficult-hard regressions ok");
 
+/* kind-friendly: "kind" (d53 善良的；友好的 "My English teacher is
+   kind", "a kind driver found the bag") and "friendly" (d59 友好的
+   "The young teacher is friendly", "My colleagues are friendly and
+   helpful") are the same adjective, but typing one where the other
+   is stored graded wrong. Only the adjective folds; the noun sense
+   "what kind of house" mistyped as "what friendly of house" stays
+   wrong, and "kinds of tea" never folds. */
+{
+  const ok = [
+    ["My English teacher is kind.",
+     "My English teacher is friendly."],
+    ["The young teacher is friendly.",
+     "The young teacher is kind."],
+    ["a kind driver found the bag",
+     "a friendly driver found the bag"],
+    ["My colleagues are friendly and helpful.",
+     "My colleagues are kind and helpful."],
+    ["Is she friendly?", "Is she kind?"],
+    ["The nurse is kind to the children.",
+     "The nurse is friendly to the children."],
+    ["It was kind of you to help me.",
+     "It was friendly of you to help me."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `kind/friendly counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `friendly/kind counts: ${answer}`);
+  }
+  const bad = [
+    ["What kind of house would he buy?",
+     "What friendly of house would he buy?"],
+    ["He has tried many kinds of tea.",
+     "He has tried many friendly of tea."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `noun kind stays wrong: ${input}`);
+}
+console.log("kind-friendly regressions ok");
+
 // pass 65: welcome teardown — left-aligned brand row + headline,
 // features as bare hairline rows, no centred onboarding template.
 {
