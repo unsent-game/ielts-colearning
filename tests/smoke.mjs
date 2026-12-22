@@ -11773,7 +11773,7 @@ console.log("cause-reason regressions ok");
 
 // pass 133: friend-profile teardown + system message/segmented.
 {
-  const tail = css.slice(css.indexOf("pass 133: friend-profile"));
+  const tail = css.slice(css.indexOf("pass 133: friend-profile"), css.indexOf("pass 134:"));
   assert.ok(tail.includes(".friends-v4 .sub-head") &&
     tail.includes("border-radius:24px") &&
     tail.includes(".choice-row button.on") &&
@@ -11836,3 +11836,15 @@ console.log("pass 133 friend-profile teardown ok");
       `stays distinct: ${input}`);
 }
 console.log("subject-topic regressions ok");
+
+// pass 134: whole-app iOS system palette teardown.
+{
+  const tail = css.slice(css.indexOf("pass 134: whole-app"));
+  assert.ok(tail.includes("--accent:#007AFF") &&
+    tail.includes("--bg:#F2F2F7") &&
+    tail.includes("--bg:#000000") &&
+    tail.includes("--accent:#0A84FF") &&
+    !tail.includes("#4F46E5") && !tail.includes("#7C6CF0"),
+    "pass 134 iOS system palette, no indigo left in root vars");
+}
+console.log("pass 134 iOS palette teardown ok");
