@@ -10067,6 +10067,22 @@ console.log("pass 101 home teardown ok");
 }
 console.log("pass 102 four-tab skeleton ok");
 
+// pass 103: records teardown — one 待复习 grouped card, band
+// reports 本周学习 instead of duplicating accuracy, blue-band
+// secondary text white, 更多 rows carry icon tiles.
+{
+  const tail = css.slice(css.indexOf("pass 103: teardown"));
+  const rec = app.slice(app.indexOf("function renderRecords"),
+    app.indexOf("function importNeedsConfirm"));
+  assert.ok(tail.includes(".rec-review-card") &&
+    tail.includes("body .four-v3 .home-next span") &&
+    rec.includes("待复习") && rec.includes("rec-subhead") &&
+    rec.includes("本周学习") && rec.includes('uiIcon("chart")') &&
+    !rec.includes("<span>做题答对</span>"),
+    "pass 103 records teardown missing");
+}
+console.log("pass 103 records teardown ok");
+
 /* begin-start 1.3.292: "start" (d30 开始, stored "The lesson starts
    at nine") and "begin" (stored "Every study begins with a
    question" / "the show began") are the same verb, but typing one
