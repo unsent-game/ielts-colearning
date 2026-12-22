@@ -8578,8 +8578,8 @@ console.log("pass 66 profile teardown ok");
   assert.ok(seg.includes('class="step-dots lesson-segs"') &&
             !seg.includes("hero-progress lesson-progress"),
     "lesson overview flat segments, old progress bar gone");
-  assert.ok(seg.indexOf("<span>新词</span>") < seg.indexOf("(l.vocab"),
-    "lesson stats label over number");
+  assert.ok(seg.includes("lesson-meta") && !seg.includes("lesson-stats"),
+    "lesson meta line, old stat columns gone (pass 87)");
   assert.ok(css.includes("pass 67") &&
             css.includes(".tl-item.done .tl-dot{background:#ECEBFF"),
     "done steps indigo family, not green");
@@ -9207,3 +9207,16 @@ console.log("flexible-adaptable regressions ok");
       `noun/bare/other-sense stays wrong: ${input}`);
 }
 console.log("claim-contend regressions ok");
+
+// pass 87: lesson overview teardown — meta line, no stat columns.
+{
+  const seg = app.slice(app.indexOf("function renderLessonOverview"),
+    app.indexOf("function startFlow"));
+  assert.ok(seg.includes("lesson-hero") && seg.includes("lesson-state") &&
+            seg.includes("lesson-steps") && !seg.includes("lesson-stats"),
+    "lesson overview iOS detail skeleton");
+  assert.ok(css.includes("pass 87") && css.includes(".lesson-meta{") &&
+            css.includes(".lesson-hero .lesson-start{"),
+    "pass 87 css present");
+}
+console.log("pass 87 lesson overview teardown ok");
