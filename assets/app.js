@@ -742,12 +742,14 @@ function renderHome() {
   const dateLine = new Intl.DateTimeFormat("zh-CN",
     { timeZone: "Asia/Shanghai", month: "long", day: "numeric", weekday: "long" })
     .format(new Date());
-  let html = soundBanner() + `<section class="home-v2">
+  let html = soundBanner() + `<section class="home-v2 four-v3">
     <div class="home-head"><p class="home-date">${dateLine} · ${greetingWord()}</p>
     <p class="home-greeting">今天</p></div>`;
   if (!lesson) {
-    html += `<div class="home-hero">
-      <p class="home-kicker">全部课程</p>
+    /* pass 101: completed state runs the same skeleton as the
+       normal hero instead of the old bare card. */
+    html += `<div class="home-hero home-hero-v2">
+      <div class="home-hero-top"><p class="home-kicker">全部课程</p></div>
       <h1 class="home-title">已学课程全部完成</h1>
       <button class="big-start primary" data-act="start">${finalCarryPending() ? "学完最后排队的词" : "开始复习"}</button></div>
       <p class="home-footnote">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>`;
@@ -762,24 +764,32 @@ function renderHome() {
        now — kicker with right-aligned step count, big title,
        meta, flat segments only, hairline next-step row, solid
        button, duration footnote inside the card. */
+    /* pass 101 teardown: hero reported progress three times
+       (1/9 步 count + segments + 下一步 hairline row) under a
+       meta line, footnote sat inside the card, and 今晚和明天
+       kept icon tiles with subtitles against the plain-row
+       language of pass 94/95/100. Now: kicker row carries the
+       word/pattern meta on the right, title, segments, one
+       quiet next-step line, solid button; duration is a quiet
+       footnote under the card; tonight/tomorrow are plain
+       single-line grouped rows with right grey values. */
     html += `<div class="home-hero home-hero-v2">
-      <div class="home-hero-top"><p class="home-kicker">第 ${lesson.day} 课 · ${done ? "正在学" : "今天开始"}</p><span class="home-steps-num">${done}<small>/${STEPS.length} 步</small></span></div>
+      <div class="home-hero-top"><p class="home-kicker">第 ${lesson.day} 课 · ${done ? "正在学" : "今天开始"}</p><span class="home-meta">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型</span></div>
       <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
-      <p class="home-meta">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型</p>
       <div class="home-segs" role="img" aria-label="已完成 ${done} / ${STEPS.length} 步">${dots}</div>
-      <div class="home-next"><span>下一步</span><b>${done ? STEPS[idx][1].replace(/^第\d步 /, "") : "从第 1 步开始，一步一步来"}</b></div>
+      <p class="home-next">下一步 · <b>${done ? STEPS[idx][1].replace(/^第\d步 /, "") : "从第 1 步开始，一步一步来"}</b><span>已完成 ${done}/${STEPS.length} 步</span></p>
       <button class="big-start primary" data-act="start">${idx ? "继续学习" : "开始学习"}</button>
-      <p class="home-footnote">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>
     </div>
+    <p class="home-footnote">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>
     <h2 class="section-title home-section home-group-title">今晚和明天</h2>
-    <div class="home-tiles">
-      <button class="home-tile" data-act="nav" data-view="bedtime">
-        <span class="tile-icon moon">${bareIcon("moon",20)}</span>
-        <span class="tile-text"><b>睡前听一听</b><small>只听学过的，定好时间自动关</small></span>
+    <div class="home-rows">
+      <button class="home-row" data-act="nav" data-view="bedtime">
+        <span class="home-row-label">睡前听一听</span>
+        <span class="home-row-value">只听学过的</span>
         <span class="menu-arrow">›</span></button>
-      ${next ? `<div class="home-tile static">
-        <span class="tile-icon sun">${bareIcon("sun",20)}</span>
-        <span class="tile-text"><b>明日预览 · 第 ${next.day} 课</b><small>${esc(lessonTitle(next, dueMaskTerms()))}</small></span>
+      ${next ? `<div class="home-row static">
+        <span class="home-row-label">明日预览</span>
+        <span class="home-row-value">第 ${next.day} 课 · ${esc(lessonTitle(next, dueMaskTerms()))}</span>
       </div>` : ""}
     </div>`;
   }
@@ -814,7 +824,7 @@ function renderCourses() {
      overall progress reported once under its hairline), level
      sections are the only catalog headers, and bedtime +
      resources are one inset grouped card of single-line rows. */
-  $app.innerHTML = soundBanner() + `<div class="courses-v2">
+  $app.innerHTML = soundBanner() + `<div class="courses-v2 four-v3">
     <h1 class="page-title">课程</h1>
     <section class="course-hero course-hero-v2">
       <div class="course-hero-top"><p class="course-kicker">第 ${lesson.day} 课 · ${doneCount >= STEPS.length ? "已学完" : doneCount ? "正在学" : "今天开始"}</p>
@@ -2711,7 +2721,7 @@ function renderRecords() {
      iOS Fitness/Settings now: title alone, one white summary card
      (streak owns left, quiet right-aligned 累计/答对 values, week
      strip under hairline), 20px section headers, plain empty rows. */
-  $app.innerHTML = `<h1 class="page-title">记录</h1>
+  $app.innerHTML = `<div class="four-v3 records-v3"><h1 class="page-title">记录</h1>
     <section class="records-hero rec-summary rec-summary-v2">
       <div class="rec-summary-top">
         <div class="rec-streak"><span>连续天数</span><b>${streak}<small> 天</small></b></div>
@@ -2748,7 +2758,7 @@ function renderRecords() {
     <label class="rec-action" for="import-input"><span>从备份文件恢复进度</span><span class="menu-arrow">›</span></label>
     <input type="file" id="import-input" class="visually-hidden-input" accept=".json,.txt,application/json,text/plain"></div>
     </details>
-    </div></section>`;
+    </div></section></div>`;
   bind(); bindImportInput();
 }
 /* A valid-but-old backup used to replace current progress instantly with
@@ -2987,7 +2997,7 @@ function renderMine() {
   /* pass 99: mine teardown — identity + account rows are one
      iOS Settings inset card (profile row, hairline, account,
      privacy); the separate 账号 group title is gone. */
-  $app.innerHTML = `<h1 class="page-title">我的</h1>
+  $app.innerHTML = `<div class="four-v3 mine-v3"><h1 class="page-title">我的</h1>
     <div class="mine-account-card">
     <button class="mine-hero" data-act="nav" data-view="profile" aria-label="打开我的主页">
       <div class="mine-hero-head">${avatarHtml(60)}
@@ -3018,7 +3028,7 @@ function renderMine() {
       <button class="legal-link" data-act="nav" data-view="about">${uiIcon("info")}<span>关于「起步说」</span><span class="menu-arrow">›</span></button>
     </div>
     ${syncStatus ? `<p class="mine-status">${esc(syncStatus)}</p>` : ""}
-    <p class="version-small">起步说 · 版本 ${VERSION ? esc(VERSION.appVersion) : ""}</p>
+    <p class="version-small">起步说 · 版本 ${VERSION ? esc(VERSION.appVersion) : ""}</p></div>
 `;
   bind();
 }
