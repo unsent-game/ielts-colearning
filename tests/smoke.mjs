@@ -9400,3 +9400,59 @@ console.log("crime-offence regressions ok");
     "welcome solid pill + guest grouped row");
 }
 console.log("pass 90 welcome teardown ok");
+
+/* paraphrase-rephrase-reword 1.3.270: verb "paraphrase"
+   (d135/d154/d169 改写；释义 "Paraphrase the question instead of
+   copying it"), verb "rephrase" (d135/d169 重新措辞 "Please
+   rephrase the question in simpler language", "Alone is rephrased
+   as on their own") and verb "reword" (d176 换说法表达 "Reword
+   when you forget an exact word") are the same verb, but swapping
+   them graded wrong. Only the verb folds: noun "a paraphrase
+   says..." cannot take "a rephrase", bare terms stay distinct. */
+{
+  const ok = [
+    ["Please rephrase the question in simpler language.",
+     "Please paraphrase the question in simpler language."],
+    ["Paraphrase the question instead of copying it.",
+     "Rephrase the question instead of copying it."],
+    ["Rephrase the idea with a different sentence pattern.",
+     "Paraphrase the idea with a different sentence pattern."],
+    ["Alone is rephrased as on their own, keeping the same meaning.",
+     "Alone is paraphrased as on their own, keeping the same meaning."],
+    ["Paraphrasing requires a flexible vocabulary.",
+     "Rephrasing requires a flexible vocabulary."],
+    ["To paraphrase is to express the same idea in different words.",
+     "To rephrase is to express the same idea in different words."],
+    ["fluency i keep going and paraphrase instead of stopping",
+     "fluency i keep going and rephrase instead of stopping"],
+    ["Reword when you forget an exact word.",
+     "Paraphrase when you forget an exact word."],
+    ["Introduction paraphrases the claim and states the position.",
+     "Introduction rephrases the claim and states the position."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `paraphrase/rephrase counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `rephrase/paraphrase counts: ${answer}`);
+  }
+  assert.ok(L.skeletonSentenceOk(
+    "Please paraphrase the question in simpler language.",
+    ["rephrase the question"]),
+    "skeleton rephrase accepts paraphrase");
+  const bad = [
+    ["paraphrase", "rephrase"],
+    ["rephrase", "paraphrase"],
+    ["paraphrase", "reword"],
+    ["A paraphrase says the same thing differently.",
+     "A rephrase says the same thing differently."],
+    ["An accurate paraphrase adds no new claims.",
+     "An accurate rephrase adds no new claims."],
+    ["The correct option is usually a paraphrase.",
+     "The correct option is usually a rephrase."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `noun/bare stays wrong: ${input}`);
+}
+console.log("paraphrase-rephrase-reword regressions ok");
