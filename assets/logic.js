@@ -1832,7 +1832,7 @@
          objects), so every cross swap meets; bare "tackle" folds
          like bare "deal with", bare "address" never does （地址）. */
       .replace(/^tackle$/, "handle")
-      .replace(/\b(addressing|addresses|addressed|address|tackling|tackles|tackled|tackle) (?!(?:the|a|an) (?:audience|crowd|meeting|conference|class|public|nation|committee|board|letter|envelope|package)\b)(?=(?:the|a|an|this|that|these|those|one|it|them|poverty|pollution|air|crime|unemployment|inequality|homelessness|corruption|traffic|congestion|waste|emissions|hunger|disease|climate|shortage|problem|issue|question|counterargument|stress|complaints)\b)/g,
+      .replace(/\b(addressing|addresses|addressed|address|tackling|tackles|tackled|tackle) (?!(?:the|a|an) (?:audience|crowd|meeting|conference|class|public|nation|committee|board|letter|envelope|package)\b)(?=(?:the|a|an|this|that|these|those|one|it|them|poverty|pollution|air|crime|unemployment|inequality|homelessness|corruption|traffic|congestion|waste|emissions|hunger|disease|climate|shortage|problem|issue|question|counterargument|stress|anxiety|pressure|complaints)\b)/g,
         function (m, form) {
           return /ing$/.test(form) ? "handling "
             : /(?:es|s)$/.test(form) && form !== "address" &&
@@ -1841,6 +1841,24 @@
         })
       .replace(/\b(be|is|are|was|were|been|being) (?:addressed|tackled)\b(?! to\b)/g,
         "$1 handled")
+      /* "cope with" (d118 应对 "Exercise helps people cope with
+         anxiety", pattern "cope with + 压力/问题") is the same
+         处理；应对 verb set as deal with / handle / tackle /
+         address above, but it never folded: "deal with anxiety",
+         "handle stress" or "tackle stress" where cope with is
+         stored (and vice versa) graded wrong. Only "cope with"
+         before a problem-like object folds onto "handle", every
+         verb form included, plus the bare term like bare tackle /
+         deal with; "cope" without "with" ("People who cope
+         well") and the passive ("be coped with politely", where
+         no problem object follows) stay distinct. */
+      .replace(/^cope(?: with)?$/, "handle")
+      .replace(/\b(coping|copes|coped|cope) with (?=(?:the|a|an|this|that|these|those|one|it|them|him|her|stress|anxiety|pressure|poverty|pollution|crime|unemployment|inequality|homelessness|corruption|traffic|congestion|waste|emissions|hunger|disease|climate|shortage|problems?|issues?|question|complaints|changes?|loss|grief|pain|illness)\b)/g,
+        function (m, form) {
+          return form === "coping" ? "handling "
+            : form === "copes" ? "handles "
+            : form === "coped" ? "handled " : "handle ";
+        })
       /* "transform" (d135) and "convert" (d169) are taught with the
          identical gloss 转换 in parallel "X into Y" examples ("You
          can transform an active sentence into a passive one" /
