@@ -324,7 +324,7 @@ console.log("review-feedback regression ok");
     "current timeline node breathes");
   assert.ok(app.includes("greetingWord()") && app.includes("home-greeting"),
     "one greeting line on home");
-  assert.ok(app.includes("records-hero") && app.includes("连续天数"), "streak summary on records");
+  assert.ok(app.includes("rec-summary-v3") && app.includes("连续天数"), "streak summary on records");
   assert.ok(app.includes("STEP_ICONS") && css.includes(".step-badge"),
     "per-step badge");
   assert.ok(css.includes("prefers-reduced-motion:reduce") &&
@@ -9830,7 +9830,7 @@ console.log("now-currently regressions ok");
   const tail = css.slice(css.indexOf("pass 98: teardown"));
   const rec = app.slice(app.indexOf("function renderRecords"), app.indexOf("function importNeedsConfirm"));
   assert.ok(tail.includes(".rec-summary-v2") && tail.includes(".rec-side-stats") &&
-    rec.includes("rec-summary-v2") && rec.includes("rec-side-stats") &&
+    rec.includes("rec-summary-v3") && rec.includes("rec-metrics") &&
     !rec.includes("rec-ring") && !rec.includes("错题、没记住的词和成绩") &&
     !rec.includes('rec-empty">${uiIcon'),
     "pass 98 records teardown missing");
@@ -10328,8 +10328,9 @@ console.log("choose-select regressions ok");
     app.indexOf("function importNeedsConfirm"));
   assert.ok(tail.includes(".rec-review-pill") &&
     tail.includes(".rec-quiet-head") &&
-    rec.includes("records-v4") && rec.includes("rec-band-top") &&
-    rec.includes("rec-review-pill") && rec.includes("rec-quiet-head") &&
+    rec.includes("records-v4") && rec.includes("records-v6") &&
+    rec.includes("rec-metrics") && rec.includes("rec-quiet-head") &&
+    !rec.includes("rec-review-pill") &&
     !rec.includes('<h2 class="group-title">待复习') &&
     !rec.includes('<h2 class="group-title">更多记录'),
     "pass 107 records teardown missing");
@@ -10794,3 +10795,22 @@ console.log("pass-116 mine settings skeleton ok");
     "empty friend-profile result does not re-render (no loop)");
 }
 console.log("friend-profile-cooldown regressions ok");
+
+// pass 117: records teardown — white three-metric summary card,
+// no blue band, no duplicated 待复习 pill, plain grey values.
+{
+  const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const css2 = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const rec = appJs.slice(appJs.indexOf("function renderRecords"),
+                          appJs.indexOf("function importNeedsConfirm"));
+  assert.ok(rec.includes("records-v6") && rec.includes("rec-summary-v3") &&
+            rec.includes("rec-metrics") && !rec.includes("rec-band-top") &&
+            !rec.includes("rec-side-stats"),
+    "pass 117 records white summary skeleton present");
+  const tail = css2.slice(css2.indexOf("pass 117: records teardown"));
+  assert.ok(tail.includes(".records-v6 .rec-summary-v3") &&
+            tail.includes(".records-v6 .rec-more-card .menu-value") &&
+            tail.includes("background:none"),
+    "pass 117 plain grey values, white card");
+}
+console.log("pass-117 records settings skeleton ok");
