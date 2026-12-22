@@ -801,6 +801,24 @@
       .replace(/^frequently(?= [a-z])/, "often")
       .replace(/ frequently(?= [a-z])/g, " often")
       .replace(/ frequently$/, " often")
+      /* "fast" the adverb (d22 快的；快地 "The horse runs fast",
+         "Children learn fast", "Prices are rising fast", "we forget
+         very fast") and "quickly" (d39/d95 快速地 "She finished her
+         work quickly", "Read quickly the first time") are the same
+         speed adverb in a clause, but typing one where the other is
+         stored graded wrong. Only in-clause "quickly" folds to
+         "fast": adjectival fast cannot take quickly, so "quickly
+         food/progress" (before a noun) and predicate "the subway is
+         quickly" stay wrong, and the bare terms stay distinct. */
+      .replace(/\b(is|are|was|were|be|been|being|seems|seemed|feels|felt|a|an|the) (very|too|so) quickly\b/g,
+        "$1 $2 quicklyadj")
+      .replace(/^quickly(?= [a-z])(?! (?:food|progress|pace|growth|lane|track|car|horse|train|bus|internet|connection|service|delivery|learner|reader|worker)\b)/, "fast")
+      .replace(/([a-z]+) quickly\b(?! (?:food|progress|pace|growth|lane|track|car|horse|train|bus|internet|connection|service|delivery|learner|reader|worker)\b)/g,
+        function (m, prev) {
+          return /^(?:is|are|was|were|be|been|being|seems|seemed|feels|felt|a|an|the)$/.test(prev)
+            ? m : prev + " fast";
+        })
+      .replace(/quicklyadj/g, "quickly")
       /* "free" (d26/d37, 有空的 "Are you free on Sunday?", "Call me
          if you are free tonight") and "available" (d58/d91, 有空的
          "Is Dr Lee available this afternoon?", "I am available on
