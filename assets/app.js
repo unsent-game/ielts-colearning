@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.336";
+const SHELL_VERSION = "1.3.337";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -2657,6 +2657,7 @@ function renderBedtime() {
   const { items, maskedCount } = bedtimeList();
   $app.innerHTML = soundBanner() + `
     ${backHeader("")}
+    <div class="bedtime-v2">
     <h1 class="page-title">睡前听力</h1>
     <p class="page-lede">睡前听学过的、听得懂的，最管用。</p>
     ${items.length ? `<section class="bedtime-card">
@@ -2691,7 +2692,7 @@ function renderBedtime() {
         <div class="bedtime-tip">${uiIcon("refresh")}<span>先在脑子里回想一下今天学的内容，再点播放</span></div>
         <div class="bedtime-tip">${uiIcon("volume")}<span>音量放低，到时间会自动停</span></div>
         <div class="bedtime-tip">${uiIcon("headphones")}<span>不要整夜戴耳机</span></div>
-      </div></section>`}`;
+      </div></section>`}</div>`;
   bind();
   if (bedtimeState.playing) {
     clearBedtimeTick();

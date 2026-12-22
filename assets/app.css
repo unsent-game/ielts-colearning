@@ -6568,3 +6568,89 @@ body .four-v3.friends-v3 .friend-band-btn.big-start.primary{
 @media (prefers-color-scheme:dark){
   body .four-v3.friends-v3 .friend-band-btn.big-start.primary{
     background:#0A84FF}}
+/* --- pass 123: bedtime teardown, iOS Clock/Fitness skeleton.
+   Oldest subpage left (pass 71): left-aligned 56px timer in a
+   20px card, tips/list in older grouped style. Now: white
+   summary card radius 24, centred tabular timer as the one
+   focus, iOS segmented minutes, solid blue pill play button,
+   pale-blue 32px tiles, 56px hairline grouped rows, empty
+   state same white card. Glass only top/tab layers;
+   blue/grey/black/white, no orange/green, no emoji. --- */
+body .bedtime-v2 .page-title{font-size:34px;letter-spacing:-.02em}
+body .bedtime-v2 .page-lede{color:#6E6E73;font-size:15px;margin:4px 2px 16px}
+body .bedtime-v2 .bedtime-card,
+body .bedtime-v2 .bedtime-empty{background:var(--card,#fff);color:#000;
+  border-radius:24px;padding:18px;margin:0;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .bedtime-v2 .bedtime-now{min-height:56px;gap:12px}
+body .bedtime-v2 .bedtime-now .ui-icon,
+body .bedtime-v2 .bedtime-masked .ui-icon,
+body .bedtime-v2 .bedtime-tip .ui-icon{width:32px;height:32px;
+  border-radius:9px;background:#E8F1FE;color:#007AFF;flex:none}
+body .bedtime-v2 .bedtime-now-text b{font-size:17px;font-weight:600;color:#000}
+body .bedtime-v2 .bedtime-now-text small{color:#6E6E73;font-size:14px}
+body .bedtime-v2 .bedtime-state{background:#E8F1FE;color:#007AFF;
+  font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px}
+body .bedtime-v2 .bedtime-clock-row{border-top:.5px solid rgba(60,60,67,.14);
+  padding:18px 0 4px;text-align:center}
+body .bedtime-v2 .bedtime-clock-row>span{font-size:13px;font-weight:600;
+  color:#8E8E93;letter-spacing:.02em}
+body .bedtime-v2 .bedtime-card .timer{text-align:center;font-size:64px;
+  font-weight:700;letter-spacing:-.03em;color:#000;margin:2px 0 0;
+  font-variant-numeric:tabular-nums;line-height:1.05}
+body .bedtime-v2 .bedtime-seg{margin-top:16px;background:rgba(120,120,128,.12);
+  border-radius:12px;padding:2px}
+body .bedtime-v2 .bedtime-seg button{min-height:48px;border-radius:10px;
+  color:#6E6E73;font-size:15px;font-weight:600}
+body .bedtime-v2 .bedtime-seg button.on{background:#fff;color:#000;
+  box-shadow:0 2px 8px rgba(0,0,0,.12)}
+body .bedtime-v2 .big-start.primary{background:#007AFF;color:#fff;
+  box-shadow:none;min-height:54px;border-radius:999px;font-size:17px;
+  font-weight:700;margin-top:16px;width:100%}
+body .bedtime-v2 .bedtime-masked{color:#6E6E73;font-size:14px;margin-top:14px}
+body .bedtime-v2 .group-title{margin:24px 6px 8px;font-size:13px;
+  font-weight:600;color:#8E8E93;letter-spacing:.02em}
+body .bedtime-v2 .group-count{color:#8E8E93;font-weight:400;margin-left:6px}
+body .bedtime-v2 .bedtime-list,
+body .bedtime-v2 .bedtime-tips{background:var(--card,#fff);
+  border-radius:24px;box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .bedtime-v2 .bedtime-list summary{min-height:56px;padding:8px 16px}
+body .bedtime-v2 .bedtime-rows{padding:0 16px 8px}
+body .bedtime-v2 .bedtime-row{min-height:52px;padding:10px 0;
+  border-top:.5px solid rgba(60,60,67,.14);font-size:16px;color:#000}
+body .bedtime-v2 .bedtime-idx{color:#8E8E93;font-size:13px;
+  font-variant-numeric:tabular-nums}
+body .bedtime-v2 .bedtime-tips{padding:4px 16px}
+body .bedtime-v2 .bedtime-tip{min-height:56px;gap:12px;font-size:15px;
+  color:#000;border-top:.5px solid rgba(60,60,67,.14)}
+body .bedtime-v2 .bedtime-tip:first-child{border-top:none}
+body .bedtime-v2 .bedtime-empty p{color:#6E6E73;font-size:15px;
+  line-height:1.55;padding-left:44px;margin:10px 0 4px}
+@media (prefers-color-scheme:dark){
+  body .bedtime-v2 .bedtime-card,
+  body .bedtime-v2 .bedtime-empty,
+  body .bedtime-v2 .bedtime-list,
+  body .bedtime-v2 .bedtime-tips{background:#1C1C1E;color:#fff}
+  body .bedtime-v2 .bedtime-now-text b,
+  body .bedtime-v2 .bedtime-card .timer,
+  body .bedtime-v2 .bedtime-row,
+  body .bedtime-v2 .bedtime-tip{color:#fff}
+  body .bedtime-v2 .page-lede,
+  body .bedtime-v2 .bedtime-now-text small,
+  body .bedtime-v2 .bedtime-masked,
+  body .bedtime-v2 .bedtime-empty p{color:#98989F}
+  body .bedtime-v2 .bedtime-now .ui-icon,
+  body .bedtime-v2 .bedtime-masked .ui-icon,
+  body .bedtime-v2 .bedtime-tip .ui-icon,
+  body .bedtime-v2 .bedtime-state{background:rgba(10,132,255,.18);color:#0A84FF}
+  body .bedtime-v2 .bedtime-seg{background:rgba(120,120,128,.24)}
+  body .bedtime-v2 .bedtime-seg button{color:#98989F}
+  body .bedtime-v2 .bedtime-seg button.on{background:#636366;color:#fff}
+  body .bedtime-v2 .big-start.primary{background:#0A84FF}
+  body .bedtime-v2 .bedtime-clock-row,
+  body .bedtime-v2 .bedtime-row,
+  body .bedtime-v2 .bedtime-tip{border-top-color:rgba(84,84,88,.4)}}
+@media (max-width:420px){
+  body .bedtime-v2 .bedtime-card,
+  body .bedtime-v2 .bedtime-empty{padding:16px}
+  body .bedtime-v2 .bedtime-card .timer{font-size:54px}}
