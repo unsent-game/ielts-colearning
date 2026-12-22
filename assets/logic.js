@@ -1192,6 +1192,23 @@
       .replace(/\b(the|this|that|a|an|one|each) subject of\b/g, "$1 topic of")
       .replace(/\b(main|central) subject (of|is|was)\b/g, "$1 topic $2")
       .replace(/\bon the subject of\b/g, "on the topic of")
+      /* "advantage" (d164 优点；优势 "A clear advantage of online
+         courses is flexibility") and "strength" (d140 优势 "Build
+         on a strength while you repair a weakness") are the same
+         noun in the plus-point sense, but swapping them graded
+         wrong. Only that sense folds onto advantage: a/an strength
+         (article adjusted), determiner/adjective + strength of/is/
+         was, key/main/major/clear strength, strengths of/are/were
+         and strengths and weaknesses. Physical strength ("great
+         physical strength", "strength training"), the idiom "take
+         advantage of" and the bare terms stay distinct. */
+      .replace(/\bstrengths and weaknesses\b/g,
+        "advantages and disadvantages")
+      .replace(/\ba strength\b/g, "an advantage")
+      .replace(/\b(the|this|that|one|another|main|clear|major|key|biggest|greatest) strength (of|is|was)\b/g,
+        "$1 advantage $2")
+      .replace(/\b(key|main|major|clear) strength\b/g, "$1 advantage")
+      .replace(/\bstrengths (of|are|were)\b/g, "advantages $1")
       /* "in fact" (d71, 事实上 "In fact, the shop closes early",
          reading "In fact, it was the best picnic") and "actually"
          (d96, 其实；实际上 "Actually, I prefer tea to coffee") are
