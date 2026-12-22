@@ -8994,3 +8994,57 @@ console.log("gist-main-idea regressions ok");
       `magnitude/bare/adverb stays wrong: ${input}`);
 }
 console.log("important-significant regressions ok");
+
+/* effect-impact: "effect" (d90/d110 影响；效果, "The new law had a
+   good effect", "had little effect", "have a real effect on local
+   climate") and "impact" (d110 影响, "has had a huge impact on
+   education", "has an impact") graded wrong when swapped. "side
+   effects" (d131), "special effects", idioms "in/take effect",
+   "cause and effect", verb "effect change" and bare terms stay
+   distinct. */
+{
+  const ok = [
+    ["The new law had a good effect.",
+     "The new law had a good impact."],
+    ["The new law had little effect.",
+     "The new law had little impact."],
+    ["Technology has had a huge impact on education.",
+     "Technology has had a huge effect on education."],
+    ["Social media also has an impact.",
+     "Social media also has an effect."],
+    ["Planting trees can therefore have a real effect on local climate.",
+     "Planting trees can therefore have a real impact on local climate."],
+    ["Homework has no effect.", "Homework has no impact."],
+    ["The effect was strongest among residents over sixty years old.",
+     "The impact was strongest among residents over sixty years old."],
+    ["The positive effects are more substantial in the long run.",
+     "The positive impacts are more substantial in the long run."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `effect/impact counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `impact/effect counts: ${answer}`);
+  }
+  const bad = [
+    ["Every new treatment carries some risk of side effects.",
+     "Every new treatment carries some risk of side impacts."],
+    ["effect", "impact"],
+    ["impact", "effect"],
+    ["effects", "impacts"],
+    ["The new law is in effect now.",
+     "The new law is in impact now."],
+    ["The new law will take effect next month.",
+     "The new law will take impact next month."],
+    ["We discussed cause and effect.",
+     "We discussed cause and impact."],
+    ["The film uses special effects.",
+     "The film uses special impacts."],
+    ["They tried to effect change.",
+     "They tried to impact change."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `side/idiom/bare stays wrong: ${input}`);
+}
+console.log("effect-impact regressions ok");
