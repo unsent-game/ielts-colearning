@@ -9683,3 +9683,20 @@ console.log("pass 95 records teardown ok");
       `stays distinct: ${input}`);
 }
 console.log("call-ring regressions ok");
+
+// pass 96: courses teardown — one summary card (today + overall),
+// plain level headers over inset lesson lists, no stacked cards.
+{
+  const tail = css.slice(css.indexOf("pass 96: teardown"));
+  const courses = app.slice(app.indexOf("function renderCourses"),
+    app.indexOf("function renderLessonOverview"));
+  assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
+    tail.includes(".course-overall{") &&
+    courses.includes('class="courses-v2"') &&
+    courses.includes('class="course-overall"') &&
+    courses.includes('class="level-lessons"') &&
+    courses.includes('class="level-count"') &&
+    !courses.includes("level-bar"),
+    "pass 96 courses teardown missing");
+}
+console.log("pass 96 courses teardown ok");
