@@ -1,1 +1,1 @@
-{"appVersion": "1.3.221", "contentVersion": "2026.12.22-322", "notes": "个人主页换新排版：大标题、身份卡、统计标签在上、编辑改分组行、隐私设置带当前值。你的学习进度不变。", "updatedAt": "2026-12-22"}
+{"appVersion": "1.3.222", "contentVersion": "2026.12.22-323", "notes": "个人主页换新排版：大标题、身份卡、统计标签在上、编辑改分组行、隐私设置带当前值。判分修复：meet 和 meet up 互写（meet this weekend / meet up at the station）不再误判错。你的学习进度不变。", "updatedAt": "2026-12-22"}
