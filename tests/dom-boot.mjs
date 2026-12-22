@@ -107,10 +107,11 @@ run("navigate({ name: 'courses' }, { tab: true })");
 assert.equal(viewName(), "courses");
 assert.equal(run("window.scrollY"), 0, "tab switch opens at top");
 assert.ok(html().includes("全部课程") && html().includes("catalog-progress") && !html().includes("今天的九步"), "courses catalog owns page (pass 85)");
-assert.ok(html().includes("19 份 · 全在应用内") && html().includes("睡前听一听"),
-  "courses owns folded resources + bedtime entry");
-assert.ok(html().includes('<details class="fold">') &&
-          !html().includes('<details class="fold" open>'),
+assert.ok(html().includes("19 份") && html().includes("资料全在应用内") &&
+          html().includes("睡前听一听") && html().includes("courses-more"),
+  "courses owns folded resources + bedtime entry (pass 100 grouped card)");
+assert.ok(html().includes('<details class="fold courses-more-fold">') &&
+          !html().includes('<details class="fold courses-more-fold" open>'),
   "resources folded shut by default");
 assert.ok(!/约 \d+ 分钟/.test(html()), "no estimated minutes on courses");
 assert.equal(run("navStack.length"), 0, "tab switch does not stack");
