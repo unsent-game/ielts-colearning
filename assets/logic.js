@@ -1269,6 +1269,23 @@
             return "predict";
           return m;
         })
+      /* "flexible" (d166, 灵活的, "My working hours are quite
+         flexible", plus "flexible hours" / "online learning is
+         flexible" / "a flexible vocabulary") and "adaptable"
+         (d180, 适应性强的；灵活的, "Adaptable language adjusts to
+         topic and audience") are the same adjective in parallel
+         stored examples, but typing one where the other is stored
+         graded wrong. Only the adjective in a sentence folds; the
+         bare terms, noun "flexibility"/"adaptability" and verb
+         "adapt" stay distinct. */
+      .replace(/\badaptable\b/g, function (m, offset, whole) {
+        if (!whole.slice(0, offset).trim() &&
+            !whole.slice(offset + m.length).trim()) return m;
+        return "flexible";
+      })
+      /* The article flips with the adjective ("a flexible
+         vocabulary" / "an adaptable vocabulary"), so fold it too. */
+      .replace(/\ban flexible\b/g, "a flexible")
       /* "advice" (d64) and "recommendation" (d144) are taught with
          the identical gloss 建议 in parallel stored examples
          ("take his advice" / "Her recommendation is that the
