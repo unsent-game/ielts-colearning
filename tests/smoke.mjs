@@ -10083,6 +10083,7 @@ console.log("pass 102 four-tab skeleton ok");
 }
 console.log("pass 103 records teardown ok");
 assert.ok(css.includes("body .four-v3 span.ui-icon svg"), "pass 103 tile glyph fix missing");
+assert.ok(css.includes("body .four-v3 details.fold:nth-of-type(n)>summary span.ui-icon svg"), "pass 103 tile specificity fix missing");
 
 /* begin-start 1.3.292: "start" (d30 开始, stored "The lesson starts
    at nine") and "begin" (stored "Every study begins with a
