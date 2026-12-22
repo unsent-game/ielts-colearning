@@ -749,6 +749,7 @@ function dueMaskTerms() { return L.maskTermsForDue(dueItems()); }
    catalog and overview already did — otherwise a due word leaks on
    the home screen before the closed-book review step starts. */
 function renderHome() {
+  /* pass 136 teardown: home-v7 (see app.css pass 136). */
   const lesson = currentLesson();
   /* Boss 2026-12-21: home is greeting + today's lesson card + one
      start button + bedtime/tomorrow only. No streak/due capsules,
@@ -762,9 +763,9 @@ function renderHome() {
   const dateLine = new Intl.DateTimeFormat("zh-CN",
     { timeZone: "Asia/Shanghai", month: "long", day: "numeric", weekday: "long" })
     .format(new Date());
-  let html = soundBanner() + `<section class="home-v2 four-v3 home-v3 home-v4 home-v5 home-v6">
-    <div class="home-head"><p class="home-greeting">今天</p>
-    <p class="home-date">${dateLine} · ${greetingWord()}</p></div>`;
+  let html = soundBanner() + `<section class="home-v2 four-v3 home-v3 home-v4 home-v5 home-v6 home-v7">
+    <div class="home-head"><p class="home-date">${dateLine}</p>
+    <p class="home-greeting">今天</p><p class="home-greet-sub">${greetingWord()}，学完这一课就好</p></div>`;
   if (!lesson) {
     /* pass 101: completed state runs the same skeleton as the
        normal hero instead of the old bare card. */
@@ -807,7 +808,7 @@ function renderHome() {
     html += `<div class="home-hero home-hero-v2">
       <div class="home-hero-top"><p class="home-kicker">第 ${lesson.day} 课 · ${done ? "正在学" : "今天开始"}</p><span class="home-step-pill">${done}/${STEPS.length} 步</span></div>
       <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
-      <p class="home-meta home-pills"><span>${(lesson.vocab || []).length} 个新词</span><span>${(lesson.patterns || []).length} 个句型</span><span>可以拆开学</span></p>
+      <p class="home-meta-line">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型 · 可以拆开学</p>
       <div class="home-segs" role="img" aria-label="已完成 ${done} / ${STEPS.length} 步">${dots}</div>
       <p class="home-next"><span>下一步</span><b>${done ? STEPS[idx][1].replace(/^第\d步 /, "") : "从第 1 步开始，一步一步来"}</b></p>
       <button class="big-start primary" data-act="start">${idx ? "继续学习" : "开始学习"}</button>
@@ -816,10 +817,9 @@ function renderHome() {
     <h2 class="home-quiet-head home-group-title">今晚和明天</h2>
     <div class="home-rows">
       <button class="home-row" data-act="nav" data-view="bedtime">${uiIcon("moon")}
-        <span class="home-row-label">睡前听一听</span>
-        <span class="home-row-value">只听学过的</span>
+        <span class="home-row-text"><span class="home-row-label">睡前听一听</span><small>只听学过的，循环播放</small></span>
         <span class="menu-arrow">›</span></button>
-      ${next ? `<p class="home-tomorrow"><span class="home-row-label">明日预览</span><span class="home-row-value">第 ${next.day} 课 · ${esc(lessonTitle(next, dueMaskTerms()))}</span></p>` : ""}
+      ${next ? `<p class="home-tomorrow">${uiIcon("sun")}<span class="home-row-text"><span class="home-row-label">明日预览</span><small>第 ${next.day} 课 · ${esc(lessonTitle(next, dueMaskTerms()))}</small></span></p>` : ""}
     </div>`;
   }
   $app.innerHTML = html + `</section>`; bind();
