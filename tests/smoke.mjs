@@ -10391,3 +10391,38 @@ console.log("pass 107 fix ok");
     "pass 108 mine teardown missing");
 }
 console.log("pass 108 mine teardown ok");
+
+/* sad-unhappy: "sad" (d26 难过的, stored "She feels sad when it
+   rains" / "She was sad because she had lost her phone") and
+   "unhappy" (d99 不开心的, stored "She felt unhappy about the
+   result") are the same predicative adjective, but typing one
+   where the other is stored graded wrong. Only that use folds:
+   "a sad movie", the d99 prefix lesson "you get unhappy" and
+   the bare terms stay distinct. */
+{
+  const pairs = [
+    ["She feels sad when it rains.",
+     "She feels unhappy when it rains."],
+    ["She felt unhappy about the result.",
+     "She felt sad about the result."],
+    ["She was sad because she had lost her phone.",
+     "She was unhappy because she had lost her phone."],
+    ["He felt alone and sad.", "He felt alone and unhappy."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["sad", "unhappy"],
+    ["It is a sad movie.", "It is an unhappy movie."],
+    ["Add un- to happy and you get unhappy, its opposite.",
+     "Add un- to happy and you get sad, its opposite."],
+    ["She told us the sad news.", "She told us the unhappy news."]
+  ];
+  for (const [a, b] of bad) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("sad-unhappy regressions ok");
