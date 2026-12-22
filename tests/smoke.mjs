@@ -8366,6 +8366,46 @@ console.log("difficult-hard regressions ok");
 }
 console.log("kind-friendly regressions ok");
 
+/* look-for-search-for: "look for" (d42/d61/d98 寻找 "I am looking
+   for my glasses", "They have been looking for a flat since June")
+   and "search for" (d95 搜索；寻找 "Search for the word in the
+   text") are the same try-to-find verb, but typing one where the
+   other is stored graded wrong. Only the verb phrase with "for"
+   folds; the noun "a search for ..." and bare "search" stay
+   distinct. */
+{
+  const ok = [
+    ["I am looking for my glasses.",
+     "I am searching for my glasses."],
+    ["They have been looking for a flat since June.",
+     "They have been searching for a flat since June."],
+    ["Search for the word in the text.",
+     "Look for the word in the text."],
+    ["Many students look for part-time jobs during holidays.",
+     "Many students search for part-time jobs during holidays."],
+    ["She is looking for her keys.",
+     "She is searching for her keys."],
+    ["look for", "search for"],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `look for/search for counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `search for/look for counts: ${answer}`);
+  }
+  const bad = [
+    ["The search for the missing keys took an hour.",
+     "The look for the missing keys took an hour."],
+    ["Search the text for the answer.",
+     "Look the text for the answer."],
+    ["search", "look for"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `noun/bare search stays wrong: ${input}`);
+}
+console.log("look-for-search-for regressions ok");
+
 // pass 65: welcome teardown — left-aligned brand row + headline,
 // features as bare hairline rows, no centred onboarding template.
 {
