@@ -512,6 +512,14 @@
          graded each form wrong against the other. Bare adverb
          "a lot" has no "of" and stays itself. */
       .replace(/\blots of\b/g, "a lot of")
+      /* "plenty of" (d40 充足的；很多 "We have plenty of time") and
+         "a lot of" (d28/d70 很多/许多 "a lot of homework/people",
+         quiz d101 "saved a lot of money") are the same quantifier
+         before a noun, but typing one where the other is stored
+         graded wrong. Only before a following word folds, so the
+         bare terms stay distinct and adverbial "thanks a lot" /
+         "a lot better" (no "of") can never take "plenty of". */
+      .replace(/\bplenty of (?=[a-z])/g, "a lot of ")
       /* "for example" (d71/d171) and "for instance" (d147/d168) are
          both taught terms for 例如 and both appear in
          back-translations / quiz fill; typing one where the other
