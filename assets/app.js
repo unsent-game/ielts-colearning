@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.314";
+const SHELL_VERSION = "1.3.315";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -3422,6 +3422,13 @@ async function loadFriends(force) {
   if (friendsState.loading) return;
   if (!force && friendsState.loadedFor === me.id &&
       Date.now() - friendsState.fetchedAt < 60000) return;
+  /* A failed load must cool down too: the finally below re-renders
+     mine/friends/profile, whose render calls loadFriends again, and
+     with no timestamp recorded on error that looped forever
+     (render -> load -> fail -> render), freezing the page and
+     hammering the backend whenever the request failed fast. */
+  if (!force && friendsState.retryFor === me.id &&
+      Date.now() < (friendsState.retryAfter || 0)) return;
   friendsState.loading = true;
   try {
     const rows = await account.listFriendships();
@@ -3433,8 +3440,11 @@ async function loadFriends(force) {
     friendsState.loadedFor = me.id;
     friendsState.fetchedAt = Date.now();
     friendsState.error = "";
+    friendsState.retryFor = ""; friendsState.retryAfter = 0;
   } catch (e) {
     friendsState.error = "好友数据没加载出来：" + e.message;
+    friendsState.retryFor = me.id;
+    friendsState.retryAfter = Date.now() + 60000;
   } finally {
     friendsState.loading = false;
     if (["friends", "friend-profile", "mine", "profile"].includes(view.name))
