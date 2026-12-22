@@ -627,11 +627,12 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(!/[\u{1F300}-\u{1FAFF}\u{1F1E6}-\u{1F1FF}]/u.test(
     app.replace(/\/\*[\s\S]*?\*\//g, "")), "no emoji UI icons in app.js");
   assert.ok(app.includes("function renderCourses()") &&
-            app.includes('uiIcon("book")') && app.includes("${CONTENT.resources.length} 份 · 全在应用内"),
-    "courses: step list + bedtime + folded resources");
+            app.includes('uiIcon("book")') && app.includes("${CONTENT.resources.length} 份") &&
+            app.includes("资料全在应用内"),
+    "courses: step list + bedtime + folded resources (pass 100 grouped card)");
   const coursesFn = app.slice(app.indexOf("function renderCourses()"),
     app.indexOf("function startFlow()"));
-  assert.ok(coursesFn.includes('<details class="fold">') &&
+  assert.ok(coursesFn.includes('<details class="fold courses-more-fold">') &&
             !coursesFn.includes("page-sub") && !coursesFn.includes("lesson.goal"),
     "resources folded, no sub/goal pile-up");
   assert.ok(app.includes("function renderMine()") && app.includes("隐私设置"),
@@ -8666,7 +8667,7 @@ console.log("pass 72 mine teardown ok");
 {
   const seg = app.slice(app.indexOf("function renderCourses()"),
     app.indexOf("const LEVELS"));
-  assert.ok(seg.includes('class="course-hero"') &&
+  assert.ok(seg.includes('class="course-hero course-hero-v2"') &&
             seg.includes('class="resource-list"') &&
             !seg.includes("course-continue") &&
             !seg.includes('class="opt resource-row"'),
@@ -9105,7 +9106,9 @@ console.log("forecast-predict regressions ok");
     app.indexOf("const LEVELS"));
   assert.ok(!seg.includes("今天的九步") && !seg.includes("steps-card"),
     "courses no longer repeats home nine steps");
-  assert.ok(app.includes("catalog-head") && app.includes("catalog-progress") &&
+  // pass 100 removed the catalog-head layer; overall progress lives
+  // once in the continue card (course-overall + catalog-progress).
+  assert.ok(app.includes("course-overall") && app.includes("catalog-progress") &&
             app.includes("catalog-main") && app.includes("个新词"),
     "catalog overall progress + two-line lesson rows");
   assert.ok(css.includes("pass 85") &&
@@ -9610,7 +9613,9 @@ console.log("pupil-student regressions ok");
   assert.ok(tail.includes("opacity:var(--scroll-p)") &&
     tail.includes(".catalog-summary") && tail.includes(".rec-empty{min-height:56px"),
     "pass 93 four-tab skeleton missing");
-  assert.ok(app.includes('class="catalog-summary"'), "catalog summary card missing");
+  // pass 100 superseded the catalog-summary head: overall progress
+  // is reported once in the continue card, levels head the catalog.
+  assert.ok(!app.includes('class="catalog-summary"'), "catalog summary head removed (pass 100)");
 }
 console.log("pass 93 four-tab skeleton ok");
 
@@ -9918,6 +9923,53 @@ console.log("because-since regressions ok");
 }
 console.log("cope-with regressions ok");
 
+/* imply-suggest: "imply" (d138 暗示 "The author may imply that the
+   policy has failed", pattern "This implies that..., rather than...")
+   and evidence-subject "suggest" (d138 表明；暗示 "The data suggest
+   a link", d139 "Studies suggest that...") share the gloss 暗示 in
+   the same lesson, but swapping them graded wrong. Only the
+   evidence/text-subject use with a that-clause or noun object folds
+   onto "suggest"; person-suggestion "suggested leaving / suggested
+   that we leave", the bare terms and "implication" stay distinct. */
+{
+  const pairs = [
+    ["This implies that she was angry rather than tired.",
+     "This suggests that she was angry rather than tired."],
+    ["The author may imply that the policy has failed.",
+     "The author may suggest that the policy has failed."],
+    ["The data suggest a link between income and health.",
+     "The data imply a link between income and health."],
+    ["Studies suggest that sleep improves memory.",
+     "Studies imply that sleep improves memory."],
+    ["The word wasteful suggests a negative attitude.",
+     "The word wasteful implies a negative attitude."],
+    ["The evidence suggests that regular exercise improves memory.",
+     "The evidence implies that regular exercise improves memory."],
+    ["Overall, the trend suggests a shift towards greener transport.",
+     "Overall, the trend implies a shift towards greener transport."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(L.skeletonSentenceOk(
+    "This suggests that she was angry rather than tired.",
+    ["this", "implies", "that", "rather", "than"]));
+  const bad = [
+    ["He suggested leaving earlier.", "He implied leaving earlier."],
+    ["She suggested that we leave early.",
+     "She implied that we leave early."],
+    ["imply", "suggest"],
+    ["The policy has implications for small businesses.",
+     "The policy has suggestions for small businesses."]
+  ];
+  for (const [a, b] of bad) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("imply-suggest regressions ok");
+
 // pass 99: mine teardown — one account card, no 账号 group title.
 {
   const mine = app.slice(app.indexOf("function renderMine"),
@@ -9929,3 +9981,19 @@ console.log("cope-with regressions ok");
   assert.ok(css.includes("pass 99: teardown"), "pass 99 css missing");
 }
 console.log("pass 99 mine teardown ok");
+
+// pass 100: courses teardown — compact continue card, overall
+// progress once, bedtime + resources one grouped card.
+{
+  const courses = app.slice(app.indexOf("function renderCourses"),
+    app.indexOf("function renderLessonOverview"));
+  assert.ok(courses.includes("course-hero-v2") &&
+    courses.includes("course-steps-num") &&
+    courses.includes("courses-more") &&
+    courses.includes("courses-footnote") &&
+    !courses.includes('class="catalog-summary"') &&
+    !courses.includes("catalog-total"),
+    "pass 100 courses teardown missing");
+  assert.ok(css.includes("pass 100: teardown"), "pass 100 css missing");
+}
+console.log("pass 100 courses teardown ok");
