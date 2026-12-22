@@ -643,8 +643,8 @@ console.log("carry-vocab 1.2.4 regressions ok");
     "subpages push history, tabs replace");
   assert.ok(app.includes('class="back-btn" data-act="back"') &&
             css.includes(".back-btn{min-height:48px"), "big back tap target");
-  for (const page of ["账号"])
-    assert.ok(app.includes(`backHeader("${page}")`), "back header " + page);
+  /* Account pass 75: back row + large title like privacy/profile. */
+  assert.ok(app.includes('<h1 class="page-title">账号</h1>'), "account large title");
   /* Bedtime pass 44: back row + 34pt large title like records. */
   assert.ok(app.includes('backHeader("")') &&
             app.includes('<h1 class="page-title">睡前听力</h1>') &&
@@ -678,6 +678,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(css.includes("pass 62") && css.includes("flex-direction:column-reverse") && app.includes("btn.offsetWidth - 16") && app.includes("dragging ? 1.0"), "pass 62 records teardown + lens tracking");
   assert.ok(css.includes("pass 63") && app.includes("acct-footnote") && !app.includes("注册一个账号，进度就能存到云端") && !app.includes("home-hero-meta") && app.includes('state === "queued" ? inlineIcon("lock")'), "pass 63 account teardown + repeat sweep");
   assert.ok(css.includes("pass 64") && css.includes("max-height:760px"), "pass 64 nav handoff + home first screen");
+  assert.ok(css.includes("pass 75") && app.includes("acct-identity") && app.includes("acct-primary") && app.includes("privacy-danger\" data-act=\"auth-logout\""), "pass 75 account second skeleton");
   assert.ok(css.includes("pass 74") && app.includes("home-kicker") && app.includes("home-next") && !app.includes("home-stats") && !app.includes("day-pill") && app.includes("今晚和明天"), "pass 74 home second skeleton");
   assert.ok(css.includes("pass 59") && app.includes("course-hero") && !app.includes("mine-privacy-pill"), "pass 59 duplicate teardown");
   assert.ok(css.includes("pass 57") && app.includes("hero-segments") && !app.includes("▶ 继续学习"), "pass 57 courses teardown + unified segments");
