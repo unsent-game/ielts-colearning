@@ -1136,6 +1136,34 @@
       .replace(/\bweigh merits(?= against\b)/g, "weigh advantages")
       .replace(/^merits(?= and (?:disadvantages|drawbacks)\b)/,
         "advantages")
+      /* "consequence" (d101 后果 "Every decision has
+         consequences") and "implication" (d142/d165 影响；后果
+         "The policy has implications for small businesses", "One
+         implication is greater pressure on pensions") are the same
+         noun in result frames, but swapping them graded wrong.
+         Only those frames fold implication onto consequence:
+         determiner/adjective + implication before
+         is/are/was/were/could/would/will/for, have/has/had +
+         implication, there be + implications, implications for.
+         Idioms ("by implication", "in consequence"), "face the
+         consequences" and the bare terms stay distinct. */
+      .replace(/\ban (implications?)(?= (?:is|are|was|were|could|would|will|for)\b|$)/g,
+        function (m, noun) {
+          return "a " + (noun === "implications" ? "consequences" : "consequence");
+        })
+      .replace(/\b(one|the|this|that|main|major|key|real|serious|important|significant|negative|positive) (implications?)(?= (?:is|are|was|were|could|would|will|for)\b|$)/g,
+        function (m, det, noun) {
+          return det + " " + (noun === "implications" ? "consequences" : "consequence");
+        })
+      .replace(/\b(has|have|had) (implications?)\b/g,
+        function (m, verb, noun) {
+          return verb + " " + (noun === "implications" ? "consequences" : "consequence");
+        })
+      .replace(/\bthere (will be|are|were|is|was) (implications?)\b/g,
+        function (m, verb, noun) {
+          return "there " + verb + " " + (noun === "implications" ? "consequences" : "consequence");
+        })
+      .replace(/\bimplications(?= for\b)/g, "consequences")
       /* "in fact" (d71, 事实上 "In fact, the shop closes early",
          reading "In fact, it was the best picnic") and "actually"
          (d96, 其实；实际上 "Actually, I prefer tea to coffee") are
