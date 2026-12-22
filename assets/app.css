@@ -6325,3 +6325,72 @@ body .four-v3.home-v6 .home-tomorrow .home-row-label{font-weight:500}
 @media (max-width:420px){
   body .four-v3.home-v6 .home-title{font-size:25px}
   body .four-v3.home-v6 .home-hero-v2{padding:14px}}
+
+/* --- pass 120: welcome teardown, iOS Settings/Fitness skeleton.
+   Last blue-band page: gradient band, white-on-blue headline and
+   solid-blue feature tiles while the four tabs (116-119) are
+   white compact cards. Now: white summary card (pale-blue brand
+   tile, black name, hairline, black headline, grey sub),
+   features one white grouped card with pale-blue 32px tiles,
+   solid blue login pill, white guest pill. Copy/actions
+   unchanged. Glass only top/tab layers; blue/grey/black/white,
+   no orange/green, no emoji. --- */
+body .welcome-v4{padding:4px 0 0}
+body .welcome-v4 .welcome-band{background:var(--card,#fff);
+  color:#000;border-radius:24px;padding:18px 18px 20px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .welcome-v4 .welcome-brand{display:flex;align-items:center;gap:12px;
+  padding-bottom:16px;border-bottom:.5px solid rgba(60,60,67,.14)}
+body .welcome-v4 .welcome-brand .welcome-icon{width:44px;height:44px;
+  border-radius:12px;background:#E8F1FE;color:#007AFF;box-shadow:none;
+  display:flex;align-items:center;justify-content:center}
+body .welcome-v4 .welcome-brand .welcome-icon svg{stroke:#007AFF;color:#007AFF}
+body .welcome-v4 .welcome-brand b{color:#000;font-size:20px}
+body .welcome-v4 .welcome-brand small{color:#8E8E93}
+body .welcome-v4 .welcome-head{padding-top:18px}
+body .welcome-v4 h1{font-size:34px;line-height:1.18;color:#000;
+  letter-spacing:-.02em;margin:0}
+body .welcome-v4 .welcome-sub{color:#6E6E73;font-size:16px;
+  line-height:1.55;margin:10px 0 0}
+body .welcome-v4 .welcome-features{background:var(--card,#fff);
+  border-radius:24px;padding:0 16px;margin-top:16px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .welcome-v4 .welcome-feature{min-height:60px;gap:12px;padding:10px 0}
+body .welcome-v4 .welcome-feature+.welcome-feature{
+  border-top:.5px solid rgba(60,60,67,.14)}
+body .welcome-v4 .welcome-feature .ui-icon{width:32px;height:32px;
+  min-width:32px;border-radius:9px;background:#E8F1FE;color:#007AFF}
+body .welcome-v4 .welcome-feature .ui-icon svg{stroke:#007AFF;color:#007AFF}
+body .welcome-v4 .welcome-feature b{font-size:16px;font-weight:600;color:#000}
+body .welcome-v4 .welcome-feature small{color:#8E8E93}
+body .welcome-v4 .welcome-actions{padding-top:16px}
+body .welcome-v4 .big-start.primary{background:#007AFF;color:#fff;
+  min-height:54px;font-size:17px;font-weight:700;box-shadow:none;
+  border-radius:999px}
+body .welcome-v4 .welcome-guest{background:var(--card,#fff);color:#007AFF;
+  min-height:54px;border-radius:999px;font-weight:600;
+  box-shadow:0 6px 24px rgba(0,40,90,.06);margin-top:10px}
+body .welcome-v4 .welcome-note{color:#8E8E93;text-align:center;
+  margin:14px 8px 0;font-size:13px;line-height:1.55}
+@media (prefers-color-scheme:dark){
+  body .welcome-v4 .welcome-band,
+  body .welcome-v4 .welcome-features,
+  body .welcome-v4 .welcome-guest{background:#1C1C1E;color:#fff}
+  body .welcome-v4 .welcome-brand b,
+  body .welcome-v4 h1,
+  body .welcome-v4 .welcome-feature b{color:#fff}
+  body .welcome-v4 .welcome-sub{color:#98989F}
+  body .welcome-v4 .welcome-brand{border-bottom-color:rgba(84,84,88,.4)}
+  body .welcome-v4 .welcome-feature+.welcome-feature{
+    border-top-color:rgba(84,84,88,.4)}
+  body .welcome-v4 .welcome-brand .welcome-icon,
+  body .welcome-v4 .welcome-feature .ui-icon{
+    background:rgba(10,132,255,.18);color:#0A84FF}
+  body .welcome-v4 .welcome-brand .welcome-icon svg,
+  body .welcome-v4 .welcome-feature .ui-icon svg{
+    stroke:#0A84FF;color:#0A84FF}
+  body .welcome-v4 .big-start.primary{background:#0A84FF}
+  body .welcome-v4 .welcome-guest{color:#0A84FF}}
+@media (max-width:420px){
+  body .welcome-v4 .welcome-band{padding:16px}
+  body .welcome-v4 h1{font-size:31px}}

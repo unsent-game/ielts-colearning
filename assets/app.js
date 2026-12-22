@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.329";
+const SHELL_VERSION = "1.3.330";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -142,14 +142,16 @@ function backHeader(title) {
     aria-label="返回上一页">← 返回</button>${title ? `<h2>${esc(title)}</h2>` : ""}</div>`;
 }
 function renderWelcome() {
-  /* pass 112 teardown: welcome was the oldest skeleton left
+  /* pass 120 teardown: welcome was the last blue-band page;
+     white summary card like home/courses/records/mine 116-119.
+     (pass 112 teardown: welcome was the oldest skeleton left
      (pass 90) — pale tiles, bare headline on grey, no blue band,
      first screen read as a different app from the four tabs +
      friends (pass 102-111). Now same system: one solid-blue
      band owns brand + headline + sub, features are 68px grouped
      rows with solid-blue 36 tiles, actions pinned at the foot.
      Copy/actions unchanged; glass stays on chrome only. */
-  $app.innerHTML = `<section class="welcome welcome-v2 welcome-v3">
+  $app.innerHTML = `<section class="welcome welcome-v2 welcome-v3 welcome-v4">
     <div class="welcome-band">
     <div class="welcome-brand">
       <div class="welcome-icon" aria-hidden="true">${bareIcon("chat",22)}</div>
