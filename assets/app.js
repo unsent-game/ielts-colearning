@@ -2964,8 +2964,7 @@ function renderMine() {
     <button class="mine-hero" data-act="nav" data-view="profile" aria-label="打开我的主页">
       <div class="mine-hero-head">${avatarHtml(72)}
         <div class="mine-hero-text"><b>${esc(pr.nickname || "我的主页")}</b>
-        <span>${esc(accountLine)}</span>
-        <span class="mine-vis">${pr.visibility === "public" ? "主页摘要公开" : "主页仅自己可见"}</span></div>
+        <span>${esc(accountLine)}</span></div>
         <span class="menu-arrow">›</span>
       </div>
     </button>
@@ -2977,19 +2976,19 @@ function renderMine() {
       <button data-act="sync-use-local">用本机进度（覆盖云端）</button></div></div>` : ""}
     <h2 class="group-title mine-group-title">账号</h2>
     <div class="menu-list">
-      <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}<span>${user ? "账号" : "登录 / 注册账号"}<small>${user ? "云同步与退出登录" : "邮箱登录，换手机也不丢"}</small></span><span class="menu-arrow">›</span></button>
-      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置<small>${pr.visibility === "public" ? "主页摘要公开" : "仅自己可见"}</small></span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}<span>${user ? "账号" : "登录 / 注册账号"}</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置</span><span class="menu-value">${pr.visibility === "public" ? "摘要公开" : "仅自己可见"}</span><span class="menu-arrow">›</span></button>
     </div>
     <h2 class="group-title mine-group-title">声音</h2>
     <div class="menu-list">
-      <button class="menu-item" data-act="voice" aria-label="发音，现在是${S.voice === "en-GB" ? "英音" : "美音"}，点一下切换">${uiIcon("globe")}<span>发音<small>点一下切换英音 / 美音</small></span><span class="menu-value">${S.voice === "en-GB" ? "英音" : "美音"}</span><span class="menu-arrow">›</span></button>
-      <button class="menu-item" data-act="test-sound">${uiIcon("volume")}<span>试声音<small>听一下有没有声音</small></span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="voice" aria-label="发音，现在是${S.voice === "en-GB" ? "英音" : "美音"}，点一下切换">${uiIcon("globe")}<span>发音</span><span class="menu-value">${S.voice === "en-GB" ? "英音" : "美音"}</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="test-sound">${uiIcon("volume")}<span>试声音</span><span class="menu-arrow">›</span></button>
     </div>
     <h2 class="group-title mine-group-title">关于</h2>
     <div class="menu-list legal-list">
-      <button class="legal-link" data-act="nav" data-view="privacy-policy">${uiIcon("doc")}<span>隐私政策<small>收集什么、存在哪里、怎么删</small></span><span class="menu-arrow">›</span></button>
-      <button class="legal-link" data-act="nav" data-view="terms">${uiIcon("doc")}<span>用户协议<small>使用规则和免责说明</small></span><span class="menu-arrow">›</span></button>
-      <button class="legal-link" data-act="nav" data-view="about">${uiIcon("info")}<span>关于「起步说」<small>版本、联系方式、删除数据说明</small></span><span class="menu-arrow">›</span></button>
+      <button class="legal-link" data-act="nav" data-view="privacy-policy">${uiIcon("doc")}<span>隐私政策</span><span class="menu-arrow">›</span></button>
+      <button class="legal-link" data-act="nav" data-view="terms">${uiIcon("doc")}<span>用户协议</span><span class="menu-arrow">›</span></button>
+      <button class="legal-link" data-act="nav" data-view="about">${uiIcon("info")}<span>关于「起步说」</span><span class="menu-arrow">›</span></button>
     </div>
     ${syncStatus ? `<p class="mine-status">${esc(syncStatus)}</p>` : ""}
     <p class="version-small">起步说 · 版本 ${VERSION ? esc(VERSION.appVersion) : ""}</p>
@@ -3233,7 +3232,7 @@ function renderProfile() {
     </section>
     <button class="big-start primary profile-save" data-act="profile-save">保存主页</button>
     <div class="menu-list profile-privacy">
-      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置<small>${pr.visibility === "public" ? "主页摘要公开" : "仅自己可见"}</small></span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置</span><span class="menu-value">${pr.visibility === "public" ? "摘要公开" : "仅自己可见"}</span><span class="menu-arrow">›</span></button>
     </div></div>`;
   bind();
   const fi = document.getElementById("avatar-input");
