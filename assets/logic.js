@@ -1108,6 +1108,34 @@
         })
       .replace(/\b(a|an) (new|quiet|small|safe|friendly) (neighborhood|community)\b(?! (?:service|services|gardens|design)\b)/g,
         "$1 $2 community")
+      /* "advantage" (d72/d164 优点；优势 "One advantage is the low
+         price", "A clear advantage of online courses is
+         flexibility", "the advantages outweigh the disadvantages")
+         and "merit" (d162 优点；价值 "Each side of the debate has
+         some merit", "both sides have merit") are the same noun in
+         these frames, but swapping them graded wrong. Only noun
+         frames fold merit onto advantage: determiner/adjective +
+         merit before is/are/of/outweigh/appear/and, have/has +
+         (some) merit, weigh merits against. The verb ("this idea
+         merits attention"), idioms ("take advantage of", "an
+         advantage over rivals", "judged on merit", "merit badge")
+         and the bare terms stay distinct. */
+      .replace(/\ba (merits?)(?= (?:is|are|was|were|of|outweigh|outweighs|appear|appears|and)\b|$)/g,
+        function (m, noun) {
+          return "an " + (noun === "merits" ? "advantages" : "advantage");
+        })
+      .replace(/\b(one|an|the|this|that|clear|main|major|key|real|great|big|significant|obvious) (merits?)(?= (?:is|are|was|were|of|outweigh|outweighs|appear|appears|and)\b|$)/g,
+        function (m, det, noun) {
+          return det + " " + (noun === "merits" ? "advantages" : "advantage");
+        })
+      .replace(/\b(have|has|had) (some |any )?(merits?)\b/g,
+        function (m, verb, quant, noun) {
+          return verb + " " + (quant || "") +
+            (noun === "merits" ? "advantages" : "advantage");
+        })
+      .replace(/\bweigh merits(?= against\b)/g, "weigh advantages")
+      .replace(/^merits(?= and (?:disadvantages|drawbacks)\b)/,
+        "advantages")
       /* "in fact" (d71, 事实上 "In fact, the shop closes early",
          reading "In fact, it was the best picnic") and "actually"
          (d96, 其实；实际上 "Actually, I prefer tea to coffee") are
