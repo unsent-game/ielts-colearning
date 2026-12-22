@@ -5914,3 +5914,15 @@ body .welcome-v3 .welcome-note{text-align:center;margin:16px 8px 0}
 @media (max-height:700px){
   body .welcome-v3 .welcome-head{padding-top:18px}
   body .welcome-v3 .welcome-features{margin-top:18px}}
+
+/* pass 113 unreasonable-design audit fixes: courses continue strip
+   compact (catalog is the page focus, home owns the big hero),
+   records empty states merged, mine duplicate head removed,
+   tomorrow preview no longer button-shaped, friends search first. */
+.courses-v5 .course-hero-v2{padding:18px 20px}
+.courses-v5 .course-hero-title{font-size:24px;margin:6px 0 2px}
+.courses-v5 .course-hero .big-start{min-height:48px;margin-top:12px}
+.home-tomorrow{margin:10px 4px 0;font-size:13px;color:var(--muted);line-height:1.5}
+.mine-friends-list{margin-top:18px}
+.records-v5 .rec-empty{padding:18px 16px}
+@media (prefers-color-scheme:dark){.home-tomorrow{color:var(--muted)}}
