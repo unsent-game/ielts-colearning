@@ -9747,7 +9747,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -10814,6 +10814,22 @@ console.log("friend-profile-cooldown regressions ok");
     "pass 117 plain grey values, white card");
 }
 console.log("pass-117 records settings skeleton ok");
+// pass 118: courses teardown — white summary card, no blue band,
+// pale tiles, plain grey counts.
+{
+  const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const css2 = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const seg = appJs.slice(appJs.indexOf("function renderCourses"),
+                          appJs.indexOf("function catalogHtml"));
+  assert.ok(seg.includes("courses-v6"), "pass 118 courses-v6 present");
+  const tail = css2.slice(css2.indexOf("pass 118: courses teardown"));
+  assert.ok(tail.includes(".courses-v6 .course-hero-v2") &&
+            tail.includes("background:var(--card,#fff)") &&
+            tail.includes(".courses-v6 .level-count") &&
+            tail.includes("background:none"),
+    "pass 118 white card, plain grey counts");
+}
+console.log("pass-118 courses settings skeleton ok");
 
 // so-therefore (1.3.322): causal "so" (d60 所以；因此) is the same
 // connector as therefore/consequently/as a result, but typing one
