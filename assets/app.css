@@ -6858,3 +6858,41 @@ body .profile-v3 .profile-save{min-height:54px;border-radius:999px;
   body .profile-v3 .profile-id-text p,body .profile-v3 .profile-stats span{color:#98989F}
   body .profile-v3 .profile-vis{background:rgba(10,132,255,.18);color:#0A84FF}
   body .profile-v3 .avatar-hint{color:#0A84FF}}
+
+/* --- pass 128: resource detail teardown, iOS Settings skeleton.
+   Last bare grey kicker/title/lede page (pass 91) while every tab
+   and subpage is a white summary card (116-127); section cards were
+   radius 20 flat, speak pills 44px. Now white header card radius 24
+   (pale-blue 32 book tile + blue stage kicker + 28 black title +
+   grey note), quiet 13px section heads, section cards radius 24
+   with soft shadow, speak pills 48px touch, quiet source footnote.
+   Glass only top/tab layers; blue/grey/black/white, no emoji,
+   gallery stays deleted. --- */
+body .res-v2{padding:0 0 8px}
+body .res-v2 .back-row{margin:0 0 6px}
+body .res-v2 .back-btn{min-height:48px;padding:8px 4px;background:none;
+  border:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+  color:#007AFF;font-size:17px;font-weight:500}
+body .res-v2 .sub-head{background:var(--card,#fff);color:#000;
+  border-radius:24px;padding:18px;margin:0 0 20px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .res-v2 .res-head-text{min-width:0;flex:1}
+body .res-v2 .res-kicker{margin:0 0 3px;font-size:13px;font-weight:600;
+  letter-spacing:.02em;color:#007AFF}
+body .res-v2 .sub-head .page-title{font-size:28px;line-height:1.15;
+  letter-spacing:-.02em;color:#000;margin:0;overflow-wrap:anywhere}
+body .res-v2 .sub-lede{margin:10px 0 0 44px;font-size:15px;
+  line-height:1.5;color:#6E6E73}
+body .res-v2 .res-sec{margin:24px 0 0}
+body .res-v2 .res-sec-h{font-size:13px;font-weight:600;color:#8E8E93;
+  letter-spacing:.02em;margin:0 4px 8px}
+body .res-v2 .res-sec .res-card{margin:0;padding:6px 18px 14px;
+  border-radius:24px;box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .res-v2 .res-speak button{min-height:48px}
+body .res-v2 .res-source{margin:16px 4px 0;font-size:13px;
+  line-height:1.5;color:#8E8E93}
+@media (prefers-color-scheme:dark){
+  body .res-v2 .sub-head{background:#1C1C1E;color:#fff}
+  body .res-v2 .sub-head .page-title{color:#fff}
+  body .res-v2 .res-kicker,body .res-v2 .back-btn{color:#0A84FF}
+  body .res-v2 .sub-lede{color:#98989F}}

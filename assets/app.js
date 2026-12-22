@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.346";
+const SHELL_VERSION = "1.3.347";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -2989,12 +2989,19 @@ function renderResource(id) {
   const html = sections.filter(s => s.rows.length).map(s =>
     `<section class="res-sec">${s.head ? `<h2 class="res-sec-h">${esc(s.head)}</h2>` : ""}
       <article class="res-card">${s.rows.join("")}</article></section>`).join("");
-  $app.innerHTML = `${backHeader("")}
-    <p class="lesson-kicker">${esc(L.maskInline(r.stage, dueTerms))}</p>
-    <h1 class="page-title lesson-title">${esc(L.maskInline(r.title, dueTerms))}</h1>
-    <p class="page-lede">${esc(L.maskInline(r.note, dueTerms))}</p>
+  /* pass 128 teardown: resource detail was the last bare grey
+     kicker/title/lede page (pass 91) while every tab/subpage is a
+     white summary card (116-127). Now white header card (pale-blue
+     book tile + blue stage kicker + 28 black title + grey note),
+     section cards radius 24, speak pills 48px touch. Masking,
+     actions and copy unchanged. */
+  $app.innerHTML = `<div class="res-v2">${backHeader("")}
+    <section class="sub-head"><div class="sub-head-row"><span class="sub-tile">${uiIcon("book")}</span>
+    <div class="res-head-text"><p class="res-kicker">${esc(L.maskInline(r.stage, dueTerms))}</p>
+    <h1 class="page-title">${esc(L.maskInline(r.title, dueTerms))}</h1></div></div>
+    <p class="sub-lede">${esc(L.maskInline(r.note, dueTerms))}</p></section>
     ${html}
-    ${r.freeNote ? `<p class="res-source">${esc(L.maskInline(r.freeNote, dueTerms))}</p>` : ""}`;
+    ${r.freeNote ? `<p class="res-source">${esc(L.maskInline(r.freeNote, dueTerms))}</p>` : ""}</div>`;
   bind();
 }
 
