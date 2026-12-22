@@ -11770,3 +11770,69 @@ console.log("pass 132 update banner teardown ok");
       `stays distinct: ${input}`);
 }
 console.log("cause-reason regressions ok");
+
+// pass 133: friend-profile teardown + system message/segmented.
+{
+  const tail = css.slice(css.indexOf("pass 133: friend-profile"));
+  assert.ok(tail.includes(".friends-v4 .sub-head") &&
+    tail.includes("border-radius:24px") &&
+    tail.includes(".choice-row button.on") &&
+    tail.includes("background:#fff") &&
+    !tail.includes("linear-gradient"),
+    "pass 133 friend profile white cards, segmented thumb, no gradient");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("friends-v4") &&
+    app.includes("这里只显示主页摘要"),
+    "pass 133 friend profile sub-head in app.js");
+}
+console.log("pass 133 friend-profile teardown ok");
+
+// subject-topic: subject (d78 主题) and topic (d93 主题 "Choose a
+// topic you know well") in theme frames graded wrong when swapped.
+// Only choose/pick/change/discuss + determiner + subject,
+// determiner + subject of, main/central subject of/is/was and
+// on the subject of fold onto topic; favourite/school subject,
+// subject to change, subject matter and bare terms stay distinct.
+{
+  const ok = [
+    ["Choose a topic you know well.",
+     "Choose a subject you know well."],
+    ["The topic of the essay is education.",
+     "The subject of the essay is education."],
+    ["The main topic of the passage is pollution.",
+     "The main subject of the passage is pollution."],
+    ["Let's change the topic.",
+     "Let's change the subject."],
+    ["We discussed the topic in class.",
+     "We discussed the subject in class."],
+    ["On the topic of money, he said nothing.",
+     "On the subject of money, he said nothing."],
+    ["Pick a topic for your essay.",
+     "Pick a subject for your essay."],
+    ["The central topic is climate change.",
+     "The central subject is climate change."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `topic/subject counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `subject/topic counts: ${answer}`);
+  }
+  const bad = [
+    ["topic", "subject"],
+    ["Maths is my favourite subject.",
+     "Maths is my favourite topic."],
+    ["English is a school subject.",
+     "English is a school topic."],
+    ["Prices are subject to change.",
+     "Prices are topic to change."],
+    ["Subject matter is difficult to teach.",
+     "Topic matter is difficult to teach."],
+    ["He is subject to the rules.",
+     "He is topic to the rules."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("subject-topic regressions ok");
