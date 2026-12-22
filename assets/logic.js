@@ -1347,6 +1347,23 @@
         if (!nounBefore && !nounAfter) return m;
         return m === "benefits" ? "advantages" : "advantage";
       })
+      /* Countable "offence" (d128 罪行；违法行为 "Shoplifting is a
+         relatively minor offence", pattern "proportionate to the
+         offence") and countable "crime" (d81 犯罪；罪行 "Stealing a
+         car is a serious crime", "several crimes in our town") are
+         the same noun, but swapping them graded wrong. Only the
+         countable use folds: plural offences, or a determiner /
+         adjective before the singular. Uncountable "crime" ("Crime
+         fell...", "reduce crime", "prevents crime") cannot take
+         "offence", so a bare offence there stays wrong, and the
+         bare terms keep their own gloss. */
+      .replace(/\boffen[cs]es\b/g, "crimes")
+      .replace(/\boffen[cs]e\b/g, function (m, offset, whole) {
+        var before = whole.slice(0, offset);
+        if (!/\b(a|an|the|this|that|each|every|any|no|first|second|serious|minor|major|petty|criminal|relatively) $/.test(before))
+          return m;
+        return "crime";
+      })
       /* "advice" (d64) and "recommendation" (d144) are taught with
          the identical gloss 建议 in parallel stored examples
          ("take his advice" / "Her recommendation is that the
