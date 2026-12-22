@@ -9571,3 +9571,14 @@ console.log("tackle-address-handle-cross regressions ok");
       `stays distinct: ${input}`);
 }
 console.log("opinion-viewpoint regressions ok");
+
+// pass 93: four-tab skeleton — no app-name bar at rest, catalog
+// progress inside summary card, quiet empty rows.
+{
+  const tail = css.slice(css.indexOf("pass 93: teardown"));
+  assert.ok(tail.includes("opacity:var(--scroll-p)") &&
+    tail.includes(".catalog-summary") && tail.includes(".rec-empty{min-height:56px"),
+    "pass 93 four-tab skeleton missing");
+  assert.ok(app.includes('class="catalog-summary"'), "catalog summary card missing");
+}
+console.log("pass 93 four-tab skeleton ok");
