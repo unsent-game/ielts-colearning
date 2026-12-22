@@ -8454,6 +8454,47 @@ console.log("look-for-search-for regressions ok");
 }
 console.log("lead-to-result-in regressions ok");
 
+/* reduce-decrease: "reduce" (d77/d90 减少, "We should reduce plastic
+   waste", pattern "We need to reduce costs") and "decrease" (d74
+   减少；下降) share the gloss, but typing one where the other is
+   stored graded wrong in both directions. Verb forms and
+   "a reduction in" fold; "reduced to tears", "reduced form" and
+   the compound "waste reduction" stay distinct. */
+{
+  const ok = [
+    ["We should reduce plastic waste.",
+     "We should decrease plastic waste."],
+    ["Reduce sugar in your tea.", "Decrease sugar in your tea."],
+    ["We need to reduce costs to make a profit.",
+     "We need to decrease costs to make a profit."],
+    ["Walking in nature reduces stress.",
+     "Walking in nature decreases stress."],
+    ["Strict measures reduced road accidents.",
+     "Strict measures decreased road accidents."],
+    ["Sales decreased last month.", "Sales reduced last month."],
+    ["homework should be reduced", "homework should be decreased"],
+    ["reduce", "decrease"],
+    ["There has been a sharp reduction in prices.",
+     "There has been a sharp decrease in prices."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `reduce/decrease counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `decrease/reduce counts: ${answer}`);
+  }
+  const bad = [
+    ["She was reduced to tears.", "She was decreased to tears."],
+    ["the reduced form", "the decreased form"],
+    ["waste reduction", "waste decrease"],
+    ["reduction", "reduces"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `idiom/compound reduce stays wrong: ${input}`);
+}
+console.log("reduce-decrease regressions ok");
+
 // pass 65: welcome teardown — left-aligned brand row + headline,
 // features as bare hairline rows, no centred onboarding template.
 {
