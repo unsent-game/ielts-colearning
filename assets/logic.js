@@ -548,6 +548,23 @@
       .replace(/\bfilm(?= (?:was|is|had|has|starts|started|begins|began|about|festival|industry|club|night)\b)/g,
         "movie")
       .replace(/^film$/, "movie")
+      /* "difficult" (d29 难的 "Chinese characters are difficult
+         for him", d140 "Mark difficult items") and adjectival
+         "hard" (d83/d89/d97 "It is hard to...", d98 "learning is
+         hard", d140 "hard items", d178 "a hard question") are the
+         same adjective, but typing one where the other is stored
+         graded wrong. "difficult" is always that adjective, so it
+         folds onto "hard" (more/most difficult -> harder/hardest);
+         adverbial "hard" (study/work/rain hard, d37/d39/d60) is
+         never produced by the fold, so "study difficult" stays
+         wrong, and the bare terms keep their own gloss nuance
+         （难的 vs 努力地） and stay distinct. */
+      .replace(/\bmore difficult\b/g, "harder")
+      .replace(/\bmost difficult\b/g, "hardest")
+      .replace(/\b(is|are|was|were|be|been|being|feels|felt|becomes|became|seems|seemed|sounds|sounded|looks|looked|remains|remained|gets|got|extremely|very|too|so|really|quite) difficult\b/g,
+        "$1 hard")
+      .replace(/\bdifficult (?=(?:items?|questions?|projects?|decisions?|times?|tasks?|sections?|paragraphs?|final|training|words?|language|subjects?|exams?|tests?|lessons?|work)\b)/g,
+        "hard ")
       /* "for example" (d71/d171) and "for instance" (d147/d168) are
          both taught terms for 例如 and both appear in
          back-translations / quiz fill; typing one where the other
