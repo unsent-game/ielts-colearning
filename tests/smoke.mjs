@@ -9742,7 +9742,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2"') &&
+    courses.includes('class="courses-v2 four-v3"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -9758,9 +9758,7 @@ console.log("pass 96 courses teardown ok");
   const home = app.slice(app.indexOf("function renderHome"),
     app.indexOf("function renderCourses"));
   assert.ok(tail.includes(".home-v2 .home-hero-v2{") &&
-    tail.includes(".home-steps-num{") &&
     home.includes("home-hero home-hero-v2") &&
-    home.includes("home-steps-num") &&
     home.includes("home-group-title") &&
     !home.includes("progress-ring") &&
     !home.includes("home-ring-row"),
@@ -10039,3 +10037,32 @@ console.log("pass 100 courses teardown ok");
   }
 }
 console.log("arrange-schedule regressions ok");
+
+// pass 101: home teardown — progress reported once (segments +
+// one quiet next-step line), meta on the kicker row, footnote
+// under the card, tonight/tomorrow plain single-line rows.
+{
+  const tail = css.slice(css.indexOf("pass 101: teardown"));
+  const home = app.slice(app.indexOf("function renderHome"),
+    app.indexOf("function renderCourses"));
+  assert.ok(tail.includes(".home-rows{") &&
+    tail.includes(".home-row-label{") &&
+    home.includes("home-rows") &&
+    home.includes("home-row-value") &&
+    !home.includes("home-steps-num") &&
+    !home.includes("home-tiles") &&
+    !home.includes("tile-icon"),
+    "pass 101 home teardown missing");
+}
+console.log("pass 101 home teardown ok");
+
+// pass 102: all four tabs, one new skeleton together.
+{
+  const tail = css.slice(css.indexOf("pass 102: FOUR tabs"));
+  assert.ok(tail.includes(".four-v3 .page-title") &&
+    tail.includes("linear-gradient(150deg,#0A84FF") &&
+    tail.includes("min-height:64px") &&
+    (app.match(/four-v3/g) || []).length >= 4,
+    "pass 102 four-tab skeleton missing");
+}
+console.log("pass 102 four-tab skeleton ok");
