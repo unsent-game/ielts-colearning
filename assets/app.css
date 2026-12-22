@@ -4580,3 +4580,33 @@ button.mine-hero{padding:22px 20px;border-radius:20px}
   .lesson-hero .lesson-start{background:#0A84FF}
   .lesson-steps .tl-item.now .tl-state,.lesson-steps .tl-item.done .tl-state{color:#0A84FF}}
 @media (prefers-reduced-motion:reduce){.lesson-hero .lesson-start{transition:none}}
+
+/* --- pass 88: teardown — done/rest pages. Old pass 50: indigo icon
+   tile + paragraph card, off the blue/grey system. New iOS Fitness
+   completion summary: blue kicker, 34 title, praise lede, ONE white
+   summary card (state pill + counts meta line, flat 9-segment
+   progress, hairline note), solid blue pill action, quiet white
+   secondary. Glass top/tab only, blue/grey/black/white. --- */
+.done-v2{padding:12px 0 0}
+.done-v2 .done-kicker{color:#007AFF;font-size:13px;font-weight:600;letter-spacing:0;margin:4px 4px 6px}
+.done-v2 .done-title{font-size:34px;line-height:1.15;letter-spacing:-.02em;margin:0 4px}
+.done-v2 .done-praise{margin:8px 4px 0;font-size:17px;line-height:1.5;font-weight:400;color:var(--muted)}
+.done-summary{background:var(--card);border-radius:20px;padding:20px;margin:20px 0 0;box-shadow:none}
+.done-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.done-meta b{color:var(--ink);font-weight:600}
+.done-state{color:#007AFF;background:rgba(0,122,255,.12);font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px}
+.done-segs{display:flex;gap:4px;margin-top:18px}
+.done-segs i{flex:1;height:5px;border-radius:3px;background:rgba(120,120,128,.22)}
+.done-segs i.done{background:#007AFF}
+.done-segs i.now{background:rgba(0,122,255,.45)}
+.done-note{margin:18px 0 0;padding-top:16px;border-top:.5px solid var(--hair);font-size:15px;line-height:1.6;color:var(--body)}
+.done-v2 .done-btn{min-height:50px;border-radius:999px;background:#007AFF;color:#fff;font-size:17px;font-weight:600;margin-top:20px}
+.done-v2 .done-btn-quiet{background:var(--card);color:#007AFF;box-shadow:none;margin-top:12px}
+@media (prefers-color-scheme:dark){
+  .done-v2 .done-kicker{color:#0A84FF}
+  .done-state{color:#0A84FF;background:rgba(10,132,255,.18)}
+  .done-segs i.done{background:#0A84FF}
+  .done-segs i.now{background:rgba(10,132,255,.45)}
+  .done-v2 .done-btn{background:#0A84FF}
+  .done-v2 .done-btn-quiet{color:#0A84FF}}
+@media (prefers-reduced-motion:reduce){.done-v2 .done-btn{transition:none}}

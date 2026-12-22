@@ -1055,12 +1055,15 @@ function completeStep() {
   const next = nextStepIdx(lesson);
   if (next >= STEPS.length) {
     S.resume = null; save();
-    $app.innerHTML = `<div class="done-page">
-      <span class="done-icon">${stepIcon("quiz", true)}</span>
-      <p class="done-kicker">DAY ${lesson.day} · 九步完成</p>
-      <h1 class="done-title">第 ${lesson.day} 天完成</h1>
+    $app.innerHTML = `<div class="done-page done-v2">
+      <p class="done-kicker">第 ${lesson.day} 课 · 九步完成</p>
+      <h1 class="done-title">今天学完了</h1>
       <p class="done-praise">${praiseFor(lesson.day + S.activityDates.length)}</p>
-      <div class="done-card"><p>今天的九步全部学完了，辛苦啦。${currentLesson() ? "下一课已经排好，休息一下再学、或者明天再来都行。哪天没学也没关系，课程只往后排，学过的不会删。" : "新课好了会自动更新到这里。"}</p></div>
+      <section class="done-summary">
+        <div class="done-meta"><span class="done-state">已完成</span><span><b>9/9</b> 步</span><span>${currentLesson() ? "下一课已排好" : "新课会自动更新"}</span></div>
+        <div class="done-segs" aria-hidden="true">${STEPS.map(() => "<i class=\"done\"></i>").join("")}</div>
+        <p class="done-note">今天的九步全部学完了，辛苦啦。${currentLesson() ? "休息一下再学、或者明天再来都行。哪天没学也没关系，课程只往后排，学过的不会删。" : "新课好了会自动更新到这里。"}</p>
+      </section>
       <button class="big-start primary done-btn" data-act="back">回到学习页</button></div>`;
     bind(); scrollPageTo(0); return;
   }
@@ -1074,12 +1077,16 @@ function completeStep() {
 }
 function renderRestPoint(lesson) {
   const doneCount = lessonProgress(lesson.day).doneSteps.length;
-  $app.innerHTML = `<div class="done-page">
-    <span class="done-icon">${stepIcon(STEPS[Math.min(doneCount, 8)][0], true)}</span>
-    <p class="done-kicker">DAY ${lesson.day} · 已完成 ${doneCount}/9 步</p>
-    <h1 class="done-title">已经学完 ${doneCount} 步啦</h1>
+  const nextTitle = STEPS[Math.min(doneCount, STEPS.length - 1)][1];
+  $app.innerHTML = `<div class="done-page done-v2">
+    <p class="done-kicker">第 ${lesson.day} 课 · 已完成 ${doneCount}/9 步</p>
+    <h1 class="done-title">先歇一歇</h1>
     <p class="done-praise">${praiseFor(lesson.day + doneCount)}</p>
-    <div class="done-card"><p>可以歇一歇。进度存好了，关掉下次接着学。</p></div>
+    <section class="done-summary">
+      <div class="done-meta"><span class="done-state">进度已保存</span><span><b>${doneCount}/9</b> 步</span><span>下一步 · ${nextTitle}</span></div>
+      <div class="done-segs" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i < doneCount ? "done" : i === doneCount ? "now" : ""}"></i>`).join("")}</div>
+      <p class="done-note">可以歇一歇。进度存好了，关掉下次接着学，不会丢。</p>
+    </section>
     <button class="big-start primary done-btn" data-act="rest-continue">继续学下一步</button>
     <button class="big-start done-btn done-btn-quiet" data-act="back">先休息，回去</button></div>`;
   bind(); scrollPageTo(0);
