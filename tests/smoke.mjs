@@ -10162,3 +10162,37 @@ console.log("speak-talk regressions ok");
     "pass 104 mine teardown missing");
 }
 console.log("pass 104 mine teardown ok");
+/* big-large: "big" (d18 大的, stored "They live in a big house")
+   and "large" (stored "Africa is a large continent" / "A large
+   proportion of students...") are the same size adjective, but
+   typing one where the other is stored graded wrong. Only the
+   attributive/predicative use folds: bare terms, idioms "at
+   large / by and large", size label "medium and large" and
+   "largely" stay distinct. */
+{
+  const pairs = [
+    ["They live in a big house.", "They live in a large house."],
+    ["Africa is a large continent.", "Africa is a big continent."],
+    ["A large proportion of students work part-time.",
+     "A big proportion of students work part-time."],
+    ["It is worth waiting a day before making a large purchase.",
+     "It is worth waiting a day before making a big purchase."],
+    ["She works for a large bank.", "She works for a big bank."],
+    ["Your kitchen is big.", "Your kitchen is large."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["big", "large"],
+    ["The prisoner is still at large.", "The prisoner is still at big."],
+    ["By and large, it works.", "By and big, it works."],
+    ["We have medium and large.", "We have medium and big."]
+  ];
+  for (const [a, b] of bad) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("big-large regressions ok");
