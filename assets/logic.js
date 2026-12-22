@@ -872,7 +872,7 @@
          and stay distinct: "check in/out" (hotel), the noun
          "security check", and look-at uses ("check your phone",
          "check messages", "check the timetable"). */
-      .replace(/\b(verify|verifies|verified|verifying)\b(?= (?:(?:the|a|an|this|that|these|those|each|every|all|any|my|your|his|her|its|our|their) (?:[a-z]+ )?(?:news|sources?|facts?|figures?|answers?|information|details?|claims?|story|stories|identity|results?|data|evidence|records?|dates?|availability)|facts|figures|answers|details|claims|information|data|evidence|news|it|them|that|whether|if|who|what|when|where|how|before|against|carefully|twice|again|independently)\b)/g,
+      .replace(/\b(verify|verifies|verified|verifying)\b(?= (?:(?:the|a|an|this|that|these|those|each|every|all|any|my|your|his|her|its|our|their) (?:[a-z]+ )?(?:news|sources?|facts?|figures?|numbers?|answers?|information|details?|claims?|story|stories|identity|results?|data|evidence|records?|dates?|availability)|facts|figures|numbers|answers|details|claims|information|data|evidence|news|it|them|that|whether|if|who|what|when|where|how|before|against|carefully|twice|again|independently)\b)/g,
         function (m, verb) {
           return { verify: "check", verifies: "checks",
             verified: "checked", verifying: "checking" }[verb];
@@ -1000,6 +1000,33 @@
          and the discourse marker "in/by contrast" stay distinct. */
       .replace(/\bcontrasts(?= between\b)/g, "differences")
       .replace(/\bcontrast(?= between\b)/g, "difference")
+      /* "figure" (d115/d158, 数字；数据 "The figure rose to 2
+         million", "The figure for 2020 is the highest in the
+         table", "both figures rose") and "number" (d94, 数字；号码
+         "The number remained stable for five years") name the same
+         statistic, but typing one where the other is stored graded
+         wrong. Only the statistical use folds onto "number": a
+         trend verb (rose/peaked/remained...), "figure(s) for
+         <year/group>", highest/lowest/exact/sales figures, or a
+         verify/check/give object. The bare terms, phone/wrong/
+         page/question number, "a number of factors", "the number
+         of visitors", "figure out" and a person "the figure is
+         tall" cannot swap and stay distinct. */
+      .replace(/\b(figures?)(?= (?:rose|risen|fell|fallen|peaked|remained|remains|stayed|increased|decreased|declined|grew|dropped|shows?|indicates?|suggests?|supports?)\b)/g,
+        function (m) { return m === "figures" ? "numbers" : "number"; })
+      .replace(/\b(figures?)(?= (?:is|are|was|were) (?:the|not|higher|lower|\d))/g,
+        function (m) { return m === "figures" ? "numbers" : "number"; })
+      .replace(/\b(figures?)(?= for (?:\d|each\b|a\b|b\b|the\b|this\b|that\b|nineteen\b|twenty\b|two\b))/g,
+        function (m) { return m === "figures" ? "numbers" : "number"; })
+      .replace(/\b(highest|lowest|exact|sales) (figures?)\b/g,
+        function (m, adj, noun) {
+          return adj + " " + (noun === "figures" ? "numbers" : "number");
+        })
+      .replace(/\b(verified|verify|check|checked|checking|gives|give|given) (the )?(figures?)\b/g,
+        function (m, verb, the, noun) {
+          return verb + " " + (the || "") +
+            (noun === "figures" ? "numbers" : "number");
+        })
       /* "in fact" (d71, 事实上 "In fact, the shop closes early",
          reading "In fact, it was the best picnic") and "actually"
          (d96, 其实；实际上 "Actually, I prefer tea to coffee") are
