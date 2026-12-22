@@ -3436,3 +3436,34 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 108px)}
 .home-head{margin:2px 0 16px}
 @media (prefers-color-scheme:dark){
   td.empty-cell .ui-icon{background:#23204D;color:#B3A8FF}}
+
+/* --- pass 63: teardown — account page + repeated-information sweep.
+   Live 1.3.214 check (all tabs + account, tab drag, scroll): account
+   page sold login three times (lede + 4-line paragraph wall pushing
+   the form to the lower half + guest row) with forgot/guest as two
+   equal purple links; home DAY pill tint hugged the text (padding:0
+   from an old pass under the tint) and its 正在学 meta repeated the
+   next-step line; home stats ran number-over-label while records
+   run label-over-number (pass 62) — two axes for one language;
+   catalog repeated 排队中 29 times as a noise column; mine hero
+   repeated the login pitch of the row under it. Tear down to iOS
+   Settings/Apple ID: form first on the account page, one solid
+   登录， register secondary, forgot/guest quiet text links, one
+   footnote; DAY pill a full capsule; one stat axis site-wide
+   (label above number); queued = lock glyph only (state stays in
+   aria-label); hero line states identity, row below sells once.
+   Glass = top/tab layering + selected state only; primary solid;
+   one indigo family; no orange/green theme, no emoji, gallery
+   stays deleted. --- */
+.day-pill{padding:5px 12px;border-radius:999px}
+.home-stats>div{flex-direction:column-reverse}
+.home-stats b small{font-size:17px;font-weight:600;color:var(--muted)}
+.catalog-state .inline-icon{color:#98A2B3;display:inline-flex}
+.acct-card .acct-links{display:flex;justify-content:space-between;
+  gap:12px;margin-top:10px}
+.acct-card .acct-links button.ghost{min-height:48px;padding:0 4px;
+  font-size:15px;font-weight:500}
+.acct-footnote{font-size:13px;line-height:1.6;color:var(--muted);
+  margin:14px 2px 0}
+@media (prefers-color-scheme:dark){
+  .catalog-state .inline-icon{color:#636366}}

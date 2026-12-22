@@ -737,13 +737,12 @@ function renderHome() {
       `<i class="${lessonProgress(lesson.day).doneSteps.includes(k) ? "done" : i === idx ? "now" : ""}"></i>`).join("");
     const next = CONTENT.lessons.find(l => l.day === lesson.day + 1);
     html += `<div class="home-hero">
-      <div class="home-hero-top"><span class="day-pill">DAY ${lesson.day}</span>
-        <span class="home-hero-meta">${done ? "正在学" : "今天开始"}</span></div>
+      <div class="home-hero-top"><span class="day-pill">DAY ${lesson.day}</span></div>
       <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
       <div class="home-stats">
         <div><b>${(lesson.vocab || []).length}</b><span>个新词</span></div>
         <div><b>${(lesson.patterns || []).length}</b><span>个句型</span></div>
-        <div><b>${done}/${STEPS.length}</b><span>已完成步数</span></div>
+        <div><b>${done}<small>/${STEPS.length}</small></b><span>已完成步数</span></div>
       </div>
       <div class="step-dots" aria-label="已完成 ${done} / ${STEPS.length} 步">${dots}</div>
       <p class="home-step-line">${done ? `下一步 · ${STEPS[idx][1].replace(/^第\d步 /, "")}` : "从第 1 步开始，一步一步来"}<small>大概一到两个小时，可以拆开学，累了关掉下次接着学</small></p>
@@ -861,10 +860,10 @@ function catalogHtml(dueTerms) {
       const unit = unitLabelOf(l);
       if (unit !== lastUnit) { html += `<h3 class="catalog-unit">${esc(unit)}</h3>`; lastUnit = unit; }
       const [state, stateText] = lessonStatus(l, curDay);
-      html += `<button class="catalog-lesson ${state}" data-act="lesson" data-day="${l.day}">
+      html += `<button class="catalog-lesson ${state}" data-act="lesson" data-day="${l.day}" aria-label="第 ${l.day} 课 ${esc(lessonTitle(l, dueTerms))}，${stateText}">
         <span class="catalog-day">${l.day}</span>
         <span class="catalog-name">${esc(lessonTitle(l, dueTerms))}</span>
-        <span class="catalog-state">${stateText}</span><span class="catalog-chev">›</span></button>`;
+        <span class="catalog-state">${state === "queued" ? inlineIcon("lock") : stateText}</span><span class="catalog-chev">›</span></button>`;
     }
     html += `</details>`;
   }
@@ -2906,7 +2905,7 @@ function renderMine() {
   const accountLine = !account.configured
     ? "只存在这台手机里"
     : user ? `已登录 ${user.email}${meta.pending ? " · 待同步" : ""}`
-    : guestChosen() ? "游客模式，只存在这台手机里" : "还没登录，登录后换手机也不丢";
+    : guestChosen() ? "游客模式" : "还没登录";
   $app.innerHTML = `<h1 class="page-title">我的</h1>
     <button class="mine-hero" data-act="nav" data-view="profile" aria-label="打开我的主页">
       <div class="mine-hero-head">${avatarHtml(64)}
@@ -3047,17 +3046,15 @@ function renderAccount() {
     html += `<div class="feedback">${inlineIcon("cloud")}云端账号未开通，当前为本机模式：学习数据只存在这台设备，
       不会上传，也不会出现在公开网站上。开通步骤见软件 README「个人账号与隐私」。</div>`;
   } else if (!user) {
-    html += `<p class="muted">注册一个账号，进度就能存到云端，换手机也不丢。
-      你的进度、错题、笔记只有你自己的账号能看，别人看不到。不想注册也没关系，不登录照样学，只是进度只存在这台手机里。</p>
-      <label class="field"><span>邮箱</span><input type="email" id="auth-email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" inputmode="email" placeholder="you@example.com" value="${esc(savedEmail)}"></label>
+    html += `<label class="field"><span>邮箱</span><input type="email" id="auth-email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" inputmode="email" placeholder="you@example.com" value="${esc(savedEmail)}"></label>
       <label class="field"><span>密码</span><span class="auth-pass-wrap">
       <input type="password" id="auth-password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="至少 6 位">
       <button type="button" class="auth-pass-toggle" data-act="auth-toggle-password">显示</button></span></label>
       <div class="row"><button class="btn-teal" data-act="auth-login">登录</button>
       <button data-act="auth-register">第一次用，注册账号</button></div>
-      <div class="row"><button class="ghost" data-act="auth-forgot">忘记密码？点这里发重置邮件</button></div>
-      <p class="muted small">注册后会收到一封确认邮件，点邮件里的链接确认，再回来登录。没收到就看一下垃圾邮件箱。</p>
-      <div class="row"><button class="ghost" data-act="welcome-guest">先看看，游客模式</button></div>`;
+      <div class="acct-links"><button class="ghost" data-act="auth-forgot">忘记密码</button>
+      <button class="ghost" data-act="welcome-guest">先看看，游客模式</button></div>
+      <p class="acct-footnote">进度、错题、笔记只有你自己能看。注册后会收到确认邮件，点邮件里的链接确认再回来登录；没收到就看一下垃圾邮件箱。</p>`;
   } else {
     html += `<div class="profile-head">${avatarHtml(64)}<div>
       <b>${esc(profile().nickname || "未设置昵称")}</b>
