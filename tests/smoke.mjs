@@ -9528,3 +9528,46 @@ console.log("pass 92 flow teardown ok");
       `stays distinct: ${input}`);
 }
 console.log("tackle-address-handle-cross regressions ok");
+
+/* opinion-viewpoint 1.3.274: "opinion" (d96) and "viewpoint" (d111)
+   share the gloss 观点 and are stored in parallel possessive /
+   qualified forms ("respect different opinions", "a reason for your
+   opinion", "What is B's viewpoint?", "my own opinion", "official
+   opinion", "personal opinion"), but swapping them there graded
+   wrong. Guarded opinion(s) now folds to perspective(s), meeting the
+   viewpoint fold; fact-from-opinion, without-opinion, bare forms
+   and "in my viewpoint" stay distinct. */
+{
+  const pairs = [
+    ["We should respect different opinions.",
+     "We should respect different viewpoints."],
+    ["Give a reason for your opinion.",
+     "Give a reason for your viewpoint."],
+    ["What is B's viewpoint?", "What is B's opinion?"],
+    ["Your own opinion can appear in the introduction.",
+     "Your own viewpoint can appear in the introduction."],
+    ["I must not add my own opinion.",
+     "I must not add my own viewpoint."],
+    ["An editorial expresses the newspaper's official opinion.",
+     "An editorial expresses the newspaper's official viewpoint."],
+    ["Personal opinion has no place in a summary.",
+     "Personal viewpoint has no place in a summary."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["It is hard to distinguish fact from opinion online.",
+     "It is hard to distinguish fact from viewpoint online."],
+    ["You can summarise without opinion.",
+     "You can summarise without viewpoint."],
+    ["opinion", "viewpoint"],
+    ["In my opinion, reading is the best habit.",
+     "In my viewpoint, reading is the best habit."]
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("opinion-viewpoint regressions ok");
