@@ -902,12 +902,12 @@ function renderLessonOverview(day) {
     <p class="page-lede">${stateText}${l.goal ? " · " + esc(L.maskInline(l.goal, dueTerms)) : ""}</p>
     <section class="lesson-card">
       <div class="lesson-stats">
-        <div class="lesson-stat"><b>${(l.vocab || []).length}</b><span>个新词</span></div>
-        <div class="lesson-stat"><b>${(l.patterns || []).length}</b><span>个句型</span></div>
-        <div class="lesson-stat"><b>${doneSteps.length}/${STEPS.length}</b><span>已完成步数</span></div>
+        <div class="lesson-stat"><span>新词</span><b>${(l.vocab || []).length}</b></div>
+        <div class="lesson-stat"><span>句型</span><b>${(l.patterns || []).length}</b></div>
+        <div class="lesson-stat"><span>已完成步数</span><b>${doneSteps.length}<small>/${STEPS.length}</small></b></div>
       </div>
-      <div class="hero-progress lesson-progress"><i style="width:${Math.round(doneSteps.length / STEPS.length * 100)}%"></i></div>
-      ${est ? `<p class="lesson-est">预计专注学习约 ${est.focused} 分钟，走神休息也算上大概 ${est.low}–${est.high} 分钟，可以拆开学，累了关掉下次接着学，漏学一天也不会删进度。</p>` : ""}
+      <div class="step-dots lesson-segs" aria-label="已完成 ${doneSteps.length} / ${STEPS.length} 步">${STEPS.map(([k], i) => `<i class="${doneSteps.includes(k) ? "done" : i === nextIdx ? "now" : ""}"></i>`).join("")}</div>
+      ${est ? `<p class="lesson-est">预计专注学习约 ${est.focused} 分钟<small>走神休息也算上大概 ${est.low}–${est.high} 分钟，可以拆开学，漏学一天也不会删进度</small></p>` : ""}
       ${action}
     </section>
     <h2 class="section-title">这一课的九步</h2>

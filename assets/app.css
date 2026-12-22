@@ -3584,3 +3584,45 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 108px)}
 @media (max-width:420px){
   .profile-stats b{font-size:24px}
   .profile-id-text b{font-size:21px}}
+
+/* --- pass 67: teardown — lesson overview + done-state weight.
+   Overview was pass-47: centred number-over-label stats with
+   vertical hairlines (home/records/profile went label-over-number
+   left-axis in pass 62/63/66), an old thin progress bar (every
+   other page uses flat segments), estimate as a paragraph wall,
+   and done steps/courses still green while pass 57/58 removed
+   green everywhere else. Tear down to the same iOS Fitness /
+   Settings language: label-over-number left axis, nine flat
+   segments (done deep indigo / now mid indigo / todo grey),
+   estimate as one quiet line + small sub-line, done = indigo
+   family, state read by weight not hue. Glass = top/tab only;
+   primary solid; no orange/green theme, no emoji. --- */
+.lesson-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lesson-stat{text-align:left;padding:0}
+.lesson-stat+.lesson-stat{border-left:none}
+.lesson-stat span{display:block;font-size:13px;font-weight:500;
+  color:var(--muted);line-height:1.35;margin:0}
+.lesson-stat b{display:block;font-size:28px;font-weight:700;
+  letter-spacing:-.02em;color:var(--ink);line-height:1.2;margin-top:2px;
+  font-variant-numeric:tabular-nums}
+.lesson-stat b small{font-size:17px;font-weight:600;color:var(--muted)}
+.lesson-segs{margin:18px 0 0}
+.lesson-segs i.done{background:#4F46E5}
+.lesson-segs i.now{background:#8B7CF6}
+.lesson-est{font-size:15px;font-weight:500;color:var(--body);
+  margin:16px 0 0;line-height:1.5}
+.lesson-est small{display:block;font-size:13px;font-weight:400;
+  color:var(--muted);margin-top:2px}
+.tl-item.done .tl-dot{background:#ECEBFF;color:#4F46E5}
+.tl-item.done .tl-state{color:var(--muted);font-weight:500}
+.tl-item.now .tl-dot{background:#4F46E5;color:#fff}
+.tl-item.now .tl-state{color:#4F46E5;font-weight:600}
+.catalog-lesson.done .catalog-day{background:#ECEBFF;color:#4F46E5}
+@media (prefers-color-scheme:dark){
+  .lesson-segs i.done{background:#8B7CF6}
+  .lesson-segs i.now{background:#B3A8FF}
+  .tl-item.done .tl-dot,.catalog-lesson.done .catalog-day{
+    background:#23204D;color:#B3A8FF}
+  .tl-item.now .tl-dot{background:#5B54E8;color:#fff}
+  .tl-item.now .tl-state{color:#B3A8FF}}
+@media (max-width:420px){.lesson-stat b{font-size:24px}}
