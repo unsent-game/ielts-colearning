@@ -10314,3 +10314,19 @@ console.log("pass 106 home teardown ok");
   }
 }
 console.log("choose-select regressions ok");
+
+// pass 107: records teardown — kicker + 待复习 pill, streak owns
+// the band, inset stats row, quiet heads like the other tabs.
+{
+  const tail = css.slice(css.indexOf("pass 107: teardown"));
+  const rec = app.slice(app.indexOf("function renderRecords"),
+    app.indexOf("function importNeedsConfirm"));
+  assert.ok(tail.includes(".rec-review-pill") &&
+    tail.includes(".rec-quiet-head") &&
+    rec.includes("records-v4") && rec.includes("rec-band-top") &&
+    rec.includes("rec-review-pill") && rec.includes("rec-quiet-head") &&
+    !rec.includes('<h2 class="group-title">待复习') &&
+    !rec.includes('<h2 class="group-title">更多记录'),
+    "pass 107 records teardown missing");
+}
+console.log("pass 107 records teardown ok");
