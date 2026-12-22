@@ -8173,6 +8173,42 @@ console.log("demonstrate-show-suggest regressions ok");
 }
 console.log("fast-quickly regressions ok");
 
+/* plenty-of-a-lot-of: "plenty of" (d40 充足的；很多 "We have plenty
+   of time before the train") and "a lot of" (d28/d70 很多/许多
+   "a lot of homework/people", quiz d101 "saved a lot of money")
+   are the same quantifier before a noun, but typing one where the
+   other is stored graded wrong. Only before a following word
+   folds: bare terms stay distinct, adverbial "thanks a lot" /
+   "a lot better" cannot take "plenty of". */
+{
+  const ok = [
+    ["We have a lot of homework today.",
+     "We have plenty of homework today."],
+    ["We have plenty of time before the train.",
+     "We have a lot of time before the train."],
+    ["There are a lot of people here.",
+     "There are plenty of people here."],
+    ["If we had booked earlier, we would have saved a lot of money.",
+     "If we had booked earlier, we would have saved plenty of money."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `plenty of/a lot of counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `a lot of/plenty of counts: ${answer}`);
+  }
+  const bad = [
+    ["plenty of", "a lot of"],
+    ["a lot of", "plenty of"],
+    ["Thanks a lot.", "Thanks plenty of."],
+    ["I feel a lot better today.", "I feel plenty of better today."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `裸词/副词 a lot stays wrong: ${input}`);
+}
+console.log("plenty-of-a-lot-of regressions ok");
+
 // pass 65: welcome teardown — left-aligned brand row + headline,
 // features as bare hairline rows, no centred onboarding template.
 {
