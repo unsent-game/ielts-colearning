@@ -441,7 +441,8 @@ console.log("import-validation 1.2.1 regressions ok");
   assert.ok(css.includes("html,body{margin:0;padding:0;background:#F5F6FA;min-height:100vh;min-height:100dvh}"),
     "cool ground everywhere");
   assert.ok(!index.includes("version-line"), "no footer version on home");
-  assert.ok(app.includes('class="version-small">起步说 · 版本 '), "version small print on mine page");
+  assert.ok(app.includes('class="mine-brand-mark">起</span>') &&
+    app.includes("起步说 · 版本 "), "brand footer version on mine page (pass 108)");
 }
 console.log("claude-polish 1.2.1 regressions ok");
 
@@ -10374,3 +10375,19 @@ assert.ok(css.includes("pass 107 fix") &&
   css.slice(css.indexOf("pass 107 fix")).includes("flex-direction:row"),
   "pass 107 fix missing");
 console.log("pass 107 fix ok");
+
+// pass 108: mine teardown — centred Contacts profile band,
+// account pill, white capsule action, value pills, brand footer.
+{
+  const tail = css.slice(css.indexOf("pass 108: teardown"));
+  const mine = app.slice(app.indexOf("function renderMine"),
+    app.indexOf("function renderPrivacy"));
+  assert.ok(tail.includes(".mine-v5 .mine-band") &&
+    tail.includes(".mine-account-pill") &&
+    tail.includes(".mine-band-action") &&
+    mine.includes("mine-v5") && mine.includes("avatarHtml(88)") &&
+    mine.includes("mine-brand-mark") &&
+    !mine.includes("mine-band-chev"),
+    "pass 108 mine teardown missing");
+}
+console.log("pass 108 mine teardown ok");
