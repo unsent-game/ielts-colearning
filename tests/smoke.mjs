@@ -10899,3 +10899,33 @@ console.log("so-therefore regressions ok");
     assert.ok(!L.sameAnswer(a, b), `endorse support stays distinct: ${a} <> ${b}`);
 }
 console.log("help-support regressions ok");
+
+// punish-penalise (1.3.327): punish (d81 惩罚) and penalise
+// (d163 惩罚；使受不利) are the same verb in the same slot, but
+// swapping them graded wrong. Nouns stay distinct.
+{
+  const eq = [
+    ["The law can punish people who break it",
+     "The law can penalise people who break it"],
+    ["Policy should not penalise low-income commuters",
+     "Policy should not punish low-income commuters"],
+    ["punish", "penalise"],
+    ["punish", "penalize"],
+    ["She was punished for cheating", "She was penalised for cheating"],
+    ["The school punishes late students",
+     "The school penalises late students"],
+    ["Punishing children rarely teaches them",
+     "Penalising children rarely teaches them"],
+  ];
+  for (const [a, b] of eq)
+    assert.ok(L.sameAnswer(a, b), `punish = penalise: ${a} <> ${b}`);
+  const ne = [
+    ["punish", "punishment"],
+    ["penalise", "penalty"],
+    ["Punishment alone rarely teaches new skills",
+     "Penalise alone rarely teaches new skills"],
+  ];
+  for (const [a, b] of ne)
+    assert.ok(!L.sameAnswer(a, b), `punish noun stays distinct: ${a} <> ${b}`);
+}
+console.log("punish-penalise regressions ok");
