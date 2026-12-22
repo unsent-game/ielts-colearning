@@ -5150,3 +5150,142 @@ body .courses-more details.courses-more-fold>summary span.ui-icon{
     background:rgba(10,132,255,.18);color:#0A84FF}}
 @media (prefers-reduced-motion:reduce){
   .courses-more .fold-arrow{transition:none}}
+
+/* --- pass 101: teardown — home page, iOS Fitness/Settings.
+   Hero reported progress three times (step count + segments +
+   next-step hairline row) under a meta line, the duration
+   footnote sat inside the card, and tonight/tomorrow kept icon
+   tiles with subtitles against the plain-row language of
+   pass 94/95/100; the tab bar also cut the tomorrow row on
+   first screen. Now: kicker row carries word/pattern meta on
+   the right, 28px title, segments, one quiet next-step line
+   with the done count, solid blue capsule; duration is a
+   quiet footnote under the card; tonight/tomorrow are plain
+   single-line grouped rows (56px, right grey values, inset
+   hairline). Glass top/tab only; solid blue primary;
+   blue/grey/black/white; no emoji; gallery stays deleted. --- */
+.home-v2 .home-hero-v2{padding:18px 20px}
+.home-v2 .home-meta{margin:0 0 0 auto;font-size:13px;font-weight:500;
+  color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.home-v2 .home-title{font-size:28px;margin-top:10px}
+.home-v2 .home-segs{margin-top:16px}
+.home-v2 .home-next{display:flex;align-items:baseline;gap:6px;
+  border-top:0;margin:12px 0 0;padding:0;font-size:15px;color:var(--muted)}
+.home-v2 .home-next b{margin:0;font-size:15px;font-weight:600;
+  color:var(--ink);text-align:left}
+.home-v2 .home-next span{margin-left:auto;font-size:13px;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.home-v2 .home-hero-v2 .big-start.primary{margin-top:16px}
+.home-v2 .home-footnote{font-size:13px;color:var(--muted);
+  text-align:left;margin:10px 4px 0}
+.home-v2 .home-group-title{margin:26px 4px 8px}
+.home-rows{background:var(--card,#fff);border-radius:20px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.home-row{display:flex;align-items:center;gap:8px;width:100%;
+  min-height:56px;padding:8px 16px;background:transparent;border:0;
+  font:inherit;text-align:left;color:var(--ink);position:relative}
+button.home-row{cursor:pointer}
+button.home-row:active{background:rgba(0,122,255,.08)}
+.home-row+.home-row::before{content:"";position:absolute;top:0;
+  left:16px;right:0;height:.5px;background:var(--hair)}
+.home-row-label{font-size:17px;font-weight:500;white-space:nowrap}
+.home-row-value{margin-left:auto;font-size:15px;color:var(--muted);
+  text-align:right;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+.home-row .menu-arrow{color:var(--muted);font-size:17px}
+@media (prefers-color-scheme:dark){
+  .home-rows{background:#1C1C1E}
+  button.home-row:active{background:rgba(10,132,255,.16)}}
+
+/* --- pass 102: FOUR tabs together, one new skeleton (boss
+   2026-12-22 20:03: 四个界面都需要大改美化). Not one page at
+   a time, not white cards moved around: all four tabs now run
+   the same system — 42px large title over a blue ambient wash,
+   one solid system-blue summary band per page (white type,
+   white capsule action for contrast), 22px section heads,
+   24px-radius grouped lists, 64px rows, solid-blue 36px icon
+   tiles with white glyphs. Glass stays only in top/tab bars
+   (layering + selected lens, drag kept); blue/grey/black/
+   white only, no orange/green, no emoji, gallery deleted. --- */
+body{background:linear-gradient(180deg,#D9EAFF 0,#EAF2FE 240px,#F2F2F7 460px) fixed,#F2F2F7}
+main{max-width:680px;padding:10px 16px 118px}
+.four-v3 .page-title,.four-v3 .home-greeting{font-size:42px;line-height:1.08;
+  font-weight:800;letter-spacing:-.03em;color:#000;margin:18px 2px 16px}
+.four-v3 .home-date{font-size:15px;font-weight:700;color:#007AFF;
+  letter-spacing:.02em;margin:14px 2px 2px}
+.four-v3 .home-hero-v2,.four-v3 .course-hero-v2,.four-v3 .rec-summary-v2{
+  background:linear-gradient(150deg,#0A84FF 0,#007AFF 55%,#0055D4 100%);
+  color:#fff;border:0;border-radius:30px;padding:26px 24px;margin:0;
+  box-shadow:0 20px 40px rgba(0,122,255,.30)}
+.four-v3 .home-title,.four-v3 .course-hero-title{color:#fff;font-size:32px;
+  line-height:1.18;font-weight:800;letter-spacing:-.02em;margin-top:12px}
+.four-v3 .home-kicker,.four-v3 .course-kicker{color:#D6E9FF;font-size:15px;
+  font-weight:700;letter-spacing:.02em}
+.four-v3 .home-meta,.four-v3 .course-steps-num,.four-v3 .course-hero-meta,
+.four-v3 .home-next,.four-v3 .course-overall{color:rgba(255,255,255,.88)}
+.four-v3 .home-next b,.four-v3 .course-overall b{color:#fff}
+.four-v3 .course-steps-num small,.four-v3 .course-overall small{color:rgba(255,255,255,.75)}
+.four-v3 .home-segs i,.four-v3 .hero-segments i{height:6px;border-radius:99px;
+  background:rgba(255,255,255,.35)}
+.four-v3 .home-segs i.done,.four-v3 .hero-segments i.done{background:#fff}
+.four-v3 .home-segs i.now,.four-v3 .hero-segments i.now{background:#BFE0FF}
+.four-v3 .catalog-progress{background:rgba(255,255,255,.32)}
+.four-v3 .catalog-progress i{background:#fff}
+.four-v3 .course-overall{border-top:.5px solid rgba(255,255,255,.35);
+  margin-top:20px;padding-top:16px}
+.four-v3 .big-start.primary{background:#fff;color:#007AFF;border:0;
+  min-height:56px;border-radius:999px;font-size:18px;font-weight:700;
+  box-shadow:0 8px 20px rgba(0,60,140,.25)}
+.four-v3 .big-start.primary:active{transform:scale(.98)}
+.four-v3 .home-footnote{margin:14px 6px 0;font-size:14px;color:#6E6E73}
+.four-v3 .group-title,.four-v3 .home-group-title,.four-v3 .courses-group-title,
+.four-v3 .mine-group-title,.four-v3 .rec-group .group-title{
+  font-size:22px;font-weight:800;letter-spacing:-.02em;color:#000;
+  margin:36px 4px 12px}
+.four-v3 .home-rows,.four-v3 .courses-more,.four-v3 .menu-list,
+.four-v3 .group-card,.four-v3 .rec-more-card,.four-v3 .level-lessons{
+  border-radius:24px;box-shadow:0 6px 24px rgba(0,40,90,.06)}
+.four-v3 .home-row,.four-v3 .menu-item,.four-v3 .legal-link,
+.four-v3 .courses-more .courses-more-row,
+.four-v3 .courses-more details.courses-more-fold>summary{min-height:64px;
+  padding:10px 18px;font-size:17px}
+body .four-v3 .menu-item span.ui-icon,body .four-v3 .legal-link span.ui-icon,
+body .four-v3 .courses-more-row span.ui-icon,
+body .four-v3 .courses-more-fold>summary span.ui-icon{
+  width:36px;height:36px;min-width:36px;border-radius:11px;
+  background:#007AFF;background-image:none;color:#fff;box-shadow:none}
+.four-v3 .catalog-level>summary{min-height:64px;font-size:20px;font-weight:800}
+.four-v3 .catalog-lesson{min-height:64px;padding:10px 18px}
+.four-v3 .catalog-day{width:40px;height:40px;min-width:40px;font-size:16px}
+.four-v3 .level-badge{background:#007AFF;color:#fff;border-radius:10px}
+.four-v3 .rec-streak span,.four-v3 .rec-side-stats span{color:rgba(255,255,255,.85)}
+.four-v3 .rec-streak b{color:#fff;font-size:56px;line-height:1.05}
+.four-v3 .rec-side-stats b{color:#fff;font-size:22px}
+.four-v3 .rec-week{border-top:.5px solid rgba(255,255,255,.35);
+  margin-top:20px;padding-top:16px}
+.four-v3 .week-day i{background:rgba(255,255,255,.28);color:#fff}
+.four-v3 .week-day.on i{background:#fff;color:#007AFF}
+.four-v3 .week-day small{color:rgba(255,255,255,.85)}
+.four-v3 .rec-empty{min-height:72px;padding:16px 18px}
+.four-v3 .mine-account-card{border-radius:30px;margin:0;
+  box-shadow:0 20px 40px rgba(0,40,90,.14)}
+.four-v3 .mine-account-card button.mine-hero{
+  background:linear-gradient(150deg,#0A84FF 0,#007AFF 55%,#0055D4 100%);
+  color:#fff;padding:24px}
+.four-v3 .mine-hero-text b{color:#fff;font-size:24px}
+.four-v3 .mine-hero-text span{color:rgba(255,255,255,.88)}
+.four-v3 .mine-hero .menu-arrow{color:#fff}
+.four-v3 .mine-account-card .avatar{width:68px;height:68px;
+  box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+.four-v3 .version-small{margin-top:28px}
+.tabbar{border-radius:32px;box-shadow:0 14px 36px rgba(0,40,90,.18)}
+@media (prefers-color-scheme:dark){
+  body{background:linear-gradient(180deg,#06264D 0,#000 420px) fixed,#000}
+  .four-v3 .page-title,.four-v3 .home-greeting,.four-v3 .group-title,
+  .four-v3 .home-group-title,.four-v3 .courses-group-title,
+  .four-v3 .mine-group-title,.four-v3 .rec-group .group-title{color:#fff}
+  .four-v3 .home-footnote{color:#98989F}}
+@media (max-width:420px){
+  .four-v3 .page-title,.four-v3 .home-greeting{font-size:38px}
+  .four-v3 .home-title,.four-v3 .course-hero-title{font-size:28px}
+  .four-v3 .home-hero-v2,.four-v3 .course-hero-v2,.four-v3 .rec-summary-v2{padding:22px 20px}}
