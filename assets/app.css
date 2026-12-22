@@ -5289,3 +5289,35 @@ body .four-v3 .courses-more-fold>summary span.ui-icon{
   .four-v3 .page-title,.four-v3 .home-greeting{font-size:38px}
   .four-v3 .home-title,.four-v3 .course-hero-title{font-size:28px}
   .four-v3 .home-hero-v2,.four-v3 .course-hero-v2,.four-v3 .rec-summary-v2{padding:22px 20px}}
+
+/* --- pass 103: teardown — records page, iOS Fitness/Settings.
+   Boss named 记录页; it ran three competing 22px heads over two
+   near-empty cards, the blue band duplicated the scores row's
+   accuracy, and 更多记录 rows lacked the icon tiles every other
+   tab carries. Browser round also caught blue-band secondary
+   text still grey-on-blue (specificity leaks from pre-pass-102
+   rules). Now: band reports streak/累计/本周 once, 错题本 and
+   还没记住的词 merge into one 待复习 grouped card with quiet
+   subheads, 更多 rows get solid-blue 36px tiles, and every
+   secondary label on a blue band is white. Glass top/tab only;
+   solid primary; blue/grey/black/white; no emoji. --- */
+body .four-v3 .home-next span,body .four-v3 .home-meta,
+body .four-v3 .course-hero-meta,body .four-v3 .course-steps-num,
+body .four-v3 .course-steps-num small,
+body .four-v3 .rec-streak b small{color:rgba(255,255,255,.88)}
+.four-v3 .rec-review-card{padding:6px 18px 10px}
+.four-v3 .rec-subhead{display:flex;align-items:baseline;gap:8px;
+  padding:16px 0 4px;font-size:13px;font-weight:700;
+  letter-spacing:.04em;color:#6E6E73}
+.four-v3 .rec-subhead:not(:first-child){border-top:.5px solid var(--hair);
+  margin-top:8px}
+.four-v3 .rec-subcount{margin-left:auto;font-size:13px;font-weight:500;
+  font-variant-numeric:tabular-nums}
+.four-v3 .rec-review-card .rec-empty{min-height:52px;padding:8px 0}
+.four-v3 .rec-more-card details.fold.rec-fold>summary{min-height:64px;
+  padding:10px 18px;gap:12px}
+body .four-v3 .rec-more-card details.fold.rec-fold>summary span.ui-icon{
+  width:36px;height:36px;min-width:36px;border-radius:11px;
+  background:#007AFF;background-image:none;color:#fff;box-shadow:none}
+@media (prefers-color-scheme:dark){
+  .four-v3 .rec-subhead{color:#98989F}}

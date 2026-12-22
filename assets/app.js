@@ -2709,13 +2709,22 @@ function renderRecords() {
      emptiest page). Fitness-summary skeleton now: one big streak
      number owns the left, accuracy ring right, real last-7-days
      activity strip underneath — state readable without reading. */
+  const weekOn = [6,5,4,3,2,1,0].filter(back =>
+    (S.activityDates || []).includes(L.addDays(today, -back))).length;
   const weekDots = [6,5,4,3,2,1,0].map(back => {
     const d = L.addDays(today, -back);
     const on = (S.activityDates || []).includes(d);
     const wd = "日一二三四五六"[new Date(d + "T12:00:00").getDay()];
     return `<span class="week-day${on ? " on" : ""}${back === 0 ? " today" : ""}"><i>${on ? "✓" : ""}</i><small>${back === 0 ? "今天" : "周" + wd}</small></span>`;
   }).join("");
-  /* pass 98 teardown: records summary owned four layers (streak,
+  /* pass 103 teardown: records ran three 22px heads over two
+     near-empty cards plus a summary band duplicating the scores
+     row, and 更多记录 rows had no icon tiles unlike every other
+     tab. iOS Fitness/Settings now: band reports streak/累计/本
+     周 once, 错题本+还没记住的词 merge into one 待复习 grouped
+     card with quiet subheads, 更多 rows carry the same solid-blue
+     36px tiles as courses/mine. Masking/locking/actions untouched.
+     pass 98 teardown: records summary owned four layers (streak,
      accuracy ring duplicating the scores row, week strip, lede repeating
      group titles) and empty states still carried icon tiles.
      iOS Fitness/Settings now: title alone, one white summary card
@@ -2727,29 +2736,32 @@ function renderRecords() {
         <div class="rec-streak"><span>连续天数</span><b>${streak}<small> 天</small></b></div>
         <div class="rec-side-stats">
           <div><span>累计学习</span><b>${totalDays} 天</b></div>
-          <div><span>做题答对</span><b>${accuracy}</b></div>
+          <div><span>本周学习</span><b>${weekOn} 天</b></div>
         </div>
       </div>
       <div class="rec-week" aria-label="最近七天学习情况">${weekDots}</div>
     </section>
-    <section class="group rec-group"><h2 class="group-title">错题本${S.wrong.length ? `<span class="group-count">${S.wrong.length}</span>` : ""}</h2>
-    <div class="group-card rec-list">${wrongRows}</div></section>
-    <section class="group rec-group"><h2 class="group-title">还没记住的词${Object.keys(S.weak).length ? `<span class="group-count">${Object.keys(S.weak).length}</span>` : ""}</h2>
-    <div class="group-card rec-list">${weakRows}</div></section>
+    <section class="group rec-group"><h2 class="group-title">待复习${(S.wrong.length + Object.keys(S.weak).length) ? `<span class="group-count">${S.wrong.length + Object.keys(S.weak).length}</span>` : ""}</h2>
+    <div class="group-card rec-list rec-review-card">
+    <div class="rec-subhead"><span>错题本</span><span class="rec-subcount">${S.wrong.length}</span></div>
+    ${wrongRows}
+    <div class="rec-subhead"><span>还没记住的词</span><span class="rec-subcount">${Object.keys(S.weak).length}</span></div>
+    ${weakRows}
+    </div></section>
     <section class="group rec-group"><h2 class="group-title">更多记录</h2>
     <div class="rec-more-card">
-    <details class="fold rec-fold"><summary><span class="fold-text">我的成绩</span><span class="menu-value">${accuracy}</span><span class="fold-arrow">›</span></summary>
+    <details class="fold rec-fold"><summary>${uiIcon("chart")}<span class="fold-text">我的成绩</span><span class="menu-value">${accuracy}</span><span class="fold-arrow">›</span></summary>
     <p class="rec-note">做题答对 ${S.stats.quizCorrect}/${S.stats.quizAttempts} · 游戏答对 ${S.stats.gameCorrect}/${S.stats.gameAttempts}</p>
     ${cats ? `<div class="rec-list rec-cats">${cats}</div>` : "<p class='rec-note'>还没做过题，学完一课这里就有成绩了。</p>"}</details>
-    <details class="fold rec-fold"><summary><span class="fold-text">学过的内容</span><span class="menu-value">${learnedLedger.length} 条</span><span class="fold-arrow">›</span></summary>
+    <details class="fold rec-fold"><summary>${uiIcon("book")}<span class="fold-text">学过的内容</span><span class="menu-value">${learnedLedger.length} 条</span><span class="fold-arrow">›</span></summary>
     <p class="rec-note">带 ${inlineIcon("lock")} 的今天要先测，测完就能看。</p>
     <div class="rec-list">${ledgerRows}</div></details>
-    <details class="fold rec-fold"><summary><span class="fold-text">每日笔记</span><span class="menu-value">${CONTENT.logs.length + Object.keys(S.notes).length} 天</span><span class="fold-arrow">›</span></summary>
+    <details class="fold rec-fold"><summary>${uiIcon("note")}<span class="fold-text">每日笔记</span><span class="menu-value">${CONTENT.logs.length + Object.keys(S.notes).length} 天</span><span class="fold-arrow">›</span></summary>
     ${CONTENT.logs.map(l => `<details class="rec-note-item"><summary><span>第 ${l.dayNumber} 天 · ${esc(L.maskInline(l.title, [...due]))}</span><span class="fold-arrow">›</span></summary>
       <pre class="content">${esc(L.maskContent([l.phonemes, l.reviewSummary, l.newContent, l.learnerWriting, l.tomorrow].filter(Boolean).join("\n"), [...due]))}</pre></details>`).join("")}
     ${Object.keys(S.notes).map(d => `<details class="rec-note-item"><summary><span>我的笔记 · 第 ${esc(d)} 天</span><span class="fold-arrow">›</span></summary>
       <pre class="content">最难的3个词：${esc(L.maskInline(S.notes[d].hardWords.join("、"), [...due]))}\n句型：${esc(L.maskInline(S.notes[d].pattern, [...due]))}\n为什么错：${esc(L.maskInline(S.notes[d].cause, [...due]))}</pre></details>`).join("")}</details>
-    <details class="fold rec-fold"><summary><span class="fold-text">备份进度</span><span class="menu-value">${account.currentUser() ? "已登录" : "本机"}</span><span class="fold-arrow">›</span></summary>
+    <details class="fold rec-fold"><summary>${uiIcon("save")}<span class="fold-text">备份进度</span><span class="menu-value">${account.currentUser() ? "已登录" : "本机"}</span><span class="fold-arrow">›</span></summary>
     <p class="rec-note">${account.currentUser()
       ? "已登录 " + esc(account.currentUser().email) + "，进度会自动存到你的账号里，只有你自己能看。"
       : account.configured ? "还没登录，进度只存在这台手机里。登录后换手机也不丢。"
