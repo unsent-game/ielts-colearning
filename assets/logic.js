@@ -1724,6 +1724,30 @@
         "$1 $2 significant")
       .replace(/\b(rise|rises|rose|risen|increase|increases|increased|decline|declines|declined|fall|falls|fell|drop|drops|dropped|grow|grows|grew) dramatically\b/g,
         "$1 significantly")
+      /* "important" (d36, 重要的, "Sleep is important for mental
+         health", "You raise an important point") and "significant"
+         in its 重要的 sense (d117/d134/d164, "Cost savings are
+         significant for low-income families", "A significant factor
+         is ...", "plays a significant role") are the same adjective,
+         but typing one where the other is stored graded wrong.
+         Only that sense folds, article included ("a significant
+         factor" meets "an important factor"): attributive before a
+         non-trend noun, predicative after a be-verb, and
+         more/most significant. The magnitude sense before
+         increase/decline/rise/fall/drop/growth/change/difference
+         (显著增长, handled by the dramatic fold above),
+         "significantly" and the bare terms (the quiz asks
+         "significant" as vocabulary) stay distinct. Runs after
+         the dramatic fold so "the difference was dramatic" still
+         meets "the difference was significant/important". */
+      .replace(/\ba significant\b(?= (?!increases?\b|decreases?\b|declines?\b|rises?\b|falls?\b|drops?\b|growth\b|changes?\b|differences?\b)[a-z])/g,
+        "an important")
+      .replace(/\bsignificant\b(?= (?!increases?\b|decreases?\b|declines?\b|rises?\b|falls?\b|drops?\b|growth\b|changes?\b|differences?\b)[a-z])/g,
+        "important")
+      .replace(/\b(is|are|was|were|be|been|being|seems|seem|remains|remain|became|becomes) significant\b/g,
+        "$1 important")
+      .replace(/\b(more|most) significant\b(?= than\b| for\b|$)/g,
+        "$1 important")
       /* "be against" (d72) and "oppose" (d111) are taught with the
          identical gloss 反对 in parallel examples ("He is against
          building the road" / "Many residents oppose the new road",
