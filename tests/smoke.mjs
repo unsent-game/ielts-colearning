@@ -11070,3 +11070,16 @@ console.log("pass 120 welcome teardown ok");
       `stays distinct: ${input}`);
 }
 console.log("opinion-viewpoint-determiners regressions ok");
+
+// pass 121: lesson overview teardown — white summary card.
+{
+  const seg = app.slice(app.indexOf("function renderLessonOverview"),
+                        app.indexOf("/* ---------- flow shell"));
+  assert.ok(seg.includes("lesson-v2"), "pass 121 lesson-v2 present");
+  const tail = css.slice(css.indexOf("pass 121: lesson overview teardown"));
+  assert.ok(tail.includes(".lesson-v2 .lesson-hero{background:var(--card") &&
+            tail.includes(".lesson-v2 .lesson-start{background:#007AFF") &&
+            !tail.includes("linear-gradient"),
+    "pass 121 white card, solid blue button, no gradient");
+}
+console.log("pass 121 lesson overview teardown ok");
