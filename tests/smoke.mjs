@@ -9572,6 +9572,37 @@ console.log("tackle-address-handle-cross regressions ok");
 }
 console.log("opinion-viewpoint regressions ok");
 
+/* pupil-student 1.3.276: "pupil" (d78 （中小学）学生 "The class has
+   thirty pupils") and "student" (d1 学生 "There are thirty students
+   in my class", "How many students are there?") are the same class
+   headcount after a number / "many", but swapping them there graded
+   wrong. Only the counted plural folds; bare terms and singular
+   "I am a student" stay distinct. */
+{
+  const pairs = [
+    ["The class has thirty pupils.", "The class has thirty students."],
+    ["There are thirty students in my class.",
+     "There are thirty pupils in my class."],
+    ["How many students are there?", "How many pupils are there?"],
+    ["The class has 30 pupils.", "The class has 30 students."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["pupil", "student"],
+    ["student", "pupil"],
+    ["I am a student.", "I am a pupil."],
+    ["Students must follow the school rules.",
+     "Pupils must follow the school rules."]
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("pupil-student regressions ok");
+
 // pass 93: four-tab skeleton — no app-name bar at rest, catalog
 // progress inside summary card, quiet empty rows.
 {
