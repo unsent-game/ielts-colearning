@@ -10945,3 +10945,20 @@ console.log("help-support regressions ok");
     assert.ok(!L.sameAnswer(a, b), `punish noun stays distinct: ${a} <> ${b}`);
 }
 console.log("punish-penalise regressions ok");
+
+// pass 119: home teardown — white summary card, no blue band,
+// pale tile, plain grey values.
+{
+  const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const css2 = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const seg = appJs.slice(appJs.indexOf("function renderHome"),
+                          appJs.indexOf("function renderCourses"));
+  assert.ok(seg.includes("home-v6"), "pass 119 home-v6 present");
+  const tail = css2.slice(css2.indexOf("pass 119: home teardown"));
+  assert.ok(tail.includes(".home-v6 .home-hero-v2") &&
+            tail.includes("background:var(--card,#fff)") &&
+            tail.includes(".home-v6 .home-row-value") &&
+            tail.includes("background:#007AFF"),
+    "pass 119 white card, solid blue button");
+}
+console.log("pass-119 home settings skeleton ok");
