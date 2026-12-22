@@ -3728,3 +3728,44 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 108px)}
 @media (max-width:420px){
   .rec-list,.group-card.rec-list{padding:2px 16px}
   .rec-row{gap:12px;min-height:56px}}
+
+/* --- pass 70: teardown — privacy settings grouped lists.
+   Old single card with paragraph wall + equal grey buttons gone.
+   iOS Settings skeleton: status row, segmented choice, hairline
+   rows, account security rows, destructive red rows last.
+   Glass stays on top/bottom bars only; content flat white. --- */
+.privacy-group{padding:2px 20px}
+.privacy-status{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0}
+.privacy-status .ui-icon{width:32px;height:32px;border-radius:8px;flex:none;
+  background:#ECEBFF;color:#4F46E5}
+.privacy-status span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.privacy-status b{font-size:17px;font-weight:600;color:var(--ink)}
+.privacy-status small{font-size:15px;color:var(--muted);line-height:1.4}
+.privacy-group .privacy-seg{margin:2px 0 14px}
+.privacy-row{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  min-height:56px;padding:10px 0;border-top:1px solid var(--hair)}
+.privacy-row>span{font-size:17px;font-weight:500;color:var(--ink);min-width:0}
+.privacy-row>small{font-size:15px;color:var(--muted);text-align:right;line-height:1.4}
+.privacy-row-tall>span{display:flex;flex-direction:column;gap:3px}
+.privacy-row-tall small{font-size:15px;font-weight:400;color:var(--muted);line-height:1.55}
+.privacy-group label.field.privacy-field{display:flex;align-items:center;gap:12px;
+  margin:0;padding:6px 0;min-height:56px}
+.privacy-group label.field.privacy-field>span{font-size:17px;font-weight:500;color:var(--ink);flex:none}
+.privacy-group label.field.privacy-field input{flex:1;min-width:0;min-height:48px;
+  border:none;background:transparent;font-size:17px;color:var(--ink);text-align:right}
+.privacy-group label.field.privacy-field input:focus{outline:none}
+.privacy-action{display:flex;align-items:center;width:100%;min-height:56px;
+  padding:10px 0;border:none;background:transparent;text-align:left;
+  font-size:17px;font-weight:500;color:#4F46E5;cursor:pointer}
+.privacy-action:active{opacity:.55}
+.privacy-action:disabled{opacity:.45;cursor:default}
+.privacy-group>*+.privacy-action{border-top:1px solid var(--hair)}
+.privacy-danger{color:#D92D20}
+.privacy-foot{margin:14px 4px 0;font-size:14px;line-height:1.6;color:var(--muted)}
+@media (prefers-color-scheme:dark){
+  .privacy-status .ui-icon{background:#23204D;color:#B3A8FF}
+  .privacy-action{color:#B3A8FF}
+  .privacy-danger{color:#FF8A7A}}
+@media (max-width:420px){
+  .privacy-group{padding:2px 16px}
+  .privacy-row{gap:12px}}

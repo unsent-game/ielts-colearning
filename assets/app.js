@@ -2943,7 +2943,10 @@ function renderMine() {
   bind();
 }
 function renderPrivacy() {
-  $app.innerHTML = backHeader("隐私设置") +
+  /* pass 70: iOS Settings skeleton — back row, 34pt title, grouped
+     white lists; the old single-card paragraph wall is gone. */
+  $app.innerHTML = backHeader("") + `<h1 class="page-title">隐私设置</h1>
+    <p class="page-lede">默认私密。公开也只露主页摘要，学习记录永远只有你自己能看。</p>` +
     (authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : "") +
     privacyCard(account.currentUser());
   bind();
@@ -3091,23 +3094,36 @@ function renderAccount() {
   $app.innerHTML = html; bind();
 }
 function privacyCard(user) {
+  /* pass 70: grouped iOS lists — visibility first (the one choice),
+     records, account security, destructive delete last in red rows.
+     Actions, ids and copy meaning unchanged. */
   const pr = profile();
-  return `<div class="card privacy-page"><h3>谁能看到什么</h3>
-    <p><b>谁能看到我的学习记录？</b>只有你自己。进度、答题、错题、笔记都锁在你的账号里，
-    别人登录他的账号也看不到你的。软件里没有广告追踪，也不会把你的记录分享给任何人。</p>
-    <p><b>我的主页别人能看吗？现在是：${pr.visibility === "public" ? "公开" : "私密（仅自己可见，默认）"}</b><br>
-    <span class="muted">就算选公开，别人也只能看到昵称、头像、简介和学了多少天。
-    邮箱、错题、笔记、答题记录永远只有你自己能看。</span></p>
-    <div class="choice-row bedtime-seg privacy-seg" role="group" aria-label="主页可见范围"><button data-act="profile-visibility" data-v="private" class="${pr.visibility === "private" ? "on" : ""}">私密（仅自己）</button><button data-act="profile-visibility" data-v="public" class="${pr.visibility === "public" ? "on" : ""}">公开主页摘要</button></div>
-    <p class="muted">进度备份文件在「记录」页里导出和恢复。</p>
-    ${user ? `<div class="row"><button data-act="delete-cloud" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-cloud" ? "正在删除…" : "删除云端存的进度"}</button>
-    <button data-act="delete-local" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-local" ? "正在删除…" : "删除本机数据"}</button></div>
-    <label class="field"><span>修改密码</span>
-    <input type="password" id="new-password" autocomplete="new-password" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="新密码至少 6 位" ${authBusy ? "disabled" : ""}></label>
-    <div class="row"><button data-act="auth-change-password" ${authBusy ? "disabled" : ""}>${authBusy ? "正在处理…" : "修改密码"}</button>
-    <button data-act="auth-logout-all" ${authBusy ? "disabled" : ""}>退出所有设备登录</button></div>`
-    : `<div class="row"><button data-act="delete-local" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-local" ? "正在删除…" : "删除本机数据"}</button></div>`}
-    </div>`;
+  const pub = pr.visibility === "public";
+  return `<h2 class="group-title">主页可见范围</h2>
+    <section class="group-card privacy-group">
+      <div class="privacy-status">${uiIcon(pub ? "globe" : "lock")}<span><b>${pub ? "公开主页摘要" : "私密（仅自己可见，默认）"}</b><small>${pub ? "别人能看到昵称、头像、简介和学了多少天" : "别人看不到你的主页"}</small></span></div>
+      <div class="choice-row bedtime-seg privacy-seg" role="group" aria-label="主页可见范围"><button data-act="profile-visibility" data-v="private" class="${pr.visibility === "private" ? "on" : ""}">私密（仅自己）</button><button data-act="profile-visibility" data-v="public" class="${pub ? "on" : ""}">公开主页摘要</button></div>
+      <div class="privacy-row"><span>公开时别人能看到</span><small>昵称、头像、简介、学习天数</small></div>
+      <div class="privacy-row"><span>永远只有自己能看</span><small>邮箱、错题、笔记、答题记录</small></div>
+    </section>
+    <h2 class="group-title">学习记录</h2>
+    <section class="group-card privacy-group">
+      <div class="privacy-row privacy-row-tall"><span>只有你自己能看<small>进度、答题、错题、笔记都锁在你的账号里，别人登录他的账号也看不到你的。没有广告追踪，也不会把记录分享给任何人。</small></span></div>
+      <div class="privacy-row"><span>进度备份</span><small>在「记录」页导出和恢复</small></div>
+    </section>
+    ${user ? `<h2 class="group-title">账号安全</h2>
+    <section class="group-card privacy-group">
+      <label class="field privacy-field"><span>新密码</span>
+      <input type="password" id="new-password" autocomplete="new-password" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="至少 6 位" ${authBusy ? "disabled" : ""}></label>
+      <button class="privacy-action" data-act="auth-change-password" ${authBusy ? "disabled" : ""}>${authBusy ? "正在处理…" : "修改密码"}</button>
+      <button class="privacy-action" data-act="auth-logout-all" ${authBusy ? "disabled" : ""}>退出所有设备登录</button>
+    </section>` : ""}
+    <h2 class="group-title">删除数据</h2>
+    <section class="group-card privacy-group">
+      ${user ? `<button class="privacy-action privacy-danger" data-act="delete-cloud" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-cloud" ? "正在删除…" : "删除云端存的进度"}</button>` : ""}
+      <button class="privacy-action privacy-danger" data-act="delete-local" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-local" ? "正在删除…" : "删除本机数据"}</button>
+    </section>
+    <p class="privacy-foot">删云端进度不会删本机记录，删本机数据不会删云端副本；两处都删，学习数据就删干净了。删除登录账号本身请看「关于」里的联系方式。</p>`;
 }
 function renderProfile() {
   const pr = profile(), st = statsSummary(), user = account.currentUser();
