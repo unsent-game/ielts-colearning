@@ -9828,3 +9828,50 @@ console.log("now-currently regressions ok");
     "pass 98 records teardown missing");
 }
 console.log("pass 98 records teardown ok");
+
+/* because-since: "because" (d60 因为) and causal "since" (d113
+   因为；自从 "Since traffic is heavy, leave earlier") are the same
+   causal conjunction before a present-tense clause, but swapping
+   them there graded wrong. Only the causal present clause folds;
+   temporal since + time point, past temporal clauses, ever since
+   and the bare term stay distinct. */
+{
+  const pairs = [
+    ["Since traffic is heavy, leave earlier.",
+     "Because traffic is heavy, leave earlier."],
+    ["I like the city because it is convenient.",
+     "I like the city since it is convenient."],
+    ["Since both measures cost money, which comes first?",
+     "Because both measures cost money, which comes first?"],
+    ["In general, people shop online mainly because it is convenient.",
+     "In general, people shop online mainly since it is convenient."],
+    ["We stayed home because the weather is bad.",
+     "We stayed home since the weather is bad."],
+    ["Since you are here, let us start.",
+     "Because you are here, let us start."],
+    ["Leave earlier since traffic is heavy.",
+     "Leave earlier because traffic is heavy."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["I have lived here since 2020.", "I have lived here because 2020."],
+    ["They have been looking for a flat since June.",
+     "They have been looking for a flat because June."],
+    ["Mei has been learning the piano since she was seven.",
+     "Mei has been learning the piano because she was seven."],
+    ["since", "because"],
+    ["We have lived here since 2019.", "We have lived here because 2019."],
+    ["I have been learning English since January.",
+     "I have been learning English because January."],
+    ["He stopped playing because of an injury.",
+     "He stopped playing since of an injury."]
+  ];
+  for (const [a, b] of bad) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("because-since regressions ok");
