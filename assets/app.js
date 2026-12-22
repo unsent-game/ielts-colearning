@@ -5,6 +5,14 @@ const account = window.IeltsAccount.createAccount(window.IELTS_CONFIG || {});
 const $app = document.getElementById("app");
 const LS_KEY = "ielts7-state-v1";
 const LS_VER = "ielts7-version-v1";
+/* Version of THIS shell (the code actually running), embedded at build
+   time and bumped with index.html ?v= / sw CACHE_VERSION / version.json.
+   checkUpdate must compare the remote version against this, NOT against
+   VERSION: VERSION is fetched network-first from version.json at boot,
+   so comparing remote to it compared the server to itself and the
+   update banner could never appear -- stale cached shell, new version
+   number displayed ("假新版", caught 2026-12-22 friends page). */
+const SHELL_VERSION = "1.3.313";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -134,7 +142,15 @@ function backHeader(title) {
     aria-label="返回上一页">← 返回</button>${title ? `<h2>${esc(title)}</h2>` : ""}</div>`;
 }
 function renderWelcome() {
-  $app.innerHTML = `<section class="welcome welcome-v2">
+  /* pass 112 teardown: welcome was the oldest skeleton left
+     (pass 90) — pale tiles, bare headline on grey, no blue band,
+     first screen read as a different app from the four tabs +
+     friends (pass 102-111). Now same system: one solid-blue
+     band owns brand + headline + sub, features are 68px grouped
+     rows with solid-blue 36 tiles, actions pinned at the foot.
+     Copy/actions unchanged; glass stays on chrome only. */
+  $app.innerHTML = `<section class="welcome welcome-v2 welcome-v3">
+    <div class="welcome-band">
     <div class="welcome-brand">
       <div class="welcome-icon" aria-hidden="true">${bareIcon("chat",22)}</div>
       <span><b>起步说</b><small>零基础学英语</small></span>
@@ -142,6 +158,7 @@ function renderWelcome() {
     <div class="welcome-head">
       <h1>从零开始，<br>一天一课。</h1>
       <p class="welcome-sub">不用自己找资料、不用排计划。跟着走，慢慢冲雅思 7.0。</p>
+    </div>
     </div>
     <div class="welcome-features">
       <div class="welcome-feature">${uiIcon("book")}<span><b>每天一课，跟着走就行</b><small>新词、句型、听力、阅读一步步来</small></span></div>
@@ -3084,7 +3101,7 @@ function renderMine() {
     </div>
     ${syncStatus ? `<p class="mine-status">${esc(syncStatus)}</p>` : ""}
     <div class="mine-brand"><span class="mine-brand-mark">起</span>
-      <span>起步说 · 版本 ${VERSION ? esc(VERSION.appVersion) : ""}</span></div></div>
+      <span>起步说 · 版本 ${esc(SHELL_VERSION)}</span></div></div>
 `;
   bind();
 }
@@ -3169,7 +3186,7 @@ function renderLegal(kind) {
       <p>课程按 <b>A1 → A2 → B1 → B2 → C1</b> 规划、按顺序排队解锁，新课通过云端更新陆续到达；
       在「课程」页可以浏览全部级别、单元和课的目录，点课先看概览。漏学一天没关系，
       未完成的课只往后排，学过的不会删。</p>
-      <p><b>版本</b>：${VERSION ? esc(VERSION.appVersion) : ""}</p>
+      <p><b>版本</b>：${esc(SHELL_VERSION)}</p>
       <h3>账号与数据</h3>
       <p>登录后学习数据经 Supabase 云同步到你的账号，默认私密；公开主页也只露昵称、头像、简介和统计摘要，
       邮箱、错题、笔记永远仅自己可见。导出备份在「记录」页；删除云端进度/主页和本机数据在
@@ -5598,12 +5615,15 @@ async function checkUpdate() {
     if (!res.ok) return;
     const remote = await res.json();
     if (seq !== checkUpdateSeq || updateReloading) return;
-    /* Compare against the version actually loaded (VERSION), not only the
-       stored marker: the marker used to stay at the first-seen version, so
-       the banner kept showing "有新版本" even after updating. */
-    const local = VERSION || JSON.parse(lsGet(LS_VER) || "null");
+    /* Compare against the embedded SHELL_VERSION (code actually
+       running). VERSION is just version.json fetched at boot, so the
+       old comparison was server-vs-server: banner never showed while
+       a stale cached shell kept running under a new version number.
+       Content-only bumps need no shell reload (content is
+       network-first), so only appVersion gates the update. */
     const dismissed = lsGet("ielts7-update-dismissed");
-    if (!L.isNewer(remote, local)) {
+    if (!(remote.appVersion &&
+          L.compareVersion(remote.appVersion, SHELL_VERSION) > 0)) {
       lsSet(LS_VER, JSON.stringify(remote));
       document.getElementById("update-banner").hidden = true;
       bindUpdateFallback(); /* even if somehow shown, click hides + reloads */
@@ -5616,8 +5636,8 @@ async function checkUpdate() {
       document.getElementById("update-banner").hidden = false;
       const btn = document.getElementById("update-btn");
       btn.disabled = false; btn.textContent = "点此更新";
-      btn.onclick = async () => {
-        if (btn.disabled || updateReloading) return;
+      const performUpdate = async () => {
+        if (updateReloading) return;
         btn.disabled = true; btn.textContent = "更新中…";
         updateReloading = true;
         try {
@@ -5681,10 +5701,24 @@ async function checkUpdate() {
         location.replace(location.pathname + "?v=" +
           encodeURIComponent(remote.contentVersion));
       };
+      btn.onclick = performUpdate;
       document.getElementById("update-dismiss").onclick = () => {
         lsSet("ielts7-update-dismissed", remote.contentVersion);
         document.getElementById("update-banner").hidden = true;
       };
+      /* Auto-update once per session per version: a stale shell should
+         heal itself on open, not wait for a banner tap (the banner
+         path was broken for ages and users ran old code under a new
+         version number). The session guard prevents a reload loop if
+         a deploy is briefly inconsistent; then the banner stays as
+         the manual path. Progress is in localStorage, untouched. */
+      try {
+        const guard = "ielts7-auto-update-" + remote.appVersion;
+        if (!sessionStorage.getItem(guard)) {
+          sessionStorage.setItem(guard, "1");
+          performUpdate();
+        }
+      } catch (e) { /* private mode: banner remains */ }
     }
   } catch (e) { /* offline: keep cached content */ }
 }
@@ -5793,7 +5827,7 @@ async function boot() {
       <button class="big-start primary" onclick="location.reload()">再试一次</button></div>`;
   }
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").then(reg => {
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
       reg.addEventListener("updatefound", () => {
         const nw = reg.installing;
         if (nw) nw.addEventListener("statechange", () => {
@@ -6115,9 +6149,15 @@ async function boot() {
         const cs = centers();
         if (!cs.length) return;
         if (cancelled) { sync(false); return; }
-        /* Momentum projection: snap where the flick is heading,
-           not merely where the finger lifted. */
-        const lc = x + cs[0].w / 2 + clamp(v * 0.16, -90, 90);
+        /* Momentum projection, clamped (pass 112): v*0.16 capped
+           90px overshot in live fast-drag — finger lifted on
+           记录, lens snapped to 我的. Projection now maxes at
+           45% of a tab width so it can tip a near-midpoint
+           release but never skip past the tab under the finger,
+           and stale velocity (finger paused >90ms) is dropped. */
+        if (performance.now() - lastMoveT > 90) v = 0;
+        const lc = x + cs[0].w / 2 +
+          clamp(v * 0.07, -cs[0].w * 0.45, cs[0].w * 0.45);
         let best = cs[0], bestD = 1e9;
         for (const it of cs) {
           const d = Math.abs(lc - it.c);
