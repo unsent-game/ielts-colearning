@@ -5097,3 +5097,56 @@ details.catalog-level[open]>summary .level-badge{
   border-top:.5px solid var(--line,rgba(60,60,67,.18))}
 .mine-account-rows .menu-item{min-height:56px}
 @media (prefers-color-scheme:dark){.mine-account-card{background:#1C1C1E}}
+
+/* --- pass 100: teardown — courses page, iOS Music/Settings.
+   Four competing titles, total progress reported twice, and
+   the bottom 更多/资料 still in old fold-card language. Now:
+   one compact continue card (kicker + step count one row,
+   overall progress once under the hairline), level sections
+   head the catalog alone, bedtime + resources one white inset
+   grouped card of single-line rows with right-aligned values.
+   Glass top/tab only; solid blue primary; blue/grey/black/
+   white; no emoji; gallery stays deleted. --- */
+.courses-v2 .course-hero-v2{border-radius:24px;padding:20px;margin:12px 0 0}
+.course-hero-top{display:flex;align-items:baseline;gap:12px}
+.courses-v2 .course-hero-v2 .course-kicker{margin:0}
+.course-steps-num{margin-left:auto;font-size:17px;font-weight:700;
+  color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.course-steps-num small{font-size:13px;font-weight:500;color:var(--muted)}
+.courses-v2 .course-hero-v2 .course-hero-title{font-size:24px;
+  margin:8px 0 0}
+.courses-v2 .course-hero-v2 .hero-segments{margin:16px 0 0}
+.courses-v2 .course-hero-v2 .course-hero-meta{margin:10px 0 16px;
+  font-size:15px;color:var(--muted)}
+.courses-v2 .course-hero+details.catalog-level{margin-top:30px}
+.courses-group-title{font-size:13px;font-weight:600;letter-spacing:.04em;
+  color:var(--muted);margin:30px 4px 8px}
+.courses-more{background:var(--card);border-radius:20px;overflow:hidden;
+  box-shadow:var(--shadow)}
+.courses-more .courses-more-row{min-height:56px;padding:8px 16px;gap:12px;
+  font-size:17px;color:var(--ink);background:transparent;border:none;
+  width:100%;text-align:left;box-shadow:none}
+.courses-more details.courses-more-fold{padding:0;margin:0;
+  border-top:.5px solid var(--hair);background:transparent;
+  border-radius:0;box-shadow:none}
+.courses-more details.courses-more-fold>summary{min-height:56px;
+  padding:0 16px;gap:12px;font-size:17px;font-weight:400;
+  color:var(--ink);list-style:none;display:flex;align-items:center}
+.courses-more details.courses-more-fold>summary::after{content:none}
+.courses-more .menu-value{margin-left:auto;text-align:right;
+  font-size:17px;color:var(--muted);font-variant-numeric:tabular-nums}
+.courses-more .resource-list{padding:0 16px 8px}
+.courses-more .resource-row{border-top:.5px solid var(--hair)}
+body .courses-more .courses-more-row span.ui-icon,
+body .courses-more details.courses-more-fold>summary span.ui-icon{
+  width:30px;height:30px;min-width:30px;border-radius:8px;
+  background:#E8F1FE;background-image:none;color:#007AFF;
+  box-shadow:none}
+.courses-footnote{font-size:13px;color:var(--muted);text-align:center;
+  margin:14px 16px 0;line-height:1.5}
+@media (prefers-color-scheme:dark){
+  body .courses-more .courses-more-row span.ui-icon,
+  body .courses-more details.courses-more-fold>summary span.ui-icon{
+    background:rgba(10,132,255,.18);color:#0A84FF}}
+@media (prefers-reduced-motion:reduce){
+  .courses-more .fold-arrow{transition:none}}
