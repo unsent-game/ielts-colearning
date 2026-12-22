@@ -7136,3 +7136,91 @@ body .brand{color:#000;letter-spacing:-.01em}
   body .update-banner{animation:none}
   body .update-banner #update-btn,
   body .update-banner #update-dismiss{transition:none}}
+
+/* --- pass 133: friend-profile teardown + system message/segmented.
+   Friend profile was the last bare grey page-title with a loose
+   left-aligned identity block and scattered action pills while
+   every other page is a white summary card (116-132). Now iOS
+   Contacts skeleton: white sub-head card, centred avatar/name/bio,
+   visibility pill, hairline 3-stat strip, actions as one grouped
+   white card of 54px rows. Same round, two daily components join
+   the system: .feedback message bars (pale grouped card, red only
+   as error semantic) and .choice-row becomes a real iOS segmented
+   control (grey track, white thumb) instead of accent pills.
+   Friend buttons raised to 48px touch. Glass only top/tab layers;
+   blue/grey/black/white, no orange/green theme, no emoji. --- */
+body .friends-v4 .sub-head{background:var(--card,#fff);color:#000;
+  border-radius:24px;padding:18px;margin:0 0 20px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .friends-v4 .sub-head .page-title{font-size:28px;line-height:1.15;
+  letter-spacing:-.02em;color:#000;margin:0}
+body .friends-v4 .sub-lede{margin:8px 0 0 44px;font-size:15px;
+  line-height:1.45;color:#6E6E73}
+body .friends-v4 .profile-id.friend-id{padding:28px 18px 8px;
+  text-align:center}
+body .friends-v4 .friend-id .profile-head{flex-direction:column;
+  align-items:center;gap:12px;text-align:center}
+body .friends-v4 .friend-id .avatar,
+body .friends-v4 .friend-id .avatar-fallback{border:none;
+  box-shadow:0 8px 24px rgba(0,40,90,.12)}
+body .friends-v4 .friend-id .profile-id-text b{font-size:28px;
+  letter-spacing:-.02em}
+body .friends-v4 .friend-id .profile-id-text p{margin:6px 0 0;
+  font-size:15px;line-height:1.45}
+body .friends-v4 .friend-id .profile-vis{display:inline-flex;
+  align-items:center;gap:5px;margin-top:12px;padding:6px 12px;
+  border-radius:999px;background:rgba(120,120,128,.12);
+  font-size:13px;font-weight:600;color:#6E6E73}
+body .friends-v4 .friend-id .profile-stats{margin-top:22px;
+  padding:16px 0 14px}
+body .friends-v4 .friend-id .profile-stats b{font-size:24px;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+body .friends-v4 .friend-id .profile-stats span{font-size:12px}
+body .friends-v4 .friend-profile-actions{display:flex;
+  flex-direction:column;gap:0;margin:16px 0 0;padding:6px;
+  background:var(--card,#fff);border-radius:24px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .friends-v4 .friend-profile-actions .friend-btn,
+body .friends-v4 .friend-profile-actions .friend-tag{
+  width:100%;min-height:54px;border-radius:18px;font-size:17px;
+  font-weight:600;display:flex;align-items:center;
+  justify-content:center}
+body .friends-v4 .friend-profile-actions .friend-tag{
+  color:#6E6E73;background:rgba(120,120,128,.10)}
+body .friend-btn{min-height:48px}
+body .feedback{background:#fff;color:#000;border-radius:20px;
+  padding:16px 18px;font-size:15px;line-height:1.5;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .feedback.bad{background:#FFF1F0;color:#C81E1E}
+body .feedback.good{background:#F2FBF5;color:#14663D}
+body .choice-row{gap:0;padding:3px;border-radius:12px;
+  background:rgba(120,120,128,.14)}
+body .choice-row button{flex:1;min-height:48px;padding:10px 4px;
+  border:none;border-radius:9px;background:transparent;
+  color:#3A3A3C;font-size:15px;font-weight:600;
+  transition:background .2s ease,box-shadow .2s ease}
+body .choice-row button.on{background:#fff;color:#000;
+  box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08)}
+body input:focus,body textarea:focus{border-color:#007AFF;
+  box-shadow:0 0 0 3px rgba(0,122,255,.18)}
+@media (prefers-color-scheme:dark){
+  body .friends-v4 .sub-head{background:#1C1C1E;color:#fff}
+  body .friends-v4 .sub-head .page-title{color:#fff}
+  body .friends-v4 .sub-lede{color:#98989F}
+  body .friends-v4 .friend-id .profile-vis{color:#AEAEB2;
+    background:rgba(120,120,128,.24)}
+  body .friends-v4 .friend-profile-actions{background:#1C1C1E}
+  body .friends-v4 .friend-profile-actions .friend-tag{
+    color:#AEAEB2;background:rgba(120,120,128,.20)}
+  body .feedback{background:#1C1C1E;color:#fff;
+    box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  body .feedback.bad{background:#3A2320;color:#FF9D94}
+  body .feedback.good{background:#17332E;color:#7BD8A4}
+  body .choice-row{background:rgba(120,120,128,.28)}
+  body .choice-row button{color:#AEAEB2}
+  body .choice-row button.on{background:#636366;color:#fff;
+    box-shadow:0 3px 8px rgba(0,0,0,.4)}
+  body input:focus,body textarea:focus{border-color:#0A84FF;
+    box-shadow:0 0 0 3px rgba(10,132,255,.25)}}
+@media (prefers-reduced-motion:reduce){
+  body .choice-row button{transition:none}}

@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.356";
+const SHELL_VERSION = "1.3.357";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -3657,7 +3657,12 @@ function renderFriends() {
 }
 function renderFriendProfile(userId) {
   const me = account.currentUser();
-  let html = backHeader("") + `<div class="four-v3 friends-v2 friends-v3"><h1 class="page-title">好友主页</h1>`;
+  let html = backHeader("") + `<div class="four-v3 friends-v2 friends-v3 friends-v4">
+    <section class="sub-head"><div class="sub-head-row">
+      <span class="sub-tile">${bareIcon("people", 18)}</span>
+      <h1 class="page-title">好友主页</h1></div>
+      <p class="sub-lede">这里只显示主页摘要，邮箱、错题和笔记永远只有对方自己能看。</p>
+    </section>`;
   if (!me) {
     html += `<section class="friend-band">
         <div class="friend-band-top"><span class="friend-band-kicker">一起学，不孤单</span>
