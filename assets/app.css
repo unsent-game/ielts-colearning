@@ -6896,3 +6896,61 @@ body .res-v2 .res-source{margin:16px 4px 0;font-size:13px;
   body .res-v2 .sub-head .page-title{color:#fff}
   body .res-v2 .res-kicker,body .res-v2 .back-btn{color:#0A84FF}
   body .res-v2 .sub-lede{color:#98989F}}
+
+/* --- pass 129: done/rest teardown, iOS Settings/Fitness skeleton.
+   Completion + mid-lesson rest were pass-67 bare 34px title on grey
+   above a separate radius-20 summary, last bare-title screens while
+   tabs/subpages are white summary cards (116-128). Now one white
+   hero card radius 24: pale-blue 32 check tile + blue kicker + 28
+   black title, praise, hairline, meta row, nine segments, note;
+   solid blue 54 capsule primary + white quiet capsule below.
+   Glass only top/tab layers; blue/grey/black/white, no emoji,
+   gallery stays deleted. --- */
+body .done-v3{padding:0 0 8px}
+body .done-v3 .done-hero{background:var(--card,#fff);color:#000;
+  border-radius:24px;padding:20px 18px 18px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .done-v3 .done-head{display:flex;gap:12px;align-items:flex-start}
+body .done-v3 .done-tile{flex:none;width:32px;height:32px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  background:#E8F1FE;color:#007AFF}
+body .done-v3 .done-head-text{min-width:0;flex:1}
+body .done-v3 .done-kicker{margin:1px 0 3px;font-size:13px;font-weight:600;
+  letter-spacing:.02em;color:#007AFF}
+body .done-v3 .done-title{margin:0;font-size:28px;line-height:1.15;
+  font-weight:700;letter-spacing:-.02em;color:#000}
+body .done-v3 .done-praise{margin:14px 0 0 44px;font-size:16px;
+  line-height:1.55;color:#3A3A3C}
+body .done-v3 .done-summary{margin:18px 0 0;padding:16px 0 0;
+  border-top:.5px solid var(--hair,rgba(0,0,0,.08));
+  background:none;border-radius:0;box-shadow:none}
+body .done-v3 .done-meta{display:flex;flex-wrap:wrap;align-items:center;
+  gap:8px 14px;font-size:15px;color:#6E6E73;
+  font-variant-numeric:tabular-nums}
+body .done-v3 .done-meta b{color:#000;font-weight:600}
+body .done-v3 .done-state{color:#007AFF;background:#E8F1FE;
+  font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px}
+body .done-v3 .done-segs{display:flex;gap:4px;margin-top:16px}
+body .done-v3 .done-segs i{flex:1;height:5px;border-radius:3px;
+  background:rgba(120,120,128,.22)}
+body .done-v3 .done-segs i.done{background:#007AFF}
+body .done-v3 .done-segs i.now{background:rgba(0,122,255,.45)}
+body .done-v3 .done-note{margin:16px 0 0;padding-top:14px;
+  border-top:.5px solid var(--hair,rgba(0,0,0,.08));
+  font-size:15px;line-height:1.6;color:#3A3A3C}
+body .done-v3 .done-btn{width:100%;min-height:54px;border-radius:999px;
+  background:#007AFF;color:#fff;font-size:17px;font-weight:600;margin-top:20px}
+body .done-v3 .done-btn-quiet{background:var(--card,#fff);color:#007AFF;
+  box-shadow:0 6px 24px rgba(0,40,90,.06);margin-top:12px}
+@media (prefers-color-scheme:dark){
+  body .done-v3 .done-hero{background:#1C1C1E;color:#fff}
+  body .done-v3 .done-title,body .done-v3 .done-meta b{color:#fff}
+  body .done-v3 .done-kicker{color:#0A84FF}
+  body .done-v3 .done-tile{background:rgba(10,132,255,.18);color:#0A84FF}
+  body .done-v3 .done-state{background:rgba(10,132,255,.18);color:#0A84FF}
+  body .done-v3 .done-praise,body .done-v3 .done-note{color:#D1D1D6}
+  body .done-v3 .done-meta{color:#98989F}
+  body .done-v3 .done-segs i.done{background:#0A84FF}
+  body .done-v3 .done-segs i.now{background:rgba(10,132,255,.45)}
+  body .done-v3 .done-btn{background:#0A84FF}
+  body .done-v3 .done-btn-quiet{background:#1C1C1E;color:#0A84FF}}

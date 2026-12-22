@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.348";
+const SHELL_VERSION = "1.3.349";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -1137,15 +1137,19 @@ function completeStep() {
   const next = nextStepIdx(lesson);
   if (next >= STEPS.length) {
     S.resume = null; save();
-    $app.innerHTML = `<div class="done-page done-v2">
-      <p class="done-kicker">第 ${lesson.day} 课 · 九步完成</p>
-      <h1 class="done-title">今天学完了</h1>
+    /* pass 129: done/rest teardown — header joins summary in one
+       white card like tabs/subpages pass 116-128. */
+    $app.innerHTML = `<div class="done-page done-v3">
+      <section class="done-hero">
+      <div class="done-head"><span class="done-tile">${uiIcon("check")}</span>
+      <div class="done-head-text"><p class="done-kicker">第 ${lesson.day} 课 · 九步完成</p>
+      <h1 class="done-title">今天学完了</h1></div></div>
       <p class="done-praise">${praiseFor(lesson.day + S.activityDates.length)}</p>
-      <section class="done-summary">
+      <div class="done-summary">
         <div class="done-meta"><span class="done-state">已完成</span><span><b>9/9</b> 步</span><span>${currentLesson() ? "下一课已排好" : "新课会自动更新"}</span></div>
         <div class="done-segs" aria-hidden="true">${STEPS.map(() => "<i class=\"done\"></i>").join("")}</div>
         <p class="done-note">今天的九步全部学完了，辛苦啦。${currentLesson() ? "休息一下再学、或者明天再来都行。哪天没学也没关系，课程只往后排，学过的不会删。" : "新课好了会自动更新到这里。"}</p>
-      </section>
+      </div></section>
       <button class="big-start primary done-btn" data-act="back">回到学习页</button></div>`;
     bind(); scrollPageTo(0); return;
   }
@@ -1160,15 +1164,17 @@ function completeStep() {
 function renderRestPoint(lesson) {
   const doneCount = lessonProgress(lesson.day).doneSteps.length;
   const nextTitle = STEPS[Math.min(doneCount, STEPS.length - 1)][1];
-  $app.innerHTML = `<div class="done-page done-v2">
-    <p class="done-kicker">第 ${lesson.day} 课 · 已完成 ${doneCount}/9 步</p>
-    <h1 class="done-title">先歇一歇</h1>
+  $app.innerHTML = `<div class="done-page done-v3">
+    <section class="done-hero">
+    <div class="done-head"><span class="done-tile">${uiIcon("check")}</span>
+    <div class="done-head-text"><p class="done-kicker">第 ${lesson.day} 课 · 已完成 ${doneCount}/9 步</p>
+    <h1 class="done-title">先歇一歇</h1></div></div>
     <p class="done-praise">${praiseFor(lesson.day + doneCount)}</p>
-    <section class="done-summary">
+    <div class="done-summary">
       <div class="done-meta"><span class="done-state">进度已保存</span><span><b>${doneCount}/9</b> 步</span><span>下一步 · ${nextTitle}</span></div>
       <div class="done-segs" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i < doneCount ? "done" : i === doneCount ? "now" : ""}"></i>`).join("")}</div>
       <p class="done-note">可以歇一歇。进度存好了，关掉下次接着学，不会丢。</p>
-    </section>
+    </div></section>
     <button class="big-start primary done-btn" data-act="rest-continue">继续学下一步</button>
     <button class="big-start done-btn done-btn-quiet" data-act="back">先休息，回去</button></div>`;
   bind(); scrollPageTo(0);
