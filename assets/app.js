@@ -842,19 +842,31 @@ function renderCourses() {
      Now band = today only, overall progress heads the catalog
      once as a quiet row, every level is one white inset card
      (summary + lessons inside), 更多 quiet like mine page. */
-  $app.innerHTML = soundBanner() + `<div class="courses-v2 four-v3 courses-v3">
+  /* pass 109 teardown: step count was bare text on the band,
+     next step a bare line, overall progress floated on grey
+     as a label + thin track, level cards showed no progress.
+     Now: step pill + vocab/pattern meta + inset next-step row
+     (home/records band language), overall progress one white
+     overview card (big count, track, A1→C1 route), level
+     summary carries its own track, current lesson inset. */
+  const curLevel = levelOf(lesson);
+  $app.innerHTML = soundBanner() + `<div class="courses-v2 four-v3 courses-v3 courses-v4">
     <h1 class="page-title">课程</h1>
     <section class="course-hero course-hero-v2">
       <div class="course-hero-top"><p class="course-kicker">第 ${lesson.day} 课 · ${doneCount >= STEPS.length ? "已学完" : doneCount ? "正在学" : "今天开始"}</p>
-        <span class="course-steps-num">${doneCount}<small>/${STEPS.length} 步</small></span></div>
+        <span class="course-steps-num course-step-pill">${doneCount}/${STEPS.length} 步</span></div>
       <h2 class="course-hero-title">${esc(lessonTitle(lesson, dueTerms))}</h2>
+      <p class="course-hero-sub">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型</p>
       <span class="hero-segments" aria-label="已完成 ${doneCount} / ${STEPS.length} 步">${STEPS.map(([k],i)=>`<i class="${doneSteps.includes(k)?"done":i===idx?"now":""}"></i>`).join("")}</span>
-      <p class="course-hero-meta">${doneCount < STEPS.length && idx < STEPS.length ? `下一步 · ${STEPS[idx][1].replace(/^第\d步 /, "")}` : "这一课的九步都学完了"}</p>
+      <p class="course-hero-meta course-next-row"><span>下一步</span><b>${doneCount < STEPS.length && idx < STEPS.length ? STEPS[idx][1].replace(/^第\d步 /, "") : "这一课的九步都学完了"}</b></p>
       ${doneCount < STEPS.length ? `<button class="big-start primary" data-act="start">${doneCount ? "继续学习" : "开始学习"}</button>` : ""}
     </section>
-    <div class="course-overall"><span>全部课程 · A1 到 C1 按顺序解锁</span>
-      <b>${totalDone}<small>/${CONTENT.lessons.length} 已学完</small></b></div>
-    <div class="catalog-progress" role="img" aria-label="已学完 ${totalDone} / ${CONTENT.lessons.length} 课"><i style="width:${Math.round(totalDone / CONTENT.lessons.length * 100)}%"></i></div>
+    <section class="course-overall-card">
+      <div class="course-overall"><span>全部课程<small>A1 到 C1 按顺序解锁</small></span>
+        <b>${totalDone}<small>/${CONTENT.lessons.length} 已学完</small></b></div>
+      <div class="catalog-progress" role="img" aria-label="已学完 ${totalDone} / ${CONTENT.lessons.length} 课"><i style="width:${Math.round(totalDone / CONTENT.lessons.length * 100)}%"></i></div>
+      <div class="course-route" aria-label="当前在 ${curLevel} 级别">${LEVELS.map(([c])=>`<span class="${c===curLevel?"now":""}">${c}</span>`).join('<i aria-hidden="true"></i>')}</div>
+    </section>
     ${catalogHtml(dueTerms)}
     <h2 class="courses-quiet-head">更多</h2>
     <div class="courses-more">
@@ -919,7 +931,7 @@ function catalogHtml(dueTerms) {
     if (!inLevel.length) continue;
     const doneCount = inLevel.filter(l => lessonStatus(l, curDay)[0] === "done").length;
     html += `<details class="fold catalog-level"${code === openLevel ? " open" : ""}>
-      <summary><span class="level-badge lv-${code.toLowerCase()}">${code}</span><span class="fold-text">${label}<small>第 ${lo}–${hi} 课</small></span><span class="level-count">${doneCount} / ${inLevel.length}</span><span class="fold-arrow">›</span></summary>
+      <summary><span class="level-badge lv-${code.toLowerCase()}">${code}</span><span class="fold-text">${label}<small>第 ${lo}–${hi} 课</small></span><span class="level-count">${doneCount} / ${inLevel.length}</span><span class="fold-arrow">›</span><span class="level-track" aria-hidden="true"><i style="width:${Math.round(doneCount / inLevel.length * 100)}%"></i></span></summary>
       <div class="level-lessons">`;
     let lastUnit = null;
     for (const l of inLevel) {
