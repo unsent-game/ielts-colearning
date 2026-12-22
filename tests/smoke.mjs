@@ -11538,3 +11538,51 @@ console.log("motive-motivation regressions ok");
     "pass 129 radius-24 hero, solid 54 capsule, no gradient");
 }
 console.log("pass 129 done/rest teardown ok");
+
+// community-neighbourhood: community (d83 社区 "Our community helps
+// old people") and neighbourhood (d166 街区；社区 "My neighbourhood
+// is quiet but convenient") in determiner frames graded wrong when
+// swapped. Only possessive/the/every/whole/local and a+adjective
+// frames fold; community service/gardens, wider community,
+// from the community and bare terms stay distinct.
+{
+  const ok = [
+    ["Our community helps old people.",
+     "Our neighbourhood helps old people."],
+    ["My neighbourhood is quiet but convenient.",
+     "My community is quiet but convenient."],
+    ["Welcome to our community.", "Welcome to our neighbourhood."],
+    ["Small parks in every neighbourhood.",
+     "Small parks in every community."],
+    ["Every neighbourhood needs green space.",
+     "Every community needs green space."],
+    ["I moved to a new neighbourhood last month.",
+     "I moved to a new community last month."],
+    ["The event makes the whole community feel alive.",
+     "The event makes the whole neighbourhood feel alive."],
+    ["Let us protect our neighbourhood together.",
+     "Let us protect our community together."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `community/neighbourhood counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `neighbourhood/community counts: ${answer}`);
+  }
+  const bad = [
+    ["community", "neighbourhood"],
+    ["neighbourhood", "community"],
+    ["Community service may include cleaning parks.",
+     "Neighbourhood service may include cleaning parks."],
+    ["Offenders work in community gardens.",
+     "Offenders work in neighbourhood gardens."],
+    ["Prison removes dangerous people from the community.",
+     "Prison removes dangerous people from the neighbourhood."],
+    ["Vaccination protects the wider community.",
+     "Vaccination protects the wider neighbourhood."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("community-neighbourhood regressions ok");
