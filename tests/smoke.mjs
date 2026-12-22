@@ -9339,3 +9339,49 @@ console.log("pass 89 profile teardown ok");
       `verb/bare stays wrong: ${input}`);
 }
 console.log("benefit-advantage regressions ok");
+
+/* crime-offence 1.3.268: countable "offence" (d128 罪行；违法行为
+   "Shoplifting is a relatively minor offence", pattern
+   "proportionate to the offence") and countable "crime" (d81
+   犯罪；罪行 "Stealing a car is a serious crime", "several crimes
+   in our town") are the same noun, but swapping them graded wrong.
+   Only the countable use folds: uncountable "Crime fell / reduce
+   crime" cannot take "offence", and the bare terms stay distinct. */
+{
+  const ok = [
+    ["Stealing a car is a serious crime.",
+     "Stealing a car is a serious offence."],
+    ["Shoplifting is a relatively minor offence.",
+     "Shoplifting is a relatively minor crime."],
+    ["Punishment should be proportionate to the offence.",
+     "Punishment should be proportionate to the crime."],
+    ["Last year, there were several crimes in our town.",
+     "Last year, there were several offences in our town."],
+    ["This does not mean serious crimes should receive light sentences.",
+     "This does not mean serious offences should receive light sentences."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `crime/offence counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `offence/crime counts: ${answer}`);
+  }
+  assert.ok(L.skeletonSentenceOk(
+    "Punishment should be proportionate to the crime.",
+    ["proportionate to the offence"]),
+    "skeleton offence accepts crime");
+  const bad = [
+    ["crime", "offence"],
+    ["offence", "crime"],
+    ["Crime fell after street lights improved.",
+     "Offence fell after street lights improved."],
+    ["Strong communities also reduce crime.",
+     "Strong communities also reduce offence."],
+    ["There is evidence that early support prevents crime.",
+     "There is evidence that early support prevents offence."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `uncountable/bare stays wrong: ${input}`);
+}
+console.log("crime-offence regressions ok");
