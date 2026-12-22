@@ -10427,6 +10427,54 @@ console.log("pass 108 mine teardown ok");
 }
 console.log("sad-unhappy regressions ok");
 
+/* study-learn-language: "study" (d9 学习, stored "I study English
+   for one hour a day" / "I am studying English now" d25 / "I
+   studied English for an hour last night" d31) and "learn" (d30
+   学习；学会, stored "She is going to learn English" / "Learning a
+   language takes time" d48 / "interested in learning French" d67)
+   are the same verb before a language object, but typing one
+   where the other is stored graded wrong. Only that use folds:
+   "study hard", "Children learn fast", "learn from...", the noun
+   "the study", degree-subject "study engineering" and the bare
+   terms stay distinct. */
+{
+  const pairs = [
+    ["I study English for one hour a day.",
+     "I learn English for one hour a day."],
+    ["I am studying English now.", "I am learning English now."],
+    ["She is going to learn English.",
+     "She is going to study English."],
+    ["I studied English for an hour last night.",
+     "I learned English for an hour last night."],
+    ["Learning a language takes time.",
+     "Studying a language takes time."],
+    ["She is interested in learning French.",
+     "She is interested in studying French."],
+    ["He studies English every day.", "He learns English every day."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["study", "learn"],
+    ["If you study hard, you will pass the exam.",
+     "If you learn hard, you will pass the exam."],
+    ["Children learn fast.", "Children study fast."],
+    ["Learn from every mistake you make.",
+     "Study from every mistake you make."],
+    ["The study was based on a sample of 500 students.",
+     "The learn was based on a sample of 500 students."],
+    ["I want to study engineering at university.",
+     "I want to learn engineering at university."]
+  ];
+  for (const [a, b] of bad) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("study-learn-language regressions ok");
+
 // pass 109: courses teardown — step pill + inset next row,
 // overall white overview card with A1→C1 route, level tracks.
 {
