@@ -3458,23 +3458,64 @@ function relationActionHtml(p) {
     return `<span class="friend-tag">已申请</span>`;
   return `<button class="friend-btn primary" data-act="friend-accept" data-id="${esc(rel.id)}" data-uid="${esc(p.user_id)}"${busy}>同意</button>`;
 }
+function friendFeatureRowsHtml() {
+  const row = (icon, title, sub) => `<div class="friend-feature-row">
+    <span class="friend-tile">${bareIcon(icon, 20)}</span>
+    <span class="friend-feature-text"><b>${title}</b><small>${sub}</small></span></div>`;
+  return `<section class="group-card friend-feature-card">
+    ${row("chart", "看好友学了多少天", "累计天数、学过的内容，一眼看清谁在坚持")}
+    ${row("people", "互相督促，不一个人学", "好友主页互相可见，断学了也有人提醒你")}
+    ${row("tag", "起步说号精确加人", "每人一个固定编号，输入就能找到，不怕重名")}
+    ${row("lock", "隐私自己做主", "主页默认私密；邮箱、错题、笔记永远只有你自己能看")}
+  </section>`;
+}
 function renderFriends() {
   const me = account.currentUser();
-  let html = backHeader("") + `<div class="friends-v1"><h1 class="page-title">好友</h1>`;
+  let html = backHeader("") + `<div class="four-v3 friends-v2"><h1 class="page-title">好友</h1>`;
   if (!me) {
-    html += `<p class="page-lede">登录后才能加好友、看好友的学习天数。</p>
-      <section class="group-card privacy-group">
-        <div class="privacy-status">${uiIcon("people")}<span><b>还没登录</b>
-        <small>好友只看得到你的昵称、头像、简介和学习统计，邮箱、错题、笔记永远只有你自己能看。</small></span></div>
+    html += `<section class="friend-band">
+        <div class="friend-band-top"><span class="friend-band-kicker">一起学，不孤单</span>
+        <span class="friend-band-pill">登录后可用</span></div>
+        <h2 class="friend-band-title">和朋友互相督促</h2>
+        <p class="friend-band-sub">加好友后能看对方的学习天数和主页摘要，两个人一起坚持，比一个人硬撑容易。</p>
+        <button class="big-start primary friend-band-btn" data-act="nav" data-view="account">去登录 / 注册</button>
+        <p class="friend-band-foot">游客模式可以完整学习，只是不能加好友。</p>
       </section>
-      <button class="big-start primary" data-act="nav" data-view="account">去登录 / 注册</button>
-      <p class="acct-footnote">游客模式可以完整学习，只是不能加好友。</p></div>`;
+      <h2 class="mine-quiet-head">好友能做什么</h2>
+      ${friendFeatureRowsHtml()}
+      <h2 class="mine-quiet-head">隐私怎么算</h2>
+      <section class="group-card friend-feature-card">
+        <div class="friend-feature-row"><span class="friend-tile">${bareIcon("globe", 20)}</span>
+          <span class="friend-feature-text"><b>好友只看得到主页摘要</b>
+          <small>昵称、头像、简介和学习统计，仅此而已</small></span></div>
+        <div class="friend-feature-row"><span class="friend-tile">${bareIcon("lock", 20)}</span>
+          <span class="friend-feature-text"><b>错题和笔记永远私密</b>
+          <small>账号邮箱、错题、笔记、答题记录，好友也看不到</small></span></div>
+        <div class="friend-feature-row"><span class="friend-tile">${bareIcon("check", 20)}</span>
+          <span class="friend-feature-text"><b>删掉好友就看不到了</b>
+          <small>随时能删，对方立刻失去看你主页的权限</small></span></div>
+      </section></div>`;
     $app.innerHTML = html; bind(); return;
   }
   loadFriends(false);
   const pr = profile();
-  html += `<p class="page-lede">输入朋友的起步说号精确加好友，也可以搜公开昵称。好友只看得到主页摘要。</p>
-    ${myFriendCodeHtml()}
+  const incoming0 = friendsState.rows.filter(r =>
+    r.status === "pending" && r.addressee === me.id);
+  const accepted0 = friendsState.rows.filter(r => r.status === "accepted");
+  ensureFriendCode();
+  const myCode = account.formatFriendCode(pr.friendCode);
+  html += `<section class="friend-band">
+      <div class="friend-band-top"><span class="friend-band-kicker">我的起步说号</span>
+      <span class="friend-band-pill">${incoming0.length ? incoming0.length + " 条申请待处理" : accepted0.length + " 位好友"}</span></div>
+      <p class="friend-band-code">${myCode || "生成中…"}</p>
+      <p class="friend-band-sub">朋友输入这个编号就能精确找到你，不用把主页设为公开。</p>
+      ${myCode ? `<button class="big-start primary friend-band-btn" data-act="friend-copy-code" data-code="${myCode}">复制起步说号</button>` : ""}
+      <div class="friend-band-stats">
+        <div><b>${accepted0.length}</b><span>好友</span></div>
+        <div><b>${incoming0.length}</b><span>待处理申请</span></div>
+        <div><b>${pr.visibility === "public" ? "公开" : "私密"}</b><span>我的主页</span></div>
+      </div>
+    </section>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     ${friendsState.error ? `<div class="feedback bad">${esc(friendsState.error)}
       <div class="mine-conflict-actions"><button data-act="friend-reload">重新加载</button></div></div>` : ""}
@@ -3535,10 +3576,17 @@ function renderFriends() {
 }
 function renderFriendProfile(userId) {
   const me = account.currentUser();
-  let html = backHeader("") + `<div class="friends-v1"><h1 class="page-title">好友主页</h1>`;
+  let html = backHeader("") + `<div class="four-v3 friends-v2"><h1 class="page-title">好友主页</h1>`;
   if (!me) {
-    html += `<p class="page-lede">登录后才能看好友主页。</p>
-      <button class="big-start primary" data-act="nav" data-view="account">去登录 / 注册</button></div>`;
+    html += `<section class="friend-band">
+        <div class="friend-band-top"><span class="friend-band-kicker">一起学，不孤单</span>
+        <span class="friend-band-pill">登录后可用</span></div>
+        <h2 class="friend-band-title">登录后看好友主页</h2>
+        <p class="friend-band-sub">好友的学习天数和主页摘要，登录后就能看。</p>
+        <button class="big-start primary friend-band-btn" data-act="nav" data-view="account">去登录 / 注册</button>
+      </section>
+      <h2 class="mine-quiet-head">好友能做什么</h2>
+      ${friendFeatureRowsHtml()}</div>`;
     $app.innerHTML = html; bind(); return;
   }
   loadFriends(false);
