@@ -11083,3 +11083,45 @@ console.log("opinion-viewpoint-determiners regressions ok");
     "pass 121 white card, solid blue button, no gradient");
 }
 console.log("pass 121 lesson overview teardown ok");
+
+// chart-diagram: chart (d115 图表) and diagram (d160 图表；示意图)
+// are the same noun in the same slot, but swapping them graded
+// wrong. Typed kinds (bar/pie chart, process diagram) and verb
+// use ("diagram the data") stay distinct.
+{
+  const eq = [
+    ["The chart shows changes over ten years.",
+     "The diagram shows changes over ten years."],
+    ["The diagram illustrates how paper is recycled.",
+     "The chart illustrates how paper is recycled."],
+    ["The chart shows how spending changed between 2010 and 2020.",
+     "The diagram shows how spending changed between 2010 and 2020."],
+    ["Students must interpret the chart, not merely copy it.",
+     "Students must interpret the diagram, not merely copy it."],
+    ["She converts the data into a chart.",
+     "She converts the data into a diagram."],
+    ["Two charts often explain each other.",
+     "Two diagrams often explain each other."],
+    ["chart", "diagram"]
+  ];
+  for (const [a, b] of eq) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["The bar chart compares four cities.",
+     "The bar diagram compares four cities."],
+    ["The pie chart shows how money is spent.",
+     "The pie diagram shows how money is spent."],
+    ["A process diagram needs the passive voice.",
+     "A process chart needs the passive voice."],
+    ["Chart the data before you write.",
+     "Diagram the data before you write."],
+    ["The chart shows changes over ten years.",
+     "The table shows changes over ten years."]
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("chart-diagram regressions ok");
