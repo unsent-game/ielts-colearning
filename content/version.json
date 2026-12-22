@@ -1,6 +1,6 @@
 {
- "appVersion": "1.3.258",
- "contentVersion": "2026.12.22-359",
- "notes": "判分修复：动词 forecast 与 predict 同义互换不再判错（名词 weather forecast 不变）。你的学习进度不变。",
+ "appVersion": "1.3.259",
+ "contentVersion": "2026.12.22-360",
+ "notes": "课程页大改：去掉与首页重复的九步，全部课程目录成主角（已学完进度、每课新词句型数）；底栏切换残留蓝字修复。你的学习进度不变。",
  "updatedAt": "2026-12-22"
 }
