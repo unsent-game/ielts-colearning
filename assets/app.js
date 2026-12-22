@@ -135,13 +135,16 @@ function backHeader(title) {
 }
 function renderWelcome() {
   $app.innerHTML = `<section class="welcome">
+    <div class="welcome-brand">
+      <div class="welcome-icon" aria-hidden="true">${bareIcon("chat",22)}</div>
+      <span><b>起步说</b><small>零基础学英语</small></span>
+    </div>
     <div class="welcome-head">
-      <div class="welcome-icon" aria-hidden="true">${bareIcon("chat",40)}</div>
-      <h1>起步说</h1>
-      <p class="welcome-sub">零基础学英语，一天一点点，慢慢冲雅思 7.0。</p>
+      <h1>从零开始，<br>一天一课。</h1>
+      <p class="welcome-sub">不用自己找资料、不用排计划。跟着走，慢慢冲雅思 7.0。</p>
     </div>
     <div class="welcome-features">
-      <div class="welcome-feature">${uiIcon("book")}<span><b>每天一课，跟着走就行</b><small>不用自己找资料、不用排计划</small></span></div>
+      <div class="welcome-feature">${uiIcon("book")}<span><b>每天一课，跟着走就行</b><small>新词、句型、听力、阅读一步步来</small></span></div>
       <div class="welcome-feature">${uiIcon("refresh")}<span><b>忘了的会再测</b><small>记不住的词自动排回来重学</small></span></div>
       <div class="welcome-feature">${uiIcon("moon")}<span><b>睡前听学过的</b><small>循环播放，到时间自动停</small></span></div>
     </div>
