@@ -11421,6 +11421,22 @@ console.log("pass 126 privacy/legal teardown ok");
 }
 console.log("pass 127 profile teardown ok");
 
+// pass 128: resource detail teardown — white header card, radius 24.
+{
+  const res = app.slice(app.indexOf("function renderResource"),
+    app.indexOf("function profile()"));
+  assert.ok(res.includes("res-v2") && res.includes("sub-head") &&
+    res.includes('uiIcon("book")') && !res.includes("lesson-kicker"),
+    "pass 128 res-v2 white header card present, bare kicker gone");
+  const tail = css.slice(css.indexOf("pass 128: resource detail teardown"));
+  assert.ok(tail.includes(".res-v2 .sub-head") &&
+    tail.includes("border-radius:24px") &&
+    tail.includes("min-height:48px") &&
+    !tail.includes("linear-gradient"),
+    "pass 128 radius-24 cards, 48px speak pills, no gradient");
+}
+console.log("pass 128 resource teardown ok");
+
 // author-writer: author (d95 作者 "What does the author want to
 // say?", d136 "According to the author...") and writer (d14 作家
 // "She is a writer of children's books", d138 "The writer's
