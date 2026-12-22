@@ -11477,3 +11477,50 @@ console.log("pass 128 resource teardown ok");
       `stays distinct: ${input}`);
 }
 console.log("author-writer regressions ok");
+
+// motive-motivation: motive (d106 动机 "His motive for leaving
+// remains unclear") and motivation (d118 动机；动力) in motive
+// frames graded wrong when swapped. Only motive for/behind/to and
+// possessive/the/adjective motive frames fold; the 动力 sense
+// (falls/tends to fall/alone/reduce motivation) and bare terms
+// stay distinct.
+{
+  const pairs = [
+    ["His motive for leaving remains unclear.",
+     "His motivation for leaving remains unclear."],
+    ["Her motivation for studying English is clear.",
+     "Her motive for studying English is clear."],
+    ["The main motive behind the policy is saving money.",
+     "The main motivation behind the policy is saving money."],
+    ["What is your motive for learning English?",
+     "What is your motivation for learning English?"],
+    ["His motive is unclear.",
+     "His motivation is unclear."],
+    ["What was the motive?",
+     "What was the motivation?"],
+    ["Their motives for joining were different.",
+     "Their motivations for joining were different."],
+    ["She has a strong motivation to learn.",
+     "She has a strong motive to learn."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["motive", "motivation"],
+    ["motivation", "motive"],
+    ["Motivation falls when goals are unclear.",
+     "Motive falls when goals are unclear."],
+    ["Motivation tends to fall when goals are unclear.",
+     "Motive tends to fall when goals are unclear."],
+    ["Motivation alone is unreliable.",
+     "Motive alone is unreliable."],
+    ["Isolation can reduce motivation over time.",
+     "Isolation can reduce motive over time."]
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("motive-motivation regressions ok");
