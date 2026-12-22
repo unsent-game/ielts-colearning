@@ -894,7 +894,7 @@ assert.ok(!html().includes('data-act="avatar-pick"'),
 // backup file. Records page must render a label bound to a
 // visually-hidden (not hidden/display:none) input.
 run("navigate({ name: 'records' }, { tab: true })");
-assert.ok(html().includes('<label class="btn-like" for="import-input">从备份文件恢复进度</label>'),
+assert.ok(html().includes('<label class="rec-action" for="import-input"><span>从备份文件恢复进度</span>'),
   "import pick label bound to input");
 assert.ok(html().includes('<input type="file" id="import-input" class="visually-hidden-input" accept=".json,.txt,application/json,text/plain">') &&
           !html().includes('id="import-input" accept=".json,.txt,application/json,text/plain" hidden'),

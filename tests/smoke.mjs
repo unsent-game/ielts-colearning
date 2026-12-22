@@ -2502,7 +2502,7 @@ console.log("avatar-pick-ios 1.2.61 regressions ok");
    open the file picker at all. Visible label + visually-hidden input. */
 {
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
-  assert.ok(app.includes('<label class="btn-like" for="import-input">从备份文件恢复进度</label>'),
+  assert.ok(app.includes('<label class="rec-action" for="import-input"><span>从备份文件恢复进度</span>'),
     "import button is a label bound to the file input");
   assert.ok(app.includes('<input type="file" id="import-input" class="visually-hidden-input" accept=".json,.txt,application/json,text/plain">'),
     "import input visually hidden, accept json kept");
@@ -8429,3 +8429,18 @@ console.log("pass 67 lesson overview teardown ok");
     "legal section headings outside cards");
 }
 console.log("pass 68 legal teardown ok");
+
+// pass 69: records teardown — grouped list rows, no table skeleton.
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const seg = app.slice(app.indexOf("function renderRecords"),
+    app.indexOf("function importNeedsConfirm"));
+  assert.ok(seg.includes('class="rec-row"') &&
+            seg.includes('class="rec-empty"') &&
+            seg.includes('class="rec-action"') &&
+            !seg.includes("<table") && !seg.includes("empty-cell"),
+    "records grouped rows, table skeleton gone");
+  assert.ok(css.includes("pass 69") && css.includes(".rec-row{"),
+    "records list css present");
+}
+console.log("pass 69 records teardown ok");
