@@ -3815,3 +3815,27 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 108px)}
 @media (max-width:420px){
   .bedtime-card,.bedtime-empty{padding-left:16px;padding-right:16px}
   .bedtime-card .timer{font-size:48px}}
+
+/* --- pass 72: teardown — mine page, second skeleton.
+   Old: account/about grouped rows, then a leftover fold card
+   (声音与版本) with two loose pill buttons and the version
+   buried inside it; sync status a bare muted paragraph.
+   New iOS Settings skeleton: every group is a titled white
+   grouped list — 账号 / 声音 / 关于 — voice is a value row
+   (current accent on the right, chevron), test-sound a row,
+   sync status a quiet footnote, version a quiet footer.
+   Glass stays on top/tab bars only; one indigo family. --- */
+.menu-value{margin-left:auto;flex:none;font-size:17px;color:var(--muted);
+  font-variant-numeric:tabular-nums}
+.menu-value+.menu-arrow{margin-left:6px}
+.mine-status{margin:14px 4px 0;font-size:15px;line-height:1.55;color:var(--muted)}
+.version-small{margin:28px 0 0;padding:0 0 8px;font-size:13px}
+.mine-conflict-actions{display:flex;flex-direction:column;margin-top:12px;
+  border-top:1px solid var(--hair)}
+.mine-conflict-actions button{min-height:52px;padding:12px 4px;text-align:left;
+  font-size:17px;font-weight:500;color:#4F46E5;background:none;border:none;
+  border-bottom:1px solid var(--hair);cursor:pointer}
+.mine-conflict-actions button:last-child{border-bottom:none}
+.mine-conflict-actions button:active{opacity:.6}
+@media (prefers-color-scheme:dark){
+  .mine-conflict-actions button{color:#B3A8FF}}

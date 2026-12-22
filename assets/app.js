@@ -2934,12 +2934,17 @@ function renderMine() {
     ${syncConflict ? `<div class="feedback bad">${inlineIcon("alert")}${syncConflict.reason === "account-switch"
       ? "这台手机上的进度是上一个账号留下的，已暂停自动同步，不会传到当前账号。"
       : "本机和云端都有新进度，已暂停自动同步，不会悄悄覆盖任何一边。"}
-      <div class="row"><button data-act="sync-use-cloud">用云端进度（覆盖本机）</button>
+      <div class="mine-conflict-actions"><button data-act="sync-use-cloud">用云端进度（覆盖本机）</button>
       <button data-act="sync-use-local">用本机进度（覆盖云端）</button></div></div>` : ""}
     <h2 class="group-title mine-group-title">账号</h2>
     <div class="menu-list">
       <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}<span>${user ? "账号" : "登录 / 注册账号"}<small>${user ? "云同步与退出登录" : "邮箱登录，换手机也不丢"}</small></span><span class="menu-arrow">›</span></button>
       <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置<small>${pr.visibility === "public" ? "主页摘要公开" : "仅自己可见"}</small></span><span class="menu-arrow">›</span></button>
+    </div>
+    <h2 class="group-title mine-group-title">声音</h2>
+    <div class="menu-list">
+      <button class="menu-item" data-act="voice" aria-label="发音，现在是${S.voice === "en-GB" ? "英音" : "美音"}，点一下切换">${uiIcon("globe")}<span>发音<small>点一下切换英音 / 美音</small></span><span class="menu-value">${S.voice === "en-GB" ? "英音" : "美音"}</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="test-sound">${uiIcon("volume")}<span>试声音<small>听一下有没有声音</small></span><span class="menu-arrow">›</span></button>
     </div>
     <h2 class="group-title mine-group-title">关于</h2>
     <div class="menu-list legal-list">
@@ -2947,12 +2952,8 @@ function renderMine() {
       <button class="legal-link" data-act="nav" data-view="terms">${uiIcon("doc")}<span>用户协议<small>使用规则和免责说明</small></span><span class="menu-arrow">›</span></button>
       <button class="legal-link" data-act="nav" data-view="about">${uiIcon("info")}<span>关于「起步说」<small>版本、联系方式、删除数据说明</small></span><span class="menu-arrow">›</span></button>
     </div>
-    ${syncStatus ? `<p class="muted">${esc(syncStatus)}</p>` : ""}
-    <details class="fold"><summary>${uiIcon("volume")}<span class="fold-text">声音与版本<small>英音 / 美音、试声音</small></span><span class="fold-arrow">›</span></summary>
-      <div class="row"><button data-act="voice">${S.voice === "en-GB" ? inlineIcon("globe") + "现在是英音（点一下换美音）" : inlineIcon("globe") + "现在是美音（点一下换英音）"}</button>
-      <button data-act="test-sound">${inlineIcon("volume")}试一下有没有声音</button></div>
-      <p class="version-small">起步说 · 版本 ${VERSION ? esc(VERSION.appVersion) : ""}</p>
-    </details>
+    ${syncStatus ? `<p class="mine-status">${esc(syncStatus)}</p>` : ""}
+    <p class="version-small">起步说 · 版本 ${VERSION ? esc(VERSION.appVersion) : ""}</p>
 `;
   bind();
 }
