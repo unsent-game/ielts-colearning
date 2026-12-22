@@ -10860,3 +10860,42 @@ console.log("pass-117 records settings skeleton ok");
     assert.ok(!L.sameAnswer(a, b), `non-causal so stays distinct: ${a} <> ${b}`);
 }
 console.log("so-therefore regressions ok");
+
+// help-support (1.3.324): help (d22 帮助) and support (d83 支持；帮助)
+// are the same help-people verb, but swapping them graded wrong.
+// Only person-object / noun-after-for-possessive / bare uses fold;
+// the endorse sense (supports this view / my dreams / the plan)
+// stays distinct.
+{
+  const eq = [
+    ["Can you help me, please?", "Can you support me, please?"],
+    ["Friends support each other in hard times",
+     "Friends help each other in hard times"],
+    ["We help each other and we are best friends",
+     "We support each other and we are best friends"],
+    ["My teacher helps us with every question",
+     "My teacher supports us with every question"],
+    ["She helped him yesterday", "She supported him yesterday"],
+    ["I like helping people", "I like supporting people"],
+    ["Ask the police officer for help",
+     "Ask the police officer for support"],
+    ["Thank you for your help", "Thank you for your support"],
+    ["help", "support"],
+  ];
+  for (const [a, b] of eq)
+    assert.ok(L.sameAnswer(a, b), `help = support: ${a} <> ${b}`);
+  const ne = [
+    ["Evidence supports this view", "Evidence helps this view"],
+    ["My family always supports my dreams",
+     "My family always helps my dreams"],
+    ["Most people are in favour of the plan",
+     "Most people support the plan"],
+    ["She supports her dreams", "She helps her dreams"],
+    ["support", "supporter"],
+    ["Tom helped his neighbour carry the boxes",
+     "Tom supported his neighbour carry the boxes"],
+  ];
+  for (const [a, b] of ne)
+    assert.ok(!L.sameAnswer(a, b), `endorse support stays distinct: ${a} <> ${b}`);
+}
+console.log("help-support regressions ok");
