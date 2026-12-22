@@ -1,6 +1,6 @@
 {
- "appVersion": "1.3.345",
- "contentVersion": "2026.12.23-446",
- "notes": "个人主页白卡重做，统计改整齐两列；学习内容和你的进度不变。",
+ "appVersion": "1.3.346",
+ "contentVersion": "2026.12.23-447",
+ "notes": "个人主页白卡重做；判分修复：author 与 writer 句中互换不再判错。学习内容和你的进度不变。",
  "updatedAt": "2026-12-23"
 }
