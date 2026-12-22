@@ -11224,6 +11224,39 @@ console.log("often-regularly regressions ok");
 }
 console.log("ultimately-finally regressions ok");
 
+// difference-contrast: difference (d114 差异) and contrast
+// (d114/d158 对比；差异) in the "X between A and B" frame graded
+// wrong when swapped. Only that frame folds.
+{
+  const eq = [
+    ["The contrast between rich and poor is stark.",
+     "The difference between rich and poor is stark."],
+    ["The contrast between the two years is striking.",
+     "The difference between the two years is striking."],
+    ["There are clear differences between the two cities.",
+     "There are clear contrasts between the two cities."],
+    ["What is the difference between a bus and a train?",
+     "What is the contrast between a bus and a train?"]
+  ];
+  for (const [a, b] of eq) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["difference", "contrast"],
+    ["contrast", "difference"],
+    ["The main difference is the cost.",
+     "The main contrast is the cost."],
+    ["In contrast, prices rose.", "In difference, prices rose."],
+    ["The contrast between rich and poor is stark.",
+     "The similarity between rich and poor is stark."]
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("difference-contrast regressions ok");
+
 // pass 124: flow teardown — white header summary card.
 {
   const seg = app.slice(app.indexOf("function flowShell"),
