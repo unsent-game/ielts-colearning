@@ -990,6 +990,16 @@
       .replace(/^ultimately(?= [a-z])/, "finally")
       .replace(/ ultimately(?= [a-z])/g, " finally")
       .replace(/ ultimately$/, " finally")
+      /* "difference" (d114, 差异 "The main difference is the cost")
+         and "contrast" (d114/d158, 对比；差异 "The contrast between
+         rich and poor is stark", "The contrast between the two
+         years is striking") name the same gap in the "X between A
+         and B" frame, but typing one where the other is stored
+         graded wrong. Only that frame folds (singular/plural);
+         the bare terms, "the main difference is..." (no between)
+         and the discourse marker "in/by contrast" stay distinct. */
+      .replace(/\bcontrasts(?= between\b)/g, "differences")
+      .replace(/\bcontrast(?= between\b)/g, "difference")
       /* "in fact" (d71, 事实上 "In fact, the shop closes early",
          reading "In fact, it was the best picnic") and "actually"
          (d96, 其实；实际上 "Actually, I prefer tea to coffee") are
