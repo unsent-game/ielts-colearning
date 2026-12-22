@@ -6251,3 +6251,77 @@ body .four-v3.courses-v6 .courses-more .menu-value{color:#8E8E93;
 @media (max-width:420px){
   body .four-v3.courses-v6 .course-hero-title{font-size:25px}
   body .four-v3.courses-v6 .course-hero-v2{padding:14px}}
+
+/* --- pass 119: home teardown, iOS Settings/Fitness skeleton.
+   Last blue-band tab: gradient hero, white-on-blue button and
+   solid-blue tonight tile while courses/records/mine (116-118)
+   are white compact cards. Now: white summary card (blue
+   kicker, black title, pale meta pills, blue/grey segments,
+   hairline next-step row, solid blue button, grey footnote),
+   tonight/tomorrow one grouped card with pale-blue tile and
+   plain grey values. Glass only top/tab layers; blue/grey/
+   black/white, no orange/green, no emoji. --- */
+body .four-v3.home-v6 .home-greeting{font-size:30px}
+body .four-v3.home-v6 .home-date{color:#6E6E73;font-weight:400}
+body .four-v3.home-v6 .home-hero-v2{background:var(--card,#fff);
+  color:#000;border-radius:24px;padding:16px;margin:0;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .four-v3.home-v6 .home-kicker{color:#007AFF;font-size:13px;
+  font-weight:700;letter-spacing:.02em}
+body .four-v3.home-v6 .home-step-pill{color:#007AFF;
+  background:#E8F1FE;font-size:13px;padding:4px 10px}
+body .four-v3.home-v6 .home-title{color:#000;font-size:28px;
+  line-height:1.2;margin-top:8px}
+body .four-v3.home-v6 .home-pills{margin-top:10px}
+body .four-v3.home-v6 .home-pills span{color:#6E6E73;
+  background:#F2F2F7;font-weight:600;padding:5px 11px}
+body .four-v3.home-v6 .home-segs{margin-top:16px}
+body .four-v3.home-v6 .home-segs i{height:6px;
+  background:rgba(120,120,128,.18)}
+body .four-v3.home-v6 .home-segs i.done{background:#007AFF}
+body .four-v3.home-v6 .home-segs i.now{background:rgba(0,122,255,.45)}
+body .four-v3.home-v6 .home-next{background:none;border-radius:0;
+  border-top:.5px solid rgba(60,60,67,.14);padding:12px 0 0;
+  margin-top:14px}
+body .four-v3.home-v6 .home-next span{color:#6E6E73}
+body .four-v3.home-v6 .home-next b{color:#000;font-size:16px}
+body .four-v3.home-v6 .big-start.primary{background:#007AFF;
+  color:#fff;box-shadow:none;min-height:52px;margin-top:14px;
+  border-radius:999px;font-size:17px}
+body .four-v3.home-v6 .home-footnote{color:#8E8E93;margin-top:10px}
+body .four-v3.home-v6 .home-quiet-head{margin:20px 6px 8px}
+body .four-v3.home-v6 .home-rows{border-radius:24px}
+body .four-v3.home-v6 .home-row{min-height:56px;padding:8px 16px}
+body .four-v3.home-v6 .home-row span.ui-icon{width:32px;height:32px;
+  min-width:32px;border-radius:9px;background:#E8F1FE;color:#007AFF}
+body .four-v3.home-v6 .home-row span.ui-icon svg{stroke:#007AFF;
+  color:#007AFF}
+body .four-v3.home-v6 .home-row-label{font-weight:500}
+body .four-v3.home-v6 .home-row-value{color:#8E8E93}
+body .four-v3.home-v6 .home-tomorrow{min-height:56px;padding:8px 16px}
+body .four-v3.home-v6 .home-tomorrow .home-row-label{font-weight:500}
+@media (prefers-color-scheme:dark){
+  body .four-v3.home-v6 .home-hero-v2{background:#1C1C1E;color:#fff}
+  body .four-v3.home-v6 .home-title,
+  body .four-v3.home-v6 .home-next b{color:#fff}
+  body .four-v3.home-v6 .home-kicker,
+  body .four-v3.home-v6 .home-step-pill{color:#0A84FF}
+  body .four-v3.home-v6 .home-step-pill,
+  body .four-v3.home-v6 .home-row span.ui-icon{
+    background:rgba(10,132,255,.18)}
+  body .four-v3.home-v6 .home-row span.ui-icon{color:#0A84FF}
+  body .four-v3.home-v6 .home-row span.ui-icon svg{stroke:#0A84FF;
+    color:#0A84FF}
+  body .four-v3.home-v6 .home-pills span{color:#98989F;
+    background:#2C2C2E}
+  body .four-v3.home-v6 .home-date,
+  body .four-v3.home-v6 .home-next span{color:#98989F}
+  body .four-v3.home-v6 .home-next{
+    border-top-color:rgba(84,84,88,.4)}
+  body .four-v3.home-v6 .big-start.primary{background:#0A84FF}
+  body .four-v3.home-v6 .home-segs i.done{background:#0A84FF}
+  body .four-v3.home-v6 .home-segs i.now{
+    background:rgba(10,132,255,.45)}}
+@media (max-width:420px){
+  body .four-v3.home-v6 .home-title{font-size:25px}
+  body .four-v3.home-v6 .home-hero-v2{padding:14px}}

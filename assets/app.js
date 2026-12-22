@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.327";
+const SHELL_VERSION = "1.3.328";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -760,7 +760,7 @@ function renderHome() {
   const dateLine = new Intl.DateTimeFormat("zh-CN",
     { timeZone: "Asia/Shanghai", month: "long", day: "numeric", weekday: "long" })
     .format(new Date());
-  let html = soundBanner() + `<section class="home-v2 four-v3 home-v3 home-v4 home-v5">
+  let html = soundBanner() + `<section class="home-v2 four-v3 home-v3 home-v4 home-v5 home-v6">
     <div class="home-head"><p class="home-greeting">今天</p>
     <p class="home-date">${dateLine} · ${greetingWord()}</p></div>`;
   if (!lesson) {
