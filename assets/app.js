@@ -757,22 +757,21 @@ function renderHome() {
     const dots = STEPS.map(([k], i) =>
       `<i class="${lessonProgress(lesson.day).doneSteps.includes(k) ? "done" : i === idx ? "now" : ""}"></i>`).join("");
     const next = CONTENT.lessons.find(l => l.day === lesson.day + 1);
-    const pct = Math.round(done / STEPS.length * 100);
-    html += `<div class="home-hero">
-      <div class="home-ring-row">
-        <div class="progress-ring" style="--pct:${pct}" role="img" aria-label="已完成 ${done} / ${STEPS.length} 步"><b>${done}<small>/${STEPS.length} 步</small></b></div>
-        <div class="home-ring-text">
-          <p class="home-kicker">第 ${lesson.day} 课 · ${done ? "正在学" : "今天开始"}</p>
-          <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
-          <p class="home-meta">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型</p>
-        </div>
-      </div>
+    /* pass 97 teardown: ring + nine segments reported the same
+       progress twice and squeezed the title; one summary card
+       now — kicker with right-aligned step count, big title,
+       meta, flat segments only, hairline next-step row, solid
+       button, duration footnote inside the card. */
+    html += `<div class="home-hero home-hero-v2">
+      <div class="home-hero-top"><p class="home-kicker">第 ${lesson.day} 课 · ${done ? "正在学" : "今天开始"}</p><span class="home-steps-num">${done}<small>/${STEPS.length} 步</small></span></div>
+      <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
+      <p class="home-meta">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型</p>
       <div class="home-segs" role="img" aria-label="已完成 ${done} / ${STEPS.length} 步">${dots}</div>
       <div class="home-next"><span>下一步</span><b>${done ? STEPS[idx][1].replace(/^第\d步 /, "") : "从第 1 步开始，一步一步来"}</b></div>
       <button class="big-start primary" data-act="start">${idx ? "继续学习" : "开始学习"}</button>
+      <p class="home-footnote">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>
     </div>
-    <p class="home-footnote">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>
-    <h2 class="section-title home-section">今晚和明天</h2>
+    <h2 class="section-title home-section home-group-title">今晚和明天</h2>
     <div class="home-tiles">
       <button class="home-tile" data-act="nav" data-view="bedtime">
         <span class="tile-icon moon">${bareIcon("moon",20)}</span>

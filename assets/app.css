@@ -5011,3 +5011,45 @@ details.catalog-level[open]>summary .level-badge{
 @media (prefers-color-scheme:dark){
   .courses-v2 details.catalog-level>summary .level-badge{
     background:rgba(10,132,255,.18);color:#0A84FF}}
+
+/* --- pass 97: teardown — home page, iOS Fitness/Settings.
+   Ring + nine segments duplicated progress and squeezed the
+   title into a side column; footnote floated between cards.
+   Now one white summary card: blue kicker + right step count,
+   30px title full width, meta, flat segments only, hairline
+   next-step row, solid blue capsule, footnote inside card.
+   今晚和明天 is a plain grey group title over one inset
+   grouped list (64px rows, 32 pale-blue icon tiles, inset
+   hairline). Glass top/tab only; blue/grey/black/white. --- */
+.home-v2 .home-hero-v2{border-radius:24px;padding:20px;margin:12px 0 0}
+.home-hero-top{display:flex;align-items:baseline;gap:12px}
+.home-v2 .home-kicker{color:#007AFF;font-size:13px;font-weight:700;
+  letter-spacing:.04em;margin:0}
+.home-steps-num{margin-left:auto;font-size:17px;font-weight:700;
+  color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.home-steps-num small{font-size:13px;font-weight:500;color:var(--muted)}
+.home-v2 .home-title{font-size:30px;font-weight:700;letter-spacing:-.02em;
+  line-height:1.2;margin:8px 0 0;color:var(--ink)}
+.home-v2 .home-meta{font-size:15px;color:var(--muted);margin:8px 0 0}
+.home-v2 .home-segs{margin-top:18px}
+.home-v2 .home-next{display:flex;align-items:baseline;gap:12px;
+  border-top:.5px solid var(--hair);margin-top:18px;padding-top:14px;
+  font-size:15px;color:var(--muted)}
+.home-v2 .home-next b{margin-left:auto;font-size:17px;color:var(--ink);
+  text-align:right}
+.home-v2 .home-hero-v2 .big-start.primary{margin-top:18px}
+.home-v2 .home-footnote{font-size:13px;color:var(--muted);
+  text-align:center;margin:12px 0 0}
+.home-v2 .home-group-title{font-size:13px;font-weight:600;
+  letter-spacing:.04em;color:var(--muted);margin:30px 4px 8px}
+.home-v2 .home-tiles{border-radius:20px;margin:0}
+.home-v2 .home-tile{min-height:64px;padding:10px 16px;gap:12px}
+.home-v2 .home-tile .tile-icon{width:32px;height:32px;min-width:32px;
+  border-radius:9px;background:#E8F1FE;color:#007AFF}
+.home-v2 .home-tile .tile-text b{font-size:17px;font-weight:500}
+.home-v2 .home-tile .tile-text small{font-size:13px;color:var(--muted)}
+.home-v2 .home-tile+.home-tile::before{left:60px}
+@media (prefers-color-scheme:dark){
+  .home-v2 .home-kicker{color:#0A84FF}
+  .home-v2 .home-tile .tile-icon{background:rgba(10,132,255,.18);
+    color:#0A84FF}}
