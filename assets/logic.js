@@ -1776,18 +1776,30 @@
          "official opinion", "personal opinion" are all stored),
          but swapping them there graded wrong. Fold those guarded
          forms to "perspective" too, meeting the viewpoint fold
-         above. The fact/opinion distinction ("distinguish fact
-         from opinion", "summarise without opinion"), bare
-         "opinion"/"viewpoint" and the fixed opener "in my
-         opinion" (so "in my viewpoint" stays wrong) never fold. */
+         above. The determiner slots were still missing: the stored
+         "more than one viewpoint" (d127), "who holds which
+         opinion" and "the opinion is clear" all rejected the other
+         word, so one/another/each/which/same/single/this/that/the
+         and "an opinion" (= "a viewpoint") fold too. The
+         fact/opinion distinction ("distinguish fact from
+         opinion", "summarise without opinion"), bare
+         "opinion"/"viewpoint", the fixed openers "in my opinion"
+         and "in the opinion of" (so "in my viewpoint" stays
+         wrong), the modifier in "opinion essay/poll" and the
+         ungrammatical "a opinion" never fold. */
+      .replace(/\ban opinion\b(?!\s+(?:essay|essays|poll|polls)\b)/g,
+        "a perspective")
       .replace(/\bopinions?\b/g, function (m, offset, whole) {
         var before = whole.slice(0, offset).trim().split(" ");
         var prev = before[before.length - 1] || "";
         var prev2 = before[before.length - 2] || "";
-        var guarded = /^(?:my|your|his|her|their|our|its|own|different|personal|official)$/.test(prev)
+        var next = whole.slice(offset + m.length).trim().split(" ")[0] || "";
+        if (/^(?:essay|essays|poll|polls)$/.test(next)) return m;
+        var guarded = /^(?:my|your|his|her|their|our|its|own|different|personal|official|one|another|each|every|which|same|single|this|that|the)$/.test(prev)
           || /'s$/.test(prev);
         if (!guarded) return m;
         if (prev === "my" && prev2 === "in") return m;
+        if (prev === "the" && prev2 === "in") return m;
         return m === "opinions" ? "perspectives" : "perspective";
       })
       /* "pupil" (d78, （中小学）学生 "The class has thirty pupils")
