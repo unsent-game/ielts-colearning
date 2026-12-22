@@ -3031,8 +3031,20 @@ function renderLegal(kind) {
       <button data-act="nav" data-view="terms">用户协议</button></div>`],
   };
   const [title, body] = pages[kind] || pages.about;
-  $app.innerHTML = backHeader(title) +
-    `<div class="card legal-text legal-page">${body}</div>`;
+  // pass 68: split the old single-card paragraph wall into an
+  // iOS Settings document — large title, lede, one white grouped
+  // card per section with its heading outside the card. Legal
+  // wording itself is untouched.
+  const chunks = body.split(/<h3>(.*?)<\/h3>/s);
+  const intro = chunks[0].trim();
+  let sections = "";
+  for (let i = 1; i + 1 < chunks.length; i += 2) {
+    sections += `<section class="legal-sec"><h2>${chunks[i]}</h2>` +
+      `<div class="legal-card">${chunks[i + 1].trim()}</div></section>`;
+  }
+  $app.innerHTML = backHeader("") +
+    `<h1 class="page-title">${esc(title)}</h1>` +
+    `<div class="legal-lede">${intro}</div>` + sections;
   bind();
 }
 

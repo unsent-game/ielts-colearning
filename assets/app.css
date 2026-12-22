@@ -3626,3 +3626,37 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 108px)}
   .tl-item.now .tl-dot{background:#5B54E8;color:#fff}
   .tl-item.now .tl-state{color:#B3A8FF}}
 @media (max-width:420px){.lesson-stat b{font-size:24px}}
+
+/* --- pass 68: teardown — legal / about pages.
+   They were the last single white card with a paragraph wall
+   (pass 45): no large title, h3s buried inside the card, the
+   about-page links two equal grey buttons. Tear down to the
+   iOS Settings document language used everywhere else: 34pt
+   large title, quiet lede, section heading outside, one white
+   grouped card per section, 16/1.65 body, hairlines between
+   paragraphs, about links as grouped menu rows with chevrons.
+   Glass = top/tab layering only; no orange/green, no emoji. --- */
+.legal-lede{font-size:16px;line-height:1.6;color:var(--muted);
+  margin:6px 2px 4px}
+.legal-lede p{margin:0 0 8px}
+.legal-lede b{color:var(--ink)}
+.legal-sec{margin-top:28px}
+.legal-sec>h2{font-size:20px;font-weight:700;letter-spacing:-.01em;
+  color:var(--ink);margin:0 2px 10px}
+.legal-card{background:var(--surface);border-radius:20px;
+  box-shadow:var(--card-shadow);padding:6px 20px;
+  font-size:16px;line-height:1.65;color:var(--body)}
+.legal-card p{margin:0;padding:12px 0}
+.legal-card p+p{border-top:1px solid var(--hair)}
+.legal-card b{color:var(--ink)}
+.legal-card .row{display:block;margin:0;padding:0}
+.legal-card .row button{display:flex;align-items:center;width:100%;
+  min-height:56px;padding:10px 0;background:none;border:none;
+  box-shadow:none;font-size:17px;font-weight:500;color:var(--ink);
+  text-align:left;cursor:pointer}
+.legal-card .row button::after{content:"›";margin-left:auto;
+  color:var(--muted);font-size:20px;font-weight:400}
+.legal-card .row button+button{border-top:1px solid var(--hair)}
+@media (max-width:420px){
+  .legal-card{padding:4px 16px}
+  .legal-sec{margin-top:24px}}
