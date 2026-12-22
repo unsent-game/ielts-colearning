@@ -1521,9 +1521,9 @@ console.log("phoneme-batch-guard 1.2.22 regressions ok");
     app.indexOf("function renderPrivacy()"));
   assert.equal((mineFn.match(/class="menu-item"/g) || []).length, 4,
     "mine: account/privacy/voice/test-sound rows, gallery removed");
-  assert.ok(mineFn.includes('class="mine-hero" data-act="nav" data-view="profile"'),
+  assert.ok(mineFn.includes('class="mine-band" data-act="nav" data-view="profile"'),
     "mine: hero card is the profile entry, no duplicate row");
-  assert.ok(mineFn.includes('class="mine-hero"') && mineFn.includes('class="menu-value"')
+  assert.ok(mineFn.includes('class="mine-band"') && mineFn.includes('class="menu-value"')
     && !mineFn.includes("声音与版本"),
     "mine: profile hero + pass 72 sound value rows, no fold");
   const recFn = app.slice(app.indexOf("function renderRecords()"),
@@ -9972,9 +9972,7 @@ console.log("imply-suggest regressions ok");
 {
   const mine = app.slice(app.indexOf("function renderMine"),
     app.indexOf("function renderPrivacy"));
-  assert.ok(mine.includes("mine-account-card") &&
-    mine.includes("mine-account-rows") &&
-    !mine.includes('mine-group-title">账号'),
+  assert.ok(!mine.includes('mine-group-title">账号'),
     "pass 99 mine teardown missing");
   assert.ok(css.includes("pass 99: teardown"), "pass 99 css missing");
 }
@@ -10150,3 +10148,17 @@ console.log("begin-start regressions ok");
   }
 }
 console.log("speak-talk regressions ok");
+
+// pass 104: mine teardown — standalone identity band, quiet
+// 13px section heads, distinct legal glyphs.
+{
+  const tail = css.slice(css.indexOf("pass 104: teardown"));
+  const mine = app.slice(app.indexOf("function renderMine"),
+    app.indexOf("function renderPrivacy"));
+  assert.ok(tail.includes(".mine-band") && tail.includes(".mine-quiet-head") &&
+    mine.includes("mine-v4") && mine.includes("账号与隐私") &&
+    mine.includes('uiIcon("note")') && !mine.includes("mine-account-card") &&
+    !mine.includes("mine-group-title"),
+    "pass 104 mine teardown missing");
+}
+console.log("pass 104 mine teardown ok");
