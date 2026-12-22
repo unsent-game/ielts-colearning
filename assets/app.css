@@ -3984,3 +3984,45 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 108px)}
 .acct-footnote{margin:14px 4px 0}
 @media (max-width:420px){
   .acct-form label.field.acct-field>span:first-child{flex-basis:56px}}
+
+/* --- pass 76: teardown — flow shell + feedback sheet, second skeleton.
+   Old: white flow card wrapping white step cards (card-in-card on grey),
+   feedback sheet tinted whole-block green/pink. iOS modal skeleton:
+   page bare on grouped grey, step cards are the only white surfaces,
+   back is a 44pt glass pill floating over content, 4pt segments,
+   feedback is a white sheet (grabber, 28 top radius) where only the
+   verdict title carries semantic colour. Inputs 17px (no Safari zoom).
+   Glass only back pill + sheet layer; primary stays solid indigo;
+   green/red semantic only; no orange/green theme, no emoji. --- */
+.card.flow-card{background:transparent;border:none;box-shadow:none;
+  border-radius:0;padding:2px 0 0;margin:0;animation:none}
+.card.flow-card.has-sheet{padding-bottom:400px}
+.flow-card .flow-top{margin:0 0 10px}
+.flow-card .flow-top .back-btn{min-height:44px;padding:8px 16px 8px 12px;
+  border-radius:999px;border:1px solid var(--hair);
+  background:color-mix(in srgb,var(--surface) 72%,transparent);
+  -webkit-backdrop-filter:saturate(1.8) blur(16px);
+  backdrop-filter:saturate(1.8) blur(16px);
+  font-size:16px;font-weight:600;color:var(--accent-text)}
+.flow-card .progress-count{font-variant-numeric:tabular-nums;
+  font-size:15px;color:var(--muted)}
+.flow-seg{height:4px;border-radius:2px}
+.flow-seg i{border-radius:2px}
+.flow-card .step-title h2{font-size:34px;line-height:1.15}
+.flow-card input[type=text],.flow-card input[type=email],
+.flow-card input[type=password],.flow-card textarea{font-size:17px}
+.feedback-sheet{background:var(--surface);border:1px solid var(--hair);
+  border-radius:28px;padding-top:22px}
+.feedback-sheet.good,.feedback-sheet.bad{background:var(--surface)}
+.feedback-sheet::before{content:"";position:absolute;top:8px;left:50%;
+  width:36px;height:5px;margin-left:-18px;border-radius:3px;
+  background:rgba(120,120,128,.35)}
+.feedback-sheet .fb-answer{color:var(--ink)}
+@media (prefers-reduced-transparency:reduce){
+  .flow-card .flow-top .back-btn{background:var(--surface);
+    -webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){
+  .flow-card .flow-top .back-btn{background:var(--surface);
+    border-color:var(--muted);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .feedback-sheet{border-color:var(--muted)}}
