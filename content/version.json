@@ -1,6 +1,6 @@
 {
- "appVersion": "1.3.356",
- "contentVersion": "2026.12.23-457",
- "notes": "更新提示条和顶栏按 iOS 悬浮玻璃胶囊重做；cause 和 reason 在「主要原因」句里互换不再判错。学习内容和你的进度不变。",
+ "appVersion": "1.3.358",
+ "contentVersion": "2026.12.23-459",
+ "notes": "好友主页按 iOS 通讯录重做；subject 和 topic 在「主题」句里互换不再判错。学习内容和你的进度不变。",
  "updatedAt": "2026-12-23"
 }
