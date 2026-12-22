@@ -9398,7 +9398,7 @@ console.log("crime-offence regressions ok");
 // pass 90: welcome teardown — solid blue brand, white grouped
 // features, guest grouped row; indigo gradient gone from welcome.
 {
-  assert.ok(app.includes('class="welcome welcome-v2 welcome-v3"'),
+  assert.ok(app.includes('class="welcome welcome-v2 welcome-v3 welcome-v4"'),
     "welcome v2 skeleton");
   assert.ok(css.includes("pass 90: teardown — welcome page") &&
             css.includes(".welcome-v2 .welcome-features{background:var(--card)"),
@@ -11009,3 +11009,16 @@ console.log("pass-119 home settings skeleton ok");
     assert.ok(!L.sameAnswer(a, b), `article noun stays distinct: ${a} <> ${b}`);
 }
 console.log("article-text-passage regressions ok");
+
+// pass 120: welcome teardown — white summary card, no blue band.
+{
+  const seg = app.slice(app.indexOf("function renderWelcome"),
+                        app.indexOf("let noSound"));
+  assert.ok(seg.includes("welcome-v4"), "pass 120 welcome-v4 present");
+  const tail = css.slice(css.indexOf("pass 120: welcome teardown"));
+  assert.ok(tail.includes(".welcome-v4 .welcome-band{background:var(--card") &&
+            tail.includes(".welcome-v4 .big-start.primary{background:#007AFF") &&
+            !tail.includes("linear-gradient"),
+    "pass 120 white card, solid blue button, no gradient band");
+}
+console.log("pass 120 welcome teardown ok");
