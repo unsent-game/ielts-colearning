@@ -4512,3 +4512,29 @@ button.mine-hero{padding:22px 20px;border-radius:20px}
 @media (max-width:420px){
   .catalog-main .catalog-name{font-size:16px}
   .catalog-total b{font-size:24px}}
+
+/* --- pass 86: home teardown (2026-12-22). Home carried the same
+   progress three times (ring + next-step row + nine-step list,
+   9x52px) so the floating tab bar cut a row on first screen and
+   the page read as a task list — boss rule: home is greeting +
+   today's card + one button + tonight/tomorrow; the nine-step
+   detail lives in the lesson overview. Progress now: ring +
+   9-segment bar inside the hero + next step. Also kills the
+   tap-switch residual blue: tab colour transitioned .32s/.3s so
+   the old tab faded blue for ~1s; colour is now instant, only
+   the lens/transform animates. Glass top/tab only, solid blue
+   primary, blue/grey/black/white, no emoji, gallery stays gone. --- */
+.home-segs{display:flex;gap:4px;margin-top:16px}
+.home-segs i{flex:1;height:5px;border-radius:3px;background:rgba(120,120,128,.22)}
+.home-segs i.done{background:#007AFF}
+.home-segs i.now{background:rgba(0,122,255,.45)}
+@media (prefers-color-scheme:dark){
+  .home-segs i.done{background:#0A84FF}
+  .home-segs i.now{background:rgba(10,132,255,.45)}}
+.home-hero{padding:20px}
+.home-next{margin-top:14px;padding-top:14px}
+.home-v2 .home-section{margin:24px 4px 8px}
+.tabbar button{transition:transform .18s var(--ease)}
+.tabbar button .tab-icon{transition:transform .45s cubic-bezier(.3,1.4,.35,1)}
+@media (prefers-reduced-motion:reduce){
+  .tabbar button,.tabbar button .tab-icon{transition:none}}
