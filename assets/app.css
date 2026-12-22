@@ -4393,3 +4393,27 @@ details.fold:nth-of-type(n)>summary .ui-icon svg{stroke:#007AFF;color:#007AFF}
 .menu-list,.group,.steps-card,.catalog-level,.rec-group{border-radius:20px}
 .menu-item{min-height:56px}
 main{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+
+/* --- pass 83: icon-tile specificity, element-qualified (2026-12-22).
+   v1.3.254 screenshot still showed solid indigo tiles on mine-page
+   nth-child(2) rows (privacy / test-sound). Whether stale SW cache
+   or cascade, settle it: element-qualified selectors outrank every
+   earlier nth-child rule in this file. --- */
+body .menu-list button.menu-item:nth-child(n) span.ui-icon,
+body .menu-list button.legal-link:nth-child(n) span.ui-icon,
+body details.fold:nth-of-type(n)>summary span.ui-icon,
+body .group button.menu-item:nth-child(n) span.ui-icon{
+  background-color:#E8F1FE;background-image:none;color:#007AFF;
+  border:none;box-shadow:none}
+body .menu-list button.menu-item:nth-child(n) span.ui-icon svg,
+body .menu-list button.legal-link:nth-child(n) span.ui-icon svg,
+body details.fold:nth-of-type(n)>summary span.ui-icon svg{
+  stroke:#007AFF;color:#007AFF}
+@media (prefers-color-scheme:dark){
+  body .menu-list button.menu-item:nth-child(n) span.ui-icon,
+  body .menu-list button.legal-link:nth-child(n) span.ui-icon,
+  body details.fold:nth-of-type(n)>summary span.ui-icon{
+    background-color:rgba(10,132,255,.18);color:#0A84FF}
+  body .menu-list button.menu-item:nth-child(n) span.ui-icon svg,
+  body details.fold:nth-of-type(n)>summary span.ui-icon svg{
+    stroke:#0A84FF;color:#0A84FF}}
