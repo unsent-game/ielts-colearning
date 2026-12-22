@@ -1067,6 +1067,24 @@
             !whole.slice(offset + m.length).trim()) return m;
         return m === "writers" ? "authors" : "author";
       })
+      /* "motive" (d106 动机 "His motive for leaving remains
+         unclear") and "motivation" (d118 动机；动力） name the
+         same reason-for-acting in motive frames, but typing one
+         where the other is stored graded wrong. Only those
+         frames fold motive(s) onto motivation(s): motive
+         for/behind/to do, and possessive/the/main/real/true/
+         hidden/ulterior/strong motive clause-final or before
+         is/was/are/were/remains/seems. The 动力 sense cannot
+         swap ("Motivation falls/tends to fall when goals are
+         unclear", "Motivation alone is unreliable", "reduce
+         motivation over time"), and the bare terms keep their
+         gloss nuance and stay distinct. */
+      .replace(/\b(motives?)(?= (?:for|behind)\b| to [a-z])/g,
+        function (m) { return m === "motives" ? "motivations" : "motivation"; })
+      .replace(/\b(my|your|his|her|their|our|the|main|real|true|hidden|ulterior|strong) (motives?)(?=$| (?:is|was|are|were|remains|seems)\b)/g,
+        function (m, det, noun) {
+          return det + " " + (noun === "motives" ? "motivations" : "motivation");
+        })
       /* "in fact" (d71, 事实上 "In fact, the shop closes early",
          reading "In fact, it was the best picnic") and "actually"
          (d96, 其实；实际上 "Actually, I prefer tea to coffee") are
