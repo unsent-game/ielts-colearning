@@ -643,12 +643,13 @@ console.log("carry-vocab 1.2.4 regressions ok");
     "subpages push history, tabs replace");
   assert.ok(app.includes('class="back-btn" data-act="back"') &&
             css.includes(".back-btn{min-height:48px"), "big back tap target");
-  for (const page of ["账号", "个人主页", "隐私设置"])
+  for (const page of ["账号", "隐私设置"])
     assert.ok(app.includes(`backHeader("${page}")`), "back header " + page);
   /* Bedtime pass 44: back row + 34pt large title like records. */
   assert.ok(app.includes('backHeader("")') &&
-            app.includes('<h1 class="page-title">睡前听力</h1>'),
-    "bedtime back row + large title");
+            app.includes('<h1 class="page-title">睡前听力</h1>') &&
+            app.includes('<h1 class="page-title">个人主页</h1>'),
+    "bedtime/profile back row + large title");
   /* Resource pass 48: back row + kicker + large title + document card. */
   assert.ok(app.includes('class="res-card"') && css.includes(".res-li::before"),
     "resource detail document skeleton");
@@ -2475,7 +2476,7 @@ console.log("enter-key-forms 1.2.60 regressions ok");
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const seg = app.slice(app.indexOf("function renderProfile"),
     app.indexOf("function captureProfileInputs"));
-  assert.ok(seg.includes('<label class="btn-like" for="avatar-input">换一张头像照片</label>'),
+  assert.ok(seg.includes('<label class="btn-like profile-row" for="avatar-input"><span>换一张头像照片</span>'),
     "avatar button is a label bound to the file input");
   assert.ok(seg.includes('<label class="avatar-pick" for="avatar-input"') &&
             seg.includes("点头像换照片"),
@@ -8221,3 +8222,21 @@ console.log("plenty-of-a-lot-of regressions ok");
     "welcome features de-carded to hairline rows");
 }
 console.log("pass 65 welcome teardown ok");
+
+// pass 66: profile teardown — identity card, label-over-number
+// stats, grouped edit rows, privacy menu row with value.
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const seg = app.slice(app.indexOf("function renderProfile"),
+    app.indexOf("function captureProfileInputs"));
+  assert.ok(seg.includes('class="profile-id"') &&
+            seg.includes('class="profile-stats"') &&
+            seg.indexOf("累计学习天数") < seg.indexOf("${st.days}"),
+    "profile identity card, stats label over number");
+  assert.ok(!seg.includes("stat-grid") && !seg.includes("btn-teal") &&
+            seg.includes('class="big-start primary profile-save"'),
+    "profile old stat grid / teal button gone, solid save");
+  assert.ok(css.includes("pass 66") && css.includes(".profile-edit{"),
+    "profile grouped edit rows");
+}
+console.log("pass 66 profile teardown ok");

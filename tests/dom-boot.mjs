@@ -184,17 +184,17 @@ run("goBack()");
 // ledger; finishing vocab+pattern steps and 3 symbols counts exactly
 // those (minus a carry word still queued).
 run("navigate({ name: 'profile' })");
-assert.ok(html().includes("<b>0</b>学过的内容"), "fresh profile learned = 0");
+assert.ok(html().includes("<span>学过的内容</span><b>0</b>"), "fresh profile learned = 0");
 {
   const expected = run("(() => { const l = CONTENT.lessons[0];" +
     " S.lessonsProgress[l.day] = { doneSteps: ['vocab', 'pattern'] };" +
     " S.carryVocab = [l.vocab[0].term]; S.phonemeOffset = 3;" +
     " return new Set(l.vocab.map(w => w.term)).size - 1 + l.patterns.length + 3; })()");
   run("render()");
-  assert.ok(html().includes("<b>" + expected + "</b>学过的内容"),
+  assert.ok(html().includes("<span>学过的内容</span><b>" + expected + "</b>"),
     "learned count = finished vocab (minus carry) + patterns + symbols");
   run("S.lessonsProgress = {}; S.carryVocab = []; S.phonemeOffset = null; render()");
-  assert.ok(html().includes("<b>0</b>学过的内容"), "learned count resets with progress");
+  assert.ok(html().includes("<span>学过的内容</span><b>0</b>"), "learned count resets with progress");
 }
 run("goBack()");
 
@@ -878,7 +878,7 @@ assert.equal(run("S.resume.sub.phase"), 4, "vocab phase restored");
 // input. The rendered profile must use labels bound to a
 // visually-hidden (not hidden/display:none) input, avatar tappable.
 run("navigate({ name: 'profile' })");
-assert.ok(html().includes('<label class="btn-like" for="avatar-input">换一张头像照片</label>'),
+assert.ok(html().includes('<label class="btn-like profile-row" for="avatar-input"><span>换一张头像照片</span>'),
   "avatar pick label bound to input");
 assert.ok(html().includes('<label class="avatar-pick" for="avatar-input"') &&
           html().includes("点头像换照片"),
