@@ -9098,3 +9098,18 @@ console.log("effect-impact regressions ok");
       `noun/bare stays wrong: ${input}`);
 }
 console.log("forecast-predict regressions ok");
+
+// pass 85: courses catalog teardown + tab residual-blue fix.
+{
+  const seg = app.slice(app.indexOf("function renderCourses()"),
+    app.indexOf("const LEVELS"));
+  assert.ok(!seg.includes("今天的九步") && !seg.includes("steps-card"),
+    "courses no longer repeats home nine steps");
+  assert.ok(app.includes("catalog-head") && app.includes("catalog-progress") &&
+            app.includes("catalog-main") && app.includes("个新词"),
+    "catalog overall progress + two-line lesson rows");
+  assert.ok(css.includes("pass 85") &&
+            css.includes(".tabbar.tinting button.on"),
+    "tab tinting beats .on residual blue");
+}
+console.log("pass 85 courses catalog + tab tint ok");
