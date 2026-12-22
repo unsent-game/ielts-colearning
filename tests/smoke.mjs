@@ -9288,7 +9288,7 @@ console.log("pass 88 done/rest teardown ok");
 {
   const seg = app.slice(app.indexOf("function renderProfile"),
     app.indexOf("function captureProfileInputs"));
-  assert.ok(seg.includes("profile-v2") && seg.includes("profile-vis") &&
+  assert.ok(seg.includes("profile-v3") && seg.includes("profile-vis") &&
             seg.includes("avatarHtml(84)"),
     "profile iOS identity skeleton");
   assert.ok(css.includes("pass 89") && css.includes(".profile-v2 .profile-stats{"),
@@ -11406,3 +11406,17 @@ console.log("proportion-percentage regressions ok");
     "pass 126 white header cards, no gradient, label no squeeze");
 }
 console.log("pass 126 privacy/legal teardown ok");
+
+// pass 127: profile teardown — title in identity card, 2x2 stats.
+{
+  const prof = app.slice(app.indexOf("function renderProfile"),
+    app.indexOf("function ensureFriendCode"));
+  assert.ok(prof.includes("profile-v3") && prof.includes("sub-head-row"),
+    "pass 127 profile-v3 header present");
+  const tail = css.slice(css.indexOf("pass 127: profile teardown"));
+  assert.ok(tail.includes("grid-template-columns:1fr 1fr") &&
+    tail.includes(".profile-v3 .profile-save") &&
+    !tail.includes("linear-gradient"),
+    "pass 127 2x2 stats, solid save, no gradient");
+}
+console.log("pass 127 profile teardown ok");
