@@ -3839,3 +3839,36 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 108px)}
 .mine-conflict-actions button:active{opacity:.6}
 @media (prefers-color-scheme:dark){
   .mine-conflict-actions button{color:#B3A8FF}}
+
+/* --- pass 73: teardown — courses page, second skeleton.
+   Old: compact continue row (day square + pill button) repeating
+   the hero, nine steps, then the catalog repeating the current
+   lesson again; resources were loose full-width text buttons.
+   New iOS Fitness/Settings skeleton: one white summary card owns
+   today (kicker, title, flat segments, next step, solid button),
+   nine steps grouped below, catalog lede one quiet line,
+   resources grouped rows with chevrons. Glass stays on the
+   top/tab bars only; one indigo family. --- */
+.course-hero{background:var(--card,#fff);border-radius:20px;
+  padding:20px;margin:0 0 8px}
+.course-kicker{margin:0 0 6px;font-size:13px;font-weight:600;
+  letter-spacing:.02em;color:#4F46E5}
+.course-hero-title{margin:0 0 16px;font-size:24px;line-height:1.25;
+  font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.course-hero .hero-segments{display:flex;margin:0 0 10px}
+.course-hero-meta{margin:0 0 16px;font-size:15px;color:var(--muted);
+  font-variant-numeric:tabular-nums}
+.course-hero .big-start{width:100%}
+.catalog-lede{margin-top:-6px}
+.resource-list{display:flex;flex-direction:column}
+.resource-row{display:flex;align-items:center;gap:12px;width:100%;
+  min-height:56px;padding:10px 4px;text-align:left;background:none;
+  border:none;border-top:1px solid var(--hair);cursor:pointer;
+  font:inherit;color:var(--ink)}
+.resource-row:first-child{border-top:none}
+.resource-row:active{opacity:.6}
+.resource-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.resource-text b{font-size:17px;font-weight:500;line-height:1.35}
+.resource-text small{font-size:13px;line-height:1.4;color:var(--muted)}
+@media (prefers-color-scheme:dark){
+  .course-kicker{color:#B3A8FF}}

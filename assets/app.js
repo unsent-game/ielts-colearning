@@ -791,14 +791,18 @@ function renderCourses() {
       <span class="tl-state">${stateText}</span></li>`;
   }).join("");
   const doneCount = doneSteps.length;
+  /* pass 73 teardown: one summary card owns today's lesson (kicker,
+     title, segments, next step, solid button); the nine steps and
+     the catalog no longer repeat it in a pill row. Resources become
+     grouped rows like every other list. */
   $app.innerHTML = soundBanner() + `<h1 class="page-title">课程</h1>
     <p class="page-lede">一天一课，按顺序往前走。</p>
-    <section class="course-continue">
-      <span class="catalog-day now">${lesson.day}</span>
-      <span class="course-continue-text"><b>${esc(lessonTitle(lesson, dueTerms))}</b>
-      <small>第 ${lesson.day} 课 · 已完成 ${doneCount} / ${STEPS.length} 步${doneCount >= STEPS.length ? " · 学完了" : idx < STEPS.length ? " · 下一步 " + STEPS[idx][1].replace(/^第\d步 /, "") : ""}</small>
-      <span class="hero-segments" aria-label="已完成 ${doneCount} / ${STEPS.length} 步">${STEPS.map(([k],i)=>`<i class="${doneSteps.includes(k)?"done":i===idx?"now":""}"></i>`).join("")}</span></span>
-      ${doneCount < STEPS.length ? `<button class="course-continue-btn" data-act="start">${doneCount ? "继续" : "开始"}</button>` : ""}
+    <section class="course-hero">
+      <p class="course-kicker">第 ${lesson.day} 课 · ${doneCount >= STEPS.length ? "已学完" : doneCount ? "正在学" : "今天开始"}</p>
+      <h2 class="course-hero-title">${esc(lessonTitle(lesson, dueTerms))}</h2>
+      <span class="hero-segments" aria-label="已完成 ${doneCount} / ${STEPS.length} 步">${STEPS.map(([k],i)=>`<i class="${doneSteps.includes(k)?"done":i===idx?"now":""}"></i>`).join("")}</span>
+      <p class="course-hero-meta">已完成 ${doneCount} / ${STEPS.length} 步${doneCount < STEPS.length && idx < STEPS.length ? ` · 下一步 ${STEPS[idx][1].replace(/^第\d步 /, "")}` : ""}</p>
+      ${doneCount < STEPS.length ? `<button class="big-start primary" data-act="start">${doneCount ? "继续学习" : "开始学习"}</button>` : ""}
     </section>
     <h2 class="section-title">今天的九步</h2>
     <div class="group-card steps-card"><ol class="timeline">${timeline}</ol></div>
@@ -807,9 +811,9 @@ function renderCourses() {
     <div class="menu-list">
     <button class="menu-item" data-act="nav" data-view="bedtime">${uiIcon("moon")}<span>睡前听一听<small>只听学过的，定好时间自动关</small></span><span class="menu-arrow">›</span></button>
     </div>
-    <details class="fold"><summary>${uiIcon("book")}<span class="fold-text">资料（${CONTENT.resources.length} 份）<small>全在应用内，不用跳转</small></span><span class="fold-arrow">›</span></summary>
-      ${CONTENT.resources.map(r => `<button class="opt resource-row" data-act="resource" data-id="${r.id}">
-        ${esc(L.maskInline(r.title, dueTerms))}<br><span class="muted small">${esc(L.maskInline(r.stage, dueTerms))} · ${esc(L.maskInline(r.note, dueTerms))}</span></button>`).join("")}
+    <details class="fold"><summary>${uiIcon("book")}<span class="fold-text">资料<small>${CONTENT.resources.length} 份 · 全在应用内，不用跳转</small></span><span class="fold-arrow">›</span></summary>
+      <div class="resource-list">${CONTENT.resources.map(r => `<button class="resource-row" data-act="resource" data-id="${r.id}">
+        <span class="resource-text"><b>${esc(L.maskInline(r.title, dueTerms))}</b><small>${esc(L.maskInline(r.stage, dueTerms))} · ${esc(L.maskInline(r.note, dueTerms))}</small></span><span class="menu-arrow">›</span></button>`).join("")}</div>
     </details>`;
   bind();
 }
@@ -859,7 +863,7 @@ function catalogHtml(dueTerms) {
   const curDay = cur ? cur.day : null;
   const openLevel = levelOf(cur || lessons[lessons.length - 1]);
   let html = `<h2 class="catalog-title">全部课程</h2>
-    <p class="page-lede">已更新 ${lessons.length} 课 · A1 → C1 顺序解锁，点一课先看概览。</p>`;
+    <p class="page-lede catalog-lede">共 ${lessons.length} 课 · A1 到 C1 顺序解锁</p>`;
   for (const [code, label, lo, hi] of LEVELS) {
     const inLevel = lessons.filter(l => levelOf(l) === code);
     if (!inLevel.length) continue;
