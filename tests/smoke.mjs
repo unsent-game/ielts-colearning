@@ -9745,3 +9745,20 @@ console.log("like-enjoy regressions ok");
     "pass 96 courses teardown missing");
 }
 console.log("pass 96 courses teardown ok");
+
+// pass 97: home teardown — one summary card, no ring duplicating
+// the nine segments, footnote inside, plain group title.
+{
+  const tail = css.slice(css.indexOf("pass 97: teardown"));
+  const home = app.slice(app.indexOf("function renderHome"),
+    app.indexOf("function renderCourses"));
+  assert.ok(tail.includes(".home-v2 .home-hero-v2{") &&
+    tail.includes(".home-steps-num{") &&
+    home.includes("home-hero home-hero-v2") &&
+    home.includes("home-steps-num") &&
+    home.includes("home-group-title") &&
+    !home.includes("progress-ring") &&
+    !home.includes("home-ring-row"),
+    "pass 97 home teardown missing");
+}
+console.log("pass 97 home teardown ok");
