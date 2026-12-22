@@ -9743,7 +9743,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3 courses-v3"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -10426,3 +10426,20 @@ console.log("pass 108 mine teardown ok");
   }
 }
 console.log("sad-unhappy regressions ok");
+
+// pass 109: courses teardown — step pill + inset next row,
+// overall white overview card with A1→C1 route, level tracks.
+{
+  const tail = css.slice(css.indexOf("pass 109: teardown"));
+  const courses = app.slice(app.indexOf("function renderCourses"),
+    app.indexOf("function renderLessonOverview"));
+  assert.ok(tail.includes(".courses-v4 .course-overall-card") &&
+    tail.includes(".courses-v4 .level-track") &&
+    tail.includes(".courses-v4 .course-next-row") &&
+    courses.includes("courses-v4") &&
+    courses.includes("course-step-pill") &&
+    courses.includes("course-route") &&
+    courses.includes("level-track"),
+    "pass 109 courses teardown missing");
+}
+console.log("pass 109 courses teardown ok");
