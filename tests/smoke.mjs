@@ -11724,3 +11724,49 @@ console.log("consequence-implication regressions ok");
     "pass 132 update banner glass capsule, solid blue, no gradient");
 }
 console.log("pass 132 update banner teardown ok");
+
+// cause-reason: cause (d90/d110 原因 "Smoking is a major cause of
+// disease") and reason (d93 原因) in explanation frames graded
+// wrong when swapped with of/for. Only determiner/adjective +
+// reason for (not death) folds onto cause of; give a reason for,
+// reason why, for this reason, reason for death, verb cause and
+// bare terms stay distinct.
+{
+  const ok = [
+    ["Smoking is a major cause of disease.",
+     "Smoking is a major reason for disease."],
+    ["The main cause of traffic is too many cars.",
+     "The main reason for traffic is too many cars."],
+    ["One cause of stress is lack of sleep.",
+     "One reason for stress is lack of sleep."],
+    ["There are several causes of air pollution.",
+     "There are several reasons for air pollution."],
+    ["What is the cause of the delay?",
+     "What is the reason for the delay?"],
+    ["Stress is a common cause of headaches.",
+     "Stress is a common reason for headaches."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `cause/reason counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `reason/cause counts: ${answer}`);
+  }
+  const bad = [
+    ["cause", "reason"],
+    ["Give a reason for your opinion.",
+     "Give a cause for your opinion."],
+    ["The reason why he left is unclear.",
+     "The cause why he left is unclear."],
+    ["For this reason, we should act now.",
+     "For this cause, we should act now."],
+    ["The cause of death was heart disease.",
+     "The reason for death was heart disease."],
+    ["Smoking can cause serious illness.",
+     "Smoking can reason serious illness."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("cause-reason regressions ok");
