@@ -734,10 +734,15 @@
       .replace(/\bas a result\b(?! of\b)/g, "therefore")
       .replace(/\bhence\b/g, function (m, offset, whole) {
         var rest = whole.slice(offset + m.length);
+        var before = whole.slice(0, offset);
         if (!/^ [a-z]/.test(rest)) return m;
         if (/^ (?:the|a|an|this|that|his|her|their|my|your|its) [a-z]+(?: (?:in|on|of|for|to|with)(?: the)? [a-z]+)?$/.test(rest))
           return m;
-        if (/^ [a-z]+$/.test(rest)) return m;
+        /* Dropped subject after "and" is still a clause even when
+           one verb is all that follows ("studied hard and hence
+           passed", d110 stored with therefore; consequently and
+           as a result already fold there). */
+        if (/^ [a-z]+$/.test(rest) && !/\band $/.test(before)) return m;
         return "therefore";
       })
       /* Causal "so" (d60 所以；因此 "It rained hard, so we stayed
