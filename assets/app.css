@@ -7431,3 +7431,15 @@ body .home-v7{padding-bottom:118px}
 body .home-v7 .home-segs i.now{box-shadow:inset 0 0 0 2.5px #007AFF}
 @media (prefers-color-scheme:dark){
   body .home-v7 .home-segs i.now{box-shadow:inset 0 0 0 2.5px #0A84FF}}
+/* pass 136 fix2: root cause of still-horizontal head — pass 115
+   body .four-v3.home-v5 .home-head{display:flex} outranks
+   body .home-v7 .home-head. Match specificity and reset the
+   date's margin-left:auto/right-align from that era. */
+body .four-v3.home-v7 .home-head{display:block;margin:6px 4px 14px}
+body .four-v3.home-v7 .home-date{margin:0 0 2px;text-align:left}
+body .four-v3.home-v7 .home-greet-sub{margin:4px 0 0}
+body .four-v3.home-v7 .home-segs i.now{
+  box-shadow:inset 0 0 0 2.5px #007AFF}
+@media (prefers-color-scheme:dark){
+  body .four-v3.home-v7 .home-segs i.now{
+    box-shadow:inset 0 0 0 2.5px #0A84FF}}
