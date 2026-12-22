@@ -9762,3 +9762,56 @@ console.log("pass 96 courses teardown ok");
     "pass 97 home teardown missing");
 }
 console.log("pass 97 home teardown ok");
+
+/* now-currently: "now" (d10 现在 "I am busy now, call me later",
+   "I am studying English now") and "currently" (d102 目前；现在
+   "She is currently working in another city", "Currently I can
+   only order coffee") are the same present-time adverb inside a
+   clause, but swapping them there graded wrong. Only the
+   in-clause adverb folds; bare terms, "right/just/from/until/by
+   now", "now that" and "now and then" stay distinct;
+   clause-edge "nowadays" joins the same canon form, mid-clause
+   "nowadays" does not. */
+{
+  const pairs = [
+    ["She is currently working in another city.",
+     "She is now working in another city."],
+    ["I am busy now, call me later.",
+     "I am busy currently, call me later."],
+    ["Currently I can only order coffee.",
+     "Now I can only order coffee."],
+    ["I am studying English now.",
+     "I am studying English currently."],
+    ["He can ride a bike now.", "He can ride a bike currently."],
+    ["Is it open now?", "Is it open currently?"],
+    ["Her hair is short now.", "Her hair is short currently."],
+    ["Nowadays, people shop online.", "Now, people shop online."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["now", "currently"],
+    ["currently", "now"],
+    ["I need it right now.", "I need it right currently."],
+    ["He left just now.", "He left just currently."],
+    ["From now on, I will practise daily.",
+     "From currently on, I will practise daily."],
+    ["Nothing has changed until now.",
+     "Nothing has changed until currently."],
+    ["She should be home by now.",
+     "She should be home by currently."],
+    ["Now that I am older, I understand.",
+     "Currently that I am older, I understand."],
+    ["I play badminton now and then.",
+     "I play badminton currently and then."],
+    ["She is currently working in another city.",
+     "She is nowadays working in another city."]
+  ];
+  for (const [a, b] of bad) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("now-currently regressions ok");
