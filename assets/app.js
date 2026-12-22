@@ -2684,15 +2684,29 @@ function renderRecords() {
     `<div class="rec-row rec-cat"><span class="rec-main"><b>${esc(L.maskInline(c.category, [...due]))}</b><span class="cat-bar"><i style="width:${c.attempts ? Math.round(c.correct / c.attempts * 100) : 0}%"></i></span></span><span class="rec-meta"><b>${c.attempts ? Math.round(c.correct / c.attempts * 100) + "%" : "—"}</b><small>${c.correct}/${c.attempts}</small></span></div>`).join("");
   const streak = streakDays();
   const totalDays = S.activityDates.filter(d => d <= today).length;
-  const accuracy = S.stats.quizAttempts ? Math.round(S.stats.quizCorrect / S.stats.quizAttempts * 100) + "%" : "—";
+  const accuracyPct = S.stats.quizAttempts ? Math.round(S.stats.quizCorrect / S.stats.quizAttempts * 100) : 0;
+  const accuracy = S.stats.quizAttempts ? accuracyPct + "%" : "—";
+  /* pass 84 teardown: records hero was three equal stat columns on a
+     plain card (boss named 记录页; browser round called it the
+     emptiest page). Fitness-summary skeleton now: one big streak
+     number owns the left, accuracy ring right, real last-7-days
+     activity strip underneath — state readable without reading. */
+  const weekDots = [6,5,4,3,2,1,0].map(back => {
+    const d = L.addDays(today, -back);
+    const on = (S.activityDates || []).includes(d);
+    const wd = "日一二三四五六"[new Date(d + "T12:00:00").getDay()];
+    return `<span class="week-day${on ? " on" : ""}${back === 0 ? " today" : ""}"><i>${on ? "✓" : ""}</i><small>${back === 0 ? "今天" : "周" + wd}</small></span>`;
+  }).join("");
   $app.innerHTML = `<h1 class="page-title">记录</h1>
     <p class="page-lede">错题、没记住的词和成绩，都收在这里。</p>
-    <section class="records-hero">
-      <div class="hero-stats">
-        <div><b>${streak}</b><span>连续天数</span></div>
-        <div><b>${totalDays}</b><span>累计天数</span></div>
-        <div><b>${accuracy}</b><span>做题答对</span></div>
+    <section class="records-hero rec-summary">
+      <div class="rec-summary-top">
+        <div class="rec-streak"><span>连续天数</span><b>${streak}<small> 天</small></b>
+        <p>累计学习 ${totalDays} 天</p></div>
+        <div class="rec-ring-wrap"><div class="progress-ring rec-ring" style="--pct:${accuracyPct}" role="img" aria-label="做题答对 ${accuracy}"><b>${accuracy}</b></div>
+        <span>做题答对</span></div>
       </div>
+      <div class="rec-week" aria-label="最近七天学习情况">${weekDots}</div>
     </section>
     <section class="group"><h2 class="group-title">${uiIcon("x")}错题本${S.wrong.length ? `<span class="group-count">${S.wrong.length}</span>` : ""}</h2>
     <div class="group-card rec-list">${wrongRows}</div></section>
@@ -2949,9 +2963,10 @@ function renderMine() {
     : guestChosen() ? "游客模式" : "还没登录";
   $app.innerHTML = `<h1 class="page-title">我的</h1>
     <button class="mine-hero" data-act="nav" data-view="profile" aria-label="打开我的主页">
-      <div class="mine-hero-head">${avatarHtml(64)}
+      <div class="mine-hero-head">${avatarHtml(72)}
         <div class="mine-hero-text"><b>${esc(pr.nickname || "我的主页")}</b>
-        <span>${esc(accountLine)}</span></div>
+        <span>${esc(accountLine)}</span>
+        <span class="mine-vis">${pr.visibility === "public" ? "主页摘要公开" : "主页仅自己可见"}</span></div>
         <span class="menu-arrow">›</span>
       </div>
     </button>

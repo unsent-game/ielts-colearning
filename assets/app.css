@@ -4417,3 +4417,43 @@ body details.fold:nth-of-type(n)>summary span.ui-icon svg{
   body .menu-list button.menu-item:nth-child(n) span.ui-icon svg,
   body details.fold:nth-of-type(n)>summary span.ui-icon svg{
     stroke:#0A84FF;color:#0A84FF}}
+
+/* --- pass 84: records summary + mine identity teardown (2026-12-22).
+   Boss named 记录/我的; browser round: records emptiest, mine densest
+   old settings list. Records: Fitness summary — big streak left,
+   accuracy ring right, real 7-day activity strip. Mine: Apple ID
+   identity block (72 avatar, name, account, visibility pill).
+   Also fixes pass 80 ring var (--p never set; --pct is the real one,
+   home ring was rendering empty). Glass stays top/tab bars only. --- */
+.progress-ring{background:conic-gradient(#007AFF calc(var(--pct,0)*1%),rgba(120,120,128,.18) 0)}
+@media (prefers-color-scheme:dark){.progress-ring{background:conic-gradient(#0A84FF calc(var(--pct,0)*1%),rgba(120,120,128,.28) 0)}}
+.rec-summary{padding:22px 20px 18px}
+.rec-summary-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.rec-streak span{display:block;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+.rec-streak b{display:block;font-size:52px;font-weight:800;line-height:1.05;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
+.rec-streak b small{font-size:20px;font-weight:700;color:var(--muted);letter-spacing:0}
+.rec-streak p{margin:6px 0 0;font-size:15px;color:var(--muted)}
+.rec-ring-wrap{display:flex;flex-direction:column;align-items:center;gap:7px;flex:none}
+.rec-ring{width:92px;height:92px}
+.rec-ring b{width:72px;height:72px;font-size:21px;color:#007AFF}
+.rec-ring-wrap>span{font-size:13px;font-weight:600;color:var(--muted)}
+.rec-week{display:flex;justify-content:space-between;gap:4px;border-top:.5px solid var(--hair);margin-top:18px;padding-top:16px}
+.week-day{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:0}
+.week-day i{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;font-weight:800;background:rgba(120,120,128,.12);color:transparent}
+.week-day.on i{background:#007AFF;color:#fff}
+.week-day.today i{box-shadow:0 0 0 2px var(--card),0 0 0 4px #007AFF}
+.week-day small{font-size:12px;color:var(--muted);white-space:nowrap}
+.week-day.today small{color:#007AFF;font-weight:700}
+@media (prefers-color-scheme:dark){
+  .rec-ring b{color:#0A84FF}.week-day.on i{background:#0A84FF}
+  .week-day.today i{box-shadow:0 0 0 2px var(--card),0 0 0 4px #0A84FF}
+  .week-day.today small{color:#0A84FF}}
+/* mine identity block */
+button.mine-hero{padding:22px 20px;border-radius:20px}
+.mine-hero-head{gap:16px}
+.mine-hero-text b{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.mine-hero-text span{font-size:15px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mine-vis{display:inline-block;margin-top:9px;padding:4px 10px;border-radius:999px;background:#E8F1FE;color:#007AFF;font-size:13px;font-weight:600}
+@media (prefers-color-scheme:dark){.mine-vis{background:rgba(10,132,255,.18);color:#0A84FF}}
+.mine-group-title{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.05em;margin:26px 4px 8px}
+@media (max-height:760px){.rec-streak b{font-size:44px}.rec-ring{width:80px;height:80px}.rec-ring b{width:62px;height:62px;font-size:19px}}
