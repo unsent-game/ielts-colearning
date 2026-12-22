@@ -4457,3 +4457,58 @@ button.mine-hero{padding:22px 20px;border-radius:20px}
 @media (prefers-color-scheme:dark){.mine-vis{background:rgba(10,132,255,.18);color:#0A84FF}}
 .mine-group-title{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.05em;margin:26px 4px 8px}
 @media (max-height:760px){.rec-streak b{font-size:44px}.rec-ring{width:80px;height:80px}.rec-ring b{width:62px;height:62px;font-size:19px}}
+
+/* --- pass 85: courses catalog teardown + tab tint fix (2026-12-22).
+   Browser round: courses was a copy of home (same hero + same nine
+   steps), catalog buried below; previous tab label stayed blue
+   after switching/dragging. Root cause of residual blue:
+   .tabbar button.on (pass 77, later in file) ties .tabbar.tinting
+   button on specificity and wins, so the old tab stayed accent
+   even at --tab-tint:0. Fix at higher specificity: while tinting,
+   colour comes only from lens proximity. Courses: nine steps
+   removed (home owns them), catalog is the page body — overall
+   x/180 progress, two-line lesson rows (title + word/pattern
+   counts), current lesson tinted row, done = blue check disc.
+   Glass stays top/tab bars; blue/grey/black/white only. --- */
+.tabbar.tinting button.on,.tabbar.tinting button[aria-current="page"]{
+  color:color-mix(in srgb,#007AFF calc(var(--tab-tint,0)*100%),#8E8E93)}
+.tabbar.tinting button.on .tab-icon,
+.tabbar.tinting button[aria-current="page"] .tab-icon{
+  color:color-mix(in srgb,#007AFF calc(var(--tab-tint,0)*100%),#8E8E93)}
+@media (prefers-color-scheme:dark){
+  .tabbar.tinting button,.tabbar.tinting button.on,
+  .tabbar.tinting button[aria-current="page"]{
+    color:color-mix(in srgb,#0A84FF calc(var(--tab-tint,0)*100%),#98989F)}
+  .tabbar.tinting button .tab-icon,.tabbar.tinting button.on .tab-icon{
+    color:color-mix(in srgb,#0A84FF calc(var(--tab-tint,0)*100%),#98989F)}}
+.catalog-head{display:flex;align-items:flex-end;justify-content:space-between;
+  gap:16px;margin:30px 2px 10px}
+.catalog-head .catalog-title{margin:0;font-size:22px;font-weight:700;
+  letter-spacing:-.01em;color:var(--ink)}
+.catalog-sub{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.catalog-total{text-align:right;flex:none}
+.catalog-total b{display:block;font-size:28px;font-weight:800;line-height:1;
+  letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.catalog-total b small{font-size:15px;font-weight:700;color:var(--muted)}
+.catalog-total span{display:block;margin-top:3px;font-size:12px;
+  font-weight:600;color:var(--muted)}
+.catalog-progress{height:6px;border-radius:999px;margin:0 2px 16px;
+  background:rgba(120,120,128,.18);overflow:hidden}
+.catalog-progress i{display:block;height:100%;border-radius:999px;
+  background:#007AFF;min-width:0}
+@media (prefers-color-scheme:dark){.catalog-progress i{background:#0A84FF}}
+.catalog-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.catalog-main .catalog-name{font-size:17px;font-weight:500;line-height:1.35;
+  color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catalog-main small{font-size:13px;line-height:1.4;color:var(--muted);
+  font-variant-numeric:tabular-nums}
+.catalog-lesson{min-height:64px;padding-top:10px;padding-bottom:10px}
+.catalog-lesson.now{background:#E8F1FE;border-radius:14px}
+.catalog-lesson.now .catalog-name{font-weight:700}
+.catalog-lesson.done .catalog-day{background:#007AFF;color:#fff}
+@media (prefers-color-scheme:dark){
+  .catalog-lesson.now{background:rgba(10,132,255,.16)}
+  .catalog-lesson.done .catalog-day{background:#0A84FF}}
+@media (max-width:420px){
+  .catalog-main .catalog-name{font-size:16px}
+  .catalog-total b{font-size:24px}}

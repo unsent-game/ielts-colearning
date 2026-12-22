@@ -804,15 +804,12 @@ function renderCourses() {
   const lesson = currentLesson() || CONTENT.lessons[CONTENT.lessons.length - 1];
   const idx = nextStepIdx(lesson);
   const doneSteps = lessonProgress(lesson.day).doneSteps;
-  const timeline = STEPS.map(([key, label], i) => {
-    const state = doneSteps.includes(key) ? "done" : i === idx ? "now" : "todo";
-    const stateText = state === "done" ? "学完了" : state === "now" ? "现在学" : "待学";
-    return `<li class="tl-item ${state}"><span class="tl-dot c${i}">${stepIcon(key, state === "done")}</span>
-      <span class="tl-name">${label.replace(/^第\d步 /, "")}</span>
-      <span class="tl-state">${stateText}</span></li>`;
-  }).join("");
   const doneCount = doneSteps.length;
-  /* pass 73 teardown: one summary card owns today's lesson (kicker,
+  /* pass 85 teardown: courses page owns the catalog only — the nine
+     steps live on home, repeating them here made this a copy of
+     home (browser round 2026-12-22). One compact continue card,
+     then the full 180-lesson catalog as the page's main body.
+     pass 73: one summary card owns today's lesson (kicker,
      title, segments, next step, solid button); the nine steps and
      the catalog no longer repeat it in a pill row. Resources become
      grouped rows like every other list. */
@@ -825,8 +822,6 @@ function renderCourses() {
       <p class="course-hero-meta">已完成 ${doneCount} / ${STEPS.length} 步${doneCount < STEPS.length && idx < STEPS.length ? ` · 下一步 ${STEPS[idx][1].replace(/^第\d步 /, "")}` : ""}</p>
       ${doneCount < STEPS.length ? `<button class="big-start primary" data-act="start">${doneCount ? "继续学习" : "开始学习"}</button>` : ""}
     </section>
-    <h2 class="section-title">今天的九步</h2>
-    <div class="group-card steps-card"><ol class="timeline">${timeline}</ol></div>
     ${catalogHtml(dueTerms)}
     <h2 class="section-title">更多</h2>
     <div class="menu-list">
@@ -883,8 +878,11 @@ function catalogHtml(dueTerms) {
   const cur = currentLesson();
   const curDay = cur ? cur.day : null;
   const openLevel = levelOf(cur || lessons[lessons.length - 1]);
-  let html = `<h2 class="catalog-title">全部课程</h2>
-    <p class="page-lede catalog-lede">共 ${lessons.length} 课 · A1 到 C1 顺序解锁</p>`;
+  const totalDone = lessons.filter(l => lessonStatus(l, curDay)[0] === "done").length;
+  let html = `<div class="catalog-head"><div><h2 class="catalog-title">全部课程</h2>
+    <p class="catalog-sub">A1 到 C1 · 按顺序解锁</p></div>
+    <div class="catalog-total"><b>${totalDone}<small>/${lessons.length}</small></b><span>已学完</span></div></div>
+    <div class="catalog-progress" role="img" aria-label="已学完 ${totalDone} / ${lessons.length} 课"><i style="width:${Math.round(totalDone / lessons.length * 100)}%"></i></div>`;
   for (const [code, label, lo, hi] of LEVELS) {
     const inLevel = lessons.filter(l => levelOf(l) === code);
     if (!inLevel.length) continue;
@@ -897,8 +895,8 @@ function catalogHtml(dueTerms) {
       if (unit !== lastUnit) { html += `<h3 class="catalog-unit">${esc(unit)}</h3>`; lastUnit = unit; }
       const [state, stateText] = lessonStatus(l, curDay);
       html += `<button class="catalog-lesson ${state}" data-act="lesson" data-day="${l.day}" aria-label="第 ${l.day} 课 ${esc(lessonTitle(l, dueTerms))}，${stateText}">
-        <span class="catalog-day">${l.day}</span>
-        <span class="catalog-name">${esc(lessonTitle(l, dueTerms))}</span>
+        <span class="catalog-day">${state === "done" ? "✓" : l.day}</span>
+        <span class="catalog-main"><span class="catalog-name">${esc(lessonTitle(l, dueTerms))}</span><small>${(l.vocab || []).length} 个新词 · ${(l.patterns || []).length} 个句型</small></span>
         <span class="catalog-state">${state === "queued" ? inlineIcon("lock") : stateText}</span><span class="catalog-chev">›</span></button>`;
     }
     html += `</details>`;
