@@ -8821,3 +8821,46 @@ console.log("depart-leave regressions ok");
       `topic-sentence/bare stays wrong: ${input}`);
 }
 console.log("topic-theme regressions ok");
+
+/* dramatic-significant: "dramatic" (d109 显著的；剧烈的, "There was a
+   dramatic increase in costs") and "significant" (d117/d134/d164
+   显著的；重要的, "There was a significant increase in online sales")
+   share the gloss 显著的 for trend nouns, but typing one where the
+   other is stored graded wrong, as did "rose significantly" for
+   stored "rose dramatically". "dramatic headline" (戏剧性的),
+   "significant role/factor" (重要的) and the bare terms stay
+   distinct. */
+{
+  const ok = [
+    ["There was a dramatic increase in costs.",
+     "There was a significant increase in costs."],
+    ["There was a significant increase in online sales.",
+     "There was a dramatic increase in online sales."],
+    ["After that, there was a dramatic decline.",
+     "After that, there was a significant decline."],
+    ["The number of visitors rose dramatically.",
+     "The number of visitors rose significantly."],
+    ["The difference was significant.",
+     "The difference was dramatic."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `dramatic/significant counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `significant/dramatic counts: ${answer}`);
+  }
+  const bad = [
+    ["A dramatic headline may exaggerate a small event.",
+     "A significant headline may exaggerate a small event."],
+    ["Education plays a significant role in reducing poverty.",
+     "Education plays a dramatic role in reducing poverty."],
+    ["A significant factor is the cost of housing.",
+     "A dramatic factor is the cost of housing."],
+    ["dramatic", "significant"],
+    ["significant", "dramatic"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `headline/role/factor/bare stays wrong: ${input}`);
+}
+console.log("dramatic-significant regressions ok");
