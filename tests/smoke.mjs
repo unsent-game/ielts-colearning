@@ -690,7 +690,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(css.includes("pass 75") && app.includes("acct-identity") && app.includes("acct-primary") && app.includes("privacy-danger\" data-act=\"auth-logout\""), "pass 75 account second skeleton");
   assert.ok(css.includes("pass 74") && app.includes("home-kicker") && app.includes("home-next") && !app.includes("home-stats") && !app.includes("day-pill") && app.includes("今晚和明天"), "pass 74 home second skeleton");
   assert.ok(css.includes("pass 59") && app.includes("course-hero") && !app.includes("mine-privacy-pill"), "pass 59 duplicate teardown");
-  assert.ok(css.includes("pass 57") && app.includes("hero-segments") && !app.includes("▶ 继续学习"), "pass 57 courses teardown + unified segments");
+  assert.ok(css.includes("pass 57") && app.includes("courses-v5") && !app.includes("▶ 继续学习"), "pass 57 courses teardown + unified segments");
   assert.ok(css.includes("pass 54") && app.includes("step-symbol-card") && app.includes("复习 ${s.idx + 1}/${total} 项"), "pass 54 review+phoneme teardown");
   assert.ok(app.includes('class="step-read-en"') && app.includes('class="step-question"') &&
             app.includes('class="vocab-group step-modes"') &&
@@ -9747,7 +9747,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -10274,7 +10274,7 @@ console.log("buy-purchase regressions ok");
     tail.includes(".home-quiet-head") &&
     home.includes("home-v3") && home.includes("home-step-pill") &&
     home.includes("home-quiet-head") &&
-    home.includes('uiIcon("moon")') && home.includes('uiIcon("sun")') &&
+    home.includes('uiIcon("moon")') && home.includes("home-tomorrow") &&
     !home.includes("已完成 ${done}/${STEPS.length} 步</span>"),
     "pass 106 home teardown missing");
 }
@@ -10702,3 +10702,25 @@ console.log("shell-version regressions ok");
     "friends load cooldown is per-account and checked before retry");
 }
 console.log("friends-load-cooldown regressions ok");
+
+// pass 113 unreasonable-design audit: no duplicate heroes/heads/counts,
+// empty states merged, tomorrow preview not button-shaped, friends
+// search before the long privacy hint, duplicate friend stats gone.
+{
+  const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  assert.ok(appJs.includes("courses-v5") && css.includes("pass 113"),
+    "pass 113 audit fixes present");
+  assert.ok(!appJs.includes('class="home-row static"'),
+    "tomorrow preview is not a button-shaped row");
+  assert.ok(appJs.includes("暂时没有要复习的"),
+    "records merged empty state");
+  assert.ok(!appJs.includes('<h2 class="mine-quiet-head">好友</h2>'),
+    "mine page has no duplicate friends head");
+  assert.ok(!appJs.includes("friend-band-stats"),
+    "friend band stats duplicate removed");
+  assert.ok(appJs.indexOf("friend-search-card") <
+    appJs.indexOf("friend-hint"),
+    "friends search comes before privacy hint");
+}
+console.log("pass-113 audit regressions ok");
