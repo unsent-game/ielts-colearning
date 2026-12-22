@@ -1092,6 +1092,25 @@
         "$1 $2 the $3 suggest")
       .replace(/\b(uses|use|used) ([a-z]+ )?to (?:indicate|demonstrate|show)\b/g,
         "$1 $2to suggest")
+      /* "imply" (d138 暗示 "The author may imply that the policy
+         has failed", pattern "This implies that..., rather than...")
+         and evidence-subject "suggest" (d138 表明；暗示 "The data
+         suggest a link", d139 "Studies suggest that...") are taught
+         in the same lesson with the shared gloss 暗示, but typing
+         one where the other is stored graded wrong. Only that use
+         folds: an evidence/text-like subject (this/it/data/
+         evidence/studies/the author/the word wasteful...), optional
+         modal, and a that-clause or noun object. Person-suggestion
+         "suggest" cannot take "imply" and stays distinct: "He
+         suggested leaving earlier" / "She suggested that we leave
+         early" never fold, and neither do the bare terms or the
+         noun "implication". */
+      .replace(/\b(this|it|that|evidence|data|results|figures|studies|research|findings|statistics|report|chart|graph|table|survey|experiment|trend|source|letter|text|author|writer|word|phrase|tone)( [a-z]+)?( (?:may|might|could|can))? (imply|implies|implied|implying)\b(?= (?:that|a|an|the)\b|$)/g,
+        function (m, subj, extra, modal, verb) {
+          return subj + (extra || "") + (modal || "") + " " +
+            { imply: "suggest", implies: "suggests",
+              implied: "suggested", implying: "suggesting" }[verb];
+        })
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
          first" (d167, 起初 "At first, I found it extremely
