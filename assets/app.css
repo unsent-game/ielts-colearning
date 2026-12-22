@@ -4851,3 +4851,47 @@ details.catalog-level[open]>summary .level-badge{
   details.catalog-level>summary .level-badge,
   details.catalog-level[open]>summary .level-badge{
     background:rgba(10,132,255,.18);color:#0A84FF}}
+
+/* --- pass 95: teardown — records page, iOS Settings/Fitness.
+   Boss named 记录页; it still read as stacked announcement
+   cards: icon tiles inside 13px group titles, four separate
+   fold cards each with icon tile + grey subtitle repeating
+   the label. Now: plain grey group titles with right-aligned
+   tabular counts; 成绩/学过/笔记/备份 are one white inset
+   grouped list, single-line 17px rows, value right-aligned
+   grey + chevron, inset hairlines; expanded content sits
+   inside the same card. Glass top/tab only; solid blue
+   primary untouched; blue/grey/black/white; no emoji. --- */
+.rec-group .group-title{display:flex;align-items:baseline;
+  margin:28px 4px 8px;font-size:13px;font-weight:500;
+  color:var(--muted);letter-spacing:.04em}
+.rec-group .group-count{margin-left:auto;font-size:13px;
+  font-weight:500;color:var(--muted);background:none;
+  font-variant-numeric:tabular-nums}
+.rec-more-card{background:var(--card);border-radius:20px;
+  overflow:hidden;box-shadow:var(--shadow)}
+.rec-more-card details.fold.rec-fold{background:transparent;
+  border-radius:0;box-shadow:none;margin:0;padding:0;
+  position:relative;overflow:visible}
+.rec-more-card details.fold.rec-fold+details.fold.rec-fold::before{
+  content:"";position:absolute;left:16px;right:0;top:0;
+  height:.5px;background:var(--hair)}
+.rec-more-card details.fold.rec-fold>summary{min-height:54px;
+  padding:8px 16px;display:flex;align-items:center;gap:8px;
+  font-size:17px;color:var(--ink);cursor:pointer;list-style:none}
+.rec-more-card .fold-text{flex:none;font-size:17px;
+  font-weight:400;color:var(--ink)}
+.rec-more-card .menu-value{margin-left:auto;text-align:right;
+  font-size:17px;color:var(--muted);
+  font-variant-numeric:tabular-nums}
+.rec-more-card .fold-arrow{font-size:20px;color:var(--muted);
+  flex:none;transition:transform .25s}
+.rec-more-card details[open]>summary .fold-arrow{
+  transform:rotate(90deg)}
+.rec-more-card .rec-note{margin:0 16px 12px;font-size:15px;
+  color:var(--muted);line-height:1.5}
+.rec-more-card .rec-list{margin:0 0 8px}
+.rec-more-card .rec-note-item{margin:0 16px 8px}
+.rec-more-card .rec-actions{margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){
+  .rec-more-card .fold-arrow{transition:none}}

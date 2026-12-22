@@ -2679,7 +2679,10 @@ function renderRecords() {
   const totalDays = S.activityDates.filter(d => d <= today).length;
   const accuracyPct = S.stats.quizAttempts ? Math.round(S.stats.quizCorrect / S.stats.quizAttempts * 100) : 0;
   const accuracy = S.stats.quizAttempts ? accuracyPct + "%" : "—";
-  /* pass 84 teardown: records hero was three equal stat columns on a
+  /* pass 95 teardown: group titles plain grey (no icon tiles),
+     four separate fold cards become one inset grouped list with
+     right-aligned values — iOS Settings language, same as mine
+     pass 94. pass 84 teardown: records hero was three equal stat columns on a
      plain card (boss named 记录页; browser round called it the
      emptiest page). Fitness-summary skeleton now: one big streak
      number owns the left, accuracy ring right, real last-7-days
@@ -2701,22 +2704,24 @@ function renderRecords() {
       </div>
       <div class="rec-week" aria-label="最近七天学习情况">${weekDots}</div>
     </section>
-    <section class="group"><h2 class="group-title">${uiIcon("x")}错题本${S.wrong.length ? `<span class="group-count">${S.wrong.length}</span>` : ""}</h2>
+    <section class="group rec-group"><h2 class="group-title">错题本${S.wrong.length ? `<span class="group-count">${S.wrong.length}</span>` : ""}</h2>
     <div class="group-card rec-list">${wrongRows}</div></section>
-    <section class="group"><h2 class="group-title">${uiIcon("refresh")}还没记住的词${Object.keys(S.weak).length ? `<span class="group-count">${Object.keys(S.weak).length}</span>` : ""}</h2>
+    <section class="group rec-group"><h2 class="group-title">还没记住的词${Object.keys(S.weak).length ? `<span class="group-count">${Object.keys(S.weak).length}</span>` : ""}</h2>
     <div class="group-card rec-list">${weakRows}</div></section>
-    <details class="fold"><summary>${uiIcon("chart")}<span class="fold-text">我的成绩<small>做题、游戏答对率和类别明细</small></span><span class="fold-arrow">›</span></summary>
+    <section class="group rec-group"><h2 class="group-title">更多记录</h2>
+    <div class="rec-more-card">
+    <details class="fold rec-fold"><summary><span class="fold-text">我的成绩</span><span class="menu-value">${accuracy}</span><span class="fold-arrow">›</span></summary>
     <p class="rec-note">做题答对 ${S.stats.quizCorrect}/${S.stats.quizAttempts} · 游戏答对 ${S.stats.gameCorrect}/${S.stats.gameAttempts}</p>
     ${cats ? `<div class="rec-list rec-cats">${cats}</div>` : "<p class='rec-note'>还没做过题，学完一课这里就有成绩了。</p>"}</details>
-    <details class="fold"><summary>${uiIcon("book")}<span class="fold-text">学过的内容（${learnedLedger.length} 条）<small>到期的先测，测完再看</small></span><span class="fold-arrow">›</span></summary>
+    <details class="fold rec-fold"><summary><span class="fold-text">学过的内容</span><span class="menu-value">${learnedLedger.length} 条</span><span class="fold-arrow">›</span></summary>
     <p class="rec-note">带 ${inlineIcon("lock")} 的今天要先测，测完就能看。</p>
     <div class="rec-list">${ledgerRows}</div></details>
-    <details class="fold"><summary>${uiIcon("note")}<span class="fold-text">每日笔记<small>每天学了什么、忘了什么</small></span><span class="fold-arrow">›</span></summary>
+    <details class="fold rec-fold"><summary><span class="fold-text">每日笔记</span><span class="menu-value">${CONTENT.logs.length + Object.keys(S.notes).length} 天</span><span class="fold-arrow">›</span></summary>
     ${CONTENT.logs.map(l => `<details class="rec-note-item"><summary><span>第 ${l.dayNumber} 天 · ${esc(L.maskInline(l.title, [...due]))}</span><span class="fold-arrow">›</span></summary>
       <pre class="content">${esc(L.maskContent([l.phonemes, l.reviewSummary, l.newContent, l.learnerWriting, l.tomorrow].filter(Boolean).join("\n"), [...due]))}</pre></details>`).join("")}
     ${Object.keys(S.notes).map(d => `<details class="rec-note-item"><summary><span>我的笔记 · 第 ${esc(d)} 天</span><span class="fold-arrow">›</span></summary>
       <pre class="content">最难的3个词：${esc(L.maskInline(S.notes[d].hardWords.join("、"), [...due]))}\n句型：${esc(L.maskInline(S.notes[d].pattern, [...due]))}\n为什么错：${esc(L.maskInline(S.notes[d].cause, [...due]))}</pre></details>`).join("")}</details>
-    <details class="fold"><summary>${uiIcon("save")}<span class="fold-text">备份进度<small>导出文件，换手机不丢</small></span><span class="fold-arrow">›</span></summary>
+    <details class="fold rec-fold"><summary><span class="fold-text">备份进度</span><span class="menu-value">${account.currentUser() ? "已登录" : "本机"}</span><span class="fold-arrow">›</span></summary>
     <p class="rec-note">${account.currentUser()
       ? "已登录 " + esc(account.currentUser().email) + "，进度会自动存到你的账号里，只有你自己能看。"
       : account.configured ? "还没登录，进度只存在这台手机里。登录后换手机也不丢。"
@@ -2724,7 +2729,8 @@ function renderRecords() {
     <div class="rec-actions"><button class="rec-action" data-act="export"><span>把进度存成备份文件</span><span class="menu-arrow">›</span></button>
     <label class="rec-action" for="import-input"><span>从备份文件恢复进度</span><span class="menu-arrow">›</span></label>
     <input type="file" id="import-input" class="visually-hidden-input" accept=".json,.txt,application/json,text/plain"></div>
-    </details>`;
+    </details>
+    </div></section>`;
   bind(); bindImportInput();
 }
 /* A valid-but-old backup used to replace current progress instantly with
