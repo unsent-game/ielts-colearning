@@ -11908,3 +11908,35 @@ console.log("pass 135 ground chrome teardown ok");
     "strength training is not advantage");
 }
 console.log("advantage-strength regressions ok");
+
+/* hence-dropped-subject: hence (d113 因此) already folded to
+   therefore before a clause, but not when a dropped subject after
+   "and" left a single verb ("She studied hard and hence passed",
+   d110 stored with therefore; consequently/as a result folded
+   there). The noun fragment "hence the delay" and bare "hence"
+   stay distinct. */
+{
+  const ok = [
+    ["She studied hard and therefore passed.",
+     "She studied hard and hence passed."],
+    ["He trained daily and consequently won.",
+     "He trained daily and hence won."],
+    ["She practised daily and therefore succeeded.",
+     "She practised daily and hence succeeded."],
+    ["He was ill, therefore he stayed home.",
+     "He was ill, hence he stayed home."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `therefore/hence counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `hence/therefore counts: ${answer}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "The road is closed; hence the delay." },
+    "The road is closed; therefore the delay."),
+    "hence + noun fragment does not fold");
+  assert.ok(!L.gradeAnswer({ answer: "hence" }, "therefore"),
+    "bare hence is not therefore");
+}
+console.log("hence-dropped-subject regressions ok");
