@@ -11957,3 +11957,57 @@ console.log("advantage-strength regressions ok");
     "bare hence is not therefore");
 }
 console.log("hence-dropped-subject regressions ok");
+
+/* demand-require: demand the verb (d144 要求 "Workers demand that
+   the company improve safety", "Online study demands considerable
+   self-discipline") and require (d103/d134 要求；需要 "online
+   learning requires self-discipline", "This problem requires
+   urgent action") are the same 要求 verb, but typing one where
+   the other is stored graded wrong. Only the transitive verb
+   folds: noun demand 需求 (demand for/fell, meet demand), passive
+   "are demanded to sign in", adjectival "a demanding job" /
+   "required attendance" and the bare term stay distinct. */
+{
+  const ok = [
+    ["Online study demands considerable self-discipline.",
+     "Online study requires considerable self-discipline."],
+    ["Although online learning is flexible, it requires self-discipline.",
+     "Although online learning is flexible, it demands self-discipline."],
+    ["This course requires regular attendance.",
+     "This course demands regular attendance."],
+    ["This problem requires urgent action.",
+     "This problem demands urgent action."],
+    ["Workers demand that the company improve safety.",
+     "Workers require that the company improve safety."],
+    ["Residents demand safer streets.",
+     "Residents require safer streets."],
+    ["The course demanded regular attendance.",
+     "The course required regular attendance."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `demand/require counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `require/demand counts: ${answer}`);
+  }
+  const bad = [
+    ["Demand for bicycles rose during the strike.",
+     "Require for bicycles rose during the strike."],
+    ["Prices rose; consequently, demand fell.",
+     "Prices rose; consequently, require fell."],
+    ["Supply cannot meet demand for affordable housing.",
+     "Supply cannot meet require for affordable housing."],
+    ["All visitors are required to sign in.",
+     "All visitors are demanded to sign in."],
+    ["Check the verb form required by the subject.",
+     "Check the verb form demanded by the subject."],
+    ["Required attendance is checked daily.",
+     "Demanded attendance is checked daily."],
+    ["It is a demanding job.", "It is a needing job."],
+    ["demand", "require"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `noun/passive demand stays wrong: ${input}`);
+}
+console.log("demand-require regressions ok");
