@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.319";
+const SHELL_VERSION = "1.3.320";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -3370,8 +3370,8 @@ function renderProfile() {
    Friends see each other's profile summary (avatar/nickname/bio/stats)
    — never email, wrong questions, notes or answers. */
 let friendsState = { loadedFor: "", loading: false, error: "", rows: [],
-  profiles: {}, searchTerm: "", searchResults: null, searching: false,
-  searchMsg: "", busyId: "", fetchedAt: 0 };
+  profiles: {}, profileTried: {}, searchTerm: "", searchResults: null,
+  searching: false, searchMsg: "", busyId: "", fetchedAt: 0 };
 let friendCodeEnsuring = false, friendCodeTriedAt = 0;
 function ensureFriendCode() {
   const me = account.currentUser();
@@ -3621,9 +3621,18 @@ function renderFriendProfile(userId) {
     html += `<section class="group-card privacy-group"><div class="privacy-row privacy-row-tall">
       <span>${friendsState.loading ? "正在加载…" : "看不到这个主页"}<small>对方主页可能是私密的，或者你们还不是好友。</small></span></div></section></div>`;
     $app.innerHTML = html; bind();
-    if (!friendsState.loading && !friendsState.error) {
+    /* A pending/private friend's profile returns no row (RLS), so
+       refetching on every render looped forever (render -> fetch ->
+       empty -> render) hammering the backend. Fetch at most once a
+       minute per profile, and only re-render when a row arrived;
+       accepting the request reloads friends and fills the profile. */
+    const triedKey = me.id + ":" + userId;
+    if (!friendsState.loading && !friendsState.error &&
+        Date.now() - (friendsState.profileTried[triedKey] || 0) >= 60000) {
+      friendsState.profileTried[triedKey] = Date.now();
       account.profilesByIds([userId]).then(rows => {
-        if (rows.length) friendsState.profiles[userId] = rows[0];
+        if (!rows.length) return;
+        friendsState.profiles[userId] = rows[0];
         if (view.name === "friend-profile" && view.id === userId) render();
       }).catch(() => {});
     }
