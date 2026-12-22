@@ -532,6 +532,22 @@
          "meeting" （会议， followed by "is") never folds. */
       .replace(/\bmeet up(?=$| (?:at|after|before|this|on|in|with|for|every|tomorrow|tonight|today|later|soon|again|there|here|and)\b)/g,
         "meet")
+      /* "movie" is the taught term (d20 电影 "We watch a movie on
+         Friday night") while "film" is the word stored across the
+         course ("Did you see the film?" d32 back-translation,
+         dictation "The film was about a doctor." d70, "makes short
+         films" d66), but typing one where the other is stored
+         graded wrong. Only the cinema noun folds (after a
+         determiner/adjective, before a copula or noun modifier,
+         the plural, or the bare term): verb "film the concert /
+         to film it", "filming/filmed" and science "thin film"
+         never fold. */
+      .replace(/\bfilms\b/g, "movies")
+      .replace(/(^| )(a|an|the|this|that|these|those|my|your|his|her|its|our|their|new|old|good|great|short|long|first|last|next|same|funny|boring|best|favourite|favorite) film\b/g,
+        "$1$2 movie")
+      .replace(/\bfilm(?= (?:was|is|had|has|starts|started|begins|began|about|festival|industry|club|night)\b)/g,
+        "movie")
+      .replace(/^film$/, "movie")
       /* "for example" (d71/d171) and "for instance" (d147/d168) are
          both taught terms for 例如 and both appear in
          back-translations / quiz fill; typing one where the other
