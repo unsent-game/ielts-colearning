@@ -9385,3 +9385,18 @@ console.log("benefit-advantage regressions ok");
       `uncountable/bare stays wrong: ${input}`);
 }
 console.log("crime-offence regressions ok");
+
+
+// pass 90: welcome teardown — solid blue brand, white grouped
+// features, guest grouped row; indigo gradient gone from welcome.
+{
+  assert.ok(app.includes('class="welcome welcome-v2"'),
+    "welcome v2 skeleton");
+  assert.ok(css.includes("pass 90: teardown — welcome page") &&
+            css.includes(".welcome-v2 .welcome-features{background:var(--card)"),
+    "welcome features white grouped card");
+  assert.ok(css.includes(".welcome-v2 .welcome-guest{display:block") &&
+            css.includes(".welcome-v2 .big-start.primary{width:100%;min-height:50px;border-radius:999px"),
+    "welcome solid pill + guest grouped row");
+}
+console.log("pass 90 welcome teardown ok");
