@@ -9876,6 +9876,48 @@ console.log("pass 98 records teardown ok");
 }
 console.log("because-since regressions ok");
 
+/* cope-with: "cope with" (d118 应对 "Exercise helps people cope
+   with anxiety", pattern "cope with + 压力/问题") is the same
+   处理；应对 verb set as deal with / handle / tackle / address
+   (d90/d103/d113/d163), but swapping them before a problem object
+   graded wrong. Only "cope with + problem object" (and the bare
+   term, like bare tackle/deal with) folds onto "handle"; "cope"
+   without "with" ("People who cope well") and the passive stay
+   distinct. */
+{
+  const pairs = [
+    ["Exercise helps people cope with anxiety.",
+     "Exercise helps people deal with anxiety."],
+    ["Exercise helps people cope with stress.",
+     "Exercise helps people handle stress."],
+    ["Personality influences how we cope with stress.",
+     "Personality influences how we tackle stress."],
+    ["How do you deal with stress?", "How do you cope with stress?"],
+    ["She copes with pressure well.", "She handles pressure well."],
+    ["They coped with the problem.", "They dealt with the problem."],
+    ["Coping with anxiety takes time.", "Handling anxiety takes time."],
+    ["cope", "handle"],
+    ["cope with", "deal with"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["People who cope well design their surroundings to help them.",
+     "People who handle well design their surroundings to help them."],
+    ["Complaints should be handled politely.",
+     "Complaints should be coped with politely."],
+    ["Do not tell your address to a stranger.",
+     "Do not tell your cope to a stranger."]
+  ];
+  for (const [a, b] of bad) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("cope-with regressions ok");
+
 // pass 99: mine teardown — one account card, no 账号 group title.
 {
   const mine = app.slice(app.indexOf("function renderMine"),
