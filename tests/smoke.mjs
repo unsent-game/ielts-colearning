@@ -11096,6 +11096,19 @@ console.log("pass 121 lesson overview teardown ok");
     "pass 122 white card, no gradient");
 }
 console.log("pass 122 friends teardown ok");
+// pass 123: bedtime teardown — white summary card, centred timer.
+{
+  const seg = app.slice(app.indexOf("function renderBedtime"),
+                        app.indexOf("function bedtimeLoop"));
+  assert.ok(seg.includes("bedtime-v2"), "pass 123 bedtime-v2 present");
+  const tail = css.slice(css.indexOf("pass 123: bedtime teardown"));
+  assert.ok(tail.includes(".bedtime-v2 .bedtime-card") &&
+    tail.includes("background:var(--card,#fff)") &&
+    tail.includes("text-align:center;font-size:64px") &&
+    !tail.includes("linear-gradient"),
+    "pass 123 white card, centred timer, no gradient");
+}
+console.log("pass 123 bedtime teardown ok");
 
 // chart-diagram: chart (d115 图表) and diagram (d160 图表；示意图)
 // are the same noun in the same slot, but swapping them graded
@@ -11173,3 +11186,40 @@ console.log("chart-diagram regressions ok");
       `stays distinct: ${input}`);
 }
 console.log("often-regularly regressions ok");
+
+// ultimately-finally: ultimately (d161 归根结底；最终) is the same
+// outcome adverb as finally/eventually/in the end in a clause, but
+// swapping them graded wrong. Bare terms stay distinct.
+{
+  const eq = [
+    ["Ultimately, balance matters more than abolition.",
+     "Finally, balance matters more than abolition."],
+    ["Ultimately, balance matters more than abolition.",
+     "In the end, balance matters more than abolition."],
+    ["Ultimately, balance matters more than abolition.",
+     "Eventually, balance matters more than abolition."],
+    ["Eventually, after weeks of practice, I succeeded.",
+     "Ultimately, after weeks of practice, I succeeded."],
+    ["In the end, the effort was worthwhile.",
+     "Ultimately, the effort was worthwhile."],
+    ["Finally, they reached the top of the mountain.",
+     "Ultimately, they reached the top of the mountain."],
+    ["The decision will ultimately rest with voters.",
+     "The decision will finally rest with voters."]
+  ];
+  for (const [a, b] of eq) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["ultimately", "finally"],
+    ["finally", "ultimately"],
+    ["ultimately", "in the end"],
+    ["Ultimately, balance matters more than abolition.",
+     "Firstly, balance matters more than abolition."]
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("ultimately-finally regressions ok");
