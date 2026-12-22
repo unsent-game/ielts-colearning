@@ -8671,3 +8671,44 @@ console.log("pass 72 mine teardown ok");
     "courses pass 73 css present");
 }
 console.log("pass 73 courses teardown ok");
+
+/* stable-consistent: "stable" (d109 稳定的, "The number remained
+   stable for five years", "Prices remain stable during the summer")
+   and "consistent" (d180 一致的；稳定的, "Band 7 performance is
+   consistent, not occasional", "Your stance must remain consistent
+   from introduction to conclusion") share the gloss 稳定的, but
+   typing one where the other is stored graded wrong in both
+   directions. "consistent with ..." (与……一致) and the adverbs
+   consistently/stably stay distinct. */
+{
+  const ok = [
+    ["The number remained stable for five years.",
+     "The number remained consistent for five years."],
+    ["Prices remain stable during the summer.",
+     "Prices remain consistent during the summer."],
+    ["Band 7 performance is consistent, not occasional.",
+     "Band 7 performance is stable, not occasional."],
+    ["Your stance must remain consistent from introduction to conclusion.",
+     "Your stance must remain stable from introduction to conclusion."],
+    ["Prices were more stable this year.",
+     "Prices were more consistent this year."],
+    ["stable", "consistent"],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `stable/consistent counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `consistent/stable counts: ${answer}`);
+  }
+  const bad = [
+    ["The results are consistent with earlier findings.",
+     "The results are stable with earlier findings."],
+    ["consistent", "inconsistent"],
+    ["consistent", "consistently"],
+    ["stable", "stably"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `consistent-with/adverb stays wrong: ${input}`);
+}
+console.log("stable-consistent regressions ok");
