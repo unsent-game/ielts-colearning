@@ -3467,3 +3467,32 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 108px)}
   margin:14px 2px 0}
 @media (prefers-color-scheme:dark){
   .catalog-state .inline-icon{color:#636366}}
+
+/* --- pass 64: teardown — nav-bar large-title handoff + home first screen.
+   Screenshot debt from pass 63: brand wordmark and the 30px page title
+   stacked as two competing title layers, and on the home first screen the
+   floating tab bar cut the 睡前听力 row in half. iOS Settings/Music solve
+   both the same way: at rest the nav bar is quiet material and the large
+   title carries the page; as content slides under, the bar title takes
+   over. So the brand now starts small/quiet and grows to full ink with
+   --scroll-p (reverse of the old shrink), and the home vertical rhythm
+   compresses on short screens so greeting+hero+今晚和明天 fit above the
+   tab bar instead of being sliced by it. Glass stays top/tab layering +
+   selected state only; primary button solid indigo; no orange/green,
+   no emoji, gallery stays deleted. --- */
+.brand{transform-origin:left center;
+  transform:scale(calc(.92 + var(--scroll-p)*.08));
+  opacity:calc(.38 + var(--scroll-p)*.62)}
+.topbar{padding-top:calc(env(safe-area-inset-top) + 6px + var(--scroll-p)*4px);
+  padding-bottom:calc(6px + var(--scroll-p)*4px)}
+@media (max-height:760px){
+  main{padding-top:10px}
+  .home-v2 .home-greeting{font-size:27px}
+  .home-hero{padding:16px 18px}
+  .home-stats{margin-bottom:12px}
+  .home-stats b{font-size:24px}
+  .home-step-line{margin-bottom:12px;font-size:16px}
+  .home-section{margin:20px 0 8px}
+  .home-tile{padding:11px 16px;min-height:52px}}
+@media (prefers-reduced-motion:reduce){
+  .brand{transform:none;opacity:1}}
