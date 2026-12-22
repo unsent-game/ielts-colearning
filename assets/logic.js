@@ -1617,6 +1617,16 @@
                       preserved: "protected", preserving: "protecting" };
           return map[verb];
         })
+      /* "stable" (d109 稳定的, "The number remained stable for five
+         years", "Prices remain stable during the summer") and
+         "consistent" (d180 一致的；稳定的, "Band 7 performance is
+         consistent, not occasional", "Your stance must remain
+         consistent from introduction to conclusion") share the gloss
+         稳定的, but typing one where the other is stored graded
+         wrong. Consistent folds onto stable; "consistent with ..."
+         (与……一致, where "stable with" is wrong) stays distinct,
+         and the adverbs consistently/stably never match. */
+      .replace(/\bconsistent\b(?! with\b)/g, "stable")
       /* "be against" (d72) and "oppose" (d111) are taught with the
          identical gloss 反对 in parallel examples ("He is against
          building the road" / "Many residents oppose the new road",
