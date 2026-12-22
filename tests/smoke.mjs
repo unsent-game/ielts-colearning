@@ -11282,3 +11282,61 @@ console.log("pass 124 flow teardown ok");
     "pass 125 white header card, no gradient");
 }
 console.log("pass 125 account teardown ok");
+
+// figure-number: figure (d115/d158 数字；数据) and number (d94
+// 数字；号码) in statistical frames graded wrong when swapped.
+// Only the statistical use folds; phone/wrong number, a number of
+// factors, the number of visitors, figure out and bare terms stay.
+{
+  const eq = [
+    ["The figure rose to 2 million.",
+     "The number rose to 2 million."],
+    ["Overall, the figure rose steadily over the period.",
+     "Overall, the number rose steadily over the period."],
+    ["The figure peaked at 70,000 in 2012.",
+     "The number peaked at 70,000 in 2012."],
+    ["The figure for 2020 is the highest in the table.",
+     "The number for 2020 is the highest in the table."],
+    ["Overall, both figures rose over the period.",
+     "Overall, both numbers rose over the period."],
+    ["The figures were 10 and 20 respectively.",
+     "The numbers were 10 and 20 respectively."],
+    ["Exact figures support points.",
+     "Exact numbers support points."],
+    ["Words like roughly help when figures are not exact.",
+     "Words like roughly help when numbers are not exact."],
+    ["We verified the figures twice.",
+     "We verified the numbers twice."],
+    ["The table gives figures for each age group.",
+     "The table gives numbers for each age group."],
+    ["find the highest and lowest figures first",
+     "find the highest and lowest numbers first"],
+    ["The number remained stable for five years.",
+     "The figure remained stable for five years."]
+  ];
+  for (const [a, b] of eq) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["number", "figure"],
+    ["figure", "number"],
+    ["Sorry, you have the wrong number.",
+     "Sorry, you have the wrong figure."],
+    ["Could you repeat your number, please?",
+     "Could you repeat your figure, please?"],
+    ["A number of factors contribute to this problem.",
+     "A figure of factors contribute to this problem."],
+    ["The number of visitors rose dramatically.",
+     "The figure of visitors rose dramatically."],
+    ["Write the number you hear.", "Write the figure you hear."],
+    ["The figure is tall.", "The number is tall."],
+    ["Figure out the answer.", "Number out the answer."],
+    ["Scan for names, dates and numbers.",
+     "Scan for names, dates and figures."]
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("figure-number regressions ok");
