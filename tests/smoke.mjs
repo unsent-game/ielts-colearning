@@ -674,6 +674,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(css.includes("pass 56") && css.includes(".group-title .ui-icon"), "pass 56 records/mine + chrome");
   assert.ok(css.includes("pass 60") && css.includes("width:calc((100% - 12px)/4 - 16px)"), "pass 60 chrome/state weight");
   assert.ok(css.includes("pass 62") && css.includes("flex-direction:column-reverse") && app.includes("btn.offsetWidth - 16") && app.includes("dragging ? 1.0"), "pass 62 records teardown + lens tracking");
+  assert.ok(css.includes("pass 63") && app.includes("acct-footnote") && !app.includes("注册一个账号，进度就能存到云端") && !app.includes("home-hero-meta") && app.includes('state === "queued" ? inlineIcon("lock")'), "pass 63 account teardown + repeat sweep");
   assert.ok(css.includes("pass 61") && app.includes("home-stats") && app.includes("今晚和明天"), "pass 61 home summary teardown");
   assert.ok(css.includes("pass 59") && app.includes("course-continue") && !app.includes("mine-privacy-pill"), "pass 59 duplicate teardown");
   assert.ok(css.includes("pass 57") && app.includes("hero-segments") && !app.includes("▶ 继续学习"), "pass 57 courses teardown + unified segments");
