@@ -1286,6 +1286,20 @@
       /* The article flips with the adjective ("a flexible
          vocabulary" / "an adaptable vocabulary"), so fold it too. */
       .replace(/\ban flexible\b/g, "a flexible")
+      /* "claim" (d104, 声称 "He claimed that he had never seen the
+         letter", "the witness claimed that he had seen the car")
+         and "contend" (d161, 主张；认为 "Some contend that
+         homework should be abolished in primary schools") are the
+         same asserting verb before a that-clause, but typing one
+         where the other is stored graded wrong. Only that use
+         folds: noun "a claim / new claims", "claim it" (take it),
+         "contend with" (deal with) and the bare terms keep their
+         own gloss nuance and stay distinct. */
+      .replace(/\bcontend(s|ed|ing)? that\b/g, function (m, suf) {
+        return (suf === "s" ? "claims"
+          : suf === "ed" ? "claimed"
+          : suf === "ing" ? "claiming" : "claim") + " that";
+      })
       /* "advice" (d64) and "recommendation" (d144) are taught with
          the identical gloss 建议 in parallel stored examples
          ("take his advice" / "Her recommendation is that the
