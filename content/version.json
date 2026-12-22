@@ -1,1 +1,6 @@
-{"appVersion": "1.3.248", "contentVersion": "2026.12.22-349", "notes": "整软件大改修正：彩色图标块回到卡片内对齐、主按钮换纯 iOS 系统蓝、图标字形白色看得清。判分修复：dramatic increase 与 significant increase 这类同义说法互换不再判错。你的学习进度不变。", "updatedAt": "2026-12-22"}
+{
+ "appVersion": "1.3.250",
+ "contentVersion": "2026.12.22-351",
+ "notes": "整软件换配色：删掉彩色图标块，全站只蓝灰黑白，图标统一淡蓝底蓝线、主色 iOS 系统蓝。你的学习进度不变。",
+ "updatedAt": "2026-12-22"
+}
