@@ -1300,6 +1300,31 @@
           : suf === "ed" ? "claimed"
           : suf === "ing" ? "claiming" : "claim") + " that";
       })
+      /* Verb "highlight" (d106/d136, 突出；强调 "The report
+         highlights a serious problem", "Highlight only the
+         evidence that supports the conclusion") and verb
+         "emphasise" (d137, 强调 "Speakers emphasise key points
+         by repeating them", "Proponents of remote work emphasise
+         flexibility") are the same verb before an object, but
+         typing one where the other is stored graded wrong (and
+         American "emphasizes/emphasizing" graded wrong too).
+         Only the verb with something after it folds, onto the
+         emphasize forms: noun "the highlight of ...", "a real
+         highlight", "highlights of the match", noun "emphasis"
+         and the bare terms stay distinct. */
+      .replace(/\b(highlights?|highlighted|highlighting|emphasises?|emphasised|emphasising|emphasizes?|emphasized|emphasizing)\b/g,
+        function (m, _stem, offset, whole) {
+          var before = whole.slice(0, offset),
+              after = whole.slice(offset + m.length);
+          if (!after.trim()) return m;
+          if (/^ (of|was|is|were|reel)\b/.test(after)) return m;
+          if (/^highlights?$/.test(m) &&
+              /\b(a|an|the|this|that|real|main|big|great) $/.test(before))
+            return m;
+          return /s$/.test(m) && !/(ise|ize)$/.test(m) ? "emphasizes"
+            : /(ed|ised|ized)$/.test(m) ? "emphasized"
+            : /ing$/.test(m) ? "emphasizing" : "emphasize";
+        })
       /* "advice" (d64) and "recommendation" (d144) are taught with
          the identical gloss 建议 in parallel stored examples
          ("take his advice" / "Her recommendation is that the
