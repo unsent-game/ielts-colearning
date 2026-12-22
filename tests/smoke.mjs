@@ -10258,3 +10258,19 @@ console.log("big-large regressions ok");
   }
 }
 console.log("buy-purchase regressions ok");
+
+// pass 106: home teardown — step pill, inset next-step row,
+// footnote inside the band, quiet head, icon tiles below.
+{
+  const tail = css.slice(css.indexOf("pass 106: teardown"));
+  const home = app.slice(app.indexOf("function renderHome"),
+    app.indexOf("function renderCourses"));
+  assert.ok(tail.includes(".home-step-pill") &&
+    tail.includes(".home-quiet-head") &&
+    home.includes("home-v3") && home.includes("home-step-pill") &&
+    home.includes("home-quiet-head") &&
+    home.includes('uiIcon("moon")') && home.includes('uiIcon("sun")') &&
+    !home.includes("已完成 ${done}/${STEPS.length} 步</span>"),
+    "pass 106 home teardown missing");
+}
+console.log("pass 106 home teardown ok");
