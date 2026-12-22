@@ -185,17 +185,17 @@ run("goBack()");
 // ledger; finishing vocab+pattern steps and 3 symbols counts exactly
 // those (minus a carry word still queued).
 run("navigate({ name: 'profile' })");
-assert.ok(html().includes("<span>学过的内容</span><b>0</b>"), "fresh profile learned = 0");
+assert.ok(html().includes("<b>0</b><span>学过的内容</span>"), "fresh profile learned = 0");
 {
   const expected = run("(() => { const l = CONTENT.lessons[0];" +
     " S.lessonsProgress[l.day] = { doneSteps: ['vocab', 'pattern'] };" +
     " S.carryVocab = [l.vocab[0].term]; S.phonemeOffset = 3;" +
     " return new Set(l.vocab.map(w => w.term)).size - 1 + l.patterns.length + 3; })()");
   run("render()");
-  assert.ok(html().includes("<span>学过的内容</span><b>" + expected + "</b>"),
+  assert.ok(html().includes("<b>" + expected + "</b><span>学过的内容</span>"),
     "learned count = finished vocab (minus carry) + patterns + symbols");
   run("S.lessonsProgress = {}; S.carryVocab = []; S.phonemeOffset = null; render()");
-  assert.ok(html().includes("<span>学过的内容</span><b>0</b>"), "learned count resets with progress");
+  assert.ok(html().includes("<b>0</b><span>学过的内容</span>"), "learned count resets with progress");
 }
 run("goBack()");
 

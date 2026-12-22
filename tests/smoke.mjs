@@ -8559,8 +8559,8 @@ console.log("pass 65 welcome teardown ok");
     app.indexOf("function captureProfileInputs"));
   assert.ok(seg.includes('class="profile-id"') &&
             seg.includes('class="profile-stats"') &&
-            seg.indexOf("累计学习天数") < seg.indexOf("${st.days}"),
-    "profile identity card, stats label over number");
+            seg.indexOf("${st.days}") < seg.indexOf("累计学习天数"),
+    "profile identity card, pass 89 number over label");
   assert.ok(!seg.includes("stat-grid") && !seg.includes("btn-teal") &&
             seg.includes('class="big-start primary profile-save"'),
     "profile old stat grid / teal button gone, solid save");
@@ -9275,3 +9275,15 @@ console.log("pass 87 lesson overview teardown ok");
     "pass 88 css present");
 }
 console.log("pass 88 done/rest teardown ok");
+
+// pass 89: profile teardown — identity card, stats under hairline.
+{
+  const seg = app.slice(app.indexOf("function renderProfile"),
+    app.indexOf("function captureProfileInputs"));
+  assert.ok(seg.includes("profile-v2") && seg.includes("profile-vis") &&
+            seg.includes("avatarHtml(84)"),
+    "profile iOS identity skeleton");
+  assert.ok(css.includes("pass 89") && css.includes(".profile-v2 .profile-stats{"),
+    "pass 89 css present");
+}
+console.log("pass 89 profile teardown ok");
