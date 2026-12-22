@@ -2467,6 +2467,23 @@
         })
       .replace(/^texts$/, "articles")
       .replace(/^text$/, "article")
+      /* "chart" (d115 图表, "The chart shows changes over ten
+         years") and "diagram" (d160 图表；示意图, "The diagram
+         illustrates how paper is recycled") are the same noun in
+         the same slot, but swapping them graded wrong. Only the
+         plain noun folds: typed chart kinds keep their names
+         ("bar chart" d157 / "pie chart" / "process diagram" are
+         glued first, so "bar diagram" never matches), and verb
+         use stays distinct ("diagram the data" is not the verb
+         "chart the data" — a determiner/pronoun object right
+         after diagram blocks the fold). */
+      .replace(/\b(bar|pie|line|flow|column|process) (charts?|diagrams?)\b/g, "$1$2")
+      .replace(/\b(diagrams?)\b( ([a-z]+))?/g,
+        function (m, noun, tail, next) {
+          if (next && /^(the|a|an|this|that|these|those|it|them|him|her|us|me|you|my|your|his|their|our)$/.test(next))
+            return m;
+          return (noun === "diagrams" ? "charts" : "chart") + (tail || "");
+        })
       .split(" ");
     return numbersToDigits(words).join(" ");
   }
