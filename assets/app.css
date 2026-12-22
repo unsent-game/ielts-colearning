@@ -6004,3 +6004,54 @@ body .four-v3.home-v5 .home-tomorrow .home-row-value{margin-left:auto;
 @media (max-width:430px){
   body .four-v3.home-v5 .home-greeting{font-size:32px}
   body .four-v3.home-v5 .home-date{font-size:12px}}
+
+
+/* --- pass 116: mine teardown, iOS Settings skeleton.
+   Live v1.3.316 screenshot self-pick: centred blue profile band
+   took half the screen, pale value pills stretched into long
+   empty bars (menu-value flex), 关于 head sat under the floating
+   tab bar. Root cause: pass 108 centred-band + pill values.
+   Now: compact white profile row like iOS Settings (64 avatar,
+   22 name, grey account line, chevron), rows 56px with 32px
+   tiles, values plain grey right-aligned text (no pill), group
+   heads 24px rhythm — whole page incl. 关于 fits above the bar.
+   Glass only top/tab functional layers; blue/grey/black/white,
+   no orange/green, no emoji, gallery stays deleted. --- */
+body .four-v3.mine-v6 .page-title{font-size:34px;margin:10px 2px 14px}
+body .four-v3.mine-v6 .mine-band{flex-direction:row;align-items:center;
+  text-align:left;gap:16px;padding:18px;border-radius:24px;
+  background:var(--card,#fff);color:var(--ink,#000);
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .four-v3.mine-v6 .mine-band .avatar,
+body .four-v3.mine-v6 .mine-band .avatar-fallback{width:64px;height:64px;
+  min-width:64px;font-size:28px;box-shadow:none}
+body .four-v3.mine-v6 .mine-band-text{flex:1;min-width:0;margin-top:0;
+  display:block}
+body .four-v3.mine-v6 .mine-band-text b{font-size:22px;color:var(--ink,#000)}
+body .four-v3.mine-v6 .mine-account-pill{display:block;margin-top:3px;
+  padding:0;background:none;color:#6E6E73;font-size:15px;font-weight:400;
+  border-radius:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .four-v3.mine-v6 .mine-band-chev{background:#F2F2F7;color:#AEAEB2}
+body .four-v3.mine-v6 .mine-friends-list{margin-top:16px}
+body .four-v3.mine-v6 .mine-quiet-head{margin:24px 6px 8px}
+body .four-v3.mine-v6 .menu-item,
+body .four-v3.mine-v6 .legal-link{min-height:56px;padding:8px 16px;gap:12px}
+body .four-v3.mine-v6 .menu-list button.menu-item:nth-child(n) span.ui-icon,
+body .four-v3.mine-v6 .menu-list button.legal-link:nth-child(n) span.ui-icon{
+  width:32px;height:32px;min-width:32px;border-radius:9px}
+body .four-v3.mine-v6 .menu-item+.menu-item::before,
+body .four-v3.mine-v6 .legal-link+.legal-link::before{left:60px}
+body .four-v3.mine-v6 .menu-value{flex:none;margin-left:auto;padding:0;
+  background:none;color:#8E8E93;font-size:16px;font-weight:400}
+body .four-v3.mine-v6 .mine-brand{flex-direction:row;justify-content:center;
+  margin-top:28px}
+body .four-v3.mine-v6 .mine-brand-mark{width:30px;height:30px;
+  border-radius:9px;font-size:15px;box-shadow:none}
+@media (prefers-color-scheme:dark){
+  body .four-v3.mine-v6 .mine-band{background:#1C1C1E}
+  body .four-v3.mine-v6 .mine-band-text b{color:#fff}
+  body .four-v3.mine-v6 .mine-account-pill{color:#98989F}
+  body .four-v3.mine-v6 .mine-band-chev{background:#2C2C2E;color:#636366}
+  body .four-v3.mine-v6 .menu-value{color:#98989F;background:none}}
+@media (max-width:420px){
+  body .four-v3.mine-v6 .mine-band{padding:16px}}

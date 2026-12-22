@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.318";
+const SHELL_VERSION = "1.3.319";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -3062,12 +3062,18 @@ function renderMine() {
      heads drop from competing 22px to quiet iOS-Settings
      13px grey, legal rows get distinct glyphs. */
   /* pass 108: centred Contacts profile band, account pill, white capsule action. */
-  $app.innerHTML = `<div class="four-v3 mine-v3 mine-v4 mine-v5"><h1 class="page-title">我的</h1>
+  /* pass 116: mine teardown — iOS Settings skeleton. The centred
+     blue band ate half the first screen, value pills stretched
+     into long bars, and 关于 hid under the floating tab bar.
+     Now a compact white profile row (avatar/name/account/chevron,
+     like Settings), plain grey right values, tighter groups so
+     关于 is on the first screen. Actions/ids unchanged. */
+  $app.innerHTML = `<div class="four-v3 mine-v3 mine-v4 mine-v5 mine-v6"><h1 class="page-title">我的</h1>
     <button class="mine-band" data-act="nav" data-view="profile" aria-label="打开我的主页">
-      ${avatarHtml(88)}
+      ${avatarHtml(64)}
       <span class="mine-band-text"><b>${esc(pr.nickname || "我的主页")}</b>
       <span class="mine-account-pill">${esc(accountLine)}</span></span>
-      <span class="mine-band-action">查看我的主页 ›</span>
+      <span class="mine-band-chev" aria-hidden="true">›</span>
     </button>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     ${syncConflict ? `<div class="feedback bad">${inlineIcon("alert")}${syncConflict.reason === "account-switch"
