@@ -4223,3 +4223,41 @@ button.primary.big-start{background:#007AFF;background-image:none;color:#fff;
 details.fold>summary .ui-icon{color:#fff}
 .rec-empty .ui-icon,.group .ui-icon{color:#fff}
 main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+/* --- pass 79: purge last indigo + glyph contrast + first-screen fit
+   (2026-12-22 13:13). Done step tiles kept pale-lavender bg from
+   pass 67 (specificity beat pass 77 colours) with white glyph =
+   invisible; kicker/state/link small text still indigo; yellow
+   tile white glyph unreadable; home hero too tall so floating
+   tabbar cut the next row on first screen. --- */
+.tl-item.done .tl-dot,.tl-item.now .tl-dot{color:#fff}
+.tl-item.done .tl-dot.c0,.tl-item.now .tl-dot.c0{background:#007AFF}
+.tl-item.done .tl-dot.c1,.tl-item.now .tl-dot.c1{background:#5856D6}
+.tl-item.done .tl-dot.c2,.tl-item.now .tl-dot.c2{background:#AF52DE}
+.tl-item.done .tl-dot.c3,.tl-item.now .tl-dot.c3{background:#FF2D55}
+.tl-item.done .tl-dot.c4,.tl-item.now .tl-dot.c4{background:#32ADE6}
+.tl-item.done .tl-dot.c5,.tl-item.now .tl-dot.c5{background:#A2845E}
+.tl-item.done .tl-dot.c6,.tl-item.now .tl-dot.c6{background:#8E8E93}
+.tl-item.done .tl-dot.c7,.tl-item.now .tl-dot.c7{background:#FFCC00}
+.tl-item.done .tl-dot.c8,.tl-item.now .tl-dot.c8{background:#5E5CE6}
+.tl-dot.c7 svg,.home-tile.static .tile-icon svg,
+details.fold:nth-of-type(1)>summary .ui-icon svg{stroke:#1C1C1E;color:#1C1C1E}
+.home-v2 .home-kicker,.course-kicker,.tl-item.now .tl-state,
+.tl-item.done .tl-state,.catalog-lesson.now .catalog-state,
+.bedtime-state,.account-link,.text-link{color:#007AFF}
+.lesson-segs i.done,.hero-segments i.done,.step-dots i.done{background:#007AFF}
+.lesson-segs i.now{background:#64B5FF}
+@media (prefers-color-scheme:dark){
+  .home-v2 .home-kicker,.course-kicker,.tl-item.now .tl-state,
+  .tl-item.done .tl-state,.catalog-lesson.now .catalog-state,
+  .bedtime-state,.account-link,.text-link{color:#0A84FF}
+  .lesson-segs i.done{background:#0A84FF}}
+/* first screen: tighter hero so tabbar no longer cuts next row */
+.home-hero,.course-hero{padding:16px 20px}
+.progress-ring{width:84px;height:84px}
+.progress-ring b{width:66px;height:66px;font-size:23px}
+.home-title{font-size:26px}
+.home-next{margin-top:12px;padding-top:12px}
+.big-start{margin-top:12px}
+.section-title,.group-title,.catalog-title{margin-top:18px}
+.tl-item{min-height:52px}
+.home-date{margin-top:6px}
