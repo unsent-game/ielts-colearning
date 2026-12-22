@@ -740,6 +740,33 @@
         if (/^ [a-z]+$/.test(rest)) return m;
         return "therefore";
       })
+      /* Causal "so" (d60 所以；因此 "It rained hard, so we stayed
+         inside", "Summer is hot, so we swim in the river") is the
+         same connector as therefore/consequently above, but typing
+         one where the other is stored graded wrong. Only the
+         clause-joining so folds: a subject (pronoun / determiner /
+         possessive, never "that"), a noun subject before a modal
+         ("so traffic may fall"), an imperative ("so do not just do
+         more tests", "so never dwell") or a dropped subject after
+         "and" ("studied hard and so passed") must follow. Degree
+         so ("so hot that", "so many"), purpose "so that",
+         agreement "so do I", "I think so" and the bare term stay
+         distinct. */
+      .replace(/\bso\b/g, function (m, offset, whole) {
+        var rest = whole.slice(offset + m.length);
+        var prev = whole.slice(0, offset);
+        if (/^ (?:i|you|he|she|it|we|they|there)\b/.test(rest))
+          return "therefore";
+        if (/^ (?:the|this|these|those|my|your|his|her|its|our|their) [a-z]/.test(rest))
+          return "therefore";
+        if (/^ [a-z]+ (?:may|might|can|could|will|would|should|must)\b/.test(rest) &&
+            !/^ (?:many|much|few|little|what) /.test(rest))
+          return "therefore";
+        if (/^ (?:do not|never)\b/.test(rest)) return "therefore";
+        if (/\band $/.test(prev) && /^ [a-z]+ed\b/.test(rest))
+          return "therefore";
+        return m;
+      })
       /* "however" (d71/d93/d147, 然而) and "nevertheless"
          (d111/d147/d171, 尽管如此；然而) are both taught contrast
          connectors, and the d111 pattern hint itself says 换 however
