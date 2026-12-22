@@ -3100,28 +3100,33 @@ function privacyCard(user) {
 }
 function renderProfile() {
   const pr = profile(), st = statsSummary(), user = account.currentUser();
-  $app.innerHTML = backHeader("个人主页") + `<div class="card profile-page">
+  $app.innerHTML = backHeader("") + `<h1 class="page-title">个人主页</h1>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
-    <div class="profile-head"><label class="avatar-pick" for="avatar-input"
-      aria-label="点头像换照片">${avatarHtml(96)}<span class="avatar-hint">点头像换照片</span></label><div>
-      <h1>${esc(pr.nickname || "未设置昵称")}</h1>
-      <p>${esc(pr.bio || "还没有简介。")}</p>
-      <p class="muted">${pr.visibility === "public" ? inlineIcon("globe") + "主页摘要公开" : inlineIcon("lock") + "私密，仅自己可见"}
-      ${user ? " · 账号 " + esc(user.email) + "（仅自己可见）" : " · 本机模式，未登录"}</p>
-    </div></div>
-    <div class="stat-grid">
-      <div class="stat"><b>${st.days}</b>累计学习天数</div>
-      <div class="stat"><b>${st.ledger}</b>学过的内容</div>
-      <div class="stat"><b>${st.conquered}</b>已经记住的难词</div>
-    </div>
-    <h3>编辑主页</h3>
-    <label class="field"><span>昵称</span><input type="text" id="profile-nickname" maxlength="30" enterkeyhint="next" value="${esc(pr.nickname)}" placeholder="给自己起个昵称"></label>
-    <label class="field"><span>简介</span><input type="text" id="profile-bio" maxlength="120" enterkeyhint="done" value="${esc(pr.bio)}" placeholder="一句话介绍自己"></label>
-    <div class="row"><label class="btn-like" for="avatar-input">换一张头像照片</label>
-    ${pr.avatar ? `<button data-act="avatar-remove">移除头像</button>` : ""}
-    <input type="file" id="avatar-input" class="visually-hidden-input" accept="image/*"></div>
-    <div class="row"><button class="btn-teal" data-act="profile-save">保存主页</button>
-    <button data-act="nav" data-view="privacy">隐私设置</button></div>
+    <section class="profile-id">
+      <div class="profile-head"><label class="avatar-pick" for="avatar-input"
+        aria-label="点头像换照片">${avatarHtml(72)}<span class="avatar-hint">点头像换照片</span></label><div class="profile-id-text">
+        <b>${esc(pr.nickname || "未设置昵称")}</b>
+        <p>${esc(pr.bio || "还没有简介。")}</p>
+        <p class="profile-id-meta">${pr.visibility === "public" ? inlineIcon("globe") + "主页摘要公开" : inlineIcon("lock") + "私密，仅自己可见"}</p>
+        <p class="profile-id-meta">${user ? "账号 " + esc(user.email) + "（仅自己可见）" : "本机模式，未登录"}</p>
+      </div></div>
+      <div class="profile-stats">
+        <div><span>累计学习天数</span><b>${st.days}</b></div>
+        <div><span>学过的内容</span><b>${st.ledger}</b></div>
+        <div><span>已经记住的难词</span><b>${st.conquered}</b></div>
+      </div>
+    </section>
+    <h2 class="group-title">编辑主页</h2>
+    <section class="profile-edit">
+      <label class="field"><span>昵称</span><input type="text" id="profile-nickname" maxlength="30" enterkeyhint="next" value="${esc(pr.nickname)}" placeholder="给自己起个昵称"></label>
+      <label class="field"><span>简介</span><input type="text" id="profile-bio" maxlength="120" enterkeyhint="done" value="${esc(pr.bio)}" placeholder="一句话介绍自己"></label>
+      <label class="btn-like profile-row" for="avatar-input"><span>换一张头像照片</span><span class="menu-arrow">›</span></label>
+      ${pr.avatar ? `<button class="profile-row profile-remove" data-act="avatar-remove"><span>移除头像</span></button>` : ""}
+      <input type="file" id="avatar-input" class="visually-hidden-input" accept="image/*">
+    </section>
+    <button class="big-start primary profile-save" data-act="profile-save">保存主页</button>
+    <div class="menu-list profile-privacy">
+      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置<small>${pr.visibility === "public" ? "主页摘要公开" : "仅自己可见"}</small></span><span class="menu-arrow">›</span></button>
     </div>`;
   bind();
   const fi = document.getElementById("avatar-input");
