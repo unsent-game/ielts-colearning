@@ -1,12 +1,12 @@
 /* Service worker: versioned shell cache + network-first content (cloud updates).
    Bump CACHE_VERSION whenever the app shell changes; content updates only need
    content/version.json + the changed content JSON on the host. */
-const CACHE_VERSION = "shuo-yingyu-v1.3.312";
+const CACHE_VERSION = "shuo-yingyu-v1.3.313";
 const CACHE_PREFIX = "shuo-yingyu-";
 const CORE = [
   ".", "index.html", "manifest.json", "privacy.html", "terms.html",
-  "assets/app.css?v=1.3.312", "assets/logic.js?v=1.3.312", "assets/sync.js?v=1.3.312",
-  "assets/config.js?v=1.3.312", "assets/account.js?v=1.3.312", "assets/app.js?v=1.3.312",
+  "assets/app.css?v=1.3.313", "assets/logic.js?v=1.3.313", "assets/sync.js?v=1.3.313",
+  "assets/config.js?v=1.3.313", "assets/account.js?v=1.3.313", "assets/app.js?v=1.3.313",
   "content/lessons.json", "content/quiz.json", "content/version.json"
 ];
 /* Icons are nice-to-have offline; one missing icon must not kill the whole
@@ -21,8 +21,19 @@ const NETWORK_TIMEOUT_MS = 4000;
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_VERSION).then(async cache => {
-    await cache.addAll(CORE);
-    await Promise.all(ICONS.map(icon => cache.add(icon).catch(() => {})));
+    /* cache:"reload" bypasses the HTTP cache: the host sends
+       max-age=600, so a plain addAll could precache the STALE
+       index.html (pointing at old ?v= assets) into the new cache --
+       new version number, old shell. */
+    await cache.addAll(CORE.map(u => new Request(u, { cache: "reload" })));
+    await Promise.all(ICONS.map(icon =>
+      cache.add(new Request(icon, { cache: "reload" })).catch(() => {})));
+    /* Take over immediately: shells <=1.3.312 have a broken update
+       check (banner never appears), so waiting for a SKIP_WAITING
+       message would strand them on old code forever. Activating
+       fires controllerchange, and the old shell reloads itself
+       onto the new precache. Progress lives in localStorage. */
+    await self.skipWaiting();
   }));
 });
 
@@ -47,7 +58,10 @@ self.addEventListener("message", event => {
    the host used to kill the boot ("课本没打开") even though the lessons
    were already cached on the phone. */
 async function networkFirst(request, fallback, cacheKey, makeError) {
-  const network = fetch(request).then(res => {
+  /* no-cache: revalidate instead of trusting the host's max-age=600
+     HTTP cache, which served the previous index.html (old ?v= shell)
+     for minutes after each deploy. */
+  const network = fetch(request, { cache: "no-cache" }).then(res => {
     if (res.ok && cacheKey) {
       const copy = res.clone();
       caches.open(CACHE_VERSION)
@@ -113,7 +127,15 @@ self.addEventListener("fetch", event => {
       () => caches.match(fallbackPage), null, null));
     return;
   }
-  /* Shell assets: cache-first. */
+  /* Unversioned shell files (manifest, icons): network-first so a
+     changed file is not pinned by cache-first forever. */
+  if (!url.searchParams.has("v")) {
+    event.respondWith(networkFirst(event.request,
+      () => caches.match(event.request), event.request, null));
+    return;
+  }
+  /* Versioned shell assets (?v=x.y.z): immutable per version,
+     cache-first is safe because a fresh index references new URLs. */
   event.respondWith(
     caches.match(event.request).then(hit => hit || fetch(event.request).then(res => {
       if (res.ok) {
