@@ -9113,3 +9113,42 @@ console.log("forecast-predict regressions ok");
     "tab tinting beats .on residual blue");
 }
 console.log("pass 85 courses catalog + tab tint ok");
+
+/* flexible-adaptable: "flexible" (d166 灵活的, "My working hours are
+   quite flexible", "flexible hours", "online learning is flexible",
+   "a flexible vocabulary") and "adaptable" (d180 适应性强的；灵活的,
+   "Adaptable language adjusts to topic and audience") graded wrong
+   when swapped. Bare terms, flexibility/adaptability and adapt stay
+   distinct. */
+{
+  const ok = [
+    ["My working hours are quite flexible.",
+     "My working hours are quite adaptable."],
+    ["Adaptable language adjusts to topic and audience.",
+     "Flexible language adjusts to topic and audience."],
+    ["Flexible hours help parents balance work and childcare.",
+     "Adaptable hours help parents balance work and childcare."],
+    ["While online learning is flexible, classroom learning offers interaction.",
+     "While online learning is adaptable, classroom learning offers interaction."],
+    ["Paraphrasing requires a flexible vocabulary.",
+     "Paraphrasing requires an adaptable vocabulary."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `flexible/adaptable counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `adaptable/flexible counts: ${answer}`);
+  }
+  const bad = [
+    ["flexible", "adaptable"],
+    ["adaptable", "flexible"],
+    ["Flexibility allows parents to study after work.",
+     "Adaptability allows parents to study after work."],
+    ["Students adapt to new routines.",
+     "Students flexible to new routines."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `bare/noun/verb stays wrong: ${input}`);
+}
+console.log("flexible-adaptable regressions ok");
