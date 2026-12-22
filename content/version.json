@@ -1,6 +1,6 @@
 {
- "appVersion": "1.3.251",
- "contentVersion": "2026.12.22-352",
- "notes": "整软件换配色：删掉彩色图标块，全站只蓝灰黑白，图标统一淡蓝底蓝线、主色 iOS 系统蓝。判分修复：turned down the job offer 与 refused the job offer 这类同义说法互换不再判错。你的学习进度不变。",
+ "appVersion": "1.3.252",
+ "contentVersion": "2026.12.22-353",
+ "notes": "整软件换配色收尾：头像、隐私、睡前等残留靛紫全部清掉，全站只蓝灰黑白；矮屏首屏收紧，底栏不再切下一行。判分修复：turned down the job offer 与 refused the job offer 同义互换不再判错。你的学习进度不变。",
  "updatedAt": "2026-12-22"
 }
