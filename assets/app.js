@@ -864,8 +864,13 @@ function renderCourses() {
      (home/records band language), overall progress one white
      overview card (big count, track, A1→C1 route), level
      summary carries its own track, current lesson inset. */
+  /* pass 118 teardown: last blue-band tab. Home/mine/records
+     are white compact skeletons (115-117); courses still had
+     gradient band + white-on-blue button + solid badges.
+     Now white summary card, black title, pale tiles, plain
+     grey values, 56px rows — same language as the other tabs. */
   const curLevel = levelOf(lesson);
-  $app.innerHTML = soundBanner() + `<div class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5">
+  $app.innerHTML = soundBanner() + `<div class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6">
     <h1 class="page-title">课程</h1>
     <section class="course-hero course-hero-v2">
       <div class="course-hero-top"><p class="course-kicker">第 ${lesson.day} 课 · ${doneCount >= STEPS.length ? "已学完" : doneCount ? "正在学" : "今天开始"}</p>

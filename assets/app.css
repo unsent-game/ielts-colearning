@@ -6157,3 +6157,97 @@ body .four-v3.records-v6 .rec-review-card .rec-empty{min-height:40px;
   padding:4px 2px}
 body .four-v3.records-v6 .rec-more-card details.fold.rec-fold>summary{
   min-height:48px;padding:4px 16px}
+
+/* --- pass 118: courses teardown, iOS Settings/Music skeleton.
+   Last blue-band tab: gradient hero, white-on-blue button,
+   solid blue level badges and state pills while home/mine/
+   records (115-117) are white compact cards. Now: white
+   summary card (blue kicker, black title, grey meta, hairline
+   next-step row, solid blue button), overall card compact
+   with black count, level/lesson tiles pale blue 36px, plain
+   grey counts/values, 56px rows. Glass only top/tab layers;
+   blue/grey/black/white, no orange/green, no emoji. --- */
+body .four-v3.courses-v6 .page-title{font-size:30px;margin:2px 2px 10px}
+body .four-v3.courses-v6 .course-hero-v2{background:var(--card,#fff);
+  color:#000;border-radius:24px;padding:16px;margin:0;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .four-v3.courses-v6 .course-kicker{color:#007AFF;font-size:13px;
+  font-weight:700;letter-spacing:.02em}
+body .four-v3.courses-v6 .course-step-pill{color:#007AFF;
+  background:#E8F1FE;font-size:13px;padding:4px 10px}
+body .four-v3.courses-v6 .course-hero-title{color:#000;font-size:28px;
+  line-height:1.2;margin:8px 0 0}
+body .four-v3.courses-v6 .course-hero-sub{color:#6E6E73;font-size:15px;
+  margin:6px 0 0}
+body .four-v3.courses-v6 .course-next-row{background:none;border-radius:0;
+  border-top:.5px solid rgba(60,60,67,.14);padding:12px 0 0;margin:14px 0 0}
+body .four-v3.courses-v6 .course-next-row span{color:#6E6E73}
+body .four-v3.courses-v6 .course-next-row b{color:#000;font-size:16px}
+body .four-v3.courses-v6 .course-hero-v2 .big-start.primary{
+  background:#007AFF;color:#fff;box-shadow:none;min-height:52px;
+  margin-top:14px;border-radius:999px;font-size:17px}
+body .four-v3.courses-v6 .course-overall-card{margin-top:14px;
+  padding:14px 16px;border-radius:24px}
+body .four-v3.courses-v6 .course-overall b{color:#000;font-size:24px}
+body .four-v3.courses-v6 .catalog-progress{height:6px;margin-top:12px;
+  background:rgba(120,120,128,.18)}
+body .four-v3.courses-v6 .catalog-progress i{background:#007AFF}
+body .four-v3.courses-v6 .course-route{margin-top:12px}
+body .four-v3.courses-v6 details.catalog-level{border-radius:24px;
+  margin-top:14px}
+body .four-v3.courses-v6 details.catalog-level>summary{min-height:60px;
+  padding:10px 16px;row-gap:8px}
+body .four-v3.courses-v6 .level-badge{width:36px;height:36px;min-width:36px;
+  border-radius:10px;font-size:14px;background:#E8F1FE;color:#007AFF}
+body .four-v3.courses-v6 .level-count{background:none;color:#8E8E93;
+  font-size:15px;font-weight:400;padding:0}
+body .four-v3.courses-v6 .level-track{height:4px}
+body .four-v3.courses-v6 .catalog-unit{padding:12px 16px 2px;font-size:13px;
+  color:#6E6E73}
+body .four-v3.courses-v6 .catalog-lesson{min-height:56px;padding:8px 16px}
+body .four-v3.courses-v6 .catalog-day{width:36px;height:36px;min-width:36px;
+  font-size:15px;background:#F2F2F7;color:#6E6E73;border-radius:10px}
+body .four-v3.courses-v6 .catalog-lesson.now{margin:4px 8px;padding:8px;
+  border-radius:14px;background:#E8F1FE}
+body .four-v3.courses-v6 .catalog-lesson.now .catalog-day{background:#007AFF;
+  color:#fff}
+body .four-v3.courses-v6 .catalog-lesson.now .catalog-state{background:none;
+  color:#007AFF;padding:0;font-size:14px}
+body .four-v3.courses-v6 .catalog-lesson.done .catalog-day{background:#E8F1FE;
+  color:#007AFF}
+body .four-v3.courses-v6 .catalog-state{color:#8E8E93;font-size:14px}
+body .four-v3.courses-v6 .courses-quiet-head{margin:20px 6px 6px}
+body .four-v3.courses-v6 .courses-more{border-radius:24px}
+body .four-v3.courses-v6 .courses-more .courses-more-row,
+body .four-v3.courses-v6 .courses-more details.courses-more-fold>summary{
+  min-height:56px;padding:8px 16px}
+body .four-v3.courses-v6 .courses-more .menu-value{color:#8E8E93;
+  font-weight:400}
+@media (prefers-color-scheme:dark){
+  body .four-v3.courses-v6 .course-hero-v2{background:#1C1C1E;color:#fff}
+  body .four-v3.courses-v6 .course-hero-title,
+  body .four-v3.courses-v6 .course-next-row b,
+  body .four-v3.courses-v6 .course-overall b{color:#fff}
+  body .four-v3.courses-v6 .course-kicker,
+  body .four-v3.courses-v6 .course-step-pill{color:#0A84FF}
+  body .four-v3.courses-v6 .course-step-pill,
+  body .four-v3.courses-v6 .level-badge,
+  body .four-v3.courses-v6 .catalog-lesson.done .catalog-day{
+    background:rgba(10,132,255,.18)}
+  body .four-v3.courses-v6 .level-badge{color:#0A84FF}
+  body .four-v3.courses-v6 .course-hero-sub,
+  body .four-v3.courses-v6 .course-next-row span,
+  body .four-v3.courses-v6 .catalog-unit{color:#98989F}
+  body .four-v3.courses-v6 .course-next-row{
+    border-top-color:rgba(84,84,88,.4)}
+  body .four-v3.courses-v6 .course-hero-v2 .big-start.primary{
+    background:#0A84FF}
+  body .four-v3.courses-v6 .catalog-day{background:#2C2C2E;color:#98989F}
+  body .four-v3.courses-v6 .catalog-lesson.now{
+    background:rgba(10,132,255,.16)}
+  body .four-v3.courses-v6 .catalog-lesson.now .catalog-day{
+    background:#0A84FF}
+  body .four-v3.courses-v6 .catalog-lesson.now .catalog-state{color:#0A84FF}}
+@media (max-width:420px){
+  body .four-v3.courses-v6 .course-hero-title{font-size:25px}
+  body .four-v3.courses-v6 .course-hero-v2{padding:14px}}
