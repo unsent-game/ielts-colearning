@@ -643,12 +643,13 @@ console.log("carry-vocab 1.2.4 regressions ok");
     "subpages push history, tabs replace");
   assert.ok(app.includes('class="back-btn" data-act="back"') &&
             css.includes(".back-btn{min-height:48px"), "big back tap target");
-  for (const page of ["账号", "隐私设置"])
+  for (const page of ["账号"])
     assert.ok(app.includes(`backHeader("${page}")`), "back header " + page);
   /* Bedtime pass 44: back row + 34pt large title like records. */
   assert.ok(app.includes('backHeader("")') &&
             app.includes('<h1 class="page-title">睡前听力</h1>') &&
-            app.includes('<h1 class="page-title">个人主页</h1>'),
+            app.includes('<h1 class="page-title">个人主页</h1>') &&
+            app.includes('<h1 class="page-title">隐私设置</h1>'),
     "bedtime/profile back row + large title");
   /* Resource pass 48: back row + kicker + large title + document card. */
   assert.ok(app.includes('class="res-card"') && css.includes(".res-li::before"),
@@ -8484,3 +8485,20 @@ console.log("pass 68 legal teardown ok");
     "records list css present");
 }
 console.log("pass 69 records teardown ok");
+
+// pass 70: privacy settings teardown — grouped lists, no paragraph wall.
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const seg = app.slice(app.indexOf("function privacyCard"),
+    app.indexOf("function renderProfile"));
+  assert.ok(seg.includes('class="group-card privacy-group"') &&
+            seg.includes('class="privacy-status"') &&
+            seg.includes("privacy-danger") &&
+            !seg.includes("card privacy-page") &&
+            seg.includes('data-act="delete-local"') &&
+            seg.includes('id="new-password"'),
+    "privacy grouped rows, old single card gone, actions kept");
+  assert.ok(css.includes("pass 70") && css.includes(".privacy-row{"),
+    "privacy list css present");
+}
+console.log("pass 70 privacy teardown ok");
