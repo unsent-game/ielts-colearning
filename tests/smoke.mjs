@@ -10180,6 +10180,14 @@ console.log("pass 104 mine teardown ok");
     "pass 105 courses teardown missing");
 }
 console.log("pass 105 courses teardown ok");
+// pass 105 fix: meta white on blue, last level card rounded.
+{
+  const tail = css.slice(css.indexOf("pass 105 fix"));
+  assert.ok(tail.includes(".courses-v3 .course-hero-v2 .course-hero-meta") &&
+    tail.includes("details.catalog-level:last-of-type"),
+    "pass 105 fix missing");
+}
+console.log("pass 105 fix ok");
 /* big-large: "big" (d18 大的, stored "They live in a big house")
    and "large" (stored "Africa is a large continent" / "A large
    proportion of students...") are the same size adjective, but
