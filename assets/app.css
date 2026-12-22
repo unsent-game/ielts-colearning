@@ -5926,3 +5926,42 @@ body .welcome-v3 .welcome-note{text-align:center;margin:16px 8px 0}
 .mine-friends-list{margin-top:18px}
 .records-v5 .rec-empty{padding:18px 16px}
 @media (prefers-color-scheme:dark){.home-tomorrow{color:var(--muted)}}
+
+/* --- pass 114: home teardown + tab-bar clarity fix.
+   Live check v1.3.315: tab bar read near-opaque milky white and
+   covered the bedtime row — pass 110 raised fill to .38 white +
+   blur(18), MORE milky than pass 19 (.22/.09, blur 10). Restore
+   clear glass: gradient .20->.08, blur(12) saturate(220%), lens
+   clearer; labels stay dark with halo. Home: meta line becomes
+   three translucent chips, tonight row taller, page bottom
+   padding so the floating bar never half-covers the last card
+   at rest. Glass only on the functional tab layer; primary
+   button stays solid white-on-blue band; blue/grey/black/white. --- */
+.tabbar{background:linear-gradient(180deg,
+    rgba(255,255,255,.20),rgba(255,255,255,.08));
+  -webkit-backdrop-filter:blur(12px) saturate(220%) brightness(1.05);
+  backdrop-filter:blur(12px) saturate(220%) brightness(1.05)}
+.tab-lens{background:linear-gradient(180deg,
+    rgba(255,255,255,.22),rgba(255,255,255,.06) 45%,
+    rgba(0,122,255,.10));
+  -webkit-backdrop-filter:blur(4px) saturate(240%) brightness(1.08);
+  backdrop-filter:blur(4px) saturate(240%) brightness(1.08)}
+@media (prefers-color-scheme:dark){
+  .tabbar{background:linear-gradient(180deg,
+    rgba(28,28,30,.38),rgba(28,28,30,.24))}}
+@media (prefers-reduced-transparency:reduce){
+  .tabbar{background:var(--card);
+    -webkit-backdrop-filter:none;backdrop-filter:none}}
+body .four-v3.home-v4{padding-bottom:24px}
+body .four-v3.home-v4 .home-pills{display:flex;flex-wrap:wrap;gap:8px;
+  margin-top:14px}
+body .four-v3.home-v4 .home-pills span{font-size:13px;font-weight:700;
+  color:#fff;background:rgba(255,255,255,.18);border-radius:999px;
+  padding:6px 12px;font-variant-numeric:tabular-nums}
+body .four-v3.home-v4 .home-row{min-height:72px}
+body .four-v3.home-v4 .home-row-label{font-size:17px;font-weight:700}
+body .four-v3.home-v4 .home-tomorrow{margin:0;padding:14px 18px 16px;
+  border-top:.5px solid rgba(60,60,67,.12)}
+@media (prefers-color-scheme:dark){
+  body .four-v3.home-v4 .home-tomorrow{
+    border-top-color:rgba(255,255,255,.12)}}

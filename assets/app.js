@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.316";
+const SHELL_VERSION = "1.3.317";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -760,7 +760,7 @@ function renderHome() {
   const dateLine = new Intl.DateTimeFormat("zh-CN",
     { timeZone: "Asia/Shanghai", month: "long", day: "numeric", weekday: "long" })
     .format(new Date());
-  let html = soundBanner() + `<section class="home-v2 four-v3 home-v3">
+  let html = soundBanner() + `<section class="home-v2 four-v3 home-v3 home-v4">
     <div class="home-head"><p class="home-date">${dateLine} · ${greetingWord()}</p>
     <p class="home-greeting">今天</p></div>`;
   if (!lesson) {
@@ -805,11 +805,11 @@ function renderHome() {
     html += `<div class="home-hero home-hero-v2">
       <div class="home-hero-top"><p class="home-kicker">第 ${lesson.day} 课 · ${done ? "正在学" : "今天开始"}</p><span class="home-step-pill">${done}/${STEPS.length} 步</span></div>
       <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
-      <p class="home-meta">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型</p>
+      <p class="home-meta home-pills"><span>${(lesson.vocab || []).length} 个新词</span><span>${(lesson.patterns || []).length} 个句型</span><span>可以拆开学</span></p>
       <div class="home-segs" role="img" aria-label="已完成 ${done} / ${STEPS.length} 步">${dots}</div>
       <p class="home-next"><span>下一步</span><b>${done ? STEPS[idx][1].replace(/^第\d步 /, "") : "从第 1 步开始，一步一步来"}</b></p>
       <button class="big-start primary" data-act="start">${idx ? "继续学习" : "开始学习"}</button>
-      <p class="home-footnote">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>
+      <p class="home-footnote">大概一到两个小时，累了关掉下次接着学</p>
     </div>
     <h2 class="home-quiet-head home-group-title">今晚和明天</h2>
     <div class="home-rows">
