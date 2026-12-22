@@ -678,6 +678,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(css.includes("pass 62") && css.includes("flex-direction:column-reverse") && app.includes("btn.offsetWidth - 16") && app.includes("dragging ? 1.0"), "pass 62 records teardown + lens tracking");
   assert.ok(css.includes("pass 63") && app.includes("acct-footnote") && !app.includes("注册一个账号，进度就能存到云端") && !app.includes("home-hero-meta") && app.includes('state === "queued" ? inlineIcon("lock")'), "pass 63 account teardown + repeat sweep");
   assert.ok(css.includes("pass 64") && css.includes("max-height:760px"), "pass 64 nav handoff + home first screen");
+  assert.ok(css.includes("pass 78") && css.includes(".tl-item+.tl-item .tl-dot{margin-left:0}") && css.includes(".home-hero .big-start.primary") && css.includes("background:#007AFF;background-image:none"), "pass 78 tile inset + system blue primary");
   assert.ok(css.includes("pass 77") && css.includes("--accent:#007AFF") && css.includes("--bg:#F2F2F7") && css.includes(".progress-ring") && css.includes(".tl-dot.c0{background:#007AFF}") && css.includes("blur(20px) saturate(180%)"), "pass 77 whole-app teardown system blue");
   assert.ok(css.includes("pass 76") && css.includes(".card.flow-card{background:transparent") && css.includes(".feedback-sheet::before"), "pass 76 flow shell second skeleton");
   assert.ok(css.includes("pass 75") && app.includes("acct-identity") && app.includes("acct-primary") && app.includes("privacy-danger\" data-act=\"auth-logout\""), "pass 75 account second skeleton");
