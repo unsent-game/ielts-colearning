@@ -5871,3 +5871,46 @@ body .friends-v2 .profile-id.friend-id .profile-stats span{
   body .friends-v2 .friend-band{padding:22px 20px}
   body .friends-v2 .friend-band-title{font-size:28px}
   body .friends-v2 .friend-band-code{font-size:30px}}
+
+/* --- pass 112: welcome teardown + tab-lens inertia clamp.
+   Welcome joins the pass 102-111 system: solid system-blue band
+   (brand/headline/sub, white text), 13px quiet head, white 24px
+   grouped card, 68px rows, solid-blue 36 tiles with white glyphs,
+   56px solid pill + white guest row pinned at foot. Blue/grey/
+   black/white only; no glass on content, no orange/green/emoji. */
+body .welcome-v3{padding:4px 0 0}
+body .welcome-v3 .welcome-band{
+  background:linear-gradient(150deg,#0A84FF 0,#007AFF 55%,#0055D4 100%);
+  border-radius:30px;padding:26px 24px 28px;color:#fff;
+  box-shadow:0 20px 40px rgba(0,122,255,.30)}
+body .welcome-v3 .welcome-brand .welcome-icon{width:52px;height:52px;
+  border-radius:15px;background:rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+body .welcome-v3 .welcome-brand b{color:#fff;font-size:22px}
+body .welcome-v3 .welcome-brand small{color:rgba(255,255,255,.85)}
+body .welcome-v3 .welcome-head{padding-top:30px}
+body .welcome-v3 h1{font-size:40px;line-height:1.15;color:#fff}
+body .welcome-v3 .welcome-sub{color:rgba(255,255,255,.9);font-size:17px}
+body .welcome-v3 .welcome-features{border-radius:24px;padding:0 18px;
+  margin-top:28px;box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .welcome-v3 .welcome-feature{min-height:68px;gap:14px;padding:12px 0}
+body .welcome-v3 .welcome-feature .ui-icon{width:36px;height:36px;
+  border-radius:11px;background:#007AFF;color:#fff}
+body .welcome-v3 .welcome-feature .ui-icon svg{stroke:#fff;color:#fff}
+body .welcome-v3 .welcome-feature b{font-size:17px;font-weight:700}
+body .welcome-v3 .welcome-actions{padding-top:28px}
+body .welcome-v3 .big-start.primary{min-height:56px;font-size:18px;
+  font-weight:700;box-shadow:0 10px 24px rgba(0,122,255,.32)}
+body .welcome-v3 .welcome-guest{min-height:56px;border-radius:999px;
+  font-weight:600;box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .welcome-v3 .welcome-note{text-align:center;margin:16px 8px 0}
+@media (prefers-color-scheme:dark){
+  body .welcome-v3 .welcome-features{background:#1C1C1E}
+  body .welcome-v3 .welcome-feature .ui-icon{background:#0A84FF}
+  body .welcome-v3 .welcome-guest{background:#1C1C1E}}
+@media (max-width:420px){
+  body .welcome-v3 .welcome-band{padding:22px 20px 24px}
+  body .welcome-v3 h1{font-size:34px}}
+@media (max-height:700px){
+  body .welcome-v3 .welcome-head{padding-top:18px}
+  body .welcome-v3 .welcome-features{margin-top:18px}}
