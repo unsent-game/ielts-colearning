@@ -1207,6 +1207,21 @@
         if (/\b(a|an|the|this|that|very) $/.test(before)) return m;
         return "choose";
       })
+      /* "sick" (d6, 生病的 "Tom is sick today", "The doctor helps
+         sick people" d14) and "ill" (stored "If you feel ill" d36,
+         "When you feel ill" d46, "he was ill" d60, dictation "She
+         said that she was ill" d65, "make you ill" d77) are the
+         same adjective for being unwell, but typing one where the
+         other is stored graded wrong. Only that use folds: the
+         idiom "sick of" (fed up), compounds "sick leave/day",
+         "ill health/manners/will/effects" and the bare terms stay
+         distinct. */
+      .replace(/\b(am|is|are|was|were|be|been|being|feel|feels|felt|look|looks|looked|seem|seems|seemed|get|gets|got|become|becomes|became|stay|stays|stayed|remain|remains|remained) ill\b(?! of\b)/g,
+        "$1 sick")
+      .replace(/\b(make|makes|made) (you|me|him|her|us|them|people|children) ill\b/g,
+        "$1 $2 sick")
+      .replace(/\bill (people|person|child|children|man|woman|patient|patients|baby|boy|girl|mother|father|worker|workers|student|students)\b/g,
+        "sick $1")
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
          first" (d167, 起初 "At first, I found it extremely
