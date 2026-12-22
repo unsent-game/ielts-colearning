@@ -10117,3 +10117,34 @@ console.log("pass 103 records teardown ok");
   }
 }
 console.log("begin-start regressions ok");
+/* speak-talk 1.3.294: "speak" (d22 说话, stored "Please speak
+   slowly") and "talk" (d25 谈话, stored "They talk about football")
+   are the same verb before to/about/with or a manner adverb, but
+   typing one where the other is stored graded wrong. Only that use
+   folds: language object "speak English", noun "a talk", and the
+   bare terms stay distinct. */
+{
+  const pairs = [
+    ["Please speak slowly.", "Please talk slowly."],
+    ["They talk about football.", "They speak about football."],
+    ["I need to talk to you.", "I need to speak to you."],
+    ["She talks to her mother every day.", "She speaks to her mother every day."],
+    ["We talked about the plan yesterday.", "We spoke about the plan yesterday."],
+    ["He is talking with his teacher.", "He is speaking with his teacher."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["speak", "talk"],
+    ["Can you speak English?", "Can you talk English?"],
+    ["She gave a talk at school.", "She gave a speak at school."],
+    ["I like the talk show.", "I like the speak show."]
+  ];
+  for (const [a, b] of bad) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("speak-talk regressions ok");
