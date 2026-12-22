@@ -9208,6 +9208,51 @@ console.log("flexible-adaptable regressions ok");
 }
 console.log("claim-contend regressions ok");
 
+/* highlight-emphasise: verb "highlight" (d106/d136 突出；强调,
+   "The report highlights a serious problem", "Highlight only
+   the evidence that supports the conclusion") and verb
+   "emphasise" (d137 强调, "Speakers emphasise key points by
+   repeating them") graded wrong when swapped before an object;
+   American emphasizes/emphasizing too. Noun highlight/emphasis
+   and the bare terms stay distinct. */
+{
+  const ok = [
+    ["The report highlights a serious problem.",
+     "The report emphasises a serious problem."],
+    ["Speakers emphasise key points by repeating them.",
+     "Speakers highlight key points by repeating them."],
+    ["Highlight only the evidence that supports the conclusion.",
+     "Emphasise only the evidence that supports the conclusion."],
+    ["Proponents of remote work emphasise flexibility.",
+     "Proponents of remote work highlight flexibility."],
+    ["She emphasises it.", "She emphasizes it."],
+    ["Emphasising key points helps.", "Highlighting key points helps."],
+    ["The report highlighted a serious problem.",
+     "The report emphasised a serious problem."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `highlight/emphasise counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `emphasise/highlight counts: ${answer}`);
+  }
+  const bad = [
+    ["highlight", "emphasise"],
+    ["emphasise", "highlight"],
+    ["The highlight of the trip was the lake.",
+     "The emphasise of the trip was the lake."],
+    ["It was a real highlight.", "It was a real emphasise."],
+    ["The course puts emphasis on speaking.",
+     "The course puts highlight on speaking."],
+    ["Watch the highlights of the match.",
+     "Watch the emphasises of the match."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `noun/bare stays wrong: ${input}`);
+}
+console.log("highlight-emphasise regressions ok");
+
 // pass 87: lesson overview teardown — meta line, no stat columns.
 {
   const seg = app.slice(app.indexOf("function renderLessonOverview"),
