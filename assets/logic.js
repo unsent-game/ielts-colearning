@@ -1595,6 +1595,28 @@
                       reduced: "decreased", reducing: "decreasing" };
           return map[verb];
         })
+      /* "protect" (d49/d76 保护, quiz "We must protect the
+         environment", "It is essential to protect personal data")
+         and "preserve" (d130 保护；保存, "Recordings help preserve
+         songs") share the gloss 保护, but typing one where the other
+         is stored graded wrong. Preserve verb forms fold onto the
+         agreeing protect forms; the pickling sense ("preserved
+         food/fruit") and the jam noun ("preserves on toast", where
+         a preposition follows) stay distinct. */
+      .replace(/\b(preserve|preserves|preserved|preserving)\b(?= ([a-z]+)|$)/g,
+        function (m, verb, next) {
+          if ((verb === "preserved" || verb === "preserving") &&
+              (next === "food" || next === "foods" || next === "fruit" ||
+               next === "vegetables" || next === "meat" || next === "fish"))
+            return m;
+          if (verb === "preserves" && next &&
+              (next === "on" || next === "in" || next === "with" ||
+               next === "for" || next === "from"))
+            return m;
+          var map = { preserve: "protect", preserves: "protects",
+                      preserved: "protected", preserving: "protecting" };
+          return map[verb];
+        })
       /* "be against" (d72) and "oppose" (d111) are taught with the
          identical gloss 反对 in parallel examples ("He is against
          building the road" / "Many residents oppose the new road",
