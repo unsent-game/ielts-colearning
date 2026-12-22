@@ -2428,7 +2428,34 @@
                       penalised: "punished", penalized: "punished",
                       penalising: "punishing", penalizing: "punishing" };
           return map[verb];
-        }).split(" ");
+        })
+      /* "article" (d51/d80 文章, "The article is about new schools
+         in the city" / "I read an article about space travel"),
+         "text" (d95 文章；文本, "This text is about saving water")
+         and "passage" (d152 文章；段落, "Read the passage before
+         judging the statements") are the same noun in the same
+         slot, but swapping them graded wrong. Only the noun folds:
+         "text" the verb (d58 发短信, "Text me when you arrive",
+         "She texts me") has no determiner before it and stays
+         distinct, as do the grammar term "definite/indefinite
+         article", "text message" and "passage of time" (glued
+         into one token first). "a text/passage" becomes "an article"
+         so the article choice agrees; a bare "a article" stays
+         wrong. */
+      .replace(/\b(definite|indefinite) (article|passage|text)\b/g, "$1$2")
+      .replace(/\btext messages?\b/g, "textmessage")
+      .replace(/\bpassage of time\b/g, "passageoftime")
+      .replace(/\ba (?:text|passage)\b/g, "an article")
+      .replace(/\bpassages\b/g, "articles")
+      .replace(/\bpassage\b/g, "article")
+      .replace(/\b(the|a|this|that|these|those|my|your|his|her|their|our|each|every|any|no|both|all|same|following|whole) ((?:[a-z]+|\d+(?:st|nd|rd|th)) )?(texts?)\b/g,
+        function (m, det, adj, noun) {
+          return det + " " + (adj || "") +
+            (noun === "texts" ? "articles" : "article");
+        })
+      .replace(/^texts$/, "articles")
+      .replace(/^text$/, "article")
+      .split(" ");
     return numbersToDigits(words).join(" ");
   }
   function sameAnswer(a, b) {
