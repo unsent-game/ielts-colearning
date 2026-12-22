@@ -730,17 +730,27 @@ function dueMaskTerms() { return L.maskTermsForDue(dueItems()); }
    the home screen before the closed-book review step starts. */
 function renderHome() {
   const lesson = currentLesson();
-  /* Boss 2026-12-21 self-check: home is greeting + today's lesson card +
-     one start button + bedtime/tomorrow tiles only. No streak/due stats
-     capsules, no task list — stats live in 记录. */
+  /* Boss 2026-12-21: home is greeting + today's lesson card + one
+     start button + bedtime/tomorrow only. No streak/due capsules,
+     no task list — stats live in 记录. pass 74 teardown: the old
+     DAY pill + three big stat columns + bold step line + duration
+     small print stacked four competing layers in the hero while
+     courses (pass 73) already run one clean summary card. Home now
+     uses that same iOS Fitness skeleton: plain indigo kicker,
+     title, flat segments, one quiet meta line, a hairline
+     next-step row, one solid button, duration as a footnote. */
+  const dateLine = new Intl.DateTimeFormat("zh-CN",
+    { timeZone: "Asia/Shanghai", month: "long", day: "numeric", weekday: "long" })
+    .format(new Date());
   let html = soundBanner() + `<section class="home-v2">
-    <div class="home-head"><p class="home-greeting">${greetingWord()}</p></div>`;
+    <div class="home-head"><p class="home-date">${dateLine}</p>
+    <p class="home-greeting">${greetingWord()}</p></div>`;
   if (!lesson) {
     html += `<div class="home-hero">
       <p class="home-kicker">全部课程</p>
       <h1 class="home-title">已学课程全部完成</h1>
-      <button class="big-start primary" data-act="start">${finalCarryPending() ? "学完最后排队的词" : "开始复习"}</button>
-      <p class="home-note">大概一到两个小时，可以拆开学，累了关掉下次接着学</p></div>`;
+      <button class="big-start primary" data-act="start">${finalCarryPending() ? "学完最后排队的词" : "开始复习"}</button></div>
+      <p class="home-footnote">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>`;
   } else {
     const idx = nextStepIdx(lesson);
     const done = lessonProgress(lesson.day).doneSteps.length;
@@ -748,26 +758,23 @@ function renderHome() {
       `<i class="${lessonProgress(lesson.day).doneSteps.includes(k) ? "done" : i === idx ? "now" : ""}"></i>`).join("");
     const next = CONTENT.lessons.find(l => l.day === lesson.day + 1);
     html += `<div class="home-hero">
-      <div class="home-hero-top"><span class="day-pill">DAY ${lesson.day}</span></div>
+      <p class="home-kicker">第 ${lesson.day} 课 · ${done ? "正在学" : "今天开始"}</p>
       <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
-      <div class="home-stats">
-        <div><b>${(lesson.vocab || []).length}</b><span>个新词</span></div>
-        <div><b>${(lesson.patterns || []).length}</b><span>个句型</span></div>
-        <div><b>${done}<small>/${STEPS.length}</small></b><span>已完成步数</span></div>
-      </div>
       <div class="step-dots" aria-label="已完成 ${done} / ${STEPS.length} 步">${dots}</div>
-      <p class="home-step-line">${done ? `下一步 · ${STEPS[idx][1].replace(/^第\d步 /, "")}` : "从第 1 步开始，一步一步来"}<small>大概一到两个小时，可以拆开学，累了关掉下次接着学</small></p>
+      <p class="home-meta">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型 · 已完成 ${done} / ${STEPS.length} 步</p>
+      <div class="home-next"><span>下一步</span><b>${done ? STEPS[idx][1].replace(/^第\d步 /, "") : "从第 1 步开始，一步一步来"}</b></div>
       <button class="big-start primary" data-act="start">${idx ? "继续学习" : "开始学习"}</button>
     </div>
+    <p class="home-footnote">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>
     <h2 class="section-title home-section">今晚和明天</h2>
     <div class="home-tiles">
       <button class="home-tile" data-act="nav" data-view="bedtime">
-        <span class="tile-icon moon">${bareIcon("moon",22)}</span>
+        <span class="tile-icon moon">${bareIcon("moon",20)}</span>
         <span class="tile-text"><b>睡前听一听</b><small>只听学过的，定好时间自动关</small></span>
         <span class="menu-arrow">›</span></button>
       ${next ? `<div class="home-tile static">
-        <span class="tile-icon sun">${bareIcon("sun",22)}</span>
-        <span class="tile-text"><b>明日预览 · 第 ${next.day} 天</b><small>${esc(lessonTitle(next, dueMaskTerms()))}</small></span>
+        <span class="tile-icon sun">${bareIcon("sun",20)}</span>
+        <span class="tile-text"><b>明日预览 · 第 ${next.day} 课</b><small>${esc(lessonTitle(next, dueMaskTerms()))}</small></span>
       </div>` : ""}
     </div>`;
   }
