@@ -1514,12 +1514,13 @@ console.log("phoneme-batch-guard 1.2.22 regressions ok");
   assert.ok(!/分钟|少学|多学|正常学/.test(homeFn), "home: no pace/minutes copy");
   const mineFn = app.slice(app.indexOf("function renderMine()"),
     app.indexOf("function renderPrivacy()"));
-  assert.equal((mineFn.match(/class="menu-item"/g) || []).length, 2,
-    "mine: account/privacy rows, gallery removed");
+  assert.equal((mineFn.match(/class="menu-item"/g) || []).length, 4,
+    "mine: account/privacy/voice/test-sound rows, gallery removed");
   assert.ok(mineFn.includes('class="mine-hero" data-act="nav" data-view="profile"'),
     "mine: hero card is the profile entry, no duplicate row");
-  assert.ok(mineFn.includes("声音与版本") && mineFn.includes('class="mine-hero"'),
-    "mine: profile hero + sound/version folded");
+  assert.ok(mineFn.includes('class="mine-hero"') && mineFn.includes('class="menu-value"')
+    && !mineFn.includes("声音与版本"),
+    "mine: profile hero + pass 72 sound value rows, no fold");
   const recFn = app.slice(app.indexOf("function renderRecords()"),
     app.indexOf("function bindImportInput()"));
   assert.ok(recFn.indexOf("错题本") < recFn.indexOf("我的成绩") &&
@@ -8495,6 +8496,44 @@ console.log("lead-to-result-in regressions ok");
 }
 console.log("reduce-decrease regressions ok");
 
+/* protect-preserve: "protect" (d49/d76 保护, quiz "We must protect
+   the environment", "It is essential to protect personal data") and
+   "preserve" (d130 保护；保存, "Recordings help preserve songs") share
+   the gloss 保护, but typing one where the other is stored graded
+   wrong in both directions. Verb forms fold onto protect; the
+   pickling sense ("preserved food") and the jam noun ("preserves on
+   toast") stay distinct. */
+{
+  const ok = [
+    ["We must protect the environment.",
+     "We must preserve the environment."],
+    ["It is essential to protect personal data.",
+     "It is essential to preserve personal data."],
+    ["Trees protect us from the sun.",
+     "Trees preserve us from the sun."],
+    ["Recordings help preserve songs that might otherwise be lost.",
+     "Recordings help protect songs that might otherwise be lost."],
+    ["She protects old buildings.", "She preserves old buildings."],
+    ["The park was protected by law.", "The park was preserved by law."],
+    ["protect", "preserve"],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `protect/preserve counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `preserve/protect counts: ${answer}`);
+  }
+  const bad = [
+    ["preserved food", "protected food"],
+    ["strawberry preserves on toast", "strawberry protects on toast"],
+    ["preserve", "protects"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `pickling/jam preserve stays wrong: ${input}`);
+}
+console.log("protect-preserve regressions ok");
+
 // pass 65: welcome teardown — left-aligned brand row + headline,
 // features as bare hairline rows, no centred onboarding template.
 {
@@ -8606,3 +8645,15 @@ console.log("pass 70 privacy teardown ok");
     "bedtime pass 71 css present");
 }
 console.log("pass 71 bedtime teardown ok");
+// pass 72: mine teardown — sound value rows, no fold card.
+{
+  const seg = app.slice(app.indexOf("function renderMine()"),
+    app.indexOf("function renderPrivacy()"));
+  assert.ok(seg.includes('data-act="voice"') && seg.includes('class="menu-value"') &&
+            seg.includes('data-act="test-sound"') && !seg.includes("声音与版本") &&
+            !seg.includes('class="fold"'),
+    "mine sound grouped value rows, fold gone");
+  assert.ok(css.includes("pass 72") && css.includes(".menu-value{"),
+    "mine pass 72 css present");
+}
+console.log("pass 72 mine teardown ok");
