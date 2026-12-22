@@ -4261,3 +4261,77 @@ details.fold:nth-of-type(1)>summary .ui-icon svg{stroke:#1C1C1E;color:#1C1C1E}
 .section-title,.group-title,.catalog-title{margin-top:18px}
 .tl-item{min-height:52px}
 .home-date{margin-top:6px}
+/* --- pass 80: monochrome colour system (2026-12-22 13:15 boss:
+   colour matching ugly). Rainbow tiles deleted. Whole app only
+   blue/grey/black/white: bg #F2F2F7, white cards, ink black,
+   secondary grey, single accent iOS blue #007AFF. Icon tiles
+   unified pale blue #E8F1FE + blue line glyph; done/now solid
+   blue + white glyph. Correct blue, wrong red small semantic. --- */
+:root{--bg:#F2F2F7;--card:#FFFFFF;--line:#E5E5EA;--hair:rgba(60,60,67,.18);
+  --ink:#000000;--body:#1C1C1E;--muted:#6E6E73;--faint:#8E8E93;
+  --accent:#007AFF;--accent-deep:#0062CC;--accent-bright:#007AFF;
+  --accent-ink:#FFFFFF;--accent-soft:#E8F1FE;
+  --orange:#007AFF;--orange-deep:#0062CC;--orange-soft:#E8F1FE;--orange-ink:#FFFFFF;
+  --good:#007AFF;--good-ink:#0062CC;--good-soft:#E8F1FE;
+  --bad:#FF3B30;--bad-ink:#D70015;--bad-soft:#FFFFFF;--gold:#8E8E93;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
+  --card-grad:#FFFFFF;--hero:#FFFFFF}
+@media (prefers-color-scheme:dark){:root{--bg:#000000;--card:#1C1C1E;
+  --line:#38383A;--hair:rgba(84,84,88,.5);--ink:#FFFFFF;--body:#F2F2F7;
+  --muted:#AEAEB2;--faint:#8E8E93;--accent:#0A84FF;--accent-deep:#0A84FF;
+  --accent-bright:#0A84FF;--accent-ink:#FFFFFF;--accent-soft:rgba(10,132,255,.18);
+  --orange:#0A84FF;--orange-deep:#0A84FF;--orange-soft:rgba(10,132,255,.18);
+  --good:#0A84FF;--good-ink:#64B5FF;--good-soft:rgba(10,132,255,.16);
+  --bad:#FF453A;--bad-ink:#FF6961;--bad-soft:#1C1C1E;--gold:#8E8E93;
+  --card-grad:#1C1C1E;--hero:#1C1C1E}}
+html,body{background:var(--bg)}
+/* every icon tile: pale blue + blue glyph, no rainbow anywhere */
+.tl-dot.c0,.tl-dot.c1,.tl-dot.c2,.tl-dot.c3,.tl-dot.c4,.tl-dot.c5,
+.tl-dot.c6,.tl-dot.c7,.tl-dot.c8,.tile-icon,.tile-icon.moon,.tile-icon.sun,
+.home-tile.static .tile-icon,.ui-icon,.rec-empty .ui-icon,.group .ui-icon,
+.menu-list>*:nth-child(n) .ui-icon,.legal-list>*:nth-child(n) .ui-icon,
+details.fold:nth-of-type(n)>summary .ui-icon,.level-badge,
+details.catalog-level[open] .level-badge,.lv-a1,.lv-a2,.lv-b1,.lv-b2,.lv-c1{
+  background:#E8F1FE;background-image:none;color:#007AFF;border:none}
+.ui-icon svg,.tile-icon svg,.tl-dot svg,
+.tl-dot.c7 svg,.home-tile.static .tile-icon svg,
+details.fold:nth-of-type(n)>summary .ui-icon svg{stroke:#007AFF;color:#007AFF}
+/* done / current step: solid blue, white glyph = state, not decoration */
+.tl-item.done .tl-dot,.tl-item.now .tl-dot,
+.tl-item.done .tl-dot.c0,.tl-item.done .tl-dot.c1,.tl-item.done .tl-dot.c2,
+.tl-item.done .tl-dot.c3,.tl-item.done .tl-dot.c4,.tl-item.done .tl-dot.c5,
+.tl-item.done .tl-dot.c6,.tl-item.done .tl-dot.c7,.tl-item.done .tl-dot.c8,
+.tl-item.now .tl-dot.c0,.tl-item.now .tl-dot.c1,.tl-item.now .tl-dot.c2,
+.tl-item.now .tl-dot.c3,.tl-item.now .tl-dot.c4,.tl-item.now .tl-dot.c5,
+.tl-item.now .tl-dot.c6,.tl-item.now .tl-dot.c7,.tl-item.now .tl-dot.c8{
+  background:#007AFF;background-image:none;color:#fff}
+.tl-item.done .tl-dot svg,.tl-item.now .tl-dot svg{stroke:#fff;color:#fff}
+@media (prefers-color-scheme:dark){
+  .tl-dot.c0,.tl-dot.c1,.tl-dot.c2,.tl-dot.c3,.tl-dot.c4,.tl-dot.c5,
+  .tl-dot.c6,.tl-dot.c7,.tl-dot.c8,.tile-icon,.ui-icon,.level-badge,
+  .menu-list>*:nth-child(n) .ui-icon,.legal-list>*:nth-child(n) .ui-icon,
+  details.fold:nth-of-type(n)>summary .ui-icon{
+    background:rgba(10,132,255,.18);color:#0A84FF}
+  .ui-icon svg,.tile-icon svg,.tl-dot svg{stroke:#0A84FF;color:#0A84FF}
+  .tl-item.done .tl-dot,.tl-item.now .tl-dot{background:#0A84FF;color:#fff}
+  .tl-item.done .tl-dot svg,.tl-item.now .tl-dot svg{stroke:#fff;color:#fff}}
+/* primary / progress / selected: solid system blue only */
+button.primary,button.btn-teal,.home-hero .big-start.primary,
+.course-hero .big-start.primary,button.primary.big-start{
+  background:#007AFF;background-image:none;border-color:#007AFF;color:#fff;
+  box-shadow:none}
+@media (prefers-color-scheme:dark){button.primary,button.btn-teal,
+  button.primary.big-start{background:#0A84FF;border-color:#0A84FF}}
+.progress-ring{background:conic-gradient(#007AFF var(--p,0%),rgba(120,120,128,.18) 0)}
+.lesson-segs i.done,.hero-segments i.done,.step-dots i.done,
+.catalog-lesson.now .catalog-day{background:#007AFF;color:#fff}
+.lesson-segs i.now,.hero-segments i.now,.step-dots i.now{background:#64B5FF}
+.catalog-lesson.done .catalog-day{background:#E8F1FE;color:#007AFF}
+.tab-lens{background:rgba(0,122,255,.14);background-image:none}
+.brand,.brand span{color:var(--ink)}
+.chip{background:#E8F1FE;border-color:transparent;color:#007AFF}
+.chip.streak{background:#F2F2F7;color:var(--muted)}
+/* feedback: correct blue check, wrong red icon/title only, white card */
+.opt.right{border-color:#007AFF;background:rgba(0,122,255,.07)}
+.opt.wrong{border-color:#FF3B30;background:var(--card)}
+.feedback-sheet.good,.feedback-sheet.bad{background:var(--card)}
