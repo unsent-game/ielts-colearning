@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.343";
+const SHELL_VERSION = "1.3.344";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -3136,12 +3136,16 @@ function renderMine() {
   bind();
 }
 function renderPrivacy() {
-  /* pass 70: iOS Settings skeleton — back row, 34pt title, grouped
-     white lists; the old single-card paragraph wall is gone. */
-  $app.innerHTML = backHeader("") + `<h1 class="page-title">隐私设置</h1>
-    <p class="page-lede">默认私密。公开也只露主页摘要，学习记录永远只有你自己能看。</p>` +
+  /* pass 126 teardown: privacy was pass-70 bare grey title + lede
+     while tabs/subpages are white summary cards (116-125). Now
+     white header card (pale-blue tile + 28 black title + grey lede),
+     grouped cards radius 24, row labels never squeezed vertical.
+     Actions, ids and copy unchanged. */
+  $app.innerHTML = `<div class="privacy-v2">` + backHeader("") +
+    `<section class="sub-head"><div class="sub-head-row"><span class="sub-tile">${uiIcon("lock")}</span><h1 class="page-title">隐私设置</h1></div>
+    <p class="sub-lede">默认私密。公开也只露主页摘要，学习记录永远只有你自己能看。</p></section>` +
     (authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : "") +
-    privacyCard(account.currentUser());
+    privacyCard(account.currentUser()) + `</div>`;
   bind();
 }
 /* ---------- 隐私政策 / 用户协议 / 关于 (上架合规页, app 内中文) ---
@@ -3241,9 +3245,13 @@ function renderLegal(kind) {
     sections += `<section class="legal-sec"><h2>${chunks[i]}</h2>` +
       `<div class="legal-card">${chunks[i + 1].trim()}</div></section>`;
   }
-  $app.innerHTML = backHeader("") +
-    `<h1 class="page-title">${esc(title)}</h1>` +
-    `<div class="legal-lede">${intro}</div>` + sections;
+  /* pass 126 teardown: legal pages were pass-68 bare title + lede
+     on grey; now white header card like tabs/subpages (116-125),
+     intro inside the card, quiet 13px section heads, radius-24
+     cards. Legal wording itself untouched. */
+  $app.innerHTML = `<div class="legal-v2">` + backHeader("") +
+    `<section class="sub-head"><div class="sub-head-row"><span class="sub-tile">${uiIcon(kind === "about" ? "info" : "doc")}</span><h1 class="page-title">${esc(title)}</h1></div>` +
+    `<div class="legal-lede">${intro}</div></section>` + sections + `</div>`;
   bind();
 }
 

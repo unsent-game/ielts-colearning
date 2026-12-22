@@ -6747,3 +6747,54 @@ body .acct-v2 .big-start.primary.acct-primary{background:#007AFF;
   body .acct-v2 .back-btn{color:#0A84FF}
   body .acct-v2 .acct-tile{background:rgba(10,132,255,.18);color:#0A84FF}
   body .acct-v2 .big-start.primary.acct-primary{background:#0A84FF}}
+
+/* --- pass 126: privacy + legal teardown, iOS Settings skeleton.
+   Both were bare grey title + lede (pass 68/70) while every tab and
+   subpage is a white summary card (116-125); legal section heads
+   were 20px black competing with the page title, privacy row
+   labels could squeeze vertical ("私密时" stacked). Now white
+   header card radius 24 (pale-blue 32 tile + 28 black title +
+   grey lede/intro), quiet 13px grey section heads, group/legal
+   cards radius 24, row label flex:none + value left-aligned.
+   Glass only top/tab layers; blue/grey/black/white, red only
+   destructive delete, no emoji, gallery stays deleted. --- */
+body .privacy-v2 .back-row,body .legal-v2 .back-row{margin:0 0 6px}
+body .privacy-v2 .back-btn,body .legal-v2 .back-btn{min-height:48px;
+  padding:8px 4px;background:none;border:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  color:#007AFF;font-size:17px;font-weight:500}
+body .privacy-v2 .sub-head,body .legal-v2 .sub-head{
+  background:var(--card,#fff);color:#000;border-radius:24px;
+  padding:18px;margin:0 0 20px;box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .sub-head-row{display:flex;align-items:center;gap:12px}
+body .sub-tile{width:32px;height:32px;border-radius:9px;
+  background:#E8F1FE;color:#007AFF;flex:none;display:flex;
+  align-items:center;justify-content:center}
+body .privacy-v2 .sub-head .page-title,
+body .legal-v2 .sub-head .page-title{font-size:28px;line-height:1.15;
+  letter-spacing:-.02em;color:#000;margin:0}
+body .privacy-v2 .sub-lede{margin:8px 0 0 44px;font-size:15px;
+  line-height:1.45;color:#6E6E73}
+body .legal-v2 .legal-lede{margin:10px 0 0 44px;font-size:15px;
+  line-height:1.55;color:#6E6E73}
+body .legal-v2 .legal-lede b{color:#000}
+body .privacy-v2 .group-title{font-size:13px;font-weight:600;
+  color:#8E8E93;letter-spacing:.02em;margin:24px 4px 8px}
+body .privacy-v2 .group-card{border-radius:24px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .privacy-v2 .privacy-row>span{flex:none;white-space:nowrap}
+body .privacy-v2 .privacy-row>small{text-align:left;min-width:0}
+body .legal-v2 .legal-sec{margin-top:24px}
+body .legal-v2 .legal-sec>h2{font-size:13px;font-weight:600;
+  color:#8E8E93;letter-spacing:.02em;margin:0 4px 8px}
+body .legal-v2 .legal-card{border-radius:24px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06);padding:6px 18px}
+@media (prefers-color-scheme:dark){
+  body .privacy-v2 .sub-head,body .legal-v2 .sub-head{
+    background:#1C1C1E;color:#fff}
+  body .privacy-v2 .sub-head .page-title,
+  body .legal-v2 .sub-head .page-title{color:#fff}
+  body .privacy-v2 .sub-lede,body .legal-v2 .legal-lede{color:#98989F}
+  body .legal-v2 .legal-lede b{color:#fff}
+  body .privacy-v2 .back-btn,body .legal-v2 .back-btn{color:#0A84FF}
+  body .sub-tile{background:rgba(10,132,255,.18);color:#0A84FF}}
