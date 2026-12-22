@@ -7010,3 +7010,74 @@ body .flow-v2 button.vocab-next{background:#007AFF;color:#fff;
   body .flow-v2 .vocab-segs span.now{background:rgba(10,132,255,.45)}
   body .flow-v2 .notes-row{border-top-color:rgba(84,84,88,.4)}
   body .flow-v2 button.vocab-next{background:#0A84FF}}
+
+/* --- pass 131: feedback sheet + options teardown, iOS sheet skeleton.
+   Flow header/body went white cards (124/130) but the sheet you see
+   after every answer still used the old loose layout: bare title,
+   indigo answer, outlined speaker, note floating. Now iOS sheet:
+   grabber, verdict title, black 34 answer with pale-blue 48 speaker
+   tile, given-answer grey row, hairline, grey note, solid blue 54
+   capsule pinned. Options join radius-24 grouped card, 60 hairline
+   rows, correct pale-blue / wrong pale-red semantic only.
+   Glass only sheet focus layer + top/tab; blue/grey/black/white,
+   no emoji, gallery stays deleted. --- */
+body .flow-v2 .vocab-opts{background:var(--card,#fff);border-radius:24px;
+  padding:6px 18px;margin:0 0 16px;box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .flow-v2 .vocab-opts .opt{min-height:60px;padding:12px 2px;
+  font-size:17px;font-weight:500;color:#000;background:none;
+  border-radius:0}
+body .flow-v2 .vocab-opts .opt+.opt{
+  border-top:.5px solid rgba(60,60,67,.14)}
+body .flow-v2 .vocab-opts .opt:active{background:rgba(0,122,255,.10)}
+body .flow-v2 .vocab-opts .opt.right{background:rgba(0,122,255,.10);
+  color:#007AFF;font-weight:700;border-radius:14px}
+body .flow-v2 .vocab-opts .opt.wrong{background:rgba(255,59,48,.08);
+  color:#FF3B30;border-radius:14px}
+body .feedback-sheet{background:var(--card,#fff);border:none;
+  border-radius:28px;padding:26px 20px 20px;
+  box-shadow:0 18px 48px rgba(0,40,90,.18)}
+body .feedback-sheet.good,body .feedback-sheet.bad{
+  background:var(--card,#fff)}
+body .feedback-sheet .fb-title{font-size:22px;font-weight:700;
+  letter-spacing:-.01em;margin:0}
+body .feedback-sheet.good .fb-title{color:#248A3D}
+body .feedback-sheet.bad .fb-title{color:#FF3B30}
+body .feedback-sheet .fb-answer-row{display:flex;align-items:center;
+  gap:14px;margin:14px 0 0}
+body .feedback-sheet .fb-answer{flex:1;min-width:0;font-size:34px;
+  line-height:1.2;font-weight:700;letter-spacing:-.02em;color:#000}
+body .feedback-sheet .fb-speak{flex:none;width:48px;height:48px;
+  min-height:48px;border:none;border-radius:50%;background:#E8F1FE;
+  color:#007AFF;display:flex;align-items:center;justify-content:center}
+body .feedback-sheet .fb-given{margin:14px 0 0;padding:12px 14px;
+  border-radius:14px;background:rgba(120,120,128,.12);
+  font-size:15px;color:#3A3A3C}
+body .feedback-sheet .fb-note{margin:16px 0 18px;padding-top:14px;
+  border-top:.5px solid rgba(60,60,67,.14);
+  font-size:15px;line-height:1.6;color:#6E6E73}
+body .feedback-sheet button.big-start{width:100%;min-height:54px;
+  border-radius:999px;background:#007AFF;background-image:none;
+  color:#fff;font-size:17px;font-weight:700;box-shadow:none}
+@media (prefers-color-scheme:dark){
+  body .flow-v2 .vocab-opts,body .feedback-sheet,
+  body .feedback-sheet.good,body .feedback-sheet.bad{background:#1C1C1E}
+  body .flow-v2 .vocab-opts .opt{color:#fff}
+  body .flow-v2 .vocab-opts .opt+.opt{
+    border-top-color:rgba(84,84,88,.4)}
+  body .flow-v2 .vocab-opts .opt:active{background:rgba(10,132,255,.18)}
+  body .flow-v2 .vocab-opts .opt.right{background:rgba(10,132,255,.18);
+    color:#0A84FF}
+  body .flow-v2 .vocab-opts .opt.wrong{background:rgba(255,69,58,.16);
+    color:#FF453A}
+  body .feedback-sheet.good .fb-title{color:#30D158}
+  body .feedback-sheet.bad .fb-title{color:#FF453A}
+  body .feedback-sheet .fb-answer{color:#fff}
+  body .feedback-sheet .fb-speak{background:rgba(10,132,255,.18);
+    color:#0A84FF}
+  body .feedback-sheet .fb-given{background:rgba(120,120,128,.24);
+    color:#D1D1D6}
+  body .feedback-sheet .fb-note{border-top-color:rgba(84,84,88,.4);
+    color:#98989F}
+  body .feedback-sheet button.big-start{background:#0A84FF}}
+@media (prefers-reduced-motion:reduce){
+  body .feedback-sheet{animation:none}}
