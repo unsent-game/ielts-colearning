@@ -580,6 +580,25 @@
       .replace(/\bfriendliest\b/g, "kindest")
       .replace(/\bfriendly\b/g, "kind")
       .replace(/\bfriendlyof\b/g, "friendly of")
+      /* "look for" (d42/d61/d98 寻找 "I am looking for my glasses",
+         "They have been looking for a flat since June", "Many
+         students look for part-time jobs") and "search for" (d95
+         搜索；寻找 "Search for the word in the text") are the same
+         try-to-find verb, but typing one where the other is stored
+         graded wrong. Only the verb phrase with "for" folds
+         (search/searches/searched/searching for -> the look
+         forms); the noun "a search for ..." and bare "search"
+         (search the text / search engine) cannot take "look"
+         and stay distinct. */
+      .replace(/(^| )([a-z']+ )?(search|searches|searched|searching) for\b/g,
+        function (m, sp, pre, verb) {
+          if (verb === "search" && pre &&
+              /^(a|an|the|this|that|long|quick|careful|new) $/.test(pre))
+            return m;
+          var map = { search: "look", searches: "looks",
+                      searched: "looked", searching: "looking" };
+          return sp + (pre || "") + map[verb] + " for";
+        })
       /* "for example" (d71/d171) and "for instance" (d147/d168) are
          both taught terms for 例如 and both appear in
          back-translations / quiz fill; typing one where the other
