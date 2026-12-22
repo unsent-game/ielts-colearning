@@ -8330,3 +8330,19 @@ console.log("pass 66 profile teardown ok");
     "done steps indigo family, not green");
 }
 console.log("pass 67 lesson overview teardown ok");
+
+// pass 68: legal/about teardown — large title, lede, one grouped
+// card per section, old single-card paragraph wall gone.
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const seg = app.slice(app.indexOf("function renderLegal"),
+    app.indexOf("function renderAccount"));
+  assert.ok(seg.includes('class="page-title"') &&
+            seg.includes('class="legal-lede"') &&
+            seg.includes('class="legal-card"') &&
+            !seg.includes("card legal-text legal-page"),
+    "legal pages grouped sections, old single card gone");
+  assert.ok(css.includes("pass 68") && css.includes(".legal-sec>h2{"),
+    "legal section headings outside cards");
+}
+console.log("pass 68 legal teardown ok");
