@@ -520,6 +520,18 @@
          bare terms stay distinct and adverbial "thanks a lot" /
          "a lot better" (no "of") can never take "plenty of". */
       .replace(/\bplenty of (?=[a-z])/g, "a lot of ")
+      /* "meet" (d30 见面 "Let us meet at the station") and
+         "meet up" (d92 碰面；见面 "Shall we meet up after
+         school?", back-translation "would you like to meet up
+         this weekend") are the same intransitive get-together
+         verb, but typing one where the other is stored graded
+         wrong. Only the intransitive use folds (end of answer,
+         or a time/place/with/for phrase follows): transitive
+         "meet our clients" / "meet me at 5" cannot take "up",
+         so "meet up our clients" stays wrong, and the noun
+         "meeting" （会议， followed by "is") never folds. */
+      .replace(/\bmeet up(?=$| (?:at|after|before|this|on|in|with|for|every|tomorrow|tonight|today|later|soon|again|there|here|and)\b)/g,
+        "meet")
       /* "for example" (d71/d171) and "for instance" (d147/d168) are
          both taught terms for 例如 and both appear in
          back-translations / quiz fill; typing one where the other
