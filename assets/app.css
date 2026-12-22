@@ -3769,3 +3769,49 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 108px)}
 @media (max-width:420px){
   .privacy-group{padding:2px 16px}
   .privacy-row{gap:12px}}
+
+/* --- pass 71: teardown — bedtime page, second skeleton.
+   Old: centred kicker + 56px timer with the current word glued
+   into it (wrapped while playing), centred empty card, playlist
+   fold repeating the count. New iOS Now Playing / Fitness
+   summary: left-axis now-playing row (32 tile, title, count,
+   state pill), label-over-number clock row, segmented duration,
+   one solid play button; playlist under a section title with
+   tabular index rows; empty state is a left status row and the
+   tips group stays visible. Glass top/tab bars only; content
+   flat white; one indigo family; no orange/green, no emoji. --- */
+.bedtime-card{border-radius:20px;padding:6px 20px 20px}
+.bedtime-now{display:flex;align-items:center;gap:12px;min-height:64px;
+  padding:10px 0}
+.bedtime-now .ui-icon{width:32px;height:32px;border-radius:8px;flex:none;
+  background:#ECEBFF;color:#4F46E5}
+.bedtime-now-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.bedtime-now-text b{font-size:17px;font-weight:600;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bedtime-now-text small{font-size:15px;color:var(--muted);line-height:1.4}
+.bedtime-state{flex:none;font-size:13px;font-weight:600;color:#4F46E5;
+  background:#ECEBFF;border-radius:999px;padding:4px 10px}
+.bedtime-clock-row{border-top:1px solid var(--hair);padding:16px 0 2px}
+.bedtime-clock-row>span{display:block;font-size:13px;font-weight:600;
+  letter-spacing:.04em;color:var(--muted)}
+.bedtime-card .timer{text-align:left;font-size:56px;margin:2px 0 0}
+.bedtime-seg{margin-top:14px}
+.bedtime-masked{display:flex;align-items:center;gap:12px;text-align:left;
+  margin:16px 0 0;padding-top:14px;border-top:1px solid var(--hair);
+  font-size:15px;line-height:1.55;color:var(--muted)}
+.bedtime-masked .ui-icon{width:32px;height:32px;border-radius:8px;flex:none;
+  background:#ECEBFF;color:#4F46E5}
+.bedtime-list{margin-top:0}
+.bedtime-row{display:flex;align-items:baseline;gap:12px}
+.bedtime-idx{flex:none;width:28px;text-align:right;font-size:13px;
+  font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.bedtime-empty{text-align:left;padding:6px 20px 20px}
+.bedtime-empty .ui-icon{width:32px;height:32px;border-radius:8px;margin:0}
+.bedtime-empty p{margin:0 0 18px;max-width:none;font-size:15px;
+  line-height:1.6;color:var(--muted)}
+@media (prefers-color-scheme:dark){
+  .bedtime-now .ui-icon,.bedtime-masked .ui-icon{background:#23204D;color:#B3A8FF}
+  .bedtime-state{background:#23204D;color:#B3A8FF}}
+@media (max-width:420px){
+  .bedtime-card,.bedtime-empty{padding-left:16px;padding-right:16px}
+  .bedtime-card .timer{font-size:48px}}

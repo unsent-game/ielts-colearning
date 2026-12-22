@@ -185,18 +185,26 @@ function stopReadingTick() {
 function clearBedtimeTick() {
   if (bedtimeTick) { clearInterval(bedtimeTick); bedtimeTick = null; }
 }
+/* pass 71: the clock is time only — the current word used to be
+   glued into the 56px timer line and wrapped it. Now-playing is
+   its own quiet row, updated by the same tick. */
 function bedtimeClockText() {
   if (!bedtimeState.playing) return bedtimeState.minutes + ":00";
   const left = Math.max(0, Math.ceil((bedtimeState.endsAt - Date.now()) / 1000));
   const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, "0");
-  return (bedtimeState.label ? "▶ " + bedtimeState.label : "播放中…") +
-    " · 还剩 " + mm + ":" + ss;
+  return mm + ":" + ss;
 }
 function updateBedtimeClock() {
   const el = document.getElementById("bedtime-clock");
   if (!el) return;
   const text = bedtimeClockText();
   if (el.textContent !== text) el.textContent = text;
+  const now = document.getElementById("bedtime-now");
+  if (now) {
+    const label = bedtimeState.playing
+      ? (bedtimeState.label || "播放中…") : "今晚清单";
+    if (now.textContent !== label) now.textContent = label;
+  }
 }
 function updateReadingClock(readAt, needSec) {
   const el = document.getElementById("reading-clock");
@@ -2552,15 +2560,16 @@ function renderBedtime() {
     <h1 class="page-title">睡前听力</h1>
     <p class="page-lede">睡前听学过的、听得懂的，最管用。</p>
     ${items.length ? `<section class="bedtime-card">
-      <div class="bedtime-kicker">今晚清单 · ${items.length} 条学过的词句</div>
-      <div class="timer" id="bedtime-clock">${esc(bedtimeClockText())}</div>
+      <div class="bedtime-now">${uiIcon("moon")}<span class="bedtime-now-text"><b id="bedtime-now">${esc(bedtimeState.playing ? (bedtimeState.label || "播放中…") : "今晚清单")}</b><small>${items.length} 条学过的词句 · 循环播放</small></span><span class="bedtime-state">${bedtimeState.playing ? "播放中" : "未开始"}</span></div>
+      <div class="bedtime-clock-row"><span>${bedtimeState.playing ? "还剩" : "播放时长"}</span><div class="timer" id="bedtime-clock">${esc(bedtimeClockText())}</div></div>
       <div class="choice-row bedtime-seg" role="group" aria-label="选听多久">${[10, 20, 30].map(m =>
         `<button data-act="bedtime-min" data-min="${m}" class="${bedtimeState.minutes === m ? "on" : ""}">${m} 分钟</button>`).join("")}</div>
       <button class="big-start primary bedtime-play" data-act="bedtime-toggle">${bedtimeState.playing ? "停止" : "开始循环播放"}</button>
-      ${maskedCount ? `<p class="bedtime-masked">还有 ${maskedCount} 项今天要先复习测试，测完就会自动加进今晚的清单。</p>` : ""}
+      ${maskedCount ? `<div class="bedtime-masked">${uiIcon("lock")}<span>还有 ${maskedCount} 项今天要先复习测试，测完就会自动加进今晚的清单。</span></div>` : ""}
     </section>
-    <details class="fold bedtime-list"><summary>${uiIcon("moon")}<span class="fold-text">今晚清单<small>${items.length} 条，循环播放</small></span><span class="fold-arrow">›</span></summary>
-      <div class="bedtime-rows">${items.map(i => `<div class="bedtime-row">${esc(i.label)}</div>`).join("")}</div></details>
+    <section class="group"><h2 class="group-title">今晚清单<span class="group-count">${items.length} 条</span></h2>
+    <details class="fold bedtime-list"><summary><span class="fold-text">全部词句<small>按顺序循环播放</small></span><span class="fold-arrow">›</span></summary>
+      <div class="bedtime-rows">${items.map((i, n) => `<div class="bedtime-row"><span class="bedtime-idx">${n + 1}</span><span>${esc(i.label)}</span></div>`).join("")}</div></details></section>
     <section class="group"><h2 class="group-title">听之前</h2>
       <div class="group-card bedtime-tips">
         <div class="bedtime-tip">${uiIcon("refresh")}<span>先在脑子里回想一下今天学的内容，再点播放</span></div>
@@ -2568,8 +2577,7 @@ function renderBedtime() {
         <div class="bedtime-tip">${uiIcon("headphones")}<span>不要整夜戴耳机</span></div>
       </div></section>`
     : `<section class="bedtime-empty">
-      ${uiIcon("moon")}
-      <b>今晚还没有能听的</b>
+      <div class="bedtime-now">${uiIcon("moon")}<span class="bedtime-now-text"><b>今晚还没有能听的</b><small>学过的词句会出现在这里</small></span></div>
       <p>${maskedCount
         /* Learned words exist but every one is due today: telling the
            user to learn today's new words first is wrong — the review
@@ -2577,7 +2585,13 @@ function renderBedtime() {
         ? "你学过的词句今天都要先复习测试，先把今天的复习测完，这里就会有词句可以循环听。"
         : "先学完今天的新词，这里就会有你学过的词句可以循环听。"}</p>
       <button class="big-start primary" data-act="back">返回，继续学习</button>
-    </section>`}`;
+    </section>
+    <section class="group"><h2 class="group-title">听之前</h2>
+      <div class="group-card bedtime-tips">
+        <div class="bedtime-tip">${uiIcon("refresh")}<span>先在脑子里回想一下今天学的内容，再点播放</span></div>
+        <div class="bedtime-tip">${uiIcon("volume")}<span>音量放低，到时间会自动停</span></div>
+        <div class="bedtime-tip">${uiIcon("headphones")}<span>不要整夜戴耳机</span></div>
+      </div></section>`}`;
   bind();
   if (bedtimeState.playing) {
     clearBedtimeTick();
