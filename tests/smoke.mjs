@@ -11138,3 +11138,38 @@ console.log("pass 122 friends teardown ok");
       `stays distinct: ${input}`);
 }
 console.log("chart-diagram regressions ok");
+
+// often-regularly: often (d24/d39 经常) and regularly (d69
+// 定期地；经常, example 她经常锻炼) are the same frequency adverb
+// in a clause, but swapping them graded wrong. Bare terms,
+// "how often" and "regularly scheduled" stay distinct.
+{
+  const eq = [
+    ["She exercises regularly.", "She exercises often."],
+    ["He often visits his grandma.", "He regularly visits his grandma."],
+    ["He often rides his bike to work.",
+     "He regularly rides his bike to work."],
+    ["You should exercise regularly.", "You should exercise often."],
+    ["Learners who practise speaking regularly tend to be more confident.",
+     "Learners who practise speaking often tend to be more confident."],
+    ["Our neighbours often share food with us.",
+     "Our neighbours regularly share food with us."],
+    ["My neighbour often waters my plants.",
+     "My neighbour regularly waters my plants."]
+  ];
+  for (const [a, b] of eq) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["often", "regularly"],
+    ["How often do you exercise?", "How regularly do you exercise?"],
+    ["The regularly scheduled bus leaves at nine.",
+     "The often scheduled bus leaves at nine."],
+    ["She exercises regularly.", "She exercises sometimes."]
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `stays distinct: ${input}`);
+}
+console.log("often-regularly regressions ok");
