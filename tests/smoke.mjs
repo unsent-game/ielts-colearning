@@ -10330,3 +10330,43 @@ console.log("choose-select regressions ok");
     "pass 107 records teardown missing");
 }
 console.log("pass 107 records teardown ok");
+
+/* sick-ill: "sick" (d6 生病的, stored "Tom is sick today" /
+   "The doctor helps sick people" d14) and "ill" (stored "If you
+   feel ill" d36, "he was ill" d60, dictation "She said that she
+   was ill" d65, "make you ill" d77) are the same adjective for
+   being unwell, but typing one where the other is stored graded
+   wrong. Only that use folds: "sick of", "sick leave",
+   "ill health" and the bare terms stay distinct. */
+{
+  const pairs = [
+    ["Tom is sick today, he is at home.",
+     "Tom is ill today, he is at home."],
+    ["If you feel ill, you should rest and tell a worker.",
+     "If you feel sick, you should rest and tell a worker."],
+    ["He stayed home because he was ill.",
+     "He stayed home because he was sick."],
+    ["She said that she was ill.", "She said that she was sick."],
+    ["Too much stress can make you ill.",
+     "Too much stress can make you sick."],
+    ["The doctor helps sick people.", "The doctor helps ill people."],
+    ["You look ill. You should see a doctor.",
+     "You look sick. You should see a doctor."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["sick", "ill"],
+    ["I am sick of waiting.", "I am ill of waiting."],
+    ["She took sick leave yesterday.", "She took ill leave yesterday."],
+    ["He retired because of ill health.",
+     "He retired because of sick health."]
+  ];
+  for (const [a, b] of bad) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("sick-ill regressions ok");
