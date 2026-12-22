@@ -145,14 +145,14 @@ assert.ok(!html().includes("资料（19"), "records no longer piles resources");
 assert.ok(html().indexOf("错题本") < html().indexOf("我的成绩") &&
           html().indexOf("还没记住的词") < html().indexOf("我的成绩"),
   "records: wrong + weak first, rest folded");
-assert.ok((html().match(/<details class="fold">/g) || []).length >= 4,
+assert.ok((html().match(/<details class="fold rec-fold">/g) || []).length >= 4,
   "records extras folded");
 
 // records-learned-ledger 1.2.38: a fresh user has learned nothing, so
 // records must say 0 条 with no ledger rows (not 学过的内容（27 条）
 // listing untaught words); finishing Day1 vocab+pattern and 3 symbols
 // (hello still carry-queued) shows exactly those 11+3+3 ledger items.
-assert.ok(html().includes("学过的内容（0 条）"), "fresh records learned = 0");
+assert.ok(html().includes("学过的内容</span><span class=\"menu-value\">0 条</span>"), "fresh records learned = 0");
 assert.ok(html().includes("还没学过的内容"), "fresh records empty state");
 assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed");
 {
@@ -160,10 +160,10 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
     " S.carryVocab = ['hello']; S.phonemeOffset = 3;" +
     " const items = learnedLedgerItems(); render(); return items.length; })()");
   assert.equal(n, 17, "learned ledger = 11 vocab + 3 grammar + 3 symbols");
-  assert.ok(html().includes("学过的内容（17 条）"), "records header matches rows");
+  assert.ok(html().includes("学过的内容</span><span class=\"menu-value\">17 条</span>"), "records header matches rows");
   assert.ok(!html().includes("<td>hello</td>"), "carry-queued word still not listed");
   run("S.lessonsProgress = {}; S.carryVocab = []; S.phonemeOffset = null; render()");
-  assert.ok(html().includes("学过的内容（0 条）"), "learned ledger resets with progress");
+  assert.ok(html().includes("学过的内容</span><span class=\"menu-value\">0 条</span>"), "learned ledger resets with progress");
 }
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.

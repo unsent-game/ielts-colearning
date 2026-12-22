@@ -1958,7 +1958,7 @@ console.log("recording-mic-orphan 1.2.37 regressions ok");
 {
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes("function learnedLedgerItems()"), "learned ledger filter exists");
-  assert.ok(app.includes("学过的内容（${learnedLedger.length} 条）"),
+  assert.ok(app.includes("学过的内容</span><span class=\"menu-value\">${learnedLedger.length} 条</span>"),
     "records header counts learned rows, not the whole ledger");
   assert.ok(!app.includes("CONTENT.ledger.length} 条"),
     "ledger total no longer shown as learned");
@@ -9625,3 +9625,17 @@ console.log("pass 93 four-tab skeleton ok");
     "pass 94 mine teardown missing");
 }
 console.log("pass 94 mine teardown ok");
+
+// pass 95: records teardown — plain group titles, one inset
+// grouped list for 成绩/学过/笔记/备份 with right values.
+{
+  const tail = css.slice(css.indexOf("pass 95: teardown"));
+  const rec = app.slice(app.indexOf("function renderRecords"), app.indexOf("function importNeedsConfirm"));
+  assert.ok(tail.includes(".rec-more-card{background:var(--card)") &&
+    rec.includes('class="rec-more-card"') &&
+    rec.includes('class="fold rec-fold"') &&
+    !rec.includes('group-title">${uiIcon') &&
+    rec.includes("更多记录"),
+    "pass 95 records teardown missing");
+}
+console.log("pass 95 records teardown ok");
