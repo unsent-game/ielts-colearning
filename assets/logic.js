@@ -1364,6 +1364,30 @@
           return m;
         return "crime";
       })
+      /* Verb "paraphrase" (d135/d154/d169 改写；释义 "Paraphrase
+         the question instead of copying it"), verb "rephrase"
+         (d135/d169 重新措辞 "Please rephrase the question in
+         simpler language", "Rephrase the idea with a different
+         sentence pattern", d169 "Alone is rephrased as on their
+         own") and verb "reword" (d176 换说法表达 "Reword when you
+         forget an exact word", cf. d176 quiz "Paraphrase when you
+         forget an exact word") are the same verb, but swapping
+         them graded wrong. Only the verb folds, onto the
+         paraphrase forms: the noun "a paraphrase says...", "an
+         accurate paraphrase adds..." cannot take "a rephrase",
+         and the bare terms keep their own gloss. */
+      .replace(/\b(rephrases?|rephrased|rephrasing|rewords?|reworded|rewording)\b/g,
+        function (m, _stem, offset, whole) {
+          var before = whole.slice(0, offset);
+          if (!before.trim() && !whole.slice(offset + m.length).trim())
+            return m;
+          if (/^(rephrase|reword)$/.test(m) &&
+              /\b(a|an|the|this|that|your|my|his|her|their|good|accurate|careless|weak|strong) $/.test(before))
+            return m;
+          return /s$/.test(m) ? "paraphrases"
+            : /ed$/.test(m) ? "paraphrased"
+            : /ing$/.test(m) ? "paraphrasing" : "paraphrase";
+        })
       /* "advice" (d64) and "recommendation" (d144) are taught with
          the identical gloss 建议 in parallel stored examples
          ("take his advice" / "Her recommendation is that the
