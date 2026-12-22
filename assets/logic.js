@@ -1656,6 +1656,20 @@
                       departed: "left", departing: "leaving" };
           return pre + " " + map[verb];
         })
+      /* "topic" (d93 主题；话题, "Choose a topic you know well") and
+         "theme" (d133 主题, "A central theme of the novel is the
+         cost of ambition") share the gloss 主题, but typing one
+         where the other is stored graded wrong. Theme(s) folds onto
+         topic(s) inside a sentence; the fixed phrase "topic
+         sentence" (主题句) cannot take "theme", so "theme sentence"
+         never folds, and the bare terms stay distinct. */
+      .replace(/([a-z']+) (themes?)\b(?! sentence\b)/g,
+        function (m, pre, noun) {
+          return pre + " " + (noun === "themes" ? "topics" : "topic");
+        })
+      .replace(/^themes?\b(?= (?:is|are|of)\b)/g, function (m) {
+        return m === "themes" ? "topics" : "topic";
+      })
       /* "be against" (d72) and "oppose" (d111) are taught with the
          identical gloss 反对 in parallel examples ("He is against
          building the road" / "Many residents oppose the new road",
