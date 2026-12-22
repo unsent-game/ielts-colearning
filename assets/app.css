@@ -4610,3 +4610,48 @@ button.mine-hero{padding:22px 20px;border-radius:20px}
   .done-v2 .done-btn{background:#0A84FF}
   .done-v2 .done-btn-quiet{color:#0A84FF}}
 @media (prefers-reduced-motion:reduce){.done-v2 .done-btn{transition:none}}
+
+/* --- pass 89: teardown — profile page. Old pass 65: three equal stat
+   columns + indigo #4F46E5 focus. New iOS Contacts/Settings: identity
+   owns one white card (84 avatar, 28 name, visibility pill, quiet
+   account line), stats demoted under a hairline with dividers, inset
+   edit group 56 rows, solid blue save pill. Glass top/tab only. --- */
+.profile-v2{padding:4px 0 0}
+.profile-v2 .page-title{font-size:34px;line-height:1.15;letter-spacing:-.02em;margin:2px 4px 18px}
+.profile-v2 .profile-id{background:var(--card);border-radius:20px;padding:22px 20px 18px;box-shadow:none}
+.profile-v2 .profile-head{display:flex;gap:18px;align-items:flex-start;flex-wrap:nowrap}
+.profile-v2 .avatar-pick{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none;cursor:pointer}
+.profile-v2 .avatar-hint{font-size:13px;font-weight:500;color:#007AFF;white-space:nowrap}
+.profile-v2 .profile-id-text{min-width:0;flex:1;padding-top:2px}
+.profile-v2 .profile-id-text b{display:block;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink);overflow-wrap:anywhere}
+.profile-v2 .profile-id-text p{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.profile-v2 .profile-vis{display:inline-flex;align-items:center;gap:5px;margin-top:12px;padding:4px 10px;border-radius:999px;background:rgba(0,122,255,.12);color:#007AFF;font-size:13px;font-weight:600}
+.profile-v2 .profile-id-meta{font-size:13px}
+.profile-v2 .profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:20px;padding-top:16px;border-top:.5px solid var(--hair)}
+.profile-v2 .profile-stats>div{min-width:0;padding:0 12px;text-align:left}
+.profile-v2 .profile-stats>div:first-child{padding-left:0}
+.profile-v2 .profile-stats>div+div{border-left:.5px solid var(--hair)}
+.profile-v2 .profile-stats b{display:block;font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.profile-v2 .profile-stats span{display:block;margin-top:4px;font-size:13px;line-height:1.35;color:var(--muted)}
+.profile-v2 .group-title{margin:28px 4px 8px;font-size:13px;font-weight:500;color:var(--muted)}
+.profile-v2 .profile-edit{background:var(--card);border-radius:20px;padding:0 16px;box-shadow:none}
+.profile-v2 .profile-edit label.field{display:flex;align-items:center;gap:12px;min-height:56px;margin:0;border-bottom:.5px solid var(--hair)}
+.profile-v2 .profile-edit label.field>span:first-child{flex:0 0 64px;margin:0;font-size:17px;color:var(--ink)}
+.profile-v2 .profile-edit label.field input{flex:1;min-width:0;min-height:48px;border:none;background:none;font-size:17px;color:var(--ink);padding:0}
+.profile-v2 .profile-edit label.field input:focus{outline:none}
+.profile-v2 .profile-edit label.field:focus-within{box-shadow:inset 0 -2px 0 #007AFF}
+.profile-v2 .profile-row{display:flex;align-items:center;justify-content:space-between;min-height:56px;width:100%;background:none;border:none;padding:0;font-size:17px;color:#007AFF;text-align:left;cursor:pointer}
+.profile-v2 .profile-remove{color:#FF3B30;border-top:.5px solid var(--hair)}
+.profile-v2 .profile-save{min-height:50px;border-radius:999px;background:#007AFF;color:#fff;font-size:17px;font-weight:600;margin-top:20px}
+.profile-v2 .profile-privacy{margin-top:28px}
+@media (prefers-color-scheme:dark){
+  .profile-v2 .avatar-hint,.profile-v2 .profile-row{color:#0A84FF}
+  .profile-v2 .profile-vis{color:#0A84FF;background:rgba(10,132,255,.18)}
+  .profile-v2 .profile-edit label.field:focus-within{box-shadow:inset 0 -2px 0 #0A84FF}
+  .profile-v2 .profile-save{background:#0A84FF}}
+@media (max-width:380px){
+  .profile-v2 .profile-head{gap:14px}
+  .profile-v2 .profile-id-text b{font-size:24px}
+  .profile-v2 .profile-stats b{font-size:24px}
+  .profile-v2 .profile-stats>div{padding:0 8px}
+  .profile-v2 .profile-stats>div:first-child{padding-left:0}}

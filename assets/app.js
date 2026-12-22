@@ -3194,21 +3194,27 @@ function privacyCard(user) {
     <p class="privacy-foot">删云端进度不会删本机记录，删本机数据不会删云端副本；两处都删，学习数据就删干净了。删除登录账号本身请看「关于」里的联系方式。</p>`;
 }
 function renderProfile() {
+  /* pass 89 teardown: profile was pass-65 skeleton — three equal stat
+     columns, indigo focus ring, identity text competing with stats.
+     Now iOS Contacts/Settings: back row + 34 title, one white identity
+     card (avatar + name own the top, visibility pill, quiet account
+     line, hairline stats with dividers), inset edit group, solid blue
+     save pill, privacy grouped row. Actions/ids/copy unchanged. */
   const pr = profile(), st = statsSummary(), user = account.currentUser();
-  $app.innerHTML = backHeader("") + `<h1 class="page-title">个人主页</h1>
+  $app.innerHTML = backHeader("") + `<div class="profile-v2"><h1 class="page-title">个人主页</h1>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     <section class="profile-id">
       <div class="profile-head"><label class="avatar-pick" for="avatar-input"
-        aria-label="点头像换照片">${avatarHtml(72)}<span class="avatar-hint">点头像换照片</span></label><div class="profile-id-text">
+        aria-label="点头像换照片">${avatarHtml(84)}<span class="avatar-hint">点头像换照片</span></label><div class="profile-id-text">
         <b>${esc(pr.nickname || "未设置昵称")}</b>
         <p>${esc(pr.bio || "还没有简介。")}</p>
-        <p class="profile-id-meta">${pr.visibility === "public" ? inlineIcon("globe") + "主页摘要公开" : inlineIcon("lock") + "私密，仅自己可见"}</p>
+        <p class="profile-vis">${pr.visibility === "public" ? inlineIcon("globe") + "主页摘要公开" : inlineIcon("lock") + "私密，仅自己可见"}</p>
         <p class="profile-id-meta">${user ? "账号 " + esc(user.email) + "（仅自己可见）" : "本机模式，未登录"}</p>
       </div></div>
       <div class="profile-stats">
-        <div><span>累计学习天数</span><b>${st.days}</b></div>
-        <div><span>学过的内容</span><b>${st.ledger}</b></div>
-        <div><span>已经记住的难词</span><b>${st.conquered}</b></div>
+        <div><b>${st.days}</b><span>累计学习天数</span></div>
+        <div><b>${st.ledger}</b><span>学过的内容</span></div>
+        <div><b>${st.conquered}</b><span>已经记住的难词</span></div>
       </div>
     </section>
     <h2 class="group-title">编辑主页</h2>
@@ -3222,7 +3228,7 @@ function renderProfile() {
     <button class="big-start primary profile-save" data-act="profile-save">保存主页</button>
     <div class="menu-list profile-privacy">
       <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置<small>${pr.visibility === "public" ? "主页摘要公开" : "仅自己可见"}</small></span><span class="menu-arrow">›</span></button>
-    </div>`;
+    </div></div>`;
   bind();
   const fi = document.getElementById("avatar-input");
   fi.addEventListener("change", () => {
