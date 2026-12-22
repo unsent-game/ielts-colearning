@@ -11269,3 +11269,16 @@ console.log("difference-contrast regressions ok");
     "pass 124 white header card, no gradient");
 }
 console.log("pass 124 flow teardown ok");
+
+// pass 125: account/login teardown — white header summary card.
+{
+  const seg = app.slice(app.indexOf("function renderAccount"),
+    app.indexOf("function renderAccount") + 1400);
+  assert.ok(seg.includes("acct-v2") && seg.includes("acct-head"),
+    "pass 125 acct-v2 header present");
+  const tail = css.slice(css.indexOf("pass 125: account/login teardown"));
+  assert.ok(tail.includes(".acct-v2 .acct-head") &&
+    tail.includes("border-radius:24px") && !tail.includes("linear-gradient"),
+    "pass 125 white header card, no gradient");
+}
+console.log("pass 125 account teardown ok");
