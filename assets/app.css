@@ -6798,3 +6798,63 @@ body .legal-v2 .legal-card{border-radius:24px;
   body .legal-v2 .legal-lede b{color:#fff}
   body .privacy-v2 .back-btn,body .legal-v2 .back-btn{color:#0A84FF}
   body .sub-tile{background:rgba(10,132,255,.18);color:#0A84FF}}
+
+/* --- pass 127: profile teardown, iOS Settings/Contacts skeleton.
+   Profile was pass-89 bare 34px title on grey + 4 stats in a
+   3-column grid (4th wraps lopsided) while tabs/subpages are white
+   summary cards (116-126). Now title inside identity card (pale-
+   blue 32 tile + 28 black title), stats clean 2x2 hairline grid,
+   edit/menu/save radius 24, quiet 13px group heads. Glass only
+   top/tab layers; blue/grey/black/white, no emoji, gallery stays
+   deleted. --- */
+body .profile-v3{padding:0 0 8px}
+body .profile-v3 .profile-id{background:var(--card,#fff);color:#000;
+  border-radius:24px;padding:18px;margin:0 0 20px;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .profile-v3 .profile-id .page-title{font-size:28px;line-height:1.15;
+  letter-spacing:-.02em;color:#000;margin:0}
+body .profile-v3 .profile-head{display:flex;gap:16px;align-items:flex-start;
+  flex-wrap:nowrap;margin-top:16px;padding-top:16px;
+  border-top:.5px solid var(--hair,rgba(0,0,0,.08))}
+body .profile-v3 .avatar-pick{display:flex;flex-direction:column;
+  align-items:center;gap:8px;flex:none;cursor:pointer}
+body .profile-v3 .avatar-hint{font-size:13px;font-weight:500;color:#007AFF;white-space:nowrap}
+body .profile-v3 .profile-id-text{min-width:0;flex:1}
+body .profile-v3 .profile-id-text b{display:block;font-size:24px;line-height:1.2;
+  font-weight:700;letter-spacing:-.02em;color:#000;overflow-wrap:anywhere}
+body .profile-v3 .profile-id-text p{margin:6px 0 0;font-size:15px;
+  line-height:1.5;color:#6E6E73;overflow-wrap:anywhere}
+body .profile-v3 .profile-vis{display:inline-flex;align-items:center;gap:5px;
+  margin-top:12px;padding:4px 10px;border-radius:999px;
+  background:#E8F1FE;color:#007AFF;font-size:13px;font-weight:600}
+body .profile-v3 .profile-id-meta{font-size:13px}
+body .profile-v3 .profile-stats{display:grid;grid-template-columns:1fr 1fr;
+  gap:0;margin-top:18px;padding-top:6px;border-top:.5px solid var(--hair,rgba(0,0,0,.08))}
+body .profile-v3 .profile-stats>div{min-width:0;padding:12px 12px 4px 0}
+body .profile-v3 .profile-stats>div:nth-child(even){padding-left:16px;
+  border-left:.5px solid var(--hair,rgba(0,0,0,.08))}
+body .profile-v3 .profile-stats b{display:block;font-size:28px;line-height:1.1;
+  font-weight:700;letter-spacing:-.02em;color:#000;font-variant-numeric:tabular-nums}
+body .profile-v3 .profile-stats span{display:block;margin-top:4px;
+  font-size:13px;line-height:1.35;color:#6E6E73}
+body .profile-v3 .group-title{font-size:13px;font-weight:600;color:#8E8E93;
+  letter-spacing:.02em;margin:24px 4px 8px}
+body .profile-v3 .profile-edit{background:var(--card,#fff);border-radius:24px;
+  padding:0 18px;box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .profile-v3 .profile-edit label.field{display:flex;align-items:center;
+  gap:12px;min-height:60px;margin:0;border-bottom:.5px solid var(--hair,rgba(0,0,0,.08))}
+body .profile-v3 .profile-edit label.field>span:first-child{flex:0 0 56px;
+  margin:0;font-size:17px;color:#000}
+body .profile-v3 .profile-edit label.field input{flex:1;min-width:0;
+  min-height:48px;font-size:17px}
+body .profile-v3 .menu-list{border-radius:24px;overflow:hidden;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .profile-v3 .profile-save{min-height:54px;border-radius:999px;
+  background:#007AFF;color:#fff;font-weight:600;margin-top:20px}
+@media (prefers-color-scheme:dark){
+  body .profile-v3 .profile-id,body .profile-v3 .profile-edit{background:#1C1C1E;color:#fff}
+  body .profile-v3 .profile-id .page-title,body .profile-v3 .profile-id-text b,
+  body .profile-v3 .profile-stats b,body .profile-v3 .profile-edit label.field>span:first-child{color:#fff}
+  body .profile-v3 .profile-id-text p,body .profile-v3 .profile-stats span{color:#98989F}
+  body .profile-v3 .profile-vis{background:rgba(10,132,255,.18);color:#0A84FF}
+  body .profile-v3 .avatar-hint{color:#0A84FF}}

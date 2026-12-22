@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.344";
+const SHELL_VERSION = "1.3.345";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -3355,7 +3355,12 @@ function privacyCard(user) {
     <p class="privacy-foot">删云端进度不会删本机记录，删本机数据不会删云端副本；两处都删，学习数据就删干净了。删除登录账号本身请看「关于」里的联系方式。</p>`;
 }
 function renderProfile() {
-  /* pass 89 teardown: profile was pass-65 skeleton — three equal stat
+  /* pass 127 teardown: profile was pass-89 bare 34px title on grey
+     + 4 stats squeezed into a 3-column grid (wraps lopsided) while
+     every tab/subpage is a white summary card (116-126). Now title
+     lives inside the identity card, stats are a clean 2x2 hairline
+     grid, edit/save/groups radius 24. Actions/ids/copy unchanged.
+     pass 89 teardown: profile was pass-65 skeleton — three equal stat
      columns, indigo focus ring, identity text competing with stats.
      Now iOS Contacts/Settings: back row + 34 title, one white identity
      card (avatar + name own the top, visibility pill, quiet account
@@ -3363,9 +3368,10 @@ function renderProfile() {
      save pill, privacy grouped row. Actions/ids/copy unchanged. */
   const pr = profile(), st = statsSummary(), user = account.currentUser();
   if (user) loadFriends(false);
-  $app.innerHTML = backHeader("") + `<div class="profile-v2"><h1 class="page-title">个人主页</h1>
+  $app.innerHTML = backHeader("") + `<div class="profile-v3">
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     <section class="profile-id">
+      <div class="sub-head-row"><span class="sub-tile">${bareIcon("people",18)}</span><h1 class="page-title">个人主页</h1></div>
       <div class="profile-head"><label class="avatar-pick" for="avatar-input"
         aria-label="点头像换照片">${avatarHtml(84)}<span class="avatar-hint">点头像换照片</span></label><div class="profile-id-text">
         <b>${esc(pr.nickname || "未设置昵称")}</b>
