@@ -6394,3 +6394,95 @@ body .welcome-v4 .welcome-note{color:#8E8E93;text-align:center;
 @media (max-width:420px){
   body .welcome-v4 .welcome-band{padding:16px}
   body .welcome-v4 h1{font-size:31px}}
+
+/* --- pass 121: lesson overview teardown, iOS Settings/Fitness
+   skeleton. Oldest sub-page (pass 47/87): bare kicker/title on
+   grey, separate meta card, tinted step states while tabs and
+   welcome (116-120) are white compact cards. Now: one white
+   summary card (blue kicker, black title, grey goal, hairline
+   meta row, blue/grey segments, grey estimate, solid blue
+   action), nine steps one white grouped card with pale-blue
+   32px tiles, 56px rows, plain grey/blue states. Glass only
+   top/tab layers; blue/grey/black/white, no orange/green
+   theme, no emoji. --- */
+body .lesson-v2{padding:4px 0 8px}
+body .lesson-v2 .lesson-hero{background:var(--card,#fff);color:#000;
+  border-radius:24px;padding:18px;margin:0;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .lesson-v2 .lesson-kicker{color:#007AFF;font-size:13px;
+  font-weight:700;letter-spacing:.02em;margin:0}
+body .lesson-v2 .lesson-title{font-size:30px;line-height:1.2;
+  color:#000;letter-spacing:-.02em;margin:8px 0 0}
+body .lesson-v2 .lesson-goal{color:#6E6E73;font-size:15px;
+  line-height:1.55;margin:8px 0 0}
+body .lesson-v2 .lesson-meta{display:flex;flex-wrap:wrap;gap:6px 18px;
+  border-top:.5px solid rgba(60,60,67,.14);padding-top:14px;
+  margin-top:16px;color:#6E6E73;font-size:14px}
+body .lesson-v2 .lesson-meta b{color:#000;font-weight:600}
+body .lesson-v2 .lesson-state{color:#007AFF;font-weight:600}
+body .lesson-v2 .lesson-segs{margin-top:14px}
+body .lesson-v2 .lesson-segs i{background:rgba(120,120,128,.22)}
+body .lesson-v2 .lesson-segs i.done,
+body .lesson-v2 .lesson-segs i.now{background:#007AFF}
+body .lesson-v2 .lesson-est{color:#6E6E73;font-size:14px;
+  line-height:1.55;margin:14px 0 0}
+body .lesson-v2 .lesson-est small{display:block;color:#8E8E93;
+  margin-top:2px}
+body .lesson-v2 .lesson-start{background:#007AFF;color:#fff;
+  min-height:54px;font-size:17px;font-weight:700;box-shadow:none;
+  border-radius:999px;margin-top:16px}
+body .lesson-v2 .lesson-state-note{color:#6E6E73;font-size:15px;
+  line-height:1.6;margin:16px 0 0;padding-top:14px;
+  border-top:.5px solid rgba(60,60,67,.14)}
+body .lesson-v2 .lesson-steps-title{font-size:20px;color:#000;
+  letter-spacing:-.01em;margin:22px 6px 8px}
+body .lesson-v2 .lesson-steps{background:var(--card,#fff);
+  border-radius:24px;padding:4px 16px;margin:0;
+  box-shadow:0 6px 24px rgba(0,40,90,.06)}
+body .lesson-v2 .tl-item{min-height:56px;padding:8px 0;gap:12px;
+  margin:0}
+body .lesson-v2 .tl-item+.tl-item{
+  border-top:.5px solid rgba(60,60,67,.14)}
+body .lesson-v2 .tl-dot{width:32px;height:32px;min-width:32px;
+  border-radius:9px;background:#E8F1FE;color:#007AFF;border:none;
+  box-shadow:none;display:flex;align-items:center;
+  justify-content:center}
+body .lesson-v2 .tl-item.now .tl-dot{background:#007AFF;color:#fff}
+body .lesson-v2 .tl-item.done .tl-dot{background:#E8F1FE;color:#007AFF}
+body .lesson-v2 .tl-name{color:#000;font-size:16px;font-weight:500}
+body .lesson-v2 .tl-item.todo .tl-name{color:#3A3A3C}
+body .lesson-v2 .tl-state{background:none;color:#8E8E93;
+  font-size:14px;font-weight:400;padding:0}
+body .lesson-v2 .tl-item.now .tl-state{color:#007AFF;font-weight:600}
+body .lesson-v2 .tl-item.done .tl-state{color:#8E8E93}
+body .lesson-v2 .lesson-note{color:#8E8E93;font-size:13px;
+  line-height:1.55;margin:14px 6px 0}
+@media (prefers-color-scheme:dark){
+  body .lesson-v2 .lesson-hero,
+  body .lesson-v2 .lesson-steps{background:#1C1C1E;color:#fff}
+  body .lesson-v2 .lesson-title,
+  body .lesson-v2 .lesson-meta b,
+  body .lesson-v2 .lesson-steps-title,
+  body .lesson-v2 .tl-name{color:#fff}
+  body .lesson-v2 .lesson-kicker,
+  body .lesson-v2 .lesson-state,
+  body .lesson-v2 .tl-item.now .tl-state{color:#0A84FF}
+  body .lesson-v2 .lesson-goal,
+  body .lesson-v2 .lesson-meta,
+  body .lesson-v2 .lesson-est,
+  body .lesson-v2 .lesson-state-note{color:#98989F}
+  body .lesson-v2 .lesson-meta,
+  body .lesson-v2 .lesson-state-note,
+  body .lesson-v2 .tl-item+.tl-item{
+    border-top-color:rgba(84,84,88,.4)}
+  body .lesson-v2 .tl-dot,
+  body .lesson-v2 .tl-item.done .tl-dot{
+    background:rgba(10,132,255,.18);color:#0A84FF}
+  body .lesson-v2 .tl-item.now .tl-dot{background:#0A84FF;color:#fff}
+  body .lesson-v2 .tl-item.todo .tl-name{color:#D1D1D6}
+  body .lesson-v2 .lesson-segs i.done,
+  body .lesson-v2 .lesson-segs i.now{background:#0A84FF}
+  body .lesson-v2 .lesson-start{background:#0A84FF}}
+@media (max-width:420px){
+  body .lesson-v2 .lesson-hero{padding:16px}
+  body .lesson-v2 .lesson-title{font-size:27px}}
