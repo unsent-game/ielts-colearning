@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.317";
+const SHELL_VERSION = "1.3.318";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -760,9 +760,9 @@ function renderHome() {
   const dateLine = new Intl.DateTimeFormat("zh-CN",
     { timeZone: "Asia/Shanghai", month: "long", day: "numeric", weekday: "long" })
     .format(new Date());
-  let html = soundBanner() + `<section class="home-v2 four-v3 home-v3 home-v4">
-    <div class="home-head"><p class="home-date">${dateLine} · ${greetingWord()}</p>
-    <p class="home-greeting">今天</p></div>`;
+  let html = soundBanner() + `<section class="home-v2 four-v3 home-v3 home-v4 home-v5">
+    <div class="home-head"><p class="home-greeting">今天</p>
+    <p class="home-date">${dateLine} · ${greetingWord()}</p></div>`;
   if (!lesson) {
     /* pass 101: completed state runs the same skeleton as the
        normal hero instead of the old bare card. */
@@ -817,7 +817,7 @@ function renderHome() {
         <span class="home-row-label">睡前听一听</span>
         <span class="home-row-value">只听学过的</span>
         <span class="menu-arrow">›</span></button>
-      ${next ? `<p class="home-tomorrow">明日预览：第 ${next.day} 课 · ${esc(lessonTitle(next, dueMaskTerms()))}</p>` : ""}
+      ${next ? `<p class="home-tomorrow"><span class="home-row-label">明日预览</span><span class="home-row-value">第 ${next.day} 课 · ${esc(lessonTitle(next, dueMaskTerms()))}</span></p>` : ""}
     </div>`;
   }
   $app.innerHTML = html + `</section>`; bind();
