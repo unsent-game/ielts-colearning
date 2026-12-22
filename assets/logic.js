@@ -981,6 +981,15 @@
       .replace(/^eventually(?= [a-z])/, "finally")
       .replace(/ eventually(?= [a-z])/g, " finally")
       .replace(/ eventually$/, " finally")
+      /* "ultimately" (d161, 归根结底；最终 "Ultimately, balance
+         matters more than abolition") is the same outcome adverb
+         as finally/eventually/in the end above, but typing one
+         where another is stored graded wrong. Only the in-clause
+         adverb folds (initial/medial/final); the bare term keeps
+         its 归根结底 nuance and stays distinct. */
+      .replace(/^ultimately(?= [a-z])/, "finally")
+      .replace(/ ultimately(?= [a-z])/g, " finally")
+      .replace(/ ultimately$/, " finally")
       /* "in fact" (d71, 事实上 "In fact, the shop closes early",
          reading "In fact, it was the best picnic") and "actually"
          (d96, 其实；实际上 "Actually, I prefer tea to coffee") are
