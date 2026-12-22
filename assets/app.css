@@ -4026,3 +4026,171 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 108px)}
     border-color:var(--muted);
     -webkit-backdrop-filter:none;backdrop-filter:none}
   .feedback-sheet{border-color:var(--muted)}}
+
+/* --- pass 77: WHOLE-APP TEARDOWN (boss 2026-12-22 12:50 "一点变化
+   没有,大幅度改动"). Claude spec landed in one round, all four tabs:
+   iOS system blue #007AFF/#0A84FF replaces indigo everywhere, grouped
+   grey #F2F2F7 / black dark, white inset cards, 34pt large titles,
+   home = 今天 + progress ring + 50px capsule + nine-step inset list
+   with 30x30 r7.5 coloured icon tiles (no orange/green), courses/
+   records/mine same coloured-tile grouped lists, correct = blue check
+   (no green), wrong = red icon/title only, tabbar glass blur20
+   saturate180 with drag lens kept. --- */
+:root{--bg:#F2F2F7;--card:#FFFFFF;--surface:#FFFFFF;--line:rgba(60,60,67,.29);
+  --hair:rgba(60,60,67,.29);--ink:#000000;--body:#1C1C1E;
+  --muted:rgba(60,60,67,.6);--faint:rgba(60,60,67,.6);
+  --accent:#007AFF;--accent-deep:#007AFF;--accent-bright:#0A84FF;
+  --accent-text:#007AFF;--accent-soft:rgba(0,122,255,.12);
+  --orange:#007AFF;--orange-deep:#007AFF;--orange-soft:rgba(0,122,255,.12);
+  --orange-text:#007AFF;--gold:#007AFF;
+  --good:#007AFF;--good-ink:#007AFF;--good-text:#007AFF;--good-soft:rgba(0,122,255,.10);
+  --bad:#FF3B30;--bad-ink:#FF3B30;--bad-soft:#FFFFFF;
+  --hero:#007AFF;--card-grad:#FFFFFF;--radius:20px;
+  --shadow:0 1px 2px rgba(0,0,0,.04)}
+@media (prefers-color-scheme:dark){:root{--bg:#000000;--card:#1C1C1E;
+  --surface:#1C1C1E;--line:rgba(84,84,88,.6);--hair:rgba(84,84,88,.6);
+  --ink:#FFFFFF;--body:#F2F2F7;--muted:rgba(235,235,245,.6);
+  --faint:rgba(235,235,245,.6);--accent:#0A84FF;--accent-deep:#0A84FF;
+  --accent-bright:#0A84FF;--accent-text:#0A84FF;
+  --accent-soft:rgba(10,132,255,.18);--orange:#0A84FF;--orange-deep:#0A84FF;
+  --orange-soft:rgba(10,132,255,.18);--orange-text:#0A84FF;--gold:#0A84FF;
+  --good:#0A84FF;--good-ink:#0A84FF;--good-text:#0A84FF;
+  --good-soft:rgba(10,132,255,.16);--bad:#FF453A;--bad-ink:#FF453A;
+  --bad-soft:#1C1C1E;--hero:#0A84FF;--card-grad:#1C1C1E}}
+html,body{background:var(--bg)}
+body{font-family:-apple-system,"SF Pro Text","PingFang SC",system-ui,sans-serif;
+  font-size:17px;line-height:1.45}
+main{max-width:640px;padding:8px 16px 120px}
+.brand{color:var(--accent);font-size:17px;font-weight:700}
+.topbar{background:color-mix(in srgb,var(--bg) 72%,transparent);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid var(--hair)}
+.page-title,.home-v2 .home-greeting{font-size:34px;line-height:1.2;
+  font-weight:800;letter-spacing:-.02em;color:var(--ink);margin:6px 0 2px}
+.page-lede{font-size:15px;color:var(--muted);margin:0 0 16px}
+.home-date{font-size:13px;font-weight:600;color:var(--muted);margin:10px 0 0;
+  text-transform:uppercase;letter-spacing:.04em}
+.section-title,.group-title,.catalog-title{font-size:13px;font-weight:600;
+  color:var(--muted);text-transform:uppercase;letter-spacing:.04em;
+  margin:24px 4px 8px}
+.group-card,.menu-list,.home-hero,.course-hero,.records-hero,.mine-hero,
+details.fold,.lesson-card{background:var(--card);border:none;border-radius:20px;
+  box-shadow:var(--shadow)}
+.home-hero,.course-hero{padding:20px;margin:12px 0 0}
+.home-kicker,.course-kicker{font-size:13px;font-weight:700;color:var(--accent);
+  margin:0 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.home-title{font-size:28px;line-height:1.25;font-weight:800;color:var(--ink);margin:0}
+.home-meta,.course-hero-meta{font-size:15px;color:var(--muted);margin:6px 0 0;
+  font-variant-numeric:tabular-nums}
+.home-ring-row{display:flex;align-items:center;gap:18px}
+.progress-ring{flex:none;width:96px;height:96px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:conic-gradient(var(--accent) calc(var(--pct)*1%),rgba(120,120,128,.16) 0)}
+.progress-ring::before{content:"";position:absolute}
+.progress-ring b{width:76px;height:76px;border-radius:50%;background:var(--card);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:26px;font-weight:800;color:var(--accent);line-height:1;
+  font-variant-numeric:tabular-nums}
+.progress-ring b small{font-size:12px;font-weight:600;color:var(--muted);margin-top:3px}
+.home-next{display:flex;justify-content:space-between;gap:12px;
+  border-top:.5px solid var(--hair);margin-top:16px;padding-top:14px;
+  font-size:17px;color:var(--ink)}
+.home-next span{color:var(--muted)}
+button.primary,.big-start.primary{background:var(--accent);border:none;color:#fff;
+  min-height:50px;border-radius:999px;font-size:17px;font-weight:700;
+  box-shadow:none;width:100%}
+button.primary:active,.big-start.primary:active{transform:scale(.98);box-shadow:none}
+.big-start{margin-top:16px}
+.home-footnote{font-size:13px;color:var(--muted);margin:10px 4px 0}
+/* nine steps: inset grouped list, 56px rows, coloured tiles */
+.steps-card{padding:4px 0;overflow:hidden}
+.timeline{margin:0;padding:0}
+.timeline::before{display:none}
+.tl-item{min-height:56px;padding:6px 16px;gap:14px;position:relative}
+.tl-item+.tl-item::before{content:"";position:absolute;left:60px;right:0;top:0;
+  height:.5px;background:var(--hair)}
+.tl-dot{width:30px;height:30px;border-radius:7.5px;border:none;color:#fff;
+  background:#8E8E93;flex:none}
+.tl-dot svg{width:17px;height:17px}
+.tl-dot.c0{background:#007AFF}.tl-dot.c1{background:#5856D6}
+.tl-dot.c2{background:#AF52DE}.tl-dot.c3{background:#FF2D55}
+.tl-dot.c4{background:#32ADE6}.tl-dot.c5{background:#A2845E}
+.tl-dot.c6{background:#8E8E93}.tl-dot.c7{background:#FFCC00}
+.tl-dot.c8{background:#5E5CE6}
+.tl-item.done .tl-dot,.tl-item.now .tl-dot{border:none;color:#fff;animation:none}
+.tl-name{font-size:17px;font-weight:500;color:var(--ink)}
+.tl-item.todo .tl-name{color:var(--ink)}
+.tl-state{font-size:17px;font-weight:700;color:var(--accent)}
+.tl-item.done .tl-state{color:var(--accent)}
+.tl-item.todo .tl-state{color:var(--muted);font-weight:500;font-size:15px}
+/* grouped rows everywhere: coloured tiles, 44+ rows, inset hairlines */
+.menu-list{padding:0;overflow:hidden}
+.menu-item,.legal-link{min-height:56px;border:none;border-radius:0;
+  background:transparent;padding:8px 16px;gap:14px;position:relative;
+  font-size:17px;color:var(--ink);box-shadow:none;width:100%;text-align:left}
+.menu-item+.menu-item::before,.legal-link+.legal-link::before{
+  content:"";position:absolute;left:60px;right:0;top:0;height:.5px;
+  background:var(--hair)}
+.ui-icon{width:30px;height:30px;border-radius:7.5px;background:#007AFF;
+  color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ui-icon svg{width:17px;height:17px}
+.menu-list .menu-item:nth-child(2) .ui-icon{background:#5856D6}
+.menu-list .menu-item:nth-child(3) .ui-icon{background:#AF52DE}
+.legal-list .legal-link:nth-child(1) .ui-icon{background:#32ADE6}
+.legal-list .legal-link:nth-child(2) .ui-icon{background:#FF2D55}
+.legal-list .legal-link:nth-child(3) .ui-icon{background:#8E8E93}
+.group-title .ui-icon{width:30px;height:30px}
+details.fold{padding:0 16px 8px;margin:0 0 12px;overflow:hidden}
+details.fold>summary{min-height:56px;font-size:17px;color:var(--ink)}
+details.fold:nth-of-type(1)>summary .ui-icon{background:#FFCC00}
+details.fold:nth-of-type(2)>summary .ui-icon{background:#5856D6}
+details.fold:nth-of-type(3)>summary .ui-icon{background:#A2845E}
+details.fold:nth-of-type(4)>summary .ui-icon{background:#32ADE6}
+.home-tiles{background:var(--card);border-radius:20px;overflow:hidden;
+  box-shadow:var(--shadow)}
+.home-tile{min-height:64px;border:none;border-radius:0;background:transparent;
+  width:100%;padding:10px 16px;position:relative;box-shadow:none}
+.home-tile+.home-tile::before{content:"";position:absolute;left:60px;right:0;
+  top:0;height:.5px;background:var(--hair)}
+.tile-icon{width:30px;height:30px;border-radius:7.5px;background:#5E5CE6;
+  color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.home-tile.static .tile-icon{background:#FFCC00}
+.tile-icon svg{width:17px;height:17px}
+.records-hero{padding:18px 20px}
+.hero-stats b{font-size:34px;font-weight:800;color:var(--ink);
+  font-variant-numeric:tabular-nums}
+.hero-stats span{font-size:13px;color:var(--muted)}
+.rec-row{min-height:56px;padding:10px 16px;position:relative}
+.rec-row+.rec-row::before{content:"";position:absolute;left:16px;right:0;top:0;
+  height:.5px;background:var(--hair)}
+.rec-empty{min-height:64px;padding:12px 16px}
+.rec-empty .ui-icon{background:#007AFF}
+.group .group-card{overflow:hidden;padding:0}
+.mine-hero{width:100%;text-align:left;padding:16px;margin:12px 0 4px;border:none}
+.catalog-lesson{min-height:52px}
+.level-badge{border-radius:7.5px;color:#fff;background:#007AFF;border:none}
+.step-dots i,.hero-segments i{background:rgba(120,120,128,.25);height:4px;border-radius:2px}
+.step-dots i.done,.hero-segments i.done{background:var(--accent)}
+.step-dots i.now,.hero-segments i.now{background:var(--accent);opacity:.45}
+.opt.right{border-color:var(--accent);background:rgba(0,122,255,.08)}
+.opt.wrong{border-color:var(--bad);background:var(--card)}
+.feedback-sheet.good,.feedback-sheet.bad{background:var(--card)}
+input[type=text],input[type=email],input[type=password],textarea{
+  font-size:17px;background:rgba(118,118,128,.12);border:none;border-radius:12px;
+  min-height:50px;color:var(--ink)}
+/* tabbar: clear glass, lens drag kept */
+.tabbar{left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 8px);
+  height:64px;border-radius:32px;max-width:560px;margin:0 auto;
+  background:rgba(255,255,255,.55);border:.5px solid rgba(255,255,255,.6);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 32px rgba(0,0,0,.12)}
+@media (prefers-color-scheme:dark){.tabbar{background:rgba(28,28,30,.5);
+  border-color:rgba(255,255,255,.12)}}
+.tabbar button{color:var(--muted);font-size:10px;font-weight:600;border:none;
+  background:transparent;min-height:56px}
+.tabbar button[aria-current="page"],.tabbar button.on,.tabbar button.active{
+  color:var(--accent)}
+.tab-lens{background:rgba(0,122,255,.14);border-radius:28px}
+@media (prefers-reduced-transparency:reduce){.tabbar{background:var(--card);
+  -webkit-backdrop-filter:none;backdrop-filter:none}}

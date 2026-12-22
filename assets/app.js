@@ -743,8 +743,8 @@ function renderHome() {
     { timeZone: "Asia/Shanghai", month: "long", day: "numeric", weekday: "long" })
     .format(new Date());
   let html = soundBanner() + `<section class="home-v2">
-    <div class="home-head"><p class="home-date">${dateLine}</p>
-    <p class="home-greeting">${greetingWord()}</p></div>`;
+    <div class="home-head"><p class="home-date">${dateLine} · ${greetingWord()}</p>
+    <p class="home-greeting">今天</p></div>`;
   if (!lesson) {
     html += `<div class="home-hero">
       <p class="home-kicker">全部课程</p>
@@ -757,14 +757,28 @@ function renderHome() {
     const dots = STEPS.map(([k], i) =>
       `<i class="${lessonProgress(lesson.day).doneSteps.includes(k) ? "done" : i === idx ? "now" : ""}"></i>`).join("");
     const next = CONTENT.lessons.find(l => l.day === lesson.day + 1);
+    const pct = Math.round(done / STEPS.length * 100);
+    const homeSteps = STEPS.map(([key, label], i) => {
+      const st = lessonProgress(lesson.day).doneSteps.includes(key) ? "done" : i === idx ? "now" : "todo";
+      const stText = st === "done" ? "✓" : st === "now" ? "继续" : "";
+      return `<li class="tl-item ${st}"><span class="tl-dot c${i}">${stepIcon(key, st === "done")}</span>
+        <span class="tl-name">${label.replace(/^第\d步 /, "")}</span>
+        <span class="tl-state">${stText}</span></li>`;
+    }).join("");
     html += `<div class="home-hero">
-      <p class="home-kicker">第 ${lesson.day} 课 · ${done ? "正在学" : "今天开始"}</p>
-      <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
-      <div class="step-dots" aria-label="已完成 ${done} / ${STEPS.length} 步">${dots}</div>
-      <p class="home-meta">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型 · 已完成 ${done} / ${STEPS.length} 步</p>
+      <div class="home-ring-row">
+        <div class="progress-ring" style="--pct:${pct}" role="img" aria-label="已完成 ${done} / ${STEPS.length} 步"><b>${done}<small>/${STEPS.length} 步</small></b></div>
+        <div class="home-ring-text">
+          <p class="home-kicker">第 ${lesson.day} 课 · ${done ? "正在学" : "今天开始"}</p>
+          <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
+          <p class="home-meta">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型</p>
+        </div>
+      </div>
       <div class="home-next"><span>下一步</span><b>${done ? STEPS[idx][1].replace(/^第\d步 /, "") : "从第 1 步开始，一步一步来"}</b></div>
       <button class="big-start primary" data-act="start">${idx ? "继续学习" : "开始学习"}</button>
     </div>
+    <h2 class="section-title home-section">今天的九步</h2>
+    <div class="group-card steps-card"><ol class="timeline">${homeSteps}</ol></div>
     <p class="home-footnote">大概一到两个小时，可以拆开学，累了关掉下次接着学</p>
     <h2 class="section-title home-section">今晚和明天</h2>
     <div class="home-tiles">
@@ -793,7 +807,7 @@ function renderCourses() {
   const timeline = STEPS.map(([key, label], i) => {
     const state = doneSteps.includes(key) ? "done" : i === idx ? "now" : "todo";
     const stateText = state === "done" ? "学完了" : state === "now" ? "现在学" : "待学";
-    return `<li class="tl-item ${state}"><span class="tl-dot">${stepIcon(key, state === "done")}</span>
+    return `<li class="tl-item ${state}"><span class="tl-dot c${i}">${stepIcon(key, state === "done")}</span>
       <span class="tl-name">${label.replace(/^第\d步 /, "")}</span>
       <span class="tl-state">${stateText}</span></li>`;
   }).join("");
@@ -1406,7 +1420,7 @@ function renderReview() {
   if (s.feedback && s.feedback.answer) {
     /* Answered item is already rescheduled (no longer due); show the
        snapshot feedback for THIS question, never the next item's answer. */
-    return flowShell(`${reviewQuestionHtml(s.feedback.prompt || "")}
+    return flowShell(`<section class="vocab-card step-q-card">${reviewQuestionHtml(s.feedback.prompt || "")}</section>
       ${feedbackSheet(s.feedback, "review-next", "下一项 →")}`, false, null,
       { text: `本步 ${Math.min(s.idx + 1, total)}/${total}`,
         pct: total ? (s.idx + 1) / total * 100 : 100 });
