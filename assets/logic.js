@@ -1572,6 +1572,29 @@
                       falling: "decreasing" };
           return sp + map[verb];
         })
+      /* Transitive twin of the trend fold above: "reduce" (d77/d90
+         减少, "We should reduce plastic waste", pattern "We need to
+         reduce costs") and "decrease" (d74 减少；下降) are taught
+         with the same gloss, but typing one where the other is
+         stored graded wrong in both directions. Reduce verb forms
+         fold onto the agreeing decrease forms, and the noun phrase
+         "a reduction in" (d107 pattern) onto "a decrease in"; the
+         idioms "reduced to tears", "reduced form/circumstances"
+         and the compound "waste reduction" stay distinct. */
+      .replace(/^reduction$/, "decrease")
+      .replace(/\b(reduction|reductions) in\b/g, function (m, noun) {
+        return (noun === "reductions" ? "decreases" : "decrease") + " in";
+      })
+      .replace(/\b(reduce|reduces|reduced|reducing)\b(?= ([a-z]+)(?: ([a-z]+))?|$)/g,
+        function (m, verb, next, next2) {
+          if (verb === "reduced" &&
+              (next === "form" || next === "circumstances" ||
+               (next === "to" && next2 === "tears")))
+            return m;
+          var map = { reduce: "decrease", reduces: "decreases",
+                      reduced: "decreased", reducing: "decreasing" };
+          return map[verb];
+        })
       /* "be against" (d72) and "oppose" (d111) are taught with the
          identical gloss 反对 in parallel examples ("He is against
          building the road" / "Many residents oppose the new road",
