@@ -1,6 +1,6 @@
 {
- "appVersion": "1.3.265",
- "contentVersion": "2026.12.22-366",
- "notes": "学完和休息页重排；highlight 和 emphasise 互换不再判错。你的学习进度不变。",
+ "appVersion": "1.3.266",
+ "contentVersion": "2026.12.22-367",
+ "notes": "个人主页重排：头像昵称更清楚，学习数据收在下面。你的学习进度不变。",
  "updatedAt": "2026-12-22"
 }
