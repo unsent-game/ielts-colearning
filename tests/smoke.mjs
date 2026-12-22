@@ -8131,3 +8131,44 @@ console.log("indicate-suggest regressions ok");
       `实物展示/举例 demonstrate/show stays wrong: ${input}`);
 }
 console.log("demonstrate-show-suggest regressions ok");
+
+/* fast-quickly: adverbial "fast" (d22 快地 "The horse runs fast",
+   "Children learn fast", "Prices are rising fast") and "quickly"
+   (d39/d95 快速地 "She finished her work quickly", "Read quickly
+   the first time") are the same speed adverb, but typing one where
+   the other is stored graded wrong. Only in-clause quickly folds:
+   adjectival "fast food/progress", predicate "the subway is fast"
+   and the bare terms stay distinct. */
+{
+  const ok = [
+    ["Children learn fast.", "Children learn quickly."],
+    ["The horse runs fast.", "The horse runs quickly."],
+    ["She finished her work quickly and went home.",
+     "She finished her work fast and went home."],
+    ["Read quickly the first time.", "Read fast the first time."],
+    ["We forget very fast at first.", "We forget very quickly at first."],
+    ["Prices are rising fast", "Prices are rising quickly"],
+    ["Typing fast", "Typing quickly"],
+    ["It works too quickly", "It works too fast"],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `fast/quickly counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `quickly/fast counts: ${answer}`);
+  }
+  const bad = [
+    ["avoid fast food", "avoid quickly food"],
+    ["making fast progress", "making quickly progress"],
+    ["The subway is fast in the morning.",
+     "The subway is quickly in the morning."],
+    ["The subway is very fast.", "The subway is very quickly."],
+    ["Life in a big city is fast and busy.",
+     "Life in a big city is quickly and busy."],
+    ["fast", "quickly"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `形容词 fast stays wrong: ${input}`);
+}
+console.log("fast-quickly regressions ok");
