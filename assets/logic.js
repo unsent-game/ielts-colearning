@@ -1243,6 +1243,32 @@
       })
       .replace(/\b(put|puts|putting) (it|this|that|them) off\b/g,
         "$1 off $2")
+      /* "turn down" (d98 拒绝；调低, "She turned down the job
+         offer", reading "turned down a place at a music school")
+         and "refuse" (d104 拒绝） are the same reject verb before
+         a noun object, but typing one where the other is stored
+         graded wrong. Only the determiner-object form folds
+         (split "turned the offer down" included); "refuse to
+         answer" takes a to-infinitive "turn down" cannot take,
+         volume "turn down the music" and literal "turn down the
+         road" are the other senses, and the bare terms keep the
+         调低 nuance, so all of those stay distinct. */
+      .replace(/\b(turn|turns|turned|turning) down (?=(?:a|an|the|this|that|his|her|their|my|your|our) ([a-z]+)(?: ([a-z]+))?)/g,
+        function (m, verb, w1, w2) {
+          var other = /^(music|radio|tv|television|volume|heat|heating|light|lights|sound|road|street|lane|path|alley|corner)$/;
+          if (other.test(w1) || (w2 && other.test(w2))) return m;
+          var map = { turn: "refuse", turns: "refuses",
+                      turned: "refused", turning: "refusing" };
+          return map[verb] + " ";
+        })
+      .replace(/\b(turn|turns|turned|turning) ((?:a|an|the|this|that|his|her|their|my|your|our) ([a-z]+)(?: ([a-z]+))?) down\b/g,
+        function (m, verb, obj, w1, w2) {
+          var other = /^(music|radio|tv|television|volume|heat|heating|light|lights|sound|road|street|lane|path|alley|corner)$/;
+          if (other.test(w1) || (w2 && other.test(w2))) return m;
+          var map = { turn: "refuse", turns: "refuses",
+                      turned: "refused", turning: "refusing" };
+          return map[verb] + " " + obj;
+        })
       /* "mock exam" (d140) and "mock test" (d179) are taught with
          the identical gloss 模拟考试 in parallel stored examples
          ("A mock exam reveals timing problems", "Take two full
