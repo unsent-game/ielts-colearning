@@ -1325,6 +1325,28 @@
             : /(ed|ised|ized)$/.test(m) ? "emphasized"
             : /ing$/.test(m) ? "emphasizing" : "emphasize";
         })
+      /* Noun "benefit" (d131 益处 "The benefit of the vaccine far
+         outweighs its small risk", d111 "the benefits are clear",
+         d120 "both benefits and drawbacks", d161 "outweigh the
+         benefits") and noun "advantage" (d72/d164 优点；优势 "One
+         advantage is the low price", d112/d164 "the advantages
+         outweigh the disadvantages") are the same noun in these
+         stored sentences, but swapping them graded wrong. Only a
+         noun-context benefit folds onto advantage: a determiner /
+         adjective before it, or of/is/are/outweigh after it. The
+         verb ("consumers benefit from...", "it benefits everyone",
+         "who benefits?") and the bare terms stay distinct, so a
+         typed "consumers advantage from..." still grades wrong. */
+      .replace(/\bbenefits?\b/g, function (m, offset, whole) {
+        var before = whole.slice(0, offset),
+            after = whole.slice(offset + m.length);
+        if (!before.trim() && !after.trim()) return m;
+        var nounBefore = /\b(a|an|the|one|this|that|these|those|both|another|each|any|no|main|clear|significant|potential|real|great|big|major|minor|key|obvious|many|several) $/.test(before);
+        var nounAfter = /^ (of|is|are|was|were|outweigh|outweighs|seem|seems)\b/.test(after) ||
+          /^ and (drawbacks|disadvantages)\b/.test(after);
+        if (!nounBefore && !nounAfter) return m;
+        return m === "benefits" ? "advantages" : "advantage";
+      })
       /* "advice" (d64) and "recommendation" (d144) are taught with
          the identical gloss 建议 in parallel stored examples
          ("take his advice" / "Her recommendation is that the
