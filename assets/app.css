@@ -5321,3 +5321,7 @@ body .four-v3 .rec-more-card details.fold.rec-fold>summary span.ui-icon{
   background:#007AFF;background-image:none;color:#fff;box-shadow:none}
 @media (prefers-color-scheme:dark){
   .four-v3 .rec-subhead{color:#98989F}}
+/* pass 103 fix: solid-blue tiles hid their glyphs — an older
+   details.fold rule forces svg stroke blue on blue. White
+   glyphs on every four-v3 tile. */
+body .four-v3 span.ui-icon svg{stroke:#fff;color:#fff}
