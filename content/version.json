@@ -1,6 +1,6 @@
 {
- "appVersion": "1.3.339",
- "contentVersion": "2026.12.23-440",
- "notes": "学习流程页白卡重做：返回、进度、标题收进一张白卡，题目更突出。学习内容和你的进度不变。",
+ "appVersion": "1.3.340",
+ "contentVersion": "2026.12.23-441",
+ "notes": "学习流程页白卡重做；判分修复：difference 与 contrast 在 between 句型里互换不再判错。学习内容和你的进度不变。",
  "updatedAt": "2026-12-23"
 }
