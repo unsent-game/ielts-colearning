@@ -8866,6 +8866,7 @@ console.log("topic-theme regressions ok");
 }
 assert.ok(css.includes("pass 79") && css.includes(".tl-item.done .tl-dot.c0") && css.includes(".lesson-segs i.done"), "pass 79 indigo purge + glyph contrast");
 assert.ok(css.includes("pass 83") && css.includes("body .menu-list button.menu-item:nth-child(n) span.ui-icon"), "pass 83 icon-tile specificity");
+assert.ok(css.includes("pass 84") && css.includes(".rec-week") && css.includes("calc(var(--pct,0)*1%)") && app.includes("rec-summary") && app.includes("mine-vis"), "pass 84 records summary + mine identity + ring var fix");
 assert.ok(css.includes("pass 82") && css.includes(".menu-list .menu-item:nth-child(n) .ui-icon") && css.includes("border-radius:20px"), "pass 82 monochrome specificity kill + iOS tokens");
 assert.ok(css.includes("pass 81") && css.includes(".mine-hero .avatar-fallback") && css.includes("max-height:760px"), "pass 81 monochrome residuals + first-screen fit");
 console.log("dramatic-significant regressions ok");

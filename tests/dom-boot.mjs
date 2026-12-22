@@ -595,7 +595,7 @@ run("CONTENT.ledger.pop(); delete S.lessonsProgress[99];");
 run("S.activityDates = [IeltsLogic.todayStr(), '2999-01-01']; S.stats = " +
     "{ quizAttempts: 0, quizCorrect: 0, gameAttempts: 0, gameCorrect: 0, byCategory: [] };" +
     "navigate({ name: 'records' }, { tab: true })");
-assert.ok(html().includes("<b>1</b><span>累计天数</span>"), "records excludes future activity day");
+assert.ok(html().includes("累计学习 1 天") && html().includes("rec-week"), "records excludes future activity day (pass 84 summary)");
 run("S.quizDone = { 1: { score: 5, total: 10, date: '' } };" +
     "S.resume = { day: 1, stepIdx: 6, sub: {} };" +
     "view = { name: 'flow', day: 1, stepIdx: 6 }; render()");
