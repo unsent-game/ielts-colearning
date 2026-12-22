@@ -4655,3 +4655,56 @@ button.mine-hero{padding:22px 20px;border-radius:20px}
   .profile-v2 .profile-stats b{font-size:24px}
   .profile-v2 .profile-stats>div{padding:0 8px}
   .profile-v2 .profile-stats>div:first-child{padding-left:0}}
+
+
+/* --- pass 90: teardown — welcome page. Old pass 65: brand icon
+   still indigo gradient + indigo shadow (pass 80 missed it),
+   features bare hairline rows on grey, guest plain text — first
+   screen read as a different app from the blue/grey grouped
+   system. New iOS Setup/Settings: solid-blue squircle brand,
+   38 headline as one focus, features one white inset grouped
+   card (30 pale-blue tiles, 64 rows, hairlines), actions pinned
+   bottom: solid blue 50 pill + guest white grouped row, quiet
+   footnote. No glass here (no chrome), no orange/green/emoji. --- */
+.welcome-v2{text-align:left;padding:8px 0 0;min-height:calc(100dvh - 40px)}
+.welcome-v2 .welcome-brand{display:flex;align-items:center;gap:12px}
+.welcome-v2 .welcome-brand .welcome-icon{width:48px;height:48px;margin:0;flex:none;
+  border-radius:12px;background:#007AFF;background-image:none;color:#fff;
+  display:flex;align-items:center;justify-content:center;box-shadow:none}
+.welcome-v2 .welcome-brand .welcome-icon svg{stroke:#fff;color:#fff}
+.welcome-v2 .welcome-brand b{display:block;font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--ink);line-height:1.25}
+.welcome-v2 .welcome-brand small{display:block;font-size:13px;color:var(--muted);line-height:1.35}
+.welcome-v2 .welcome-head{padding-top:7vh}
+.welcome-v2 h1{font-size:38px;font-weight:700;line-height:1.18;letter-spacing:-.025em;color:var(--ink);margin:0}
+.welcome-v2 .welcome-sub{font-size:17px;line-height:1.55;color:var(--muted);margin:14px 0 0;max-width:340px}
+.welcome-v2 .welcome-features{background:var(--card);border-radius:20px;box-shadow:none;
+  padding:0 16px;margin:36px 0 0;border:none;text-align:left}
+.welcome-v2 .welcome-feature{display:flex;align-items:center;gap:14px;min-height:64px;
+  padding:10px 0;border-bottom:.5px solid var(--hair)}
+.welcome-v2 .welcome-feature:last-child{border-bottom:none}
+.welcome-v2 .welcome-feature .ui-icon{width:30px;height:30px;border-radius:8px;flex:none;
+  background:#E8F1FE;color:#007AFF;display:flex;align-items:center;justify-content:center}
+.welcome-v2 .welcome-feature .ui-icon svg{stroke:#007AFF;color:#007AFF}
+.welcome-v2 .welcome-feature b{display:block;font-size:17px;font-weight:600;color:var(--ink);line-height:1.35}
+.welcome-v2 .welcome-feature small{display:block;font-size:14px;color:var(--muted);line-height:1.4;margin-top:1px}
+.welcome-v2 .welcome-actions{margin-top:auto;padding-top:32px}
+.welcome-v2 .big-start.primary{width:100%;min-height:50px;border-radius:999px;
+  background:#007AFF;background-image:none;border:none;color:#fff;
+  font-size:17px;font-weight:600;box-shadow:none;margin-top:0}
+.welcome-v2 .big-start.primary:active{transform:scale(.98)}
+.welcome-v2 .welcome-guest{display:block;width:100%;min-height:50px;margin-top:12px;
+  background:var(--card);border:none;border-radius:14px;color:#007AFF;
+  font-size:17px;font-weight:500;text-decoration:none;cursor:pointer}
+.welcome-v2 .welcome-guest:active{transform:scale(.98)}
+.welcome-v2 .welcome-note{color:var(--muted);font-size:13px;line-height:1.55;margin:14px 4px 0;max-width:none}
+@media (prefers-color-scheme:dark){
+  .welcome-v2 .welcome-brand .welcome-icon{background:#0A84FF}
+  .welcome-v2 .welcome-feature .ui-icon{background:rgba(10,132,255,.18);color:#0A84FF}
+  .welcome-v2 .welcome-feature .ui-icon svg{stroke:#0A84FF;color:#0A84FF}
+  .welcome-v2 .big-start.primary{background:#0A84FF}
+  .welcome-v2 .welcome-guest{color:#0A84FF}}
+@media (max-height:700px){
+  .welcome-v2 .welcome-head{padding-top:4vh}
+  .welcome-v2 h1{font-size:32px}
+  .welcome-v2 .welcome-features{margin-top:24px}
+  .welcome-v2 .welcome-feature{min-height:56px}}

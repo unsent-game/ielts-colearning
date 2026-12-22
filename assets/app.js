@@ -134,7 +134,7 @@ function backHeader(title) {
     aria-label="返回上一页">← 返回</button>${title ? `<h2>${esc(title)}</h2>` : ""}</div>`;
 }
 function renderWelcome() {
-  $app.innerHTML = `<section class="welcome">
+  $app.innerHTML = `<section class="welcome welcome-v2">
     <div class="welcome-brand">
       <div class="welcome-icon" aria-hidden="true">${bareIcon("chat",22)}</div>
       <span><b>起步说</b><small>零基础学英语</small></span>
