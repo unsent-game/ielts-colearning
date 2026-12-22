@@ -8210,6 +8210,43 @@ console.log("fast-quickly regressions ok");
 }
 console.log("plenty-of-a-lot-of regressions ok");
 
+/* meet-meet-up: "meet" (d30 见面 "Let us meet at the station") and
+   "meet up" (d92 碰面；见面 "Shall we meet up after school?",
+   back-translation "would you like to meet up this weekend") are
+   the same intransitive get-together verb, but typing one where
+   the other is stored graded wrong. Only the intransitive use
+   folds: transitive "meet our clients / meet me at 5" cannot take
+   "up", and the noun "meeting" （会议） stays distinct. */
+{
+  const ok = [
+    ["Would you like to meet up this weekend?",
+     "Would you like to meet this weekend?"],
+    ["Shall we meet up after school?", "Shall we meet after school?"],
+    ["Let us meet at the station.", "Let us meet up at the station."],
+    ["meet up", "meet"],
+    ["They meet up with friends on Fridays.",
+     "They meet with friends on Fridays."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `meet up/meet counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `meet/meet up counts: ${answer}`);
+  }
+  const bad = [
+    ["We meet our clients every Monday.",
+     "We meet up our clients every Monday."],
+    ["Meet me at 5 pm at the station.",
+     "Meet up me at 5 pm at the station."],
+    ["The meeting is at three on Monday.",
+     "The meeting up is at three on Monday."],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `及物 meet/名词 meeting stays wrong: ${input}`);
+}
+console.log("meet-meet-up regressions ok");
+
 // pass 65: welcome teardown — left-aligned brand row + headline,
 // features as bare hairline rows, no centred onboarding template.
 {
