@@ -6560,3 +6560,11 @@ body .friends-v3 .profile-id.friend-id .profile-stats span{color:#8E8E93}
   body .friends-v3 .friend-band{padding:16px}
   body .friends-v3 .friend-band-title{font-size:27px}
   body .friends-v3 .friend-band-code{font-size:30px}}
+/* pass 122 fix: live screenshot — .four-v3 .big-start.primary
+   (white, for blue bands) outranked .friend-band-btn, so the
+   friends primary button rendered white-on-white-card. */
+body .four-v3.friends-v3 .friend-band-btn.big-start.primary{
+  background:#007AFF;color:#fff}
+@media (prefers-color-scheme:dark){
+  body .four-v3.friends-v3 .friend-band-btn.big-start.primary{
+    background:#0A84FF}}
