@@ -4708,3 +4708,27 @@ button.mine-hero{padding:22px 20px;border-radius:20px}
   .welcome-v2 h1{font-size:32px}
   .welcome-v2 .welcome-features{margin-top:24px}
   .welcome-v2 .welcome-feature{min-height:56px}}
+
+/* --- pass 91: teardown — resource detail. Old pass 48: one giant
+   white document card wall, headings buried inside. New iOS grouped
+   document (legal pass 68 language): 13 grey section heading outside
+   each white inset card, hairline rows, EN lines with pale-blue speak
+   pills, source as quiet footnote under the cards. Glass top/tab
+   only; single system blue; no orange/green/emoji. --- */
+.res-sec{margin:28px 0 0}
+.res-sec-h{font-size:13px;font-weight:600;letter-spacing:.02em;
+  color:var(--muted);margin:0 4px 8px}
+.res-sec .res-card{margin:0;padding:4px 16px 12px;border-radius:20px;
+  box-shadow:none}
+.res-sec .res-p{margin:12px 0}
+.res-sec .res-li:first-child,.res-sec .res-en:first-child{border-top:none}
+.res-sec .res-li{padding-left:16px}
+.res-sec .res-li::before{left:0;background:#007AFF}
+.res-sec .res-en b{font-size:17px;font-weight:600}
+.res-sec .res-speak button{min-height:44px;padding:0 18px;border-radius:999px;
+  background:#E8F1FE;color:#007AFF;font-size:15px;font-weight:600}
+.res-sec .res-speak button:active{transform:scale(.97)}
+.res-source{border-top:none;margin:16px 4px 0;padding-top:0}
+@media (prefers-color-scheme:dark){
+  .res-sec .res-li::before{background:#0A84FF}
+  .res-sec .res-speak button{background:rgba(10,132,255,.18);color:#0A84FF}}
