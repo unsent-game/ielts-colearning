@@ -11015,7 +11015,7 @@ console.log("article-text-passage regressions ok");
   const seg = app.slice(app.indexOf("function renderWelcome"),
                         app.indexOf("let noSound"));
   assert.ok(seg.includes("welcome-v4"), "pass 120 welcome-v4 present");
-  const tail = css.slice(css.indexOf("pass 120: welcome teardown"));
+  const tail = css.slice(css.indexOf("pass 120: welcome teardown"), css.indexOf("pass 121:"));
   assert.ok(tail.includes(".welcome-v4 .welcome-band{background:var(--card") &&
             tail.includes(".welcome-v4 .big-start.primary{background:#007AFF") &&
             !tail.includes("linear-gradient"),
@@ -11076,7 +11076,7 @@ console.log("opinion-viewpoint-determiners regressions ok");
   const seg = app.slice(app.indexOf("function renderLessonOverview"),
                         app.indexOf("/* ---------- flow shell"));
   assert.ok(seg.includes("lesson-v2"), "pass 121 lesson-v2 present");
-  const tail = css.slice(css.indexOf("pass 121: lesson overview teardown"));
+  const tail = css.slice(css.indexOf("pass 121: lesson overview teardown"), css.indexOf("pass 122:"));
   assert.ok(tail.includes(".lesson-v2 .lesson-hero{background:var(--card") &&
             tail.includes(".lesson-v2 .lesson-start{background:#007AFF") &&
             !tail.includes("linear-gradient"),
@@ -11089,7 +11089,7 @@ console.log("pass 121 lesson overview teardown ok");
   assert.ok(app.includes("friends-v3"), "pass 122 friends-v3 present");
   assert.ok(!app.includes("待处理申请</span></div>"),
     "pass 122 orphan stats markup gone");
-  const tail = css.slice(css.indexOf("pass 122: friends teardown"));
+  const tail = css.slice(css.indexOf("pass 122: friends teardown"), css.indexOf("pass 123:"));
   assert.ok(tail.includes(".friends-v3 .friend-band") &&
     tail.includes("background:var(--card,#fff)") &&
     !tail.includes("linear-gradient"),
@@ -11101,7 +11101,7 @@ console.log("pass 122 friends teardown ok");
   const seg = app.slice(app.indexOf("function renderBedtime"),
                         app.indexOf("function bedtimeLoop"));
   assert.ok(seg.includes("bedtime-v2"), "pass 123 bedtime-v2 present");
-  const tail = css.slice(css.indexOf("pass 123: bedtime teardown"));
+  const tail = css.slice(css.indexOf("pass 123: bedtime teardown"), css.indexOf("pass 124:"));
   assert.ok(tail.includes(".bedtime-v2 .bedtime-card") &&
     tail.includes("background:var(--card,#fff)") &&
     tail.includes("text-align:center;font-size:64px") &&
@@ -11263,7 +11263,7 @@ console.log("difference-contrast regressions ok");
     app.indexOf("function flowShell") + 2600);
   assert.ok(seg.includes("flow-v2") && seg.includes("flow-head"),
     "pass 124 flow-v2 header present");
-  const tail = css.slice(css.indexOf("pass 124: learning-flow teardown"));
+  const tail = css.slice(css.indexOf("pass 124: learning-flow teardown"), css.indexOf("pass 125:"));
   assert.ok(tail.includes(".flow-v2 .flow-head") &&
     tail.includes("border-radius:24px") && !tail.includes("linear-gradient"),
     "pass 124 white header card, no gradient");
@@ -11276,7 +11276,7 @@ console.log("pass 124 flow teardown ok");
     app.indexOf("function renderAccount") + 1400);
   assert.ok(seg.includes("acct-v2") && seg.includes("acct-head"),
     "pass 125 acct-v2 header present");
-  const tail = css.slice(css.indexOf("pass 125: account/login teardown"));
+  const tail = css.slice(css.indexOf("pass 125: account/login teardown"), css.indexOf("pass 126:"));
   assert.ok(tail.includes(".acct-v2 .acct-head") &&
     tail.includes("border-radius:24px") && !tail.includes("linear-gradient"),
     "pass 125 white header card, no gradient");
@@ -11398,7 +11398,7 @@ console.log("proportion-percentage regressions ok");
     app.indexOf("function renderAccount"));
   assert.ok(legal.includes("legal-v2") && legal.includes("sub-head"),
     "pass 126 legal-v2 header present");
-  const tail = css.slice(css.indexOf("pass 126: privacy + legal teardown"));
+  const tail = css.slice(css.indexOf("pass 126: privacy + legal teardown"), css.indexOf("pass 127:"));
   assert.ok(tail.includes(".privacy-v2 .sub-head") &&
     tail.includes(".legal-v2 .legal-card") &&
     tail.includes("white-space:nowrap") &&
@@ -11413,7 +11413,7 @@ console.log("pass 126 privacy/legal teardown ok");
     app.indexOf("function ensureFriendCode"));
   assert.ok(prof.includes("profile-v3") && prof.includes("sub-head-row"),
     "pass 127 profile-v3 header present");
-  const tail = css.slice(css.indexOf("pass 127: profile teardown"));
+  const tail = css.slice(css.indexOf("pass 127: profile teardown"), css.indexOf("pass 128:"));
   assert.ok(tail.includes("grid-template-columns:1fr 1fr") &&
     tail.includes(".profile-v3 .profile-save") &&
     !tail.includes("linear-gradient"),
@@ -11428,7 +11428,7 @@ console.log("pass 127 profile teardown ok");
   assert.ok(res.includes("res-v2") && res.includes("sub-head") &&
     res.includes('uiIcon("book")') && !res.includes("lesson-kicker"),
     "pass 128 res-v2 white header card present, bare kicker gone");
-  const tail = css.slice(css.indexOf("pass 128: resource detail teardown"));
+  const tail = css.slice(css.indexOf("pass 128: resource detail teardown"), css.indexOf("pass 129:"));
   assert.ok(tail.includes(".res-v2 .sub-head") &&
     tail.includes("border-radius:24px") &&
     tail.includes("min-height:48px") &&
@@ -11530,7 +11530,7 @@ console.log("motive-motivation regressions ok");
   assert.ok((app.match(/done-page done-v3/g) || []).length === 2 &&
     app.includes("done-hero") && app.includes('uiIcon("check")'),
     "pass 129 done-v3 hero card on both done and rest screens");
-  const tail = css.slice(css.indexOf("pass 129: done/rest teardown"));
+  const tail = css.slice(css.indexOf("pass 129: done/rest teardown"), css.indexOf("pass 130:"));
   assert.ok(tail.includes(".done-v3 .done-hero") &&
     tail.includes("border-radius:24px") &&
     tail.includes("min-height:54px") &&
@@ -11588,7 +11588,7 @@ console.log("pass 129 done/rest teardown ok");
 console.log("community-neighbourhood regressions ok");
 // pass 130: flow-body teardown — white lede/head cards, radius 24.
 {
-  const tail = css.slice(css.indexOf("pass 130: flow-body teardown"));
+  const tail = css.slice(css.indexOf("pass 130: flow-body teardown"), css.indexOf("pass 131:"));
   assert.ok(tail.includes(".flow-v2 .vocab-lede") &&
     tail.includes(".flow-v2 .notes-card") &&
     tail.includes(".flow-v2 .step-letters") &&
@@ -11653,7 +11653,7 @@ console.log("advantage-merit regressions ok");
 
 // pass 131: feedback sheet + options teardown — iOS sheet, radius 24/28.
 {
-  const tail = css.slice(css.indexOf("pass 131: feedback sheet"));
+  const tail = css.slice(css.indexOf("pass 131: feedback sheet"), css.indexOf("pass 132:"));
   assert.ok(tail.includes(".feedback-sheet .fb-answer") &&
     tail.includes(".flow-v2 .vocab-opts") &&
     tail.includes("border-radius:28px") &&
@@ -11715,7 +11715,7 @@ console.log("consequence-implication regressions ok");
 
 // pass 132: update banner + top bar teardown — iOS glass capsule.
 {
-  const tail = css.slice(css.indexOf("pass 132: update banner"));
+  const tail = css.slice(css.indexOf("pass 132: update banner"), css.indexOf("pass 133:"));
   assert.ok(tail.includes(".update-banner") &&
     tail.includes("border-radius:999px") &&
     tail.includes("backdrop-filter:saturate(1.8) blur(20px)") &&
@@ -11839,7 +11839,7 @@ console.log("subject-topic regressions ok");
 
 // pass 134: whole-app iOS system palette teardown.
 {
-  const tail = css.slice(css.indexOf("pass 134: whole-app"));
+  const tail = css.slice(css.indexOf("pass 134: whole-app"), css.indexOf("pass 135:"));
   assert.ok(tail.includes("--accent:#007AFF") &&
     tail.includes("--bg:#F2F2F7") &&
     tail.includes("--bg:#000000") &&
@@ -11848,6 +11848,18 @@ console.log("subject-topic regressions ok");
     "pass 134 iOS system palette, no indigo left in root vars");
 }
 console.log("pass 134 iOS palette teardown ok");
+
+// pass 135: ground + chrome teardown, iOS Settings skeleton.
+{
+  const tail = css.slice(css.indexOf("pass 135: ground"));
+  assert.ok(tail.includes("body::before{display:none}") &&
+    tail.includes("html,body{background:#F2F2F7}") &&
+    tail.includes("html,body{background:#000000}") &&
+    tail.includes("rgba(0,122,255,.20)") &&
+    !tail.includes("#4F46E5") && !tail.includes("#D9EAFF"),
+    "pass 135 plain grouped ground, no ambient wash, lens state");
+}
+console.log("pass 135 ground chrome teardown ok");
 
 /* advantage-strength: advantage (d164 优点；优势 "A clear advantage
    of online courses is flexibility") and strength (d140 优势 "Build
