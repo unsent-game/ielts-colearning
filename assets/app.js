@@ -824,7 +824,13 @@ function renderCourses() {
      overall progress reported once under its hairline), level
      sections are the only catalog headers, and bedtime +
      resources are one inset grouped card of single-line rows. */
-  $app.innerHTML = soundBanner() + `<div class="courses-v2 four-v3">
+  /* pass 105 teardown: blue band carried two progress systems
+     (nine segments + overall bar) and five level heads floated
+     bare on grey while the open level sat in a white card.
+     Now band = today only, overall progress heads the catalog
+     once as a quiet row, every level is one white inset card
+     (summary + lessons inside), 更多 quiet like mine page. */
+  $app.innerHTML = soundBanner() + `<div class="courses-v2 four-v3 courses-v3">
     <h1 class="page-title">课程</h1>
     <section class="course-hero course-hero-v2">
       <div class="course-hero-top"><p class="course-kicker">第 ${lesson.day} 课 · ${doneCount >= STEPS.length ? "已学完" : doneCount ? "正在学" : "今天开始"}</p>
@@ -833,12 +839,12 @@ function renderCourses() {
       <span class="hero-segments" aria-label="已完成 ${doneCount} / ${STEPS.length} 步">${STEPS.map(([k],i)=>`<i class="${doneSteps.includes(k)?"done":i===idx?"now":""}"></i>`).join("")}</span>
       <p class="course-hero-meta">${doneCount < STEPS.length && idx < STEPS.length ? `下一步 · ${STEPS[idx][1].replace(/^第\d步 /, "")}` : "这一课的九步都学完了"}</p>
       ${doneCount < STEPS.length ? `<button class="big-start primary" data-act="start">${doneCount ? "继续学习" : "开始学习"}</button>` : ""}
-      <div class="course-overall"><span>全部课程 · A1 到 C1 按顺序解锁</span>
-        <b>${totalDone}<small>/${CONTENT.lessons.length} 已学完</small></b></div>
-      <div class="catalog-progress" role="img" aria-label="已学完 ${totalDone} / ${CONTENT.lessons.length} 课"><i style="width:${Math.round(totalDone / CONTENT.lessons.length * 100)}%"></i></div>
     </section>
+    <div class="course-overall"><span>全部课程 · A1 到 C1 按顺序解锁</span>
+      <b>${totalDone}<small>/${CONTENT.lessons.length} 已学完</small></b></div>
+    <div class="catalog-progress" role="img" aria-label="已学完 ${totalDone} / ${CONTENT.lessons.length} 课"><i style="width:${Math.round(totalDone / CONTENT.lessons.length * 100)}%"></i></div>
     ${catalogHtml(dueTerms)}
-    <h2 class="courses-group-title">更多</h2>
+    <h2 class="courses-quiet-head">更多</h2>
     <div class="courses-more">
     <button class="menu-item courses-more-row" data-act="nav" data-view="bedtime">${uiIcon("moon")}<span>睡前听一听</span><span class="menu-value">只听学过的</span><span class="menu-arrow">›</span></button>
     <details class="fold courses-more-fold"><summary>${uiIcon("book")}<span>资料</span><span class="menu-value">${CONTENT.resources.length} 份</span><span class="fold-arrow">›</span></summary>
