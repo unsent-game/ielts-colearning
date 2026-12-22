@@ -3034,12 +3034,13 @@ function renderMine() {
      (was fused to white account rows in one card), section
      heads drop from competing 22px to quiet iOS-Settings
      13px grey, legal rows get distinct glyphs. */
-  $app.innerHTML = `<div class="four-v3 mine-v3 mine-v4"><h1 class="page-title">我的</h1>
+  /* pass 108: centred Contacts profile band, account pill, white capsule action. */
+  $app.innerHTML = `<div class="four-v3 mine-v3 mine-v4 mine-v5"><h1 class="page-title">我的</h1>
     <button class="mine-band" data-act="nav" data-view="profile" aria-label="打开我的主页">
-      ${avatarHtml(72)}
+      ${avatarHtml(88)}
       <span class="mine-band-text"><b>${esc(pr.nickname || "我的主页")}</b>
-      <span>${esc(accountLine)}</span></span>
-      <span class="mine-band-chev">›</span>
+      <span class="mine-account-pill">${esc(accountLine)}</span></span>
+      <span class="mine-band-action">查看我的主页 ›</span>
     </button>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     ${syncConflict ? `<div class="feedback bad">${inlineIcon("alert")}${syncConflict.reason === "account-switch"
@@ -3064,7 +3065,8 @@ function renderMine() {
       <button class="legal-link" data-act="nav" data-view="about">${uiIcon("info")}<span>关于「起步说」</span><span class="menu-arrow">›</span></button>
     </div>
     ${syncStatus ? `<p class="mine-status">${esc(syncStatus)}</p>` : ""}
-    <p class="version-small">起步说 · 版本 ${VERSION ? esc(VERSION.appVersion) : ""}</p></div>
+    <div class="mine-brand"><span class="mine-brand-mark">起</span>
+      <span>起步说 · 版本 ${VERSION ? esc(VERSION.appVersion) : ""}</span></div></div>
 `;
   bind();
 }
