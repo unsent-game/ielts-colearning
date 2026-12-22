@@ -1216,6 +1216,31 @@
             : suf === "ed" ? "impacted"
             : suf === "ing" ? "impacting" : "impact";
         })
+      /* "effect" (d90/d110, 影响；效果, "The new law had a good
+         effect", "had little effect", "have a real effect on local
+         climate") and "impact" (d110, 影响, "has had a huge impact
+         on education", "has an impact") are the same noun in
+         parallel stored examples, but typing one where the other is
+         stored graded wrong. Only the noun folds: "side effects"
+         (d131), "special/sound/visual effects", the idioms "in
+         effect" / "take effect" / "come into effect" / "for effect"
+         / "to no effect", "cause and effect", verb "effect change"
+         and the bare terms stay distinct. */
+      .replace(/\beffects?\b/g, function (m, offset, whole) {
+        var before = whole.slice(0, offset),
+            after = whole.slice(offset + m.length);
+        if (!before.trim() && !after.trim()) return m;
+        if (/\b(side|special|sound|visual) $/.test(before)) return m;
+        if (/\b(in|into|for) $/.test(before) && m === "effect") return m;
+        if (/\b(take|takes|took|taking|bring|brings|brought) $/
+              .test(before) && m === "effect") return m;
+        if (/\bto (no|some|that|this) $/.test(before)) return m;
+        if (/\bcause and $/.test(before)) return m;
+        if (/^ (change|changes|reform|reforms)\b/.test(after) &&
+            /\b(to|will|can|could|may|might|must|should) $/
+              .test(before)) return m;
+        return m === "effects" ? "impacts" : "impact";
+      })
       /* "advice" (d64) and "recommendation" (d144) are taught with
          the identical gloss 建议 in parallel stored examples
          ("take his advice" / "Her recommendation is that the
