@@ -9997,3 +9997,45 @@ console.log("pass 99 mine teardown ok");
   assert.ok(css.includes("pass 100: teardown"), "pass 100 css missing");
 }
 console.log("pass 100 courses teardown ok");
+
+/* arrange-schedule 1.3.290: "arrange" (d92 安排, stored "Could we
+   arrange a meeting next week?") and "schedule" (d149 时间表；安排)
+   are the same verb before a meeting/time noun, but typing one where
+   the other is stored graded wrong. Only the verb + noun-object use
+   folds: noun "the schedule shows...", bare words, and
+   "schedule to meet" (arrange to meet is the taught pattern) stay
+   distinct. */
+{
+  const pairs = [
+    ["Could we arrange a meeting next week?",
+     "Could we schedule a meeting next week?"],
+    ["Yes, let us arrange a time. How about Saturday evening?",
+     "Yes, let us schedule a time. How about Saturday evening?"],
+    ["We arranged an appointment for Monday.",
+     "We scheduled an appointment for Monday."],
+    ["She arranges interviews every Friday.",
+     "She schedules interviews every Friday."],
+    ["They are arranging a visit tomorrow.",
+     "They are scheduling a visit tomorrow."],
+    ["The meeting is arranged for Monday.",
+     "The meeting is scheduled for Monday."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  const bad = [
+    ["The schedule shows buses every twenty minutes.",
+     "The arrange shows buses every twenty minutes."],
+    ["Follow your schedule even under pressure.",
+     "Follow your arrange even under pressure."],
+    ["Let us arrange to meet on Saturday.",
+     "Let us schedule to meet on Saturday."],
+    ["arrange", "schedule"]
+  ];
+  for (const [a, b] of bad) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("arrange-schedule regressions ok");
