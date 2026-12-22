@@ -9287,3 +9287,55 @@ console.log("pass 88 done/rest teardown ok");
     "pass 89 css present");
 }
 console.log("pass 89 profile teardown ok");
+
+/* benefit-advantage 1.3.267: noun "benefit" (d131 益处, "The benefit
+   of the vaccine...", d111/d120/d161 "the benefits are clear / both
+   benefits and drawbacks / outweigh the benefits") and noun
+   "advantage" (d72/d164 优点；优势, "One advantage is the low
+   price", d112/d164 "the advantages outweigh the disadvantages")
+   are the same noun in these stored sentences, but swapping them
+   graded wrong. Only the noun folds: verb "benefit from / benefits
+   everyone" and the bare terms stay distinct. */
+{
+  const ok = [
+    ["One advantage is the low price.",
+     "One benefit is the low price."],
+    ["In conclusion, the advantages outweigh the disadvantages.",
+     "In conclusion, the benefits outweigh the disadvantages."],
+    ["Globalisation has both benefits and drawbacks.",
+     "Globalisation has both advantages and drawbacks."],
+    ["One significant benefit is low cost.",
+     "One significant advantage is low cost."],
+    ["The benefit of the vaccine far outweighs its small risk.",
+     "The advantage of the vaccine far outweighs its small risk."],
+    ["A clear advantage of online courses is flexibility.",
+     "A clear benefit of online courses is flexibility."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `benefit/advantage counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `advantage/benefit counts: ${answer}`);
+  }
+  assert.ok(L.skeletonSentenceOk(
+    "Globalisation has both advantages and drawbacks.",
+    ["both benefits and drawbacks"]),
+    "skeleton benefits accepts advantages");
+  assert.ok(L.skeletonSentenceOk(
+    "One benefit of public transport is that it reduces pollution.",
+    ["advantage"]),
+    "skeleton advantage accepts benefit");
+  const bad = [
+    ["benefit", "advantage"],
+    ["advantage", "benefit"],
+    ["Consumers benefit from lower prices.",
+     "Consumers advantage from lower prices."],
+    ["It benefits everyone.", "It advantages everyone."],
+    ["Who benefits from this version of events?",
+     "Who advantages from this version of events?"],
+  ];
+  for (const [answer, input] of bad)
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `verb/bare stays wrong: ${input}`);
+}
+console.log("benefit-advantage regressions ok");
