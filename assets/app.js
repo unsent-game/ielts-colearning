@@ -3006,17 +3006,16 @@ function renderMine() {
     ? "只存在这台手机里"
     : user ? `已登录 ${user.email}${meta.pending ? " · 待同步" : ""}`
     : guestChosen() ? "游客模式" : "还没登录";
-  /* pass 99: mine teardown — identity + account rows are one
-     iOS Settings inset card (profile row, hairline, account,
-     privacy); the separate 账号 group title is gone. */
-  $app.innerHTML = `<div class="four-v3 mine-v3"><h1 class="page-title">我的</h1>
-    <div class="mine-account-card">
-    <button class="mine-hero" data-act="nav" data-view="profile" aria-label="打开我的主页">
-      <div class="mine-hero-head">${avatarHtml(60)}
-        <div class="mine-hero-text"><b>${esc(pr.nickname || "我的主页")}</b>
-        <span>${esc(accountLine)}</span></div>
-        <span class="menu-arrow">›</span>
-      </div>
+  /* pass 104: mine teardown — identity is its own blue band
+     (was fused to white account rows in one card), section
+     heads drop from competing 22px to quiet iOS-Settings
+     13px grey, legal rows get distinct glyphs. */
+  $app.innerHTML = `<div class="four-v3 mine-v3 mine-v4"><h1 class="page-title">我的</h1>
+    <button class="mine-band" data-act="nav" data-view="profile" aria-label="打开我的主页">
+      ${avatarHtml(72)}
+      <span class="mine-band-text"><b>${esc(pr.nickname || "我的主页")}</b>
+      <span>${esc(accountLine)}</span></span>
+      <span class="mine-band-chev">›</span>
     </button>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     ${syncConflict ? `<div class="feedback bad">${inlineIcon("alert")}${syncConflict.reason === "account-switch"
@@ -3024,19 +3023,20 @@ function renderMine() {
       : "本机和云端都有新进度，已暂停自动同步，不会悄悄覆盖任何一边。"}
       <div class="mine-conflict-actions"><button data-act="sync-use-cloud">用云端进度（覆盖本机）</button>
       <button data-act="sync-use-local">用本机进度（覆盖云端）</button></div></div>` : ""}
-    <div class="menu-list mine-account-rows">
+    <h2 class="mine-quiet-head">账号与隐私</h2>
+    <div class="menu-list">
       <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}<span>${user ? "账号" : "登录 / 注册账号"}</span><span class="menu-arrow">›</span></button>
       <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置</span><span class="menu-value">${pr.visibility === "public" ? "摘要公开" : "仅自己可见"}</span><span class="menu-arrow">›</span></button>
-    </div></div>
-    <h2 class="group-title mine-group-title">声音</h2>
+    </div>
+    <h2 class="mine-quiet-head">声音</h2>
     <div class="menu-list">
       <button class="menu-item" data-act="voice" aria-label="发音，现在是${S.voice === "en-GB" ? "英音" : "美音"}，点一下切换">${uiIcon("globe")}<span>发音</span><span class="menu-value">${S.voice === "en-GB" ? "英音" : "美音"}</span><span class="menu-arrow">›</span></button>
       <button class="menu-item" data-act="test-sound">${uiIcon("volume")}<span>试声音</span><span class="menu-arrow">›</span></button>
     </div>
-    <h2 class="group-title mine-group-title">关于</h2>
+    <h2 class="mine-quiet-head">关于</h2>
     <div class="menu-list legal-list">
       <button class="legal-link" data-act="nav" data-view="privacy-policy">${uiIcon("doc")}<span>隐私政策</span><span class="menu-arrow">›</span></button>
-      <button class="legal-link" data-act="nav" data-view="terms">${uiIcon("doc")}<span>用户协议</span><span class="menu-arrow">›</span></button>
+      <button class="legal-link" data-act="nav" data-view="terms">${uiIcon("note")}<span>用户协议</span><span class="menu-arrow">›</span></button>
       <button class="legal-link" data-act="nav" data-view="about">${uiIcon("info")}<span>关于「起步说」</span><span class="menu-arrow">›</span></button>
     </div>
     ${syncStatus ? `<p class="mine-status">${esc(syncStatus)}</p>` : ""}

@@ -5343,3 +5343,36 @@ body .four-v3 .group button.menu-item:nth-child(n) span.ui-icon svg,
 body .four-v3 .courses-more .courses-more-row span.ui-icon svg,
 body .four-v3 .courses-more details.courses-more-fold>summary span.ui-icon svg{
   stroke:#fff;color:#fff}
+
+/* --- pass 104: teardown — mine page, iOS Settings/Contacts.
+   Identity band stands alone like the other tabs' blue bands
+   (was fused to white rows), heads quiet 13px grey, rows one
+   grouped language. Glass top/tab only; blue/grey/black/white. */
+.four-v3 .mine-band{display:flex;align-items:center;gap:18px;width:100%;
+  text-align:left;font:inherit;border:0;cursor:pointer;color:#fff;
+  background:linear-gradient(150deg,#0A84FF 0,#007AFF 55%,#0055D4 100%);
+  border-radius:30px;padding:26px 24px;margin:0;
+  box-shadow:0 20px 40px rgba(0,122,255,.30)}
+.four-v3 .mine-band:active{transform:scale(.99)}
+.four-v3 .mine-band .avatar,.four-v3 .mine-band .avatar-fallback{
+  width:72px;height:72px;min-width:72px;font-size:30px;
+  box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+.four-v3 .mine-band-text{flex:1;min-width:0}
+.four-v3 .mine-band-text b{display:block;font-size:28px;font-weight:800;
+  letter-spacing:-.02em;color:#fff;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.four-v3 .mine-band-text span{display:block;margin-top:4px;font-size:15px;
+  color:rgba(255,255,255,.88);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.four-v3 .mine-band-chev{width:34px;height:34px;min-width:34px;
+  border-radius:50%;background:rgba(255,255,255,.22);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;line-height:1;padding-bottom:3px}
+.four-v3 .mine-quiet-head{font-size:13px;font-weight:700;
+  letter-spacing:.04em;color:#6E6E73;margin:30px 6px 8px}
+.four-v3.mine-v4 .menu-list{margin:0}
+.four-v3.mine-v4 .version-small{text-align:center;margin-top:34px}
+@media (prefers-color-scheme:dark){
+  .four-v3 .mine-quiet-head{color:#98989F}}
+@media (prefers-reduced-motion:reduce){
+  .four-v3 .mine-band:active{transform:none}}
