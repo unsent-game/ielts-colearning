@@ -1137,6 +1137,18 @@
       .replace(/\b(am|is|are|was|were|be|been) beginning\b/g, "$1 starting")
       .replace(/\bbeginning(?= (?:to|with)\b)/g, "starting")
       .replace(/\bbegin(?= [a-z])/g, "start")
+      /* "speak" (d22, 说话 "Please speak slowly") and "talk" (d25,
+         谈话 "They talk about football") are the same verb before
+         to/about/with or a manner adverb, but typing one where the
+         other is stored graded wrong. Only that use folds: a
+         language object ("speak English", never "talk English"),
+         the noun "a talk / talk show" and the bare terms stay
+         distinct. */
+      .replace(/\btalks(?= (?:to|about|with|slowly|quickly|loudly|quietly|clearly|softly)\b)/g, "speaks")
+      .replace(/\btalked(?= (?:to|about|with|slowly|quickly|loudly|quietly|clearly|softly)\b)/g, "spoke")
+      .replace(/\btalking(?= (?:to|about|with|slowly|quickly|loudly|quietly|clearly|softly)\b)/g, "speaking")
+      .replace(/\btalk(?= (?:to|about|with|slowly|quickly|loudly|quietly|clearly|softly)\b)/g, "speak")
+      .replace(/\bspoken(?= (?:to|about|with)\b)/g, "spoke")
       /* "initially" (d160, 最初 "Initially, the raw material is
          crushed into powder", stored back-translation) and "at
          first" (d167, 起初 "At first, I found it extremely
