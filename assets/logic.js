@@ -1279,6 +1279,16 @@
       .replace(/\bmock tests?\b/g, function (m) {
         return m === "mock tests" ? "mock exams" : "mock exam";
       })
+      /* "gist" (d153 大意, "Write the gist in three or four
+         words", "skim each paragraph for its gist") and "main
+         idea" (d174 主旨；大意, "Match each paragraph with its
+         main idea", "Skim the text first to get the main idea")
+         name the same thing in reading/writing sentences, but
+         typing one where the other is stored graded wrong. Only
+         the determiner-led phrase folds; the bare terms (the
+         quiz asks "main idea" / "gist" as vocabulary) and a
+         plain "idea" stay distinct. */
+      .replace(/\b(the|its|this|that|each|one) main idea\b/g, "$1 gist")
       /* "journalist" (d51) and "reporter" (d80) are taught with the
          identical gloss 记者 in parallel stored examples ("The
          journalist asked the mayor some questions", "The reporter
