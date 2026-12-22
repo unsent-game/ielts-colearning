@@ -9815,3 +9815,16 @@ console.log("pass 97 home teardown ok");
   }
 }
 console.log("now-currently regressions ok");
+
+// pass 98: records teardown — no lede/ring/icon-tile empty states,
+// one summary card, 20px section headers.
+{
+  const tail = css.slice(css.indexOf("pass 98: teardown"));
+  const rec = app.slice(app.indexOf("function renderRecords"), app.indexOf("function importNeedsConfirm"));
+  assert.ok(tail.includes(".rec-summary-v2") && tail.includes(".rec-side-stats") &&
+    rec.includes("rec-summary-v2") && rec.includes("rec-side-stats") &&
+    !rec.includes("rec-ring") && !rec.includes("错题、没记住的词和成绩") &&
+    !rec.includes('rec-empty">${uiIcon'),
+    "pass 98 records teardown missing");
+}
+console.log("pass 98 records teardown ok");
