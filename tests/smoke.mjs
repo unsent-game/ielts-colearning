@@ -13014,3 +13014,42 @@ console.log("a-few-some regressions ok");
     "overlong code rejected");
 }
 console.log("friend-code-qs-prefix regressions ok");
+
+/* barely-inversion: d105 teaches "barely" （几乎不；勉强） beside
+   hardly/scarcely, and d145 stores "Hardly had I sat down when the
+   phone rang." In the inversion frame "Barely had I sat down when
+   ..." means exactly the same （刚坐下就...), but typing barely
+   there graded wrong. Only "barely had ... when" folds to hardly;
+   "could barely hear" (only just able), "barely passed" (just
+   passed) and "barely anyone" stay distinct from hardly. */
+{
+  const pairs = [
+    ["Hardly had I sat down when the phone rang.",
+     "Barely had I sat down when the phone rang."],
+    ["Scarcely had the film begun when the lights failed.",
+     "Barely had the film begun when the lights failed."],
+    ["Hardly had she finished when the audience applauded.",
+     "Barely had she finished when the audience applauded."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "I could barely hear her voice." },
+    "I could hardly hear her voice."),
+    "could barely hear is not could hardly hear");
+  assert.ok(!L.gradeAnswer(
+    { answer: "He barely passed the exam." },
+    "He hardly passed the exam."),
+    "barely passed (just passed) is not hardly passed");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Hardly anyone believed his story." },
+    "Barely anyone believed his story."),
+    "barely anyone stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "We barely had time to eat." },
+    "We hardly had time to eat."),
+    "barely had time (no when-clause) stays distinct");
+}
+console.log("barely-inversion regressions ok");
