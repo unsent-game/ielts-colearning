@@ -12460,3 +12460,11 @@ console.log("crucial-role regressions ok");
     "pass 141 fix specificity");
 }
 console.log("pass 141 fix ok");
+
+// pass 141 fix2: friends label specificity mirror.
+{
+  const tail = css.slice(css.indexOf("pass 141 fix2"));
+  assert.ok(tail.includes(".mine-friends-list .menu-item>span:not(.ui-icon):not(.menu-arrow):not(.menu-value){color:#fff}"),
+    "pass 141 fix2 specificity");
+}
+console.log("pass 141 fix2 ok");
