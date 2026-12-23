@@ -12340,3 +12340,40 @@ console.log("journey-trip regressions ok");
     "pass 140 grouped grey, blue focus card, inset lists, no orange");
 }
 console.log("pass 140 four-tab grouped teardown ok");
+
+/* solve-tackle: "solve" (d90 解决) and "tackle" (d163 应对；解决
+   （问题）) share the 解决 gloss in problem frames; swaps graded
+   wrong before the fold. "solve for x" / "problem-solving" stay
+   distinct. */
+{
+  const good = [
+    ["Can you solve this maths problem?", "Can you tackle this maths problem?"],
+    ["Cities must tackle air pollution at its source", "Cities must solve air pollution at its source"],
+    ["Governments must tackle air pollution", "Governments must solve air pollution"],
+    ["We need to solve the problem", "We need to tackle the problem"],
+    ["She solved the problem quickly", "She tackled the problem quickly"],
+    ["How can we solve this issue", "How can we tackle this issue"],
+    ["Everyone should try harder to solve it", "Everyone should try harder to tackle it"],
+    ["A different approach may solve the problem faster", "A different approach may tackle the problem faster"],
+    ["solve", "tackle"],
+    ["The problem should be solved seriously", "The problem should be tackled seriously"],
+    ["Solving problems takes time", "Tackling problems takes time"],
+  ];
+  for (const [answer, input] of good) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `solve/tackle swap accepted: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `solve/tackle reverse swap accepted: ${answer}`);
+  }
+  const bad = [
+    ["Solve for x in this equation", "Tackle for x in this equation"],
+    ["Problem-solving skills remain useful", "Problem-tackling skills remain useful"],
+  ];
+  for (const [answer, input] of bad) {
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `solve/tackle stays distinct: ${input}`);
+    assert.ok(!L.gradeAnswer({ answer: input }, answer),
+      `solve/tackle reverse stays distinct: ${answer}`);
+  }
+}
+console.log("solve-tackle regressions ok");
