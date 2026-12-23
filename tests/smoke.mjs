@@ -13535,3 +13535,41 @@ console.log("majority-most regressions ok");
     "d134 many-form is a finished sentence, not a fragment");
 }
 console.log("a-number-of-many regressions ok");
+
+/* long-run-long-term: "in the long run" (vocab 从长远看) and
+   "in the long term" (pattern "Y is preferable in the long term",
+   长期看) are the same adverbial, but swapping them graded wrong,
+   bare phrase included. "in the short term" (opposite), adjective
+   "long-term" and noun "a long term" (school term) stay distinct. */
+{
+  const pairs = [
+    ["in the long run", "in the long term"],
+    ["Training is preferable in the long term.",
+     "Training is preferable in the long run."],
+    ["In the long run, this saves money.",
+     "In the long term, this saves money."],
+    ["The positive effects are more substantial in the long run.",
+     "The positive effects are more substantial in the long term."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "In the short term, costs will rise." },
+    "In the long run, costs will rise."),
+    "in the short term is the opposite, not a synonym");
+  assert.ok(!L.gradeAnswer(
+    { answer: "We need a long-term plan." },
+    "We need a long run plan."),
+    "adjective long-term stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "It was a long term at school." },
+    "It was a long run at school."),
+    "noun a long term stays distinct");
+  assert.ok(L.skeletonOk(
+    "Training is preferable in the long run.",
+    ["training", "is", "preferable", "in", "the", "long", "term"]),
+    "long-term skeleton accepts long-run form");
+}
+console.log("long-run-long-term regressions ok");
