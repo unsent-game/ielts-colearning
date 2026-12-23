@@ -14629,3 +14629,38 @@ console.log("discipline-self-discipline regressions ok");
   }
 }
 console.log("argument-thesis regressions ok");
+/* pause-hesitation: "pause" (d96 停顿, "A short pause is better than
+   silence", "speaking without long pauses") and "hesitation" (d176
+   犹豫；停顿, "Long hesitation breaks fluency") are the same
+   speaking-stop noun in those frames, but swapping them graded
+   wrong. Only the noun frames fold; the verb "pause the recording /
+   she paused", "showed no hesitation" and the bare terms stay
+   distinct. */
+{
+  const pairs = [
+    ["A short pause is better than silence.",
+     "A short hesitation is better than silence."],
+    ["Long hesitation breaks fluency.",
+     "Long pause breaks fluency."],
+    ["Fluency means speaking without long pauses.",
+     "Fluency means speaking without long hesitations."],
+    ["He answered without hesitation.",
+     "He answered without pause."],
+    ["There was a pause in her voice.",
+     "There was a hesitation in her voice."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["Pause the recording.", "Hesitation the recording."],
+    ["She paused before answering.", "She hesitated before answering."],
+    ["She showed no hesitation.", "She showed no pause."],
+    ["pause", "hesitation"]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("pause-hesitation regressions ok");
