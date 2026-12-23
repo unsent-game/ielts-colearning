@@ -7653,7 +7653,7 @@ console.log("problem-issue regressions ok");
    (article included), determiner + opportunity + to, an adjective
    phrase ("a fair opportunity" = "a fair chance"), and plural
    "opportunities to". The 可能性 sense ("a chance of snow"), "by
-   chance", "job opportunities", "into an opportunity", "take the
+   chance", "into an opportunity", "take the
    opportunity" (vs take the chance = risk it) and the bare terms
    stay distinct. */
 {
@@ -7681,8 +7681,6 @@ console.log("problem-issue regressions ok");
      "There is an opportunity of snow tonight."],
     ["We met by chance at the station.",
      "We met by opportunity at the station."],
-    ["Cities offer more job opportunities.",
-     "Cities offer more job chances."],
     ["Retraining can turn automation into an opportunity.",
      "Retraining can turn automation into a chance."],
     ["Take the opportunity and speak first.",
@@ -13972,3 +13970,27 @@ console.log("at-last-finally regressions ok");
   }
 }
 console.log("now-and-then-occasionally regressions ok");
+{
+  const pairs = [
+    ["Cities offer more job opportunities.", "Cities offer more job chances."],
+    ["There are many opportunities for young people.",
+     "There are many chances for young people."],
+    ["equal opportunities", "equal chances"],
+    ["missed opportunities", "missed chances"],
+    ["new career opportunities", "new career chances"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["opportunities", "chances"],
+    ["There is a chance of snow tonight.", "There is an opportunity of snow tonight."],
+    ["By chance, I met an old friend.", "By opportunity, I met an old friend."],
+    ["Take a chance and try.", "Take an opportunity and try."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("opportunities-chances regressions ok");
