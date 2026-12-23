@@ -9747,7 +9747,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12 courses-v13"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -12495,3 +12495,29 @@ console.log("pass 141 fix2 ok");
     "pass 142 grouped grey, banner strip, grouped rows, no orange");
 }
 console.log("pass 142 four-tab Settings index teardown ok");
+
+
+// pass 143: four-tab teardown 6 — centred Fitness-ring skeleton on
+// ALL four tabs (white ground, centred ring, dot steps, icon dock),
+// replacing pass 142 Settings index.
+{
+  const home = app.slice(app.indexOf("function renderHome"),
+                           app.indexOf("function renderCourses"));
+  const courses = app.slice(app.indexOf("function renderCourses"),
+                              app.indexOf("function renderLessonDetail"));
+  const rec = app.slice(app.indexOf("function renderRecords"),
+                          app.indexOf("function importNeedsConfirm"));
+  const mine = app.slice(app.indexOf("function renderMine"),
+                           app.indexOf("function renderPrivacy"));
+  assert.ok(home.includes("home-v13") && courses.includes("courses-v13") &&
+            rec.includes("records-v12") && mine.includes("mine-v12"),
+    "pass 143 all four tabs carry the centred ring skeleton");
+  const tail = css.slice(css.indexOf("pass 143: FOUR-TAB"));
+  assert.ok(tail.includes("background:#fff") &&
+            tail.includes("width:172px;height:172px") &&
+            tail.includes("border:13px solid #007AFF") &&
+            tail.includes("grid-template-columns:1fr 1fr") &&
+            !tail.includes("#FF8A3D"),
+    "pass 143 white ground, centred ring, icon dock, no orange");
+}
+console.log("pass 143 four-tab centred ring teardown ok");
