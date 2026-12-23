@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.411";
+const SHELL_VERSION = "1.3.412";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -761,6 +761,14 @@ function dueMaskTerms() { return L.maskTermsForDue(dueItems()); }
    home/courses titles go through lessonTitle()+due terms like the
    catalog and overview already did — otherwise a due word leaks on
    the home screen before the closed-book review step starts. */
+function progressRing(done,total,label){
+  const pct=total?Math.max(0,Math.min(1,done/total)):0;
+  const c=2*Math.PI*54;
+  return `<div class="big-ring" role="img" aria-label="${label} ${done} / ${total}">
+    <svg viewBox="0 0 132 132" aria-hidden="true"><circle class="ring-track" cx="66" cy="66" r="54"/>
+    <circle class="ring-arc" cx="66" cy="66" r="54" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-pct)).toFixed(1)}"/></svg>
+    <span class="ring-center"><b>${done}<small>/${total}</small></b><small>${label}</small></span></div>`;
+}
 function renderHome() {
   /* pass 136 teardown: home-v7 (see app.css pass 136). */
   const lesson = currentLesson();
@@ -776,7 +784,7 @@ function renderHome() {
   const dateLine = new Intl.DateTimeFormat("zh-CN",
     { timeZone: "Asia/Shanghai", month: "long", day: "numeric", weekday: "long" })
     .format(new Date());
-  let html = soundBanner() + `<section class="home-v2 four-v3 home-v3 home-v4 home-v5 home-v6 home-v7 home-v8 home-v9 home-v10 home-v11 home-v12 home-v13 home-v14 home-v15 home-v16 home-v17 home-v18">
+  let html = soundBanner() + `<section class="home-v2 four-v3 home-v3 home-v4 home-v5 home-v6 home-v7 home-v8 home-v9 home-v10 home-v11 home-v12 home-v13 home-v14 home-v15 home-v16 home-v17 home-v18 pass156">
     <div class="home-head"><p class="home-date">${dateLine} · ${greetingWord()}</p>
     <p class="home-greeting">今天</p></div>`;
   if (!lesson) {
@@ -785,6 +793,9 @@ function renderHome() {
     html += `<div class="home-hero home-hero-v2">
       <div class="home-hero-top"><p class="home-kicker">全部课程</p><span class="home-step-pill">已完成</span></div>
       <h1 class="home-title">已学课程全部完成</h1>
+      <div class="hero-split">${progressRing(STEPS.length,STEPS.length,"步")}
+      <div class="hero-metrics"><div><b>${CONTENT.lessons.length}</b><span>课全部学完</span></div>
+      <div><b>全部</b><span>按间隔复习</span></div></div></div>
       <button class="big-start primary" data-act="start">${finalCarryPending() ? "学完最后排队的词" : "开始复习"}</button>
       <p class="home-footnote">大概一到两个小时，可以拆开学，累了关掉下次接着学</p></div>`;
   } else {
@@ -819,10 +830,14 @@ function renderHome() {
        a quiet 13px head over grouped rows with solid-blue tiles
        like records/mine/courses. */
     html += `<div class="home-hero home-hero-v2 focus-panel">
-      <div class="hero-split"><div class="hero-day" aria-hidden="true"><small>第</small><b>${lesson.day}</b><small>课</small></div>
-      <div class="hero-main"><div class="home-hero-top"><p class="home-kicker">${done ? "正在学" : "今天开始"}</p><span class="home-step-pill">${done}/${STEPS.length} 步</span></div>
+      <div class="home-hero-top"><p class="home-kicker">第 ${lesson.day} 课 · ${done ? "正在学" : "今天开始"}</p><span class="home-step-pill">${done}/${STEPS.length} 步</span></div>
       <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
-      <p class="home-meta-line">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型 · 可以拆开学</p></div></div>
+      <div class="hero-split">${progressRing(done,STEPS.length,"步")}
+      <div class="hero-metrics">
+        <div><b>${(lesson.vocab || []).length}<small> 个</small></b><span>新词</span></div>
+        <div><b>${(lesson.patterns || []).length}<small> 个</small></b><span>句型</span></div>
+        <div><b>${STEPS[idx][1].replace(/^第\d+步 /,"")}</b><span>下一步</span></div>
+      </div></div>
       <div class="home-segs" role="img" aria-label="已完成 ${done} / ${STEPS.length} 步">${dots}</div>
       <button class="big-start primary" data-act="start">${idx ? "继续学习" : "开始学习"}</button>
       <p class="home-footnote">大概一到两个小时，累了关掉下次接着学</p>
@@ -901,10 +916,18 @@ function renderCourses() {
   const dots = STEPS.map(([k], i) =>
     `<i class="${doneSteps.includes(k) ? "done" : i === idx ? "now" : ""}"></i>`).join("");
   const levelLabel = (LEVELS.find(([c]) => c === curLevel) || [])[1] || "";
-  $app.innerHTML = soundBanner() + `<div class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12 courses-v13 courses-v14 courses-v15 courses-v16 courses-v17 courses-v18">
+  $app.innerHTML = soundBanner() + `<div class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12 courses-v13 courses-v14 courses-v15 courses-v16 courses-v17 courses-v18 pass156">
     <div class="courses-head"><p class="courses-eyebrow">${curLevel} ${levelLabel} · 第 ${lesson.day} 课</p>
     <h1 class="courses-title">课程</h1></div>
-    <section class="course-all focus-panel">
+    <h2 class="courses-quiet-head library-head">资料库</h2>
+    <section class="course-all focus-panel library-card">
+      <button class="library-now" data-act="start">
+        <span class="library-art" aria-hidden="true">${lesson.day}</span>
+        <span class="library-main"><small>正在学 · 第 ${lesson.day} 课</small>
+        <b>${esc(lessonTitle(lesson, dueTerms))}</b>
+        <small>${doneCount}/${STEPS.length} 步 · ${(lesson.vocab||[]).length} 个新词</small></span>
+        <span class="library-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+      </button>
       <div class="course-overall"><span>全部课程<small>按顺序解锁</small></span>
         <b>${totalDone}<small> / ${CONTENT.lessons.length}</small></b></div>
       <div class="catalog-progress" role="img" aria-label="已学完 ${totalDone} / ${CONTENT.lessons.length} 课"><i style="width:${Math.round(totalDone / CONTENT.lessons.length * 100)}%"></i></div>
@@ -2813,7 +2836,7 @@ function renderRecords() {
     const d = L.addDays(today, -back);
     const on = (S.activityDates || []).includes(d);
     const wd = "日一二三四五六"[new Date(d + "T12:00:00").getDay()];
-    return `<span class="week-day${on ? " on" : ""}${back === 0 ? " today" : ""}"><i>${on ? "✓" : ""}</i><small>${back === 0 ? "今天" : "周" + wd}</small></span>`;
+    return `<span class="week-day${on ? " on" : ""}${back === 0 ? " today" : ""}"><span class="week-bar"><i></i></span><small>${back === 0 ? "今天" : "周" + wd}</small></span>`;
   }).join("");
   /* pass 103 teardown: records ran three 22px heads over two
      near-empty cards plus a summary band duplicating the scores
@@ -2843,13 +2866,22 @@ function renderRecords() {
      metrics in one row, week strip under a hairline, quiet
      heads at 24px rhythm, 56px rows with plain grey values.
      Masking/locking/actions untouched. */
-  $app.innerHTML = `<div class="four-v3 records-v3 records-v4 records-v5 records-v6 records-v7 records-v8 records-v9 records-v10 records-v11 records-v12 records-v13 records-v14 records-v15 records-v16 records-v17"><div class="tab-head"><h1 class="page-title">记录</h1></div>
-    <section class="rec-summary-v3 focus-panel">
+  const curLesson = currentLesson();
+  const curDone = curLesson ? lessonProgress(curLesson.day).doneSteps.length : STEPS.length;
+  const reviewCount = S.wrong.length + Object.keys(S.weak).length;
+  $app.innerHTML = `<div class="four-v3 records-v3 records-v4 records-v5 records-v6 records-v7 records-v8 records-v9 records-v10 records-v11 records-v12 records-v13 records-v14 records-v15 records-v16 records-v17 pass156"><div class="tab-head"><h1 class="page-title">记录</h1></div>
+    <h2 class="rec-quiet-head health-head">摘要</h2>
+    <section class="rec-summary-v3 focus-panel health-summary">
+      ${progressRing(curDone,STEPS.length,"这一课")}
       <div class="rec-metrics">
         <div class="rec-metric"><b>${cumMinutes}<small> 分钟</small></b><span>累计分钟</span></div>
         <div class="rec-metric"><b>${learnedVocabTerms().size}<small> 个</small></b><span>已记住词</span></div>
         <div class="rec-metric"><b>${streak}<small> 天</small></b><span>连续天</span></div>
       </div>
+    </section>
+    <h2 class="rec-quiet-head health-head">本周活动</h2>
+    <section class="health-week-card">
+      <div class="health-week-top"><b>${weekOn}<small> 天</small></b><span>最近七天学了</span></div>
       <div class="rec-week" aria-label="最近七天学习情况">${weekDots}</div>
     </section>
     <section class="group rec-group"><h2 class="rec-quiet-head">待复习</h2>
@@ -2857,22 +2889,22 @@ function renderRecords() {
     ${S.wrong.length || Object.keys(S.weak).length ? `
     ${S.wrong.length ? `<div class="rec-subhead"><span>错题本</span><span class="rec-subcount">${S.wrong.length}</span></div>${wrongRows}` : ""}
     ${Object.keys(S.weak).length ? `<div class="rec-subhead"><span>还没记住的词</span><span class="rec-subcount">${Object.keys(S.weak).length}</span></div>${weakRows}` : ""}` :
-    `<div class="rec-empty"><span><b>暂时没有要复习的</b><small>做错的题和没记住的词会自动记到这里，到了时间再测。</small></span></div>`}
+    `<div class="rec-empty health-empty"><span class="health-empty-icon">${uiIcon("check")}</span><span><b>暂时没有要复习的</b><small>做错的题和没记住的词会自动记到这里，到了时间再测。</small></span></div>`}
     </div></section>
     <section class="group rec-group"><h2 class="rec-quiet-head">更多记录</h2>
     <div class="rec-more-card">
-    <details class="fold rec-fold"><summary>${uiIcon("chart")}<span class="fold-text">我的成绩</span><span class="menu-value">${accuracy}</span><span class="fold-arrow">›</span></summary>
+    <details class="fold rec-fold"><summary>${uiIcon("chart")}<span class="fold-text">我的成绩<small>做题和游戏答对多少</small></span><span class="menu-value">${accuracy}</span><span class="fold-arrow">›</span></summary>
     <p class="rec-note">做题答对 ${S.stats.quizCorrect}/${S.stats.quizAttempts} · 游戏答对 ${S.stats.gameCorrect}/${S.stats.gameAttempts}</p>
     ${cats ? `<div class="rec-list rec-cats">${cats}</div>` : "<p class='rec-note'>还没做过题，学完一课这里就有成绩了。</p>"}</details>
-    <details class="fold rec-fold"><summary>${uiIcon("book")}<span class="fold-text">学过的内容</span><span class="menu-value">${learnedLedger.length} 条</span><span class="fold-arrow">›</span></summary>
+    <details class="fold rec-fold"><summary>${uiIcon("book")}<span class="fold-text">学过的内容<small>学过的词和句型</small></span><span class="menu-value">${learnedLedger.length} 条</span><span class="fold-arrow">›</span></summary>
     <p class="rec-note">带 ${inlineIcon("lock")} 的今天要先测，测完就能看。</p>
     <div class="rec-list">${ledgerRows}</div></details>
-    <details class="fold rec-fold"><summary>${uiIcon("note")}<span class="fold-text">每日笔记</span><span class="menu-value">${CONTENT.logs.length + Object.keys(S.notes).length} 天</span><span class="fold-arrow">›</span></summary>
+    <details class="fold rec-fold"><summary>${uiIcon("note")}<span class="fold-text">每日笔记<small>每天学了什么</small></span><span class="menu-value">${CONTENT.logs.length + Object.keys(S.notes).length} 天</span><span class="fold-arrow">›</span></summary>
     ${CONTENT.logs.map(l => `<details class="rec-note-item"><summary><span>第 ${l.dayNumber} 天 · ${esc(L.maskInline(l.title, [...due]))}</span><span class="fold-arrow">›</span></summary>
       <pre class="content">${esc(L.maskContent([l.phonemes, l.reviewSummary, l.newContent, l.learnerWriting, l.tomorrow].filter(Boolean).join("\n"), [...due]))}</pre></details>`).join("")}
     ${Object.keys(S.notes).map(d => `<details class="rec-note-item"><summary><span>我的笔记 · 第 ${esc(d)} 天</span><span class="fold-arrow">›</span></summary>
       <pre class="content">最难的3个词：${esc(L.maskInline(S.notes[d].hardWords.join("、"), [...due]))}\n句型：${esc(L.maskInline(S.notes[d].pattern, [...due]))}\n为什么错：${esc(L.maskInline(S.notes[d].cause, [...due]))}</pre></details>`).join("")}</details>
-    <details class="fold rec-fold"><summary>${uiIcon("save")}<span class="fold-text">备份进度</span><span class="menu-value">${account.currentUser() ? "已登录" : "本机"}</span><span class="fold-arrow">›</span></summary>
+    <details class="fold rec-fold"><summary>${uiIcon("save")}<span class="fold-text">备份进度<small>换手机不丢进度</small></span><span class="menu-value">${account.currentUser() ? "已登录" : "本机"}</span><span class="fold-arrow">›</span></summary>
     <p class="rec-note">${account.currentUser()
       ? "已登录 " + esc(account.currentUser().email) + "，进度会自动存到你的账号里，只有你自己能看。"
       : account.configured ? "还没登录，进度只存在这台手机里。登录后换手机也不丢。"
@@ -3136,10 +3168,10 @@ function renderMine() {
      Now a compact white profile row (avatar/name/account/chevron,
      like Settings), plain grey right values, tighter groups so
      关于 is on the first screen. Actions/ids unchanged. */
-  $app.innerHTML = `<div class="four-v3 mine-v3 mine-v4 mine-v5 mine-v6 mine-v7 mine-v8 mine-v9 mine-v10 mine-v11 mine-v12 mine-v13 mine-v14 mine-v15 mine-v16 mine-v17"><div class="tab-head"><h1 class="page-title">我的</h1></div>
+  $app.innerHTML = `<div class="four-v3 mine-v3 mine-v4 mine-v5 mine-v6 mine-v7 mine-v8 mine-v9 mine-v10 mine-v11 mine-v12 mine-v13 mine-v14 mine-v15 mine-v16 mine-v17 pass156"><div class="tab-head"><h1 class="page-title">我的</h1></div>
     <button class="mine-band focus-panel" data-act="nav" data-view="profile" aria-label="打开我的主页">
       ${avatarHtml(56)}
-      <span class="mine-band-text"><b>${esc(pr.nickname || "我的主页")}</b>
+      <span class="mine-band-text"><b>${esc(pr.nickname || (user ? "我的主页" : "未登录"))}</b>
       <span class="mine-account-pill">${esc(accountLine)}</span></span>
       <span class="mine-band-chev" aria-hidden="true">›</span>
     </button>
@@ -3150,21 +3182,21 @@ function renderMine() {
       <div class="mine-conflict-actions"><button data-act="sync-use-cloud">用云端进度（覆盖本机）</button>
       <button data-act="sync-use-local">用本机进度（覆盖云端）</button></div></div>` : ""}
     <div class="menu-list mine-friends-list">
-      <button class="menu-item" data-act="nav" data-view="friends">${uiIcon("people")}<span>好友</span><span class="menu-value">${user ? (pendingIncomingCount() ? pendingIncomingCount() + " 条申请待处理" : acceptedFriendCount() != null ? acceptedFriendCount() + " 位好友" : "") : "登录后可用"}</span>${pendingIncomingCount() ? `<span class="friend-badge">${pendingIncomingCount()}</span>` : ""}<span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="friends">${uiIcon("people")}<span class="menu-text">好友<small>一起学，互相看主页摘要</small></span><span class="menu-value">${user ? (pendingIncomingCount() ? pendingIncomingCount() + " 条申请待处理" : acceptedFriendCount() != null ? acceptedFriendCount() + " 位好友" : "") : "登录后可用"}</span>${pendingIncomingCount() ? `<span class="friend-badge">${pendingIncomingCount()}</span>` : ""}<span class="menu-arrow">›</span></button>
     </div>
     <h2 class="mine-quiet-head">账号与隐私</h2>
     <div class="menu-list">
-      <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}<span>${user ? "账号" : "登录 / 注册账号"}</span><span class="menu-arrow">›</span></button>
-      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置</span><span class="menu-value">${pr.visibility === "public" ? "摘要公开" : "仅自己可见"}</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}<span class="menu-text">${user ? "账号" : "登录 / 注册账号"}<small>${user ? "同步和登录状态" : "换手机也不丢进度"}</small></span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span class="menu-text">隐私设置<small>主页谁能看、数据怎么删</small></span><span class="menu-value">${pr.visibility === "public" ? "摘要公开" : "仅自己可见"}</span><span class="menu-arrow">›</span></button>
     </div>
     <h2 class="mine-quiet-head">显示</h2>
     <div class="menu-list">
-      <button class="menu-item night-row" data-act="night-toggle" role="switch" aria-checked="${nightOn()}" aria-label="夜晚护眼，现在${nightOn() ? "开" : "关"}，点一下切换">${uiIcon("moon")}<span>夜晚护眼</span><span class="ios-switch${nightOn() ? " on" : ""}" aria-hidden="true"><i></i></span></button>
+      <button class="menu-item night-row" data-act="night-toggle" role="switch" aria-checked="${nightOn()}" aria-label="夜晚护眼，现在${nightOn() ? "开" : "关"}，点一下切换">${uiIcon("moon")}<span class="menu-text">夜晚护眼<small>暖灰低亮度，来回切换</small></span><span class="ios-switch${nightOn() ? " on" : ""}" aria-hidden="true"><i></i></span></button>
     </div>
     <h2 class="mine-quiet-head">声音</h2>
     <div class="menu-list">
-      <button class="menu-item" data-act="voice" aria-label="发音，现在是${S.voice === "en-GB" ? "英音" : "美音"}，点一下切换">${uiIcon("globe")}<span>发音</span><span class="menu-value">${S.voice === "en-GB" ? "英音" : "美音"} <span class="voice-chev" aria-hidden="true">↕</span></span></button>
-      <button class="menu-item test-sound-row" data-act="test-sound"><span>试声音</span></button>
+      <button class="menu-item" data-act="voice" aria-label="发音，现在是${S.voice === "en-GB" ? "英音" : "美音"}，点一下切换">${uiIcon("globe")}<span class="menu-text">发音<small>点一下切换英音美音</small></span><span class="menu-value">${S.voice === "en-GB" ? "英音" : "美音"} <span class="voice-chev" aria-hidden="true">↕</span></span></button>
+      <button class="menu-item test-sound-row" data-act="test-sound"><span class="menu-text">试声音</span></button>
     </div>
     <h2 class="mine-quiet-head">关于</h2>
     <div class="menu-list legal-list">
