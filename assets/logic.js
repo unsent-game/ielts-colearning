@@ -1216,7 +1216,7 @@
          page/question number, "a number of factors", "the number
          of visitors", "figure out" and a person "the figure is
          tall" cannot swap and stay distinct. */
-      .replace(/\b(figures?)(?= (?:rose|risen|fell|fallen|peaked|remained|remains|stayed|increased|decreased|declined|grew|dropped|shows?|showed|indicates?|indicated|demonstrates?|demonstrated|illustrates?|illustrated|suggests?|suggested|supports?|(?:has|have|had) (?:shown|demonstrated|indicated|illustrated))\b)/g,
+      .replace(/\b(figures?)(?= (?:rose|risen|fell|fallen|peaked|remained|remains|remain|stayed|stays|stay|increased|decreased|declined|grew|dropped|shows?|showed|indicates?|indicated|demonstrates?|demonstrated|illustrates?|illustrated|suggests?|suggested|supports?|(?:has|have|had) (?:shown|demonstrated|indicated|illustrated))\b)/g,
         function (m) { return m === "figures" ? "numbers" : "number"; })
       .replace(/\b(figures?)(?= (?:is|are|was|were) (?:the|not|higher|lower|\d))/g,
         function (m) { return m === "figures" ? "numbers" : "number"; })
@@ -1252,7 +1252,7 @@
         function (m, noun) {
           return "what " + (noun === "percentages" ? "proportions" : "proportion");
         })
-      .replace(/\b(percentages?)(?= (?:rose|risen|fell|fallen|remained|remains|stayed|increased|decreased|declined|grew|dropped|doubled|halved|is|are|was|were)\b)/g,
+      .replace(/\b(percentages?)(?= (?:rose|risen|fell|fallen|remained|remains|remain|stayed|stays|stay|increased|decreased|declined|grew|dropped|doubled|halved|is|are|was|were)\b)/g,
         function (m) { return m === "percentages" ? "proportions" : "proportion"; })
       /* "author" (d95 作者 "What does the author want to say?",
          d63 "written by a young author", d136 "According to the
@@ -2919,6 +2919,22 @@
          (与……一致, where "stable with" is wrong) stays distinct,
          and the adverbs consistently/stably never match. */
       .replace(/\bconsistent\b(?! with\b)/g, "stable")
+      /* Chart sentences stored as "remained stable" (d109, "The
+         number remained stable for five years", "Car ownership
+         remained stable throughout the period") and "stayed the
+         same" ("Then I describe what stayed the same") name the
+         same flat trend, but typing one where the other is stored
+         graded wrong, as did "remained unchanged" / "stays
+         constant". Only remain/stay + stable/unchanged/constant/
+         the same folds onto the remain form, tense agreeing, so
+         "stayed home", a bare "the same book" / "a stable job"
+         and a tense change stay distinct. */
+      .replace(/\b(remain|remains|remained|remaining|stay|stays|stayed|staying) ((?:relatively|fairly|quite|broadly|generally|much) )?(?:stable|unchanged|constant|the same)\b/g,
+        function (m, verb, adv) {
+          var map = { stay: "remain", stays: "remains",
+                      stayed: "remained", staying: "remaining" };
+          return (map[verb] || verb) + " " + (adv || "") + "stable";
+        })
       /* "customer" (d47 顾客；客户, "We answer customers' questions
          every day") and "client" (d74 客户, "We meet our clients
          every Monday") share the gloss 客户, but typing one where
