@@ -14590,3 +14590,42 @@ console.log("suggest-recommend regressions ok");
   }
 }
 console.log("discipline-self-discipline regressions ok");
+/* argument-thesis: "argument" (d111 论点；争论, "His argument was
+   clear and logical", "That is a strong argument") and "thesis"
+   (d112 论点；论文, "Your thesis should appear in the first
+   paragraph", "your thesis must be clear in one sentence") are the
+   same claim noun in those frames, but swapping them graded wrong.
+   Only the claim frames fold; the quarrel sense ("a loud
+   argument", "both sides of the argument"), the dissertation sense
+   ("submitted her thesis") and the bare terms stay distinct. */
+{
+  const pairs = [
+    ["His argument was clear and logical.",
+     "His thesis was clear and logical."],
+    ["Your thesis should appear in the first paragraph.",
+     "Your argument should appear in the first paragraph."],
+    ["That is a strong argument.",
+     "That is a strong thesis."],
+    ["A clear thesis helps the writer decide what to leave out.",
+     "A clear argument helps the writer decide what to leave out."],
+    ["Your thesis must be clear in one sentence.",
+     "Your argument must be clear in one sentence."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["They had a loud argument last night.",
+     "They had a loud thesis last night."],
+    ["This essay will discuss both sides of the argument.",
+     "This essay will discuss both sides of the thesis."],
+    ["She submitted her thesis yesterday.",
+     "She submitted her argument yesterday."],
+    ["argument", "thesis"]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("argument-thesis regressions ok");
