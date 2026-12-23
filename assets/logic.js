@@ -2298,6 +2298,33 @@
             : suf === "ed" ? "impacted"
             : suf === "ing" ? "impacting" : "impact";
         })
+      /* Verb "advocate" (d162 提倡；主张， "Those who advocate a
+         four-day week cite productivity studies") and verb
+         "support" (d53/d83/d111 支持， patterns "Some people
+         support the plan", "our team strongly supports the
+         motion") are the same back-a-policy verb in parallel
+         stored examples, but typing one where the other is
+         stored graded wrong. Only the verb folds onto support:
+         the noun person ("a strong advocate for children",
+         "advocates of reform", sentence-start "Advocates
+         welcomed..."), noun-slot misuse ("need extra advocate")
+         and the bare terms stay distinct. No lookbehind. */
+      .replace(/\badvocat(e|es|ed|ing)\b/g,
+        function (m, suf, offset, whole) {
+          var before = whole.slice(0, offset),
+              after = whole.slice(offset + m.length);
+          if (!before.trim() && !after.trim()) return m;
+          if (/\b(a|an|the|this|that|these|those|my|your|his|her|its|our|their|strong|extra|sustained|public|leading|chief|main|key|vocal|passionate) $/
+                .test(before)) return m;
+          if (/^ (for|of)\b/.test(after)) return m;
+          if (suf === "es" && !before.trim()) return m;
+          if (suf === "es" &&
+              /^ (welcomed|say|says|argue|argues|believe|believes|claim|claims|want|wants|call|calls|urge|urges)\b/
+                .test(after)) return m;
+          return suf === "es" ? "supports"
+            : suf === "ed" ? "supported"
+            : suf === "ing" ? "supporting" : "support";
+        })
       /* Verb "forecast" (d173, 预测， "Forecast the answer type
          before the recording starts") and verb "predict" (d89/d168,
          预测， "It is hard to predict the weather", plus the d173
