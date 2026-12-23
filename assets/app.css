@@ -8957,3 +8957,13 @@ body .four-v3.records-v12 .rec-metric:first-child{width:156px;height:156px}
 body .four-v3.home-v13 .home-title,body .four-v3.courses-v13 .course-hero-title{font-size:25px}}
 @media (prefers-reduced-motion:reduce){
 body .four-v3.home-v13 .focus-panel,body .four-v3.mine-v12 .menu-item{transition:none}}
+
+/* pass 143 fix: screenshot self-pick — courses kicker/pill stuck to
+   opposite edges (old auto margins), first screen squeezed. */
+body .four-v3.courses-v13.courses-v13 .course-hero-top,
+body .four-v3.home-v13.home-v13 .home-hero-top{justify-content:center}
+body .four-v3.courses-v13.courses-v13 .course-hero-top>*,
+body .four-v3.home-v13.home-v13 .home-hero-top>*{margin-left:0;margin-right:0;flex:none}
+body .four-v3.home-v13 .hero-day,body .four-v3.courses-v13 .hero-day,
+body .four-v3.records-v12 .rec-metric:first-child{width:156px;height:156px;margin-top:10px}
+body .four-v3.home-v13 .hero-main,body .four-v3.courses-v13 .hero-main{margin-top:16px}
