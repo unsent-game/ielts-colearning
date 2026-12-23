@@ -9747,7 +9747,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -10180,7 +10180,7 @@ console.log("pass 104 mine teardown ok");
     tail.includes(".courses-quiet-head") &&
     courses.includes("courses-v3") &&
     courses.includes("courses-quiet-head") &&
-    courses.indexOf("course-overall") > courses.indexOf("</section>") &&
+    courses.indexOf("course-overall") > courses.indexOf("course-segs") &&
     !courses.includes("courses-group-title"),
     "pass 105 courses teardown missing");
 }
@@ -11869,7 +11869,7 @@ console.log("pass 135 ground chrome teardown ok");
   assert.ok(seg.includes("home-v7") && seg.includes("home-meta-line") &&
             seg.includes('uiIcon("sun")') && !seg.includes("home-pills"),
     "pass 136 home-v7 meta line, aligned tomorrow row, no pills");
-  const tail = css.slice(css.indexOf("pass 136: home teardown"));
+  const tail = css.slice(css.indexOf("pass 136: home teardown"), css.indexOf("pass 137:"));
   assert.ok(tail.includes(".home-v7 .home-greeting{font-size:34px") &&
             tail.includes("box-shadow:inset 0 0 0 2px #007AFF") &&
             tail.includes("border-radius:999px") &&
@@ -12011,3 +12011,78 @@ console.log("hence-dropped-subject regressions ok");
       `noun/passive demand stays wrong: ${input}`);
 }
 console.log("demand-require regressions ok");
+
+/* because-since-past: the because/since fold only covered the
+   present-tense causal clause, so the past causal sentences the
+   lessons themselves store with because ("He stayed home because
+   he was ill", "We missed the bus because it had left early",
+   "She was sad because she had lost her phone", "the manager was
+   ill", "pollution was rising", "the prints were small") graded
+   wrong with causal since swapped in, and vice versa. Temporal
+   since (time point, age/life-stage clause, ever since, bare
+   term) must stay distinct. */
+{
+  const ok = [
+    ["He stayed home because he was ill.",
+     "He stayed home since he was ill."],
+    ["We missed the bus because it had left early.",
+     "We missed the bus since it had left early."],
+    ["She was sad because she had lost her phone.",
+     "She was sad since she had lost her phone."],
+    ["The meeting was put off because the manager was ill.",
+     "The meeting was put off since the manager was ill."],
+    ["The city banned cars because pollution was rising.",
+     "The city banned cars since pollution was rising."],
+    ["It might have been the dog, because the prints were small.",
+     "It might have been the dog, since the prints were small."],
+    ["Since it was raining, we stayed at home.",
+     "Because it was raining, we stayed at home."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `past causal since counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `past causal because counts: ${answer}`);
+  }
+  const bad = [
+    ["Mei has been learning the piano since she was seven.",
+     "Mei has been learning the piano because she was seven."],
+    ["I have lived here since 2020.",
+     "I have lived here because 2020."],
+    ["They have been looking for a flat since June.",
+     "They have been looking for a flat because June."],
+    ["We have known each other since we were children.",
+     "We have known each other because we were children."],
+    ["He has lived here since he was young.",
+     "He has lived here because he was young."],
+    ["She has sung since she was a child.",
+     "She has sung because she was a child."],
+    ["I have loved music since I was born.",
+     "I have loved music because I was born."],
+    ["Ever since he was ill, he has rested more.",
+     "Ever because he was ill, he has rested more."],
+    ["since", "because"],
+  ];
+  for (const [answer, input] of bad) {
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `temporal since stays wrong: ${input}`);
+    assert.ok(!L.gradeAnswer({ answer: input }, answer),
+      `temporal because stays wrong: ${answer}`);
+  }
+}
+console.log("because-since-past regressions ok");
+
+// pass 137: courses teardown courses-v7.
+{
+  const seg = app.slice(app.indexOf("function renderCourses"),
+                        app.indexOf("function renderLessonOverview"));
+  assert.ok(seg.includes("courses-v7") && seg.includes("courses-eyebrow") &&
+            seg.includes("course-segs") && !seg.includes("course-overall-card"),
+    "pass 137 courses-v7 head, segments, one summary card");
+  const tail = css.slice(css.indexOf("pass 137: courses teardown"));
+  assert.ok(tail.includes(".courses-v7 .courses-title{font-size:34px") &&
+            tail.includes("box-shadow:inset 0 0 0 2.5px #007AFF") &&
+            tail.includes("border-radius:999px") && !tail.includes("#4F46E5"),
+    "pass 137 large title, ring now-segment, capsule button");
+}
+console.log("pass 137 courses teardown ok");
