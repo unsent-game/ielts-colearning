@@ -7693,3 +7693,24 @@ body .four-v3.mine-v7 .mine-friends-list .menu-arrow{display:block;color:#fff}
   body .four-v3.records-v7 .page-title,body .four-v3.mine-v7 .page-title{font-size:34px}}
 @media (prefers-reduced-motion:reduce){
   body .four-v3 .focus-panel,body .four-v3.mine-v7 .menu-item{transition:none}}
+
+/* pass 138 fix: screenshot self-pick — panels rendered WHITE with
+   white text invisible. Root cause: body .four-v3 .focus-panel
+   (2 classes) lost to older body .four-v3.home-v6 .home-hero-v2
+   etc (3 classes) background:var(--card). Match+beat specificity
+   per tab and pin inner text colours the same way. */
+body .four-v3.home-v8 .home-hero-v2.focus-panel,
+body .four-v3.courses-v8 .course-hero-v2.focus-panel,
+body .four-v3.records-v7 .rec-summary-v3.focus-panel,
+body .four-v3.mine-v7 .mine-band.focus-panel{
+  background:#000;color:#fff;border:0}
+body .four-v3.home-v8 .hero-day b,body .four-v3.courses-v8 .hero-day b,
+body .four-v3.records-v7 .rec-metric b,
+body .four-v3.records-v7 .rec-metric:first-child b,
+body .four-v3.mine-v7 .mine-band-text b{color:#fff}
+body .four-v3.courses-v8 .hero-level b{color:#0A84FF}
+@media (prefers-color-scheme:dark){
+  body .four-v3.home-v8 .home-hero-v2.focus-panel,
+  body .four-v3.courses-v8 .course-hero-v2.focus-panel,
+  body .four-v3.records-v7 .rec-summary-v3.focus-panel,
+  body .four-v3.mine-v7 .mine-band.focus-panel{background:#1C1C1E}}
