@@ -474,7 +474,14 @@
       },
       /* 起步说号 helpers: display QS-XXXX-XXXX, stored 8 chars. */
       normalizeFriendCode: function (input) {
-        var code = String(input || "").trim().toUpperCase()
+        /* Same Chinese-IME trap as email/password: a code typed
+           ＱＳ－７Ｋ３Ｍ－９ＱＸ２ looks right but normalized to "",
+           fell through to nickname search, and blamed a private
+           profile. NFKC folds full-width letters/digits/hyphen and
+           the ideographic space before validating. */
+        var raw = String(input || "");
+        try { if (raw.normalize) raw = raw.normalize("NFKC"); } catch (e) {}
+        var code = raw.replace(/[\u200b-\u200d\ufeff]/g, "").trim().toUpperCase()
           .replace(/^QS-?/, "").replace(/[^A-Z0-9]/g, "");
         return /^[A-HJ-KM-NP-Z2-9]{8}$/.test(code) ? code : "";
       },
