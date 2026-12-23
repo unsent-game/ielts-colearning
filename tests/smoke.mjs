@@ -1963,7 +1963,7 @@ console.log("recording-mic-orphan 1.2.37 regressions ok");
 {
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes("function learnedLedgerItems()"), "learned ledger filter exists");
-  assert.ok(app.includes("学过的内容</span><span class=\"menu-value\">${learnedLedger.length} 条</span>"),
+  assert.ok(app.includes("学过的内容<small>") && app.includes("<span class=\"menu-value\">${learnedLedger.length} 条</span>"),
     "records header counts learned rows, not the whole ledger");
   assert.ok(!app.includes("CONTENT.ledger.length} 条"),
     "ledger total no longer shown as learned");
@@ -8827,7 +8827,7 @@ console.log("pass 72 mine teardown ok");
 {
   const seg = app.slice(app.indexOf("function renderCourses()"),
     app.indexOf("const LEVELS"));
-  assert.ok(seg.includes('class="course-all focus-panel"') &&
+  assert.ok(seg.includes('course-all focus-panel') &&
             seg.includes('class="resource-list"') &&
             !seg.includes("course-continue") &&
             !seg.includes('class="opt resource-row"'),
@@ -9902,7 +9902,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12 courses-v13 courses-v14 courses-v15 courses-v16 courses-v17 courses-v18"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12 courses-v13 courses-v14 courses-v15 courses-v16 courses-v17 courses-v18 pass156"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -12029,7 +12029,7 @@ console.log("pass 135 ground chrome teardown ok");
   const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   const seg = appJs.slice(appJs.indexOf("function renderHome"),
                           appJs.indexOf("function renderCourses"));
-  assert.ok(seg.includes("home-v7") && seg.includes("home-meta-line") &&
+  assert.ok(seg.includes("home-v7") && seg.includes("hero-metrics") &&
             seg.includes('uiIcon("sun")') && !seg.includes("home-pills"),
     "pass 136 home-v7 meta line, aligned tomorrow row, no pills");
   const tail = css.slice(css.indexOf("pass 136: home teardown"), css.indexOf("pass 137:"));
@@ -13277,3 +13277,20 @@ console.log("pass 155 screenshot residuals ok");
     "nobody is not somebody");
 }
 console.log("indefinite-pronoun regressions ok");
+
+/* pass 156: all four tabs rebuilt (boss 2026-12-23 14:40). */
+{
+  const app156 = fs.readFileSync("assets/app.js", "utf8");
+  const css156 = fs.readFileSync("assets/app.css", "utf8");
+  const tail156 = css156.slice(css156.indexOf("pass 156"));
+  assert.ok(app156.includes("progressRing") && app156.includes("library-now") &&
+    app156.includes("health-summary") && app156.includes("health-week-card") &&
+    app156.includes("week-bar") && app156.includes("menu-text") &&
+    (app156.match(/pass156/g) || []).length >= 4,
+    "pass 156 four-tab markup missing");
+  assert.ok(tail156.includes(".big-ring") && tail156.includes(".library-art") &&
+    tail156.includes(".catalog-day{width:48px") && tail156.includes(".week-day.on .week-bar i") &&
+    tail156.includes('html[data-night="1"] body .pass156'),
+    "pass 156 four-tab css/night missing");
+}
+console.log("pass 156 four-tab rebuild ok");
