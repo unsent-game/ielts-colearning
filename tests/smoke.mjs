@@ -9747,7 +9747,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12 courses-v13 courses-v14"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12 courses-v13 courses-v14 courses-v15"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -12603,3 +12603,29 @@ console.log("pass 143 fix ok");
     "pass 144 black masthead, overlapping sheet, timeline, no orange");
 }
 console.log("pass 144 four-tab masthead sheet teardown ok");
+
+// pass 145: four-tab teardown 8 — pale blue-grey ground, chart
+// card with outlined numeral + vertical bars, black capsule,
+// two-column square tiles on ALL four tabs, replacing pass 144
+// black masthead + sheet + timeline.
+{
+  const home = app.slice(app.indexOf("function renderHome"),
+                           app.indexOf("function renderCourses"));
+  const courses = app.slice(app.indexOf("function renderCourses"),
+                              app.indexOf("function renderLessonDetail"));
+  const rec = app.slice(app.indexOf("function renderRecords"),
+                          app.indexOf("function importNeedsConfirm"));
+  const mine = app.slice(app.indexOf("function renderMine"),
+                           app.indexOf("function renderPrivacy"));
+  assert.ok(home.includes("home-v15") && courses.includes("courses-v15") &&
+            rec.includes("records-v14") && mine.includes("mine-v14"),
+    "pass 145 all four tabs carry the chart-card tile skeleton");
+  const tail = css.slice(css.indexOf("pass 145: FOUR-TAB"));
+  assert.ok(tail.includes("background:#E9EFF8") &&
+            tail.includes("-webkit-text-stroke:2.5px #007AFF") &&
+            tail.includes("grid-template-columns:1fr 1fr") &&
+            tail.includes("background:#000;color:#fff;border-radius:999px") &&
+            !tail.includes("#FF8A3D"),
+    "pass 145 pale ground, outlined numeral, tiles, black capsule, no orange");
+}
+console.log("pass 145 four-tab chart tile teardown ok");
