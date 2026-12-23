@@ -7902,3 +7902,21 @@ body .four-v3.mine-v8 .mine-friends-list .menu-arrow{color:#C7C7CC}
   body .four-v3.records-v8 .rec-metric:first-child b{font-size:30px}}
 @media (prefers-reduced-motion:reduce){
   body .four-v3.home-v9 .focus-panel,body .four-v3.mine-v8 .menu-item{transition:none}}
+
+/* pass 139 fix: screenshot self-pick — hero title/meta/numeral were
+   still centred (old panel alignment) against the left masthead,
+   menu/home lists kept boxed container borders, mine chevron sat
+   in a clipped grey disc. Left-align editorial block, strip boxes. */
+body .four-v3.home-v9 .hero-main,body .four-v3.courses-v9 .hero-main{
+  text-align:left}
+body .four-v3.home-v9 .home-hero-top,body .four-v3.courses-v9 .course-hero-top{
+  display:flex;align-items:center;justify-content:space-between}
+body .four-v3.home-v9 .hero-day,body .four-v3.courses-v9 .hero-day{
+  justify-content:flex-start;text-align:left}
+body .four-v3.home-v9 .home-next,body .four-v3.courses-v9 .course-next-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px}
+body .four-v3.home-v9 .home-rows,body .four-v3.mine-v8 .menu-list,
+body .four-v3.courses-v9 .courses-more,body .four-v3.records-v8 .group-card{
+  border:0;box-shadow:none}
+body .four-v3.mine-v8 .mine-band-chev{
+  background:transparent;width:auto;height:auto;border-radius:0}
