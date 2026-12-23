@@ -13573,3 +13573,35 @@ console.log("a-number-of-many regressions ok");
     "long-term skeleton accepts long-run form");
 }
 console.log("long-run-long-term regressions ok");
+
+/* british-inflection-leftovers: base -ise/-gement forms folded but
+   practises (d37 reading), organises (d141 reading), subsidising
+   (d163), acknowledgement (d135) and judgements (d127 reading)
+   still rejected their American spellings. */
+{
+  const pairs = [
+    ["If he practises speaking every day, he will feel more confident.",
+     "If he practices speaking every day, he will feel more confident."],
+    ["The brain organises new information at night.",
+     "The brain organizes new information at night."],
+    ["One effective measure is subsidising bus fares.",
+     "One effective measure is subsidizing bus fares."],
+    ["Copying without acknowledgement is plagiarism.",
+     "Copying without acknowledgment is plagiarism."],
+    ["Different judgements about the same group.",
+     "Different judgments about the same group."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "If he practises speaking every day." },
+    "If he practised speaking every day."),
+    "practises is not practised");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Copying without acknowledgement is plagiarism." },
+    "Copying with acknowledgment is plagiarism."),
+    "acknowledgement fold does not drop without");
+}
+console.log("british-inflection-leftovers regressions ok");
