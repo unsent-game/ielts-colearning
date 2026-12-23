@@ -12895,6 +12895,19 @@ console.log("pass 151 iOS system native four tabs ok");
     "pass 152 vertical iOS rows, metrics number-over-label, tab label unclipped");
 }
 console.log("pass 152 vertical grouped rows ok");
+// pass 153: iOS 26/27 Liquid Glass — glass only on nav layer.
+{
+  const tail = css.slice(css.indexOf("pass 153: iOS 26/27 Liquid Glass"));
+  assert.ok(tail.includes("left:21px") && tail.includes("height:62px") &&
+            tail.includes("border-radius:31px") && tail.includes("blur(28px)") &&
+            tail.includes("border-radius:26px") && tail.includes("home-step-row") &&
+            tail.includes("left:57px") && !tail.includes("orange"),
+    "pass 153 liquid glass capsule tab bar, grouped content, inset hairlines");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("这一课的九步") && app.includes("home-step-row"),
+    "pass 153 home nine-step grouped rows");
+}
+console.log("pass 153 liquid glass ok");
 
 /* must-have-to: d36 teaches must （必须，说话人强调 "We must be
    quiet in the library") and have to （不得不；必须 "I have to get
