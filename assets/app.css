@@ -10406,3 +10406,46 @@ html[data-night="1"] .tabbar{background:rgba(44,39,33,.72)!important;border-colo
 html[data-night="1"] .tabbar button{color:#B4A892!important}
 html[data-night="1"] .tabbar button.on{color:#9CC3E8!important}
 html[data-night="1"] .tab-lens{background:rgba(111,168,220,.18)!important;border-color:rgba(156,195,232,.22)!important}
+
+/* --- pass 152: fix pass-151 residuals seen in screenshots.
+   Old passes left grid tile layouts on grouped containers;
+   force vertical iOS Settings rows everywhere. --- */
+body .four-v3 .home-rows,body .four-v3 .menu-list,body .four-v3 .courses-more,
+body .four-v3 .rec-more-card,body .four-v3 .group-card,body .four-v3 .mine-friends-list{
+  display:block!important;grid-template-columns:none!important;gap:0!important;
+  background:#fff!important;border-radius:10px!important;overflow:hidden!important}
+body .four-v3 .home-row,body .four-v3 .home-tomorrow,body .four-v3 .menu-item,
+body .four-v3 .legal-link,body .four-v3 .courses-more-row{
+  width:100%!important;max-width:none!important;min-height:52px!important;
+  justify-content:flex-start!important}
+body .four-v3 .home-row-text,body .four-v3 .menu-item>span:not(.ui-icon):not(.menu-arrow):not(.menu-value):not(.ios-switch),
+body .four-v3 .legal-link>span:not(.ui-icon):not(.menu-arrow){
+  white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+  color:#000!important;font-size:17px!important}
+body .four-v3 .mine-friends-list .menu-item,body .four-v3 .mine-friends-list .menu-item span{color:#000!important}
+body .four-v3 .mine-friends-list .menu-value{color:#8A8A8E!important}
+body .four-v3 .menu-value{margin-left:auto!important;text-align:right!important;white-space:nowrap!important}
+body .four-v3 .rec-fold>summary .menu-value,body .four-v3 .rec-fold .menu-value,
+body .four-v3 .rec-more-card .menu-value{margin-left:auto!important;text-align:right!important}
+/* records metrics: Fitness style, number above label */
+body .four-v3 .rec-metrics{display:flex!important;grid-template-columns:none!important}
+body .four-v3 .rec-metric{display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;gap:2px}
+body .four-v3 .rec-metric b{order:-1!important}
+body .four-v3 .rec-metric span{order:0!important}
+/* tab bar: label fully inside */
+.tabbar{height:64px!important;padding:6px!important;overflow:visible!important}
+.tabbar button{overflow:visible!important;padding:4px 0 6px!important;gap:3px!important}
+.tabbar button span:last-child{line-height:13px!important;padding-bottom:1px}
+.tab-lens{top:6px!important;bottom:6px!important}
+/* night same skeleton, no white blocks */
+html[data-night="1"] body .four-v3 .home-rows,html[data-night="1"] body .four-v3 .menu-list,
+html[data-night="1"] body .four-v3 .rec-more-card,html[data-night="1"] body .four-v3 .group-card,
+html[data-night="1"] body .four-v3 .mine-friends-list{background:#2C2721!important}
+html[data-night="1"] body .four-v3 .home-row-text,
+html[data-night="1"] body .four-v3 .menu-item>span:not(.ui-icon):not(.menu-arrow):not(.menu-value):not(.ios-switch),
+html[data-night="1"] body .four-v3 .legal-link>span:not(.ui-icon):not(.menu-arrow),
+html[data-night="1"] body .four-v3 .mine-friends-list .menu-item,
+html[data-night="1"] body .four-v3 .mine-friends-list .menu-item span{color:#F0E7DA!important}
+html[data-night="1"] body .four-v3 .menu-value,
+html[data-night="1"] body .four-v3 .mine-friends-list .menu-value{color:#B4A892!important}
