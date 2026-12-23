@@ -14396,3 +14396,47 @@ console.log("email-otp + guest-gate regressions ok");
   }
 }
 console.log("besides-noun-past regressions ok");
+/* since-lexical-verb: causal "since" before a lexical-verb clause
+   ("since they enjoy the habit", "since it helps me relax",
+   "since I loved books", "since the main road felt dangerous")
+   graded the stored because form wrong; only be/modal/had
+   clauses folded. Temporal since (time point, present-perfect
+   main clause, age clause) and bare "since" stay distinct. */
+{
+  const pairs = [
+    ["Some people still write letters because they enjoy the habit.",
+     "Some people still write letters since they enjoy the habit."],
+    ["I love reading, because it helps me relax.",
+     "I love reading, since it helps me relax."],
+    ["I support school uniforms because they reduce pressure to buy brands.",
+     "I support school uniforms since they reduce pressure to buy brands."],
+    ["Transport costs more in villages because you need a car.",
+     "Transport costs more in villages since you need a car."],
+    ["I studied hard because I loved books.",
+     "I studied hard since I loved books."],
+    ["Nobody cycled because the main road felt dangerous.",
+     "Nobody cycled since the main road felt dangerous."],
+    ["Since prices rose, demand fell.", "Because prices rose, demand fell."],
+    ["Since pollution harms health, cities act.",
+     "Because pollution harms health, cities act."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["I have lived here since 2020.", "I have lived here because 2020."],
+    ["They have been looking for a flat since June.",
+     "They have been looking for a flat because June."],
+    ["I have lived here since I moved.", "I have lived here because I moved."],
+    ["She has worked here since she graduated.",
+     "She has worked here because she graduated."],
+    ["Mei has been learning the piano since she was seven.",
+     "Mei has been learning the piano because she was seven."],
+    ["since", "because"]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("since-lexical-verb regressions ok");
