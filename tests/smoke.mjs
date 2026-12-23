@@ -13826,3 +13826,42 @@ console.log("every-day-daily regressions ok");
   }
 }
 console.log("at-the-moment-now regressions ok");
+
+/* these-days-nowadays: "these days" (d110 listening "Why are so
+   many students stressed these days?", zh 现在） and "nowadays"
+   (d69 如今 "Nowadays, people shop online") are the same
+   present-time adverb, but swapping them graded wrong. Only the
+   adverbial use folds; "one of these days" （总有一天）, "in these
+   days", subject "these days are..." and the bare phrase stay
+   distinct. */
+{
+  const pairs = [
+    ["Why are so many students stressed these days?",
+     "Why are so many students stressed nowadays?"],
+    ["Nowadays, people shop online.",
+     "These days, people shop online."],
+    ["People shop online nowadays.",
+     "People shop online these days."],
+    ["Students nowadays are stressed.",
+     "Students these days are stressed."],
+    ["These days I work from home.",
+     "Nowadays I work from home."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["these days", "nowadays"],
+    ["I will visit you one of these days.",
+     "I will visit you one of nowadays."],
+    ["In these days, people wrote letters.",
+     "In nowadays, people wrote letters."],
+    ["These days are hard to forget.",
+     "Nowadays are hard to forget."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("these-days-nowadays regressions ok");
