@@ -14221,3 +14221,36 @@ console.log("advocate-support regressions ok");
   }
 }
 console.log("precisely-exactly regressions ok");
+/* "entirely" (d138 "misses the joke entirely") and "completely"
+   (d72 "agree with you completely", d127 "completely objective",
+   d132 "rejecting a source completely") are the same adverb （完全）
+   in parallel stored examples, but typing one where the other is
+   stored graded wrong. Only the adverb in a sentence folds; the
+   bare terms and adjective "complete" stay distinct. */
+{
+  const pairs = [
+    ["A literal reading misses the joke entirely.",
+     "A literal reading misses the joke completely."],
+    ["I agree with you completely.",
+     "I agree with you entirely."],
+    ["No journalist can be completely objective.",
+     "No journalist can be entirely objective."],
+    ["Recognising bias does not mean rejecting a source completely.",
+     "Recognising bias does not mean rejecting a source entirely."],
+    ["The plan is entirely different.",
+     "The plan is completely different."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["entirely", "completely"],
+    ["Give a complete answer.", "Give a entirely answer."],
+    ["Give a complete answer.", "Give a completely answer."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("entirely-completely regressions ok");
