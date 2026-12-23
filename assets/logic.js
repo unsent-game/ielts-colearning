@@ -1799,6 +1799,18 @@
          "perhaps"; stronger "probably" （很可能） and adjective
          "possible" stay distinct. */
       .replace(/\bpossibly\b/g, "perhaps")
+      /* "maybe" (d55 stored sentence "Maybe I will work in the
+         city", 也许） is the same uncertainty adverb as "perhaps"
+         (d68, 也许， "Perhaps we should wait"), but typing one
+         where the other is stored graded wrong. Adverbial "maybe"
+         folds to "perhaps" (joining "possibly" above); the noun
+         use after a determiner ("a definite maybe") keeps its
+         form, so "a perhaps" stays wrong. No lookbehind (older
+         iOS Safari): the callback inspects the preceding text. */
+      .replace(/\bmaybe\b/g, function (m, offset, whole) {
+        return /\b(?:a|an|the|this|that|definite|possible)\s+$/
+          .test(whole.slice(0, offset)) ? m : "perhaps";
+      })
       /* "probably" (d35/d68/d89, 很可能) and adverbial "likely"
          (d139, same gloss) are the same prediction adverb in the
          stored pattern "It will probably rain tomorrow" (d89
