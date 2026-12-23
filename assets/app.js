@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.407";
+const SHELL_VERSION = "1.3.408";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -777,8 +777,8 @@ function renderHome() {
     { timeZone: "Asia/Shanghai", month: "long", day: "numeric", weekday: "long" })
     .format(new Date());
   let html = soundBanner() + `<section class="home-v2 four-v3 home-v3 home-v4 home-v5 home-v6 home-v7 home-v8 home-v9 home-v10 home-v11 home-v12 home-v13 home-v14 home-v15 home-v16 home-v17 home-v18">
-    <div class="home-head"><p class="home-date">${dateLine}</p>
-    <p class="home-greeting">今天</p><p class="home-greet-sub">${greetingWord()}，学完这一课就好</p></div>`;
+    <div class="home-head"><p class="home-date">${dateLine} · ${greetingWord()}</p>
+    <p class="home-greeting">今天</p></div>`;
   if (!lesson) {
     /* pass 101: completed state runs the same skeleton as the
        normal hero instead of the old bare card. */
@@ -824,14 +824,13 @@ function renderHome() {
       <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
       <p class="home-meta-line">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型 · 可以拆开学</p></div></div>
       <div class="home-segs" role="img" aria-label="已完成 ${done} / ${STEPS.length} 步">${dots}</div>
-      <p class="home-next"><span>下一步</span><b>${done ? STEPS[idx][1].replace(/^第\d步 /, "") : "从第 1 步开始，一步一步来"}</b></p>
       <button class="big-start primary" data-act="start">${idx ? "继续学习" : "开始学习"}</button>
       <p class="home-footnote">大概一到两个小时，累了关掉下次接着学</p>
     </div>
     <h2 class="home-quiet-head home-group-title">这一课的九步</h2>
     <div class="home-rows home-steps">${STEPS.map(([k,label],i)=>{
       const st=lessonProgress(lesson.day).doneSteps.includes(k)?"done":i===idx?"now":"todo";
-      return `<div class="home-row home-step-row ${st}"><span class="ui-icon step-tile">${stepIcon(k,st==="done")}</span><span class="home-row-text"><span class="home-row-label">${label.replace(/^第\d步 /,"")}</span></span><span class="menu-value">${st==="done"?"学完了":st==="now"?"现在学":"待学"}</span></div>`;}).join("")}</div>
+      return `<div class="home-row home-step-row ${st}"><span class="step-circle" aria-hidden="true">${st==="done"?"✓":""}</span><span class="home-row-text"><span class="home-row-label">${label.replace(/^第\d步 /,"")}</span></span>${st==="now"?'<span class="menu-value step-continue">继续</span>':""}</div>`;}).join("")}</div>
     <h2 class="home-quiet-head home-group-title">今晚和明天</h2>
     <div class="home-rows">
       <button class="home-row" data-act="nav" data-view="bedtime">${uiIcon("moon")}
@@ -904,21 +903,11 @@ function renderCourses() {
   const levelLabel = (LEVELS.find(([c]) => c === curLevel) || [])[1] || "";
   $app.innerHTML = soundBanner() + `<div class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12 courses-v13 courses-v14 courses-v15 courses-v16 courses-v17 courses-v18">
     <div class="courses-head"><p class="courses-eyebrow">${curLevel} ${levelLabel} · 第 ${lesson.day} 课</p>
-    <h1 class="courses-title">课程</h1>
-    <p class="courses-sub">一共 ${CONTENT.lessons.length} 课，按顺序一课一课来</p></div>
-    <section class="course-hero course-hero-v2 focus-panel">
-      <div class="hero-split"><div class="hero-day hero-level" aria-hidden="true"><b>${curLevel}</b><small>第 ${lesson.day} 课</small></div>
-      <div class="hero-main"><div class="course-hero-top"><p class="course-kicker">${doneCount >= STEPS.length ? "这一课已学完" : doneCount ? "正在学" : "今天开始"}</p>
-        <span class="course-steps-num course-step-pill">${doneCount}/${STEPS.length} 步</span></div>
-      <h2 class="course-hero-title">${esc(lessonTitle(lesson, dueTerms))}</h2>
-      <p class="course-hero-sub">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型 · 可以拆开学</p></div></div>
-      <div class="course-segs" role="img" aria-label="已完成 ${doneCount} / ${STEPS.length} 步">${dots}</div>
-      <p class="course-hero-meta course-next-row"><span>下一步</span><b>${doneCount < STEPS.length && idx < STEPS.length ? STEPS[idx][1].replace(/^第\d步 /, "") : "这一课的九步都学完了"}</b></p>
-      ${doneCount < STEPS.length ? `<button class="big-start primary" data-act="start">${doneCount ? "继续学习" : "开始学习"}</button>` : ""}
-      <div class="course-overall"><span>全部课程<small>A1 到 C1 按顺序解锁</small></span>
-        <b>${totalDone}<small>/${CONTENT.lessons.length} 已学完</small></b></div>
+    <h1 class="courses-title">课程</h1></div>
+    <section class="course-all focus-panel">
+      <div class="course-overall"><span>全部课程<small>按顺序解锁</small></span>
+        <b>${totalDone}<small> / ${CONTENT.lessons.length}</small></b></div>
       <div class="catalog-progress" role="img" aria-label="已学完 ${totalDone} / ${CONTENT.lessons.length} 课"><i style="width:${Math.round(totalDone / CONTENT.lessons.length * 100)}%"></i></div>
-      <div class="course-route" aria-label="当前在 ${curLevel} 级别">${LEVELS.map(([c])=>`<span class="${c===curLevel?"now":""}">${c}</span>`).join('<i aria-hidden="true"></i>')}</div>
     </section>
     ${catalogHtml(dueTerms)}
     <h2 class="courses-quiet-head">更多</h2>
@@ -992,9 +981,9 @@ function catalogHtml(dueTerms) {
       if (unit !== lastUnit) { html += `<h3 class="catalog-unit">${esc(unit)}</h3>`; lastUnit = unit; }
       const [state, stateText] = lessonStatus(l, curDay);
       html += `<button class="catalog-lesson ${state}" data-act="lesson" data-day="${l.day}" aria-label="第 ${l.day} 课 ${esc(lessonTitle(l, dueTerms))}，${stateText}">
-        <span class="catalog-day">${state === "done" ? "✓" : l.day}</span>
+        <span class="catalog-day">${state === "done" ? "✓" : state === "now" ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' : l.day}</span>
         <span class="catalog-main"><span class="catalog-name">${esc(lessonTitle(l, dueTerms))}</span><small>${(l.vocab || []).length} 个新词 · ${(l.patterns || []).length} 个句型</small></span>
-        <span class="catalog-state">${state === "queued" ? inlineIcon("lock") : stateText}</span><span class="catalog-chev">›</span></button>`;
+        <span class="catalog-state">${state === "now" ? stateText : ""}</span><span class="catalog-chev">›</span></button>`;
     }
     html += `</div></details>`;
   }
@@ -2802,6 +2791,11 @@ function renderRecords() {
   const cats = (S.stats.byCategory || []).map(c =>
     `<div class="rec-row rec-cat"><span class="rec-main"><b>${esc(L.maskInline(c.category, [...due]))}</b><span class="cat-bar"><i style="width:${c.attempts ? Math.round(c.correct / c.attempts * 100) : 0}%"></i></span></span><span class="rec-meta"><b>${c.attempts ? Math.round(c.correct / c.attempts * 100) + "%" : "—"}</b><small>${c.correct}/${c.attempts}</small></span></div>`).join("");
   const streak = streakDays();
+  const cumMinutes = Math.round(CONTENT.lessons.reduce((sum, l) => {
+    const doneN = ((S.lessonsProgress || {})[l.day] || {}).doneSteps?.length || 0;
+    const fm = l.focusedMinutes && (l.focusedMinutes["60"] || l.focusedMinutes[60]);
+    return sum + (fm ? fm * doneN / STEPS.length : 0);
+  }, 0));
   const totalDays = S.activityDates.filter(d => d <= today).length;
   const accuracyPct = S.stats.quizAttempts ? Math.round(S.stats.quizCorrect / S.stats.quizAttempts * 100) : 0;
   const accuracy = S.stats.quizAttempts ? accuracyPct + "%" : "—";
@@ -2849,12 +2843,12 @@ function renderRecords() {
      metrics in one row, week strip under a hairline, quiet
      heads at 24px rhythm, 56px rows with plain grey values.
      Masking/locking/actions untouched. */
-  $app.innerHTML = `<div class="four-v3 records-v3 records-v4 records-v5 records-v6 records-v7 records-v8 records-v9 records-v10 records-v11 records-v12 records-v13 records-v14 records-v15 records-v16 records-v17"><div class="tab-head"><p class="tab-eyebrow">最近七天</p><h1 class="page-title">记录</h1><p class="tab-sub">学过多少，一眼看清</p></div>
+  $app.innerHTML = `<div class="four-v3 records-v3 records-v4 records-v5 records-v6 records-v7 records-v8 records-v9 records-v10 records-v11 records-v12 records-v13 records-v14 records-v15 records-v16 records-v17"><div class="tab-head"><h1 class="page-title">记录</h1></div>
     <section class="rec-summary-v3 focus-panel">
       <div class="rec-metrics">
-        <div class="rec-metric"><span>连续天数</span><b>${streak}<small> 天</small></b></div>
-        <div class="rec-metric"><span>累计学习</span><b>${totalDays}<small> 天</small></b></div>
-        <div class="rec-metric"><span>本周学习</span><b>${weekOn}<small> 天</small></b></div>
+        <div class="rec-metric"><b>${cumMinutes}<small> 分钟</small></b><span>累计分钟</span></div>
+        <div class="rec-metric"><b>${learnedVocabTerms().size}<small> 个</small></b><span>已记住词</span></div>
+        <div class="rec-metric"><b>${streak}<small> 天</small></b><span>连续天</span></div>
       </div>
       <div class="rec-week" aria-label="最近七天学习情况">${weekDots}</div>
     </section>
@@ -3142,9 +3136,9 @@ function renderMine() {
      Now a compact white profile row (avatar/name/account/chevron,
      like Settings), plain grey right values, tighter groups so
      关于 is on the first screen. Actions/ids unchanged. */
-  $app.innerHTML = `<div class="four-v3 mine-v3 mine-v4 mine-v5 mine-v6 mine-v7 mine-v8 mine-v9 mine-v10 mine-v11 mine-v12 mine-v13 mine-v14 mine-v15 mine-v16 mine-v17"><div class="tab-head"><p class="tab-eyebrow">账号与设置</p><h1 class="page-title">我的</h1><p class="tab-sub">好友、声音和隐私都在这里</p></div>
+  $app.innerHTML = `<div class="four-v3 mine-v3 mine-v4 mine-v5 mine-v6 mine-v7 mine-v8 mine-v9 mine-v10 mine-v11 mine-v12 mine-v13 mine-v14 mine-v15 mine-v16 mine-v17"><div class="tab-head"><h1 class="page-title">我的</h1></div>
     <button class="mine-band focus-panel" data-act="nav" data-view="profile" aria-label="打开我的主页">
-      ${avatarHtml(64)}
+      ${avatarHtml(56)}
       <span class="mine-band-text"><b>${esc(pr.nickname || "我的主页")}</b>
       <span class="mine-account-pill">${esc(accountLine)}</span></span>
       <span class="mine-band-chev" aria-hidden="true">›</span>
@@ -3169,14 +3163,14 @@ function renderMine() {
     </div>
     <h2 class="mine-quiet-head">声音</h2>
     <div class="menu-list">
-      <button class="menu-item" data-act="voice" aria-label="发音，现在是${S.voice === "en-GB" ? "英音" : "美音"}，点一下切换">${uiIcon("globe")}<span>发音</span><span class="menu-value">${S.voice === "en-GB" ? "英音" : "美音"} · 点一下切换</span></button>
-      <button class="menu-item" data-act="test-sound">${uiIcon("volume")}<span>试声音</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="voice" aria-label="发音，现在是${S.voice === "en-GB" ? "英音" : "美音"}，点一下切换">${uiIcon("globe")}<span>发音</span><span class="menu-value">${S.voice === "en-GB" ? "英音" : "美音"} <span class="voice-chev" aria-hidden="true">↕</span></span></button>
+      <button class="menu-item test-sound-row" data-act="test-sound"><span>试声音</span></button>
     </div>
     <h2 class="mine-quiet-head">关于</h2>
     <div class="menu-list legal-list">
-      <button class="legal-link" data-act="nav" data-view="privacy-policy">${uiIcon("doc")}<span>隐私政策</span><span class="menu-arrow">›</span></button>
-      <button class="legal-link" data-act="nav" data-view="terms">${uiIcon("note")}<span>用户协议</span><span class="menu-arrow">›</span></button>
-      <button class="legal-link" data-act="nav" data-view="about">${uiIcon("info")}<span>关于「起步说」</span><span class="menu-arrow">›</span></button>
+      <button class="legal-link" data-act="nav" data-view="privacy-policy"><span>隐私政策</span><span class="menu-arrow">›</span></button>
+      <button class="legal-link" data-act="nav" data-view="terms"><span>用户协议</span><span class="menu-arrow">›</span></button>
+      <button class="legal-link" data-act="nav" data-view="about"><span>关于「起步说」</span><span class="menu-arrow">›</span></button>
     </div>
     ${syncStatus ? `<p class="mine-status">${esc(syncStatus)}</p>` : ""}
     <div class="mine-brand"><span class="mine-brand-mark">起</span>
