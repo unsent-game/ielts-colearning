@@ -6475,6 +6475,39 @@ console.log("hypothesis-assumption regressions ok");
 }
 console.log("perhaps-possibly regressions ok");
 
+/* maybe-perhaps: "maybe" (d55 stored sentence "Maybe I will work
+   in the city", 也许） is the same uncertainty adverb as "perhaps"
+   (d68, 也许， "Perhaps we should wait"), but typing one where the
+   other is stored graded wrong and landed in the wrong book.
+   Noun "a definite maybe" and stronger "probably" stay distinct. */
+{
+  const pairs = [
+    ["Perhaps we should wait.", "Maybe we should wait."],
+    ["Maybe I will work in the city.",
+     "Perhaps I will work in the city."],
+    ["Perhaps it will rain tomorrow.",
+     "Maybe it will rain tomorrow."],
+    ["We should perhaps wait.", "We should maybe wait."],
+    ["He is perhaps at home.", "He is maybe at home."],
+    ["perhaps", "maybe"],
+    ["Perhaps not.", "Maybe not."],
+    ["Perhaps so.", "Maybe so."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "It is a definite maybe." },
+    "It is a definite perhaps."),
+    "noun maybe is not perhaps");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Maybe we should wait." },
+    "Probably we should wait."),
+    "probably is stronger than maybe");
+}
+console.log("maybe-perhaps regressions ok");
+
 /* conclusion-summary 1.3.139: "in conclusion" (d147, 总之),
    "in summary" (d171, 总之), "to conclude" (d112) and
    "to summarise" (d116) are the same sentence-opening summariser
