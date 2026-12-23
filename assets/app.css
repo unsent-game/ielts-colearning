@@ -9903,3 +9903,104 @@ body .four-v3.home-v17.home-v18 .hero-day b,body .four-v3.courses-v17.courses-v1
 body .four-v3.records-v16.records-v17 .rec-metric b{font-size:34px}}
 @media (prefers-reduced-motion:reduce){
 body .four-v3.home-v17.home-v18 .focus-panel,body .four-v3.mine-v16.mine-v17 .menu-item{transition:none}}
+
+/* --- pass 149: white default + 夜晚护眼 (boss 2026-12-23 11:56-11:57).
+   Dark stage scrapped. Default is the white pass-148 skeleton.
+   html[data-night="1"] (toggle in 我的, persisted) switches the
+   whole app to warm low-brightness eye-care dark: warm grey-brown
+   ground (never pure black), soft cream text, muted blue. --- */
+.ios-switch{display:inline-flex;align-items:center;width:51px;height:31px;border-radius:999px;
+  background:#E9E9EA;padding:2px;box-sizing:border-box;flex:none;transition:background .25s}
+.ios-switch i{width:27px;height:27px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.22);transition:transform .25s}
+.ios-switch.on{background:#007AFF}
+.ios-switch.on i{transform:translateX(20px)}
+body .four-v3.mine-v16.mine-v17 .night-row{flex-direction:row;align-items:center;justify-content:flex-start;
+  min-height:64px;padding:14px 18px;text-align:left;gap:14px}
+body .four-v3.mine-v16.mine-v17 .night-row .ios-switch{margin-left:auto}
+@media (prefers-reduced-motion:reduce){.ios-switch,.ios-switch i{transition:none}}
+
+html[data-night="1"]{color-scheme:dark;
+  --bg:#211D19;--card:#2C2721;--line:#453D34;--ink:#F0E7DA;--body:#DCD2C2;
+  --muted:#B4A892;--faint:#A2947E;--accent:#6FA8DC;--accent-deep:#4A7FB5;
+  --accent-bright:#9CC3E8;--accent-soft:#2E3A47;--orange:#6FA8DC;--orange-deep:#4A7FB5;
+  --orange-soft:#2E3A47;--good-soft:#26332A;--bad-soft:#3A2A26;
+  --shadow:0 2px 8px rgba(0,0,0,.30),0 12px 32px rgba(0,0,0,.25);
+  --card-grad:linear-gradient(180deg,#2C2721,#282219)}
+html[data-night="1"] body{background:#211D19;color:#DCD2C2}
+html[data-night="1"] .topbar{background:rgba(33,29,25,.88);border-bottom-color:#453D34}
+html[data-night="1"] .brand{color:#9CC3E8}
+html[data-night="1"] .tabbar{background:rgba(44,39,33,.72);border-color:rgba(240,231,218,.16);
+  box-shadow:0 10px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(240,231,218,.14)}
+html[data-night="1"] .tabbar button{color:#B4A892}
+html[data-night="1"] .tabbar button[aria-selected="true"],html[data-night="1"] .tabbar button.on{color:#9CC3E8}
+html[data-night="1"] .tab-lens{background:rgba(111,168,220,.20);border-color:rgba(156,195,232,.35)}
+html[data-night="1"] button{background:#2C2721;color:#F0E7DA;border-color:#453D34}
+html[data-night="1"] button.primary,html[data-night="1"] .big-start.primary{background:#2F6FAD;color:#fff;border-color:transparent}
+html[data-night="1"] input,html[data-night="1"] textarea,html[data-night="1"] select{
+  background:#282219;color:#F0E7DA;border-color:#453D34}
+html[data-night="1"] .card,html[data-night="1"] details,html[data-night="1"] .group-card,
+html[data-night="1"] .feedback,html[data-night="1"] .sheet,html[data-night="1"] .flow-card,
+html[data-night="1"] .q-card,html[data-night="1"] .fb-sheet,html[data-night="1"] .option-card{
+  background:#2C2721;color:#DCD2C2;border-color:#453D34;box-shadow:none}
+html[data-night="1"] h1,html[data-night="1"] h2,html[data-night="1"] h3{color:#F0E7DA}
+html[data-night="1"] .launch span{color:#B4A892}
+/* four tabs under night */
+html[data-night="1"] body .four-v3.home-v17.home-v18,html[data-night="1"] body .four-v3.courses-v17.courses-v18,
+html[data-night="1"] body .four-v3.records-v16.records-v17,html[data-night="1"] body .four-v3.mine-v16.mine-v17{
+  background:#211D19;color:#F0E7DA}
+html[data-night="1"] body .four-v3 .home-greeting,html[data-night="1"] body .four-v3 .courses-title,
+html[data-night="1"] body .four-v3 .page-title,html[data-night="1"] body .four-v3 .home-title,
+html[data-night="1"] body .four-v3 .course-hero-title,html[data-night="1"] body .four-v3 .catalog-name,
+html[data-night="1"] body .four-v3 .catalog-level summary,html[data-night="1"] body .four-v3 .home-row-label,
+html[data-night="1"] body .four-v3 .home-quiet-head,html[data-night="1"] body .four-v3 .courses-quiet-head,
+html[data-night="1"] body .four-v3 .rec-quiet-head,html[data-night="1"] body .four-v3 .mine-quiet-head,
+html[data-night="1"] body .four-v3 .home-next,html[data-night="1"] body .four-v3 .course-next-row,
+html[data-night="1"] body .four-v3 .mine-band-text b,html[data-night="1"] body .four-v3 .rec-metric span{
+  color:#F0E7DA}
+html[data-night="1"] body .four-v3 .home-greet-sub,html[data-night="1"] body .four-v3 .courses-sub,
+html[data-night="1"] body .four-v3 .tab-sub,html[data-night="1"] body .four-v3 .home-meta-line,
+html[data-night="1"] body .four-v3 .course-hero-sub,html[data-night="1"] body .four-v3 .home-footnote,
+html[data-night="1"] body .four-v3 .home-row-text small,html[data-night="1"] body .four-v3 .menu-value,
+html[data-night="1"] body .four-v3 .level-count,html[data-night="1"] body .four-v3 .catalog-state,
+html[data-night="1"] body .four-v3 .courses-footnote,html[data-night="1"] body .four-v3 .hero-day small,
+html[data-night="1"] body .four-v3 .rec-metric b small{color:#B4A892}
+html[data-night="1"] body .four-v3 .home-hero-v2,html[data-night="1"] body .four-v3 .course-hero-v2.focus-panel,
+html[data-night="1"] body .four-v3 .rec-summary-v3.focus-panel,html[data-night="1"] body .four-v3 .mine-band.focus-panel,
+html[data-night="1"] body .four-v3 .home-row,html[data-night="1"] body .four-v3 .home-tomorrow,
+html[data-night="1"] body .four-v3 .menu-item,html[data-night="1"] body .four-v3 .legal-link,
+html[data-night="1"] body .four-v3 .courses-more-row,html[data-night="1"] body .four-v3 .courses-more-fold,
+html[data-night="1"] body .four-v3 details.catalog-level,html[data-night="1"] body .four-v3 .group-card,
+html[data-night="1"] body .four-v3 .rec-more-card{
+  background:#2C2721;color:#F0E7DA;border-color:#453D34}
+html[data-night="1"] body .four-v3 .menu-item>span:not(.ui-icon):not(.menu-arrow):not(.menu-value),
+html[data-night="1"] body .four-v3 .legal-link>span:not(.ui-icon):not(.menu-arrow):not(.menu-value),
+html[data-night="1"] body .four-v3 .courses-more-row>span:not(.ui-icon):not(.menu-arrow):not(.menu-value),
+html[data-night="1"] body .four-v3 .group-card *,html[data-night="1"] body .four-v3 .rec-more-card *{color:#F0E7DA}
+html[data-night="1"] body .four-v3 .group-card small,html[data-night="1"] body .four-v3 .rec-more-card small,
+html[data-night="1"] body .four-v3 .rec-empty{color:#B4A892}
+html[data-night="1"] body .four-v3 span.ui-icon{background:#3A332B;color:#9CC3E8}
+html[data-night="1"] body .four-v3 span.ui-icon svg{stroke:#9CC3E8;color:#9CC3E8}
+html[data-night="1"] body .four-v3 .home-date,html[data-night="1"] body .four-v3 .courses-eyebrow,
+html[data-night="1"] body .four-v3 .tab-eyebrow,html[data-night="1"] body .four-v3 .home-kicker,
+html[data-night="1"] body .four-v3 .course-kicker,html[data-night="1"] body .four-v3 .rec-metric b{color:#9CC3E8}
+html[data-night="1"] body .four-v3 .hero-day b{-webkit-text-stroke-color:#6FA8DC}
+html[data-night="1"] body .four-v3 .home-step-pill,html[data-night="1"] body .four-v3 .course-step-pill,
+html[data-night="1"] body .four-v3 .mine-account-pill,html[data-night="1"] body .four-v3 .catalog-progress,
+html[data-night="1"] body .four-v3 .course-route span,html[data-night="1"] body .four-v3 .week-day i{
+  background:#3A332B;color:#B4A892}
+html[data-night="1"] body .four-v3 .course-route span.now,html[data-night="1"] body .four-v3 .week-day.on i,
+html[data-night="1"] body .four-v3 .level-badge{background:#2F6FAD;color:#fff}
+html[data-night="1"] body .four-v3 .home-segs i,html[data-night="1"] body .four-v3 .course-segs i{background:#453D34}
+html[data-night="1"] body .four-v3 .home-segs i.done,html[data-night="1"] body .four-v3 .course-segs i.done{background:#6FA8DC}
+html[data-night="1"] body .four-v3 .home-segs i.now,html[data-night="1"] body .four-v3 .course-segs i.now{background:#F0E7DA}
+html[data-night="1"] body .four-v3 .home-next,html[data-night="1"] body .four-v3 .course-next-row,
+html[data-night="1"] body .four-v3 .rec-metric+.rec-metric,html[data-night="1"] body .four-v3 .rec-week{
+  border-top-color:#453D34}
+html[data-night="1"] body .four-v3 .catalog-lesson{border-bottom-color:#453D34;color:#F0E7DA}
+html[data-night="1"] body .four-v3 .big-start.primary{background:#2F6FAD;color:#fff}
+html[data-night="1"] body .four-v3.mine-v16.mine-v17 .mine-friends-list .menu-item{background:#2F6FAD;color:#fff}
+html[data-night="1"] body .four-v3.mine-v16.mine-v17 .mine-friends-list .menu-item>span:not(.ui-icon):not(.menu-arrow):not(.menu-value){color:#fff}
+html[data-night="1"] .ios-switch{background:#453D34}
+html[data-night="1"] .ios-switch.on{background:#2F6FAD}
+html[data-night="1"] .ios-switch i{background:#F0E7DA}
