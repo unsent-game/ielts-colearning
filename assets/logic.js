@@ -1912,6 +1912,17 @@
         return /\b(?:a|an|the|this|that|definite|possible)\s+$/
           .test(whole.slice(0, offset)) ? m : "perhaps";
       })
+      /* Indefinite -one/-body pronouns are exact synonyms: stored
+         "Everyone must follow the law", "Someone stole my bike",
+         "Nobody ever uses cash" and "Do not tell anyone your
+         password" rejected everybody / somebody / no one / anybody.
+         The -body forms (and nobody) fold to the -one forms,
+         possessives included; "every one" (each one, two words)
+         is a different phrase and never folds. */
+      .replace(/\beverybody('s)?\b/g, "everyone$1")
+      .replace(/\bsomebody('s)?\b/g, "someone$1")
+      .replace(/\banybody('s)?\b/g, "anyone$1")
+      .replace(/\bnobody('s)?\b/g, "no one$1")
       /* "probably" (d35/d68/d89, 很可能) and adverbial "likely"
          (d139, same gloss) are the same prediction adverb in the
          stored pattern "It will probably rain tomorrow" (d89
