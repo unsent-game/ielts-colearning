@@ -13605,3 +13605,38 @@ console.log("long-run-long-term regressions ok");
     "acknowledgement fold does not drop without");
 }
 console.log("british-inflection-leftovers regressions ok");
+
+/* give-up-quit: "give up smoking" (d77, "He gave up smoking last
+   year") and "quit" before an -ing object graded each other wrong.
+   Only the -ing object folds; quit tense is read off the preceding
+   word so give/gave do not collapse. */
+{
+  const pairs = [
+    ["He gave up smoking last year.", "He quit smoking last year."],
+    ["Do not give up trying.", "Do not quit trying."],
+    ["She wants to give up drinking coffee.",
+     "She wants to quit drinking coffee."],
+    ["He is giving up smoking.", "He is quitting smoking."],
+    ["He gives up smoking every January.",
+     "He quits smoking every January."],
+    ["He has given up smoking.", "He has quit smoking."],
+    ["Give up smoking now.", "Quit smoking now."],
+    ["They gave up trying.", "They quit trying."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["He gave up smoking last year.", "He gives up smoking last year."],
+    ["Do not give up trying.", "Do not gave up trying."],
+    ["He gave up his seat.", "He quit his seat."],
+    ["Do not give up hope.", "Do not quit hope."],
+    ["give up", "quit"],
+    ["She gives up easily.", "She quits easily."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("give-up-quit regressions ok");
