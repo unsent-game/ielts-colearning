@@ -920,6 +920,17 @@
         if (/^ (?:do not|never)\b/.test(rest)) return "therefore";
         if (/\band $/.test(prev) && /^ [a-z]+ed\b/.test(rest))
           return "therefore";
+        /* Noun-phrase subject + finite verb ("So, older people may
+           feel excluded", "so demand for housing fell", "So, demand
+           for elder care is rising" for stored as a result /
+           consequently) is the same causal connector. Never after a
+           be/seem/feel verb, where so is degree ("is so hot ..."),
+           and degree quantifiers / purpose that / common degree
+           adverbs never start the noun phrase. */
+        if (!/(?:^| )(?:am|is|are|was|were|be|been|being|seems|seemed|feels|felt|looks|looked|gets|got|think|hope|say|says|said) $/.test(prev) &&
+            /^ (?!that |many |much |few |little |very |too |fast |well |hard |quickly |slowly |easily |often |far |long |soon |early |late )[a-z]+(?: [a-z]+){0,3} (?:may|might|can|could|will|would|should|must|is|are|was|were|has|have|does|did|fell|rose|grew|became|went|came|took|left|began|[a-z]+ed)\b/.test(rest) &&
+            !/^ [a-z]+ (?:that|than)\b/.test(rest))
+          return "therefore";
         return m;
       })
       /* "however" (d71/d93/d147, 然而) and "nevertheless"
