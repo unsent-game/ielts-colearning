@@ -3534,6 +3534,17 @@
             return m;
           return "must " + verb;
         })
+      /* "meanwhile" (d71 与此同时, "Mum cooked. Meanwhile, Dad set
+         the table", d164 "Companies, meanwhile, can cut office
+         costs") and clause-initial / parenthetical "at the same
+         time" are the same adverbial connector, but swapping them
+         graded wrong. Only the frame with a following clause
+         folds; clause-final simultaneity ("arrived at the same
+         time", d130 "hold more than one identity at the same
+         time"), "at the same time as/of ..." and the bare terms
+         stay distinct. */
+      .replace(/\bat the same time(?= [a-z])(?! (?:as|of|and|but|or|today|tomorrow|yesterday|next|last)\b)/g,
+        "meanwhile")
       .split(" ");
     return numbersToDigits(words).join(" ");
   }
