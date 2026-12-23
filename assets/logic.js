@@ -2924,6 +2924,42 @@
         "$1 been $2opposing")
       .replace(/\bbeing (strongly |firmly |totally |completely )?(?:against(?!(?: the (?:law|rules|wall))\b)|opposed to)\b/g,
         "$1opposing")
+      /* "be in favour of" (d72 赞成 "Most people are in favour of
+         the plan", d162 支持；赞成 "I am in favour of hybrid
+         working") and "support" (d53/d83/d111 支持 "Evidence
+         supports this view", pattern "Some people support the
+         plan") are the same endorse verb, but typing one where the
+         other is stored graded wrong. The be-in-favour-of forms
+         fold onto the agreeing support verb form, negatives
+         included ("are not in favour of" = "do not support");
+         CANON already turned favour into favor. "do me a favour",
+         a noun-phrase "a vote in favour of the plan" (no be-verb)
+         and bare "favour" stay distinct. The trailing fragment
+         "am in favour" (d72 pattern skeleton, no "of") folds too,
+         so the skeleton still sits inside its folded answer. */
+      .replace(/\b(?:am|are) not (strongly |firmly |totally |completely |really |fully )?in favor(?: of)?\b/g,
+        "do not $1support")
+      .replace(/\bis not (strongly |firmly |totally |completely |really |fully )?in favor(?: of)?\b/g,
+        "does not $1support")
+      .replace(/\b(?:was|were) not (strongly |firmly |totally |completely |really |fully )?in favor(?: of)?\b/g,
+        "did not $1support")
+      .replace(/\bis (strongly |firmly |totally |completely |really |fully )?in favor(?: of)?\b/g,
+        "$1supports")
+      .replace(/\b(?:am|are|be) (strongly |firmly |totally |completely |really |fully )?in favor(?: of)?\b/g,
+        "$1support")
+      .replace(/\b(?:was|were) (strongly |firmly |totally |completely |really |fully )?in favor(?: of)?\b/g,
+        "$1supported")
+      .replace(/\bbeen (strongly |firmly |totally |completely |really |fully )?in favor(?: of)?\b/g,
+        "$1supported")
+      .replace(/\bbeing (strongly |firmly |totally |completely |really |fully )?in favor(?: of)?\b/g,
+        "$1supporting")
+      /* The 's=has fold above already turned "she is (not) in
+         favour of ..." into "she has (not) in favor of ..."; fold
+         that back onto the present verb form. */
+      .replace(/\bhas not (strongly |firmly |totally |completely |really |fully )?in favor(?: of)?\b/g,
+        "does not $1support")
+      .replace(/\bhas (strongly |firmly |totally |completely |really |fully )?in favor(?: of)?\b/g,
+        "$1supports")
       .replace(/\be mail\b/g, "email")
       .replace(/\bweb site\b/g, "website")
       .replace(/\bon line\b/g, "online")
