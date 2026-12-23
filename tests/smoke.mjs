@@ -14265,3 +14265,41 @@ console.log("entirely-completely regressions ok");
   assert.ok(css.includes("saturate(190%)"), "glass saturate");
 }
 console.log("pass157 glass/privacy regressions ok");
+/* "contribute to" (d139 促成；导致, quiz fill "Stress can ____ poor
+   sleep", d134 "A number of factors contribute to traffic
+   congestion") and "lead to" / "result in" (d110 导致) fill the same
+   cause slot, but typing one where the other is stored graded wrong.
+   Only the cause sense folds: donating to a charity/project, counting
+   toward a score, and contributing to well-being stay distinct. */
+{
+  const pairs = [
+    ["Stress can contribute to poor sleep.",
+     "Stress can lead to poor sleep."],
+    ["Stress can contribute to poor sleep.",
+     "Stress can result in poor sleep."],
+    ["A number of factors contribute to traffic congestion.",
+     "A number of factors lead to traffic congestion."],
+    ["Poor sleep contributes to the problem as well.",
+     "Poor sleep leads to the problem as well."],
+    ["A lack of trees also contributes to higher temperatures.",
+     "A lack of trees also leads to higher temperatures."],
+    ["contribute to", "lead to"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["She contributed to the charity.", "She led to the charity."],
+    ["Each criterion contributes to the section score.",
+     "Each criterion leads to the section score."],
+    ["Sleep and exercise contribute to well-being.",
+     "Sleep and exercise lead to well-being."],
+    ["He contributed money to the project.",
+     "He led money to the project."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("contribute-to-lead-to regressions ok");
