@@ -690,13 +690,18 @@
          and causal "since" (d113 因为；自从 "Since traffic is
          heavy, leave earlier", listening "Since both measures
          cost money, which comes first?") are the same causal
-         conjunction before a present-tense clause, but typing one
-         where the other is stored graded wrong. Only the causal
-         present clause folds: temporal "since" + time point
-         (d41/d61 "since 2020", "since June", d61 fill answer
-         "since" before 2019), past temporal clauses ("since she
-         was seven"), "ever since" and the bare term stay
-         distinct, so past was/were never folds. */
+         conjunction, but typing one where the other is stored
+         graded wrong. The present-tense clause folds, and so
+         does the past causal clause the lessons store with
+         because ("since he was ill", "since it had left early",
+         "since she had lost her phone", "since the manager was
+         ill", "since pollution was rising", "since the prints
+         were small"). Temporal "since" never folds: + time
+         point (d41/d61 "since 2020", "since June", d61 fill
+         answer "since" before 2019), age/life-stage clauses
+         ("since she was seven", "since he was young/a child",
+         "since i was born"), "ever since" and the bare term
+         stay distinct. */
       .replace(/\bsince\b/g, function (m, offset, whole) {
         var before = whole.slice(0, offset);
         var after = whole.slice(offset + m.length);
@@ -706,6 +711,33 @@
         if (/^ (?:the|a|an|this|that|these|those|both|all|many|most|my|your|his|her|its|our|their) [a-z]+ (?:is|are|has|have|can|could|does|do|will|would|cost|costs|matter|matters|help|helps|work|works)\b/.test(after))
           return "because";
         if (/^ [a-z]+ (?:is|are|has|have|can|could|does)\b/.test(after))
+          return "because";
+        /* Past causal: pronoun + had + participle is only causal
+           ("since it had left"); temporal uses the simple past. */
+        if (/^ (?:i|you|he|she|it|we|they) had [a-z]+/.test(after))
+          return "because";
+        /* Pronoun + was/were + state, minus the age/life-stage
+           complements that make it temporal. */
+        var pm = after.match(/^ (i|you|he|she|it|we|they|there) (?:was|were) ([a-z]+)/);
+        if (pm) {
+          var comp = pm[2];
+          var temporal = /^(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|born|young|married|child|children|baby|babies|kid|kids|teenager|teenagers|student|students)$/.test(comp);
+          if (/^ (?:i|you|he|she|we|they) (?:was|were) (?:at|in) (?:school|university|college|work|home)\b/.test(after))
+            temporal = true;
+          if (!temporal && pm[1] !== "it" && pm[1] !== "there" &&
+              /^(?:small|little|old)$/.test(comp)) temporal = true;
+          if (!temporal && (comp === "a" || comp === "an") &&
+              /^ (?:i|you|he|she|we|they) (?:was|were) an? (?:child|baby|kid|teenager|student)\b/.test(after))
+            temporal = true;
+          if (!temporal) return "because";
+          return m;
+        }
+        /* Determiner/bare noun subject + was/were/had ("since the
+           manager was ill", "since pollution was rising"). */
+        if (/^ (?:the|a|an|this|that|these|those|both|all|many|most|my|your|his|her|its|our|their) [a-z]+ (?:was|were|had)\b/.test(after))
+          return "because";
+        if (/^ [a-z]+ (?:was|were|had)\b/.test(after) &&
+            !/^ (?:january|february|march|april|may|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday|last|yesterday)\b/.test(after))
           return "because";
         return m;
       })
