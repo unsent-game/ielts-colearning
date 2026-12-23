@@ -12875,3 +12875,23 @@ console.log("pass 149 white default + night eye-care ok");
     "pass 150 night ground follows dataset, toggle off restores white");
 }
 console.log("pass 150 night eye-care leak fix ok");
+
+// pass 151: iOS system native four tabs (boss 2026-12-23 12:08).
+{
+  const tail = css.slice(css.indexOf("pass 151: iOS system native"));
+  assert.ok(tail.includes("#F2F2F7") && tail.includes("border-radius:10px") &&
+            tail.includes("font-size:34px") && tail.includes("width:29px") &&
+            tail.includes("height:50px") && tail.includes(".hero-day{display:none") &&
+            tail.includes("rgba(255,255,255,.72)") && !tail.includes("orange"),
+    "pass 151 iOS grouped skeleton, no planner/dock/blue-bar");
+}
+console.log("pass 151 iOS system native four tabs ok");
+
+// pass 152: vertical grouped rows, no grid tiles (screenshot residuals).
+{
+  const tail = css.slice(css.indexOf("pass 152: fix pass-151 residuals"));
+  assert.ok(tail.includes("display:block!important") && tail.includes("flex-direction:column!important") &&
+            tail.includes("white-space:nowrap!important") && tail.includes("height:64px"),
+    "pass 152 vertical iOS rows, metrics number-over-label, tab label unclipped");
+}
+console.log("pass 152 vertical grouped rows ok");
