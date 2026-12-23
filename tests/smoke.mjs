@@ -12450,3 +12450,13 @@ console.log("pass 141 four-tab mosaic teardown ok");
   }
 }
 console.log("crucial-role regressions ok");
+
+// pass 141 fix: friends label white, no stray separators, week dots.
+{
+  const tail = css.slice(css.indexOf("pass 141 fix"));
+  assert.ok(tail.includes(".mine-friends-list .menu-item>span{color:#fff}") &&
+            tail.includes("::before") && tail.includes("display:none") &&
+            tail.includes(".week-day i{background:#E5E5EA"),
+    "pass 141 fix specificity");
+}
+console.log("pass 141 fix ok");
