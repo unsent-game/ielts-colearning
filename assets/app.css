@@ -8488,3 +8488,15 @@ body .four-v3.home-v11 .focus-panel,
 body .four-v3.mine-v10 .menu-item{
   transition:none}
 }
+
+/* pass 141 fix: screenshot self-pick — friends blue bar label was
+   black on blue, old inset-list separator ::before strayed across
+   grid tiles, unmarked week dots were white-on-grey invisible. */
+body .four-v3.mine-v10 .mine-friends-list .menu-item>span{color:#fff}
+body .four-v3.mine-v10 .menu-item+.menu-item::before,
+body .four-v3.mine-v10 .legal-link+.legal-link::before{display:none}
+body .four-v3.records-v10 .week-day i{background:#E5E5EA;color:#6E6E73}
+body .four-v3.records-v10 .week-day.on i{background:#007AFF;color:#fff}
+@media (prefers-color-scheme:dark){
+  body .four-v3.records-v10 .week-day i{background:#2C2C2E;color:#98989F}
+  body .four-v3.records-v10 .week-day.on i{background:#0A84FF;color:#fff}}
