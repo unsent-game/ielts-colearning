@@ -13994,3 +13994,41 @@ console.log("now-and-then-occasionally regressions ok");
   }
 }
 console.log("opportunities-chances regressions ok");
+
+/* essential-vital-necessary: "essential" (d144, 必不可少的, "It is
+   essential that every student submit the form", d164 "digital
+   skills become essential") written as vital/necessary/crucial in
+   the same predicative frame graded wrong. Only predicative
+   be/become/remain + (not/absolutely) essential/vital/necessary/
+   crucial before that/to/for or at clause end folds; attributive
+   "essential bills" and the bare terms stay distinct. */
+{
+  const pairs = [
+    ["It is essential that every student submit the form.",
+     "It is vital that every student submit the form."],
+    ["It is essential that every student submit the form.",
+     "It is necessary that every student submit the form."],
+    ["In the long run, digital skills become essential.",
+     "In the long run, digital skills become vital."],
+    ["Digital skills are essential for most jobs.",
+     "Digital skills are necessary for most jobs."],
+    ["Sleep is essential for health.", "Sleep is crucial for health."],
+    ["It is not essential to book in advance.",
+     "It is not necessary to book in advance."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["essential", "vital"],
+    ["essential", "necessary"],
+    ["Disposable income is what remains after tax and essential bills.",
+     "Disposable income is what remains after tax and vital bills."],
+    ["Sleep is essential for health.", "Sleep is important for health."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("essential-vital-necessary regressions ok");
