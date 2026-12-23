@@ -10449,3 +10449,117 @@ html[data-night="1"] body .four-v3 .mine-friends-list .menu-item,
 html[data-night="1"] body .four-v3 .mine-friends-list .menu-item span{color:#F0E7DA!important}
 html[data-night="1"] body .four-v3 .menu-value,
 html[data-night="1"] body .four-v3 .mine-friends-list .menu-value{color:#B4A892!important}
+
+/* --- pass 153: iOS 26/27 Liquid Glass (boss 2026-12-23 13:19
+   "抄ios27系统"). Glass ONLY on floating navigation/control
+   layer (tab bar, top bar); content layer never glass, never
+   glass-on-glass. Content stays iOS grouped: #F2F2F7 ground,
+   white groups, hairlines inset to text, standard rows.
+   Concentric radii: tab capsule 31 -> lens 26; groups 16. --- */
+body .four-v3{padding-bottom:136px!important}
+body .four-v3 .home-hero-v2,body .four-v3 .course-hero-v2,body .four-v3 .rec-summary-v3,
+body .four-v3 .mine-band,body .four-v3 .home-rows,body .four-v3 .menu-list,
+body .four-v3 .courses-more,body .four-v3 details.catalog-level,
+body .four-v3 .group-card,body .four-v3 .rec-more-card{border-radius:16px!important}
+/* row text hard left, never centred */
+body .four-v3 .home-row,body .four-v3 .home-tomorrow,body .four-v3 .menu-item,
+body .four-v3 .legal-link,body .four-v3 .catalog-lesson,body .four-v3 .rec-row{
+  justify-content:flex-start!important;text-align:left!important}
+body .four-v3 .home-row-text,body .four-v3 .catalog-main,body .four-v3 .rec-main{
+  align-items:flex-start!important;text-align:left!important;margin-right:auto}
+body .four-v3 .home-row-label,body .four-v3 .home-row-text small{text-align:left!important}
+/* hairlines inset to text start (16 pad + 29 tile + 12 gap) */
+body .four-v3 .home-row+*,body .four-v3 .menu-item+.menu-item,
+body .four-v3 .legal-link+.legal-link,body .four-v3 .catalog-lesson{
+  border-top:none!important;position:relative}
+body .four-v3 .home-row+*::before,body .four-v3 .menu-item+.menu-item::before,
+body .four-v3 .legal-link+.legal-link::before,body .four-v3 .catalog-lesson::before{
+  content:"";position:absolute;top:0;left:57px;right:0;height:.5px;
+  background:rgba(60,60,67,.16)}
+/* home nine steps: real grouped rows fill lower half */
+body .four-v3 .home-step-row{min-height:48px!important}
+body .four-v3 .home-step-row .step-tile{background:#E5E5EA!important;color:#8A8A8E!important}
+body .four-v3 .home-step-row .step-tile svg{width:16px;height:16px;stroke:currentColor}
+body .four-v3 .home-step-row.now .step-tile{background:#007AFF!important;color:#fff!important}
+body .four-v3 .home-step-row.done .step-tile{background:#007AFF!important;color:#fff!important}
+body .four-v3 .home-step-row.now .menu-value{color:#007AFF!important;font-weight:600!important}
+body .four-v3 .home-step-row.todo .home-row-label{color:rgba(60,60,67,.6)!important}
+/* primary: solid blue capsule (prominent, not glass) */
+body .four-v3 .big-start.primary{border-radius:999px!important;height:52px!important;
+  min-height:52px!important;transition:transform .18s ease,opacity .18s ease}
+body .four-v3 .big-start.primary:active{transform:scale(.98);opacity:.85}
+/* top bar: floating glass, large title dissolves to compact on scroll.
+   Brand is the compact 17 semibold title; scroll-p drives material. */
+.topbar{background:rgba(242,242,247,calc(.30 + var(--scroll-p,0)*.45))!important;
+  -webkit-backdrop-filter:blur(calc(8px + var(--scroll-p,0)*18px)) saturate(190%)!important;
+  backdrop-filter:blur(calc(8px + var(--scroll-p,0)*18px)) saturate(190%)!important;
+  border-bottom:.5px solid rgba(60,60,67,calc(var(--scroll-p,0)*.16))!important;
+  box-shadow:none!important}
+.topbar .brand{font-size:17px!important;font-weight:600!important;
+  opacity:calc(.55 + var(--scroll-p,0)*.45)}
+/* tab bar: inset floating Liquid Glass capsule, content shows under */
+.tabbar{left:21px!important;right:21px!important;max-width:598px;margin:0 auto!important;
+  bottom:calc(env(safe-area-inset-bottom) + 21px)!important;height:62px!important;
+  border-radius:31px!important;padding:5px!important;overflow:visible!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.52),rgba(255,255,255,.34))!important;
+  -webkit-backdrop-filter:blur(28px) saturate(200%) brightness(1.08)!important;
+  backdrop-filter:blur(28px) saturate(200%) brightness(1.08)!important;
+  border:.5px solid rgba(255,255,255,.65)!important;
+  box-shadow:0 14px 38px rgba(0,0,0,.15),0 2px 8px rgba(0,0,0,.06),
+    inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.35),
+    inset 1px 0 0 rgba(255,255,255,.45),inset -1px 0 0 rgba(255,255,255,.45)!important;
+  transform:scale(calc(1 - var(--scroll-abs,0)*.025));
+  transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.2,.35,1);
+  touch-action:none}
+.tabbar button{font-size:10px!important;line-height:12px!important;font-weight:500!important;
+  color:#636366!important;padding:3px 0 5px!important;gap:2px!important;overflow:visible!important}
+.tabbar button .tab-icon{color:#636366!important}
+.tabbar button .tab-icon svg{width:25px!important;height:25px!important}
+.tabbar button.on{color:#007AFF!important}
+.tabbar button.on .tab-icon{color:#007AFF!important;transform:none!important}
+.tabbar button:active{transform:scale(.96)}
+/* selected lens: transparent glass, specular rim, edge refraction cue.
+   Accent lives in symbol, lens itself stays clear. */
+.tab-lens{top:5px!important;bottom:5px!important;border-radius:26px!important;
+  background:radial-gradient(130% 100% at var(--lens-glow,50%) 0%,
+      rgba(255,255,255,.55),transparent 55%),
+    linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.10) 50%,
+      rgba(255,255,255,.20))!important;
+  -webkit-backdrop-filter:blur(10px) saturate(210%) brightness(1.12)!important;
+  backdrop-filter:blur(10px) saturate(210%) brightness(1.12)!important;
+  border:.5px solid rgba(255,255,255,.85)!important;
+  box-shadow:0 6px 18px rgba(0,0,0,.10),
+    inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.55),
+    inset 1px 0 0 rgba(255,255,255,.65),inset -1px 0 0 rgba(255,255,255,.65),
+    inset 0 0 12px rgba(255,255,255,.25)!important}
+/* night eye-care: same skeleton, warm glass, no white blocks */
+html[data-night="1"] .tabbar{
+  background:linear-gradient(180deg,rgba(66,58,48,.55),rgba(44,39,33,.42))!important;
+  border-color:rgba(240,231,218,.28)!important;
+  box-shadow:0 14px 38px rgba(0,0,0,.45),
+    inset 0 1px 0 rgba(240,231,218,.35),inset 0 -1px 0 rgba(240,231,218,.12)!important}
+html[data-night="1"] .tabbar button,html[data-night="1"] .tabbar button .tab-icon{color:#B4A892!important}
+html[data-night="1"] .tabbar button.on,html[data-night="1"] .tabbar button.on .tab-icon{color:#9CC3E8!important}
+html[data-night="1"] .tab-lens{
+  background:radial-gradient(130% 100% at var(--lens-glow,50%) 0%,
+      rgba(240,231,218,.28),transparent 55%),
+    linear-gradient(180deg,rgba(240,231,218,.16),rgba(240,231,218,.05) 50%,
+      rgba(240,231,218,.10))!important;
+  border-color:rgba(240,231,218,.45)!important}
+html[data-night="1"] .topbar{background:rgba(33,29,25,calc(.35 + var(--scroll-p,0)*.45))!important;
+  border-bottom-color:rgba(240,231,218,calc(var(--scroll-p,0)*.16))!important}
+html[data-night="1"] body .four-v3 .home-step-row .step-tile{background:#3A332B!important;color:#B4A892!important}
+html[data-night="1"] body .four-v3 .home-step-row.now .step-tile,
+html[data-night="1"] body .four-v3 .home-step-row.done .step-tile{background:#2F6FAD!important;color:#fff!important}
+html[data-night="1"] body .four-v3 .home-step-row.todo .home-row-label{color:#B4A892!important}
+html[data-night="1"] body .four-v3 .home-row+*::before,
+html[data-night="1"] body .four-v3 .menu-item+.menu-item::before,
+html[data-night="1"] body .four-v3 .legal-link+.legal-link::before,
+html[data-night="1"] body .four-v3 .catalog-lesson::before{background:rgba(240,231,218,.14)}
+@media (prefers-reduced-transparency:reduce){
+  .tabbar,.topbar{background:#F2F2F7!important;backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important}
+  .tab-lens{background:rgba(0,122,255,.14)!important;backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important}}
+@media (prefers-reduced-motion:reduce){
+  .tabbar{transform:none!important;transition:none!important}}
