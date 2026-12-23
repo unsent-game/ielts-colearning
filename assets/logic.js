@@ -2643,6 +2643,18 @@
         "$1 important")
       .replace(/\b(more|most) significant\b(?= than\b| for\b|$)/g,
         "$1 important")
+      /* "play a crucial role in ...ing" is taught as "= ... is very
+         important for ..." and "plays a significant/important role"
+         already fold together above, but crucial/vital/key/major/
+         central/essential role in the same frame graded wrong.
+         Only the role frame folds (article included); predicative
+         "is crucial/essential" (stronger than important), "key
+         factor", "essential bills" and the bare terms stay distinct. */
+      .replace(/\ba (?:crucial|vital|key|major|central) (roles?)\b/g,
+        "an important $1")
+      .replace(/\ban essential (roles?)\b/g, "an important $1")
+      .replace(/\b(?:crucial|vital|key|major|central|essential) (roles?)\b/g,
+        "important $1")
       /* "be against" (d72) and "oppose" (d111) are taught with the
          identical gloss 反对 in parallel examples ("He is against
          building the road" / "Many residents oppose the new road",
