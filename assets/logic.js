@@ -1981,6 +1981,57 @@
       .replace(/^to (?:conclude|summarize)(?= [a-z])/, "in conclusion")
       .replace(/^(?:in summary|to conclude|to summarize)$/,
         "in conclusion")
+      /* "in particular" (d147/d167, 尤其；特别, "I enjoy team
+         sports, in particular football", "New employees, in
+         particular, may struggle") and "especially"/
+         "particularly" ("especially with large classes",
+         "especially when parents disagree") are the same
+         focusing adverb, but swapping them graded wrong.
+         Especially/particularly fold to "in particular" only in
+         focusing slots: bare, sentence-initial before a clause,
+         before a preposition or when/if clause, parenthetical
+         before a modal/be-verb, or before a noun phrase.
+         Before an adjective or participle ("especially
+         important", "especially invited") "in particular"
+         cannot stand, so particularly folds to especially
+         there instead and "in particular important/invited"
+         stays wrong; bare "particular" stays distinct.
+         No lookbehind (older iOS Safari). */
+      .replace(/\b(?:especially|particularly)\b/g,
+        function (m, offset, whole) {
+          var before = whole.slice(0, offset),
+              after = whole.slice(offset + m.length),
+              next = (after.trim().split(" ")[0] || ""),
+              rest = after.trim().split(" ").slice(1).join(" ");
+          if (!before.trim() && !after.trim()) return "in particular";
+          if (!before.trim() &&
+              /^(i|you|he|she|it|we|they|the|a|an|this|that|these|those)$/
+                .test(next))
+            return "in particular";
+          if (/^(with|when|if|at|in|on|for|during|after|before)$/
+                .test(next))
+            return "in particular";
+          if (/^(may|might|can|could|will|would|should|must|is|are|was|were|has|have|had)$/
+                .test(next) &&
+              !/\b(is|are|was|were|be|been|being) $/.test(before))
+            return "in particular";
+          if (/^(the|a|an|this|that|these|those|my|your|his|her|its|our|their)$/
+                .test(next))
+            return "in particular";
+          /* Bare noun phrase ("especially football", "especially
+             children in my class"): next word is not an adjective,
+             adverb or participle, and what follows it is the end
+             or a preposition/verb, not another noun it modifies. */
+          if (next && !/(ly|ful|less|ous|ive|ant|ent|able|ible|ic|ed|ing)$/
+                .test(next) &&
+              !/^(important|useful|good|bad|difficult|hard|easy|large|small|young|old|new|past|great|high|low|strong|weak|clear|true|false|busy|free|happy|sad|hot|cold|warm|cool|fast|slow|early|late|long|short|big|full|empty|ready|sure|certain|likely|possible|necessary|common|popular|famous|serious|special|general|local|public|private|personal|social|natural|normal|simple|similar|different|available|responsible|effective|successful|beautiful|careful|helpful|powerful|wonderful|dangerous|expensive|cheap|rich|poor|safe|healthy|hungry|tired|angry|afraid|alone|alive|asleep|awake)$/
+                .test(next) &&
+              (!rest ||
+               /^(in|on|at|for|with|from|to|of|and|or|but|is|are|was|were|has|have|had|will|would|can|could|may|might|should|must)\b/
+                 .test(rest)))
+            return "in particular";
+          return m === "particularly" ? "especially" : m;
+        })
       /* "impact" and "influence" are taught side by side in d110
          with the same gloss 影响 in parallel stored examples
          ("Technology has had a huge impact on education" /
