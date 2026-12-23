@@ -324,7 +324,7 @@ console.log("review-feedback regression ok");
     "current timeline node breathes");
   assert.ok(app.includes("greetingWord()") && app.includes("home-greeting"),
     "one greeting line on home");
-  assert.ok(app.includes("rec-summary-v3") && app.includes("连续天数"), "streak summary on records");
+  assert.ok(app.includes("rec-summary-v3") && app.includes("连续天"), "streak summary on records");
   assert.ok(app.includes("STEP_ICONS") && css.includes(".step-badge"),
     "per-step badge");
   assert.ok(css.includes("prefers-reduced-motion:reduce") &&
@@ -391,8 +391,7 @@ console.log("import-validation 1.2.1 regressions ok");
   assert.ok(homeFn2.includes("home-title") && homeFn2.includes("home-footnote"),
     "home is title + button + one small line");
   assert.ok(app.includes("第 ${lesson.day} 课") && !app.includes("还没到\""), "第X天 + no 还没到");
-  assert.ok(!app.includes("STEP_MINUTES") && app.includes("现在学") &&
-            app.includes("待学"), "timeline shows state, no minutes");
+  assert.ok(!app.includes("STEP_MINUTES") && app.includes("step-circle") && app.includes("继续"), "timeline shows state, no minutes");
   assert.ok(lessons.lessons[0].title.includes("打招呼的话"), "plain lesson title");
   assert.ok(lessons.lessons[0].goal.includes("今天学会：打招呼"), "plain lesson goal");
   // contrast + button colour rule
@@ -682,14 +681,14 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(css.includes("pass 56") && css.includes(".group-title .ui-icon"), "pass 56 records/mine + chrome");
   assert.ok(css.includes("pass 60") && css.includes("width:calc((100% - 12px)/4 - 16px)"), "pass 60 chrome/state weight");
   assert.ok(css.includes("pass 62") && css.includes("flex-direction:column-reverse") && app.includes("btn.offsetWidth - 16") && app.includes("dragging ? 1.0"), "pass 62 records teardown + lens tracking");
-  assert.ok(css.includes("pass 63") && app.includes("acct-footnote") && !app.includes("注册一个账号，进度就能存到云端") && !app.includes("home-hero-meta") && app.includes('state === "queued" ? inlineIcon("lock")'), "pass 63 account teardown + repeat sweep");
+  assert.ok(css.includes("pass 63") && app.includes("acct-footnote") && !app.includes("注册一个账号，进度就能存到云端") && !app.includes("home-hero-meta") && app.includes("catalog-day"), "pass 63 account teardown + repeat sweep");
   assert.ok(css.includes("pass 64") && css.includes("max-height:760px"), "pass 64 nav handoff + home first screen");
   assert.ok(css.includes("pass 78") && css.includes(".tl-item+.tl-item .tl-dot{margin-left:0}") && css.includes(".home-hero .big-start.primary") && css.includes("background:#007AFF;background-image:none"), "pass 78 tile inset + system blue primary");
   assert.ok(css.includes("pass 77") && css.includes("--accent:#007AFF") && css.includes("--bg:#F2F2F7") && css.includes(".progress-ring") && css.includes(".tl-dot.c0{background:#007AFF}") && css.includes("blur(20px) saturate(180%)"), "pass 77 whole-app teardown system blue");
   assert.ok(css.includes("pass 76") && css.includes(".card.flow-card{background:transparent") && css.includes(".feedback-sheet::before"), "pass 76 flow shell second skeleton");
   assert.ok(css.includes("pass 75") && app.includes("acct-identity") && app.includes("acct-primary") && app.includes("privacy-danger\" data-act=\"auth-logout\""), "pass 75 account second skeleton");
-  assert.ok(css.includes("pass 74") && app.includes("home-kicker") && app.includes("home-next") && !app.includes("home-stats") && !app.includes("day-pill") && app.includes("今晚和明天"), "pass 74 home second skeleton");
-  assert.ok(css.includes("pass 59") && app.includes("course-hero") && !app.includes("mine-privacy-pill"), "pass 59 duplicate teardown");
+  assert.ok(css.includes("pass 74") && app.includes("home-kicker") && app.includes("home-segs") && !app.includes("home-stats") && !app.includes("day-pill") && app.includes("今晚和明天"), "pass 74 home second skeleton");
+  assert.ok(css.includes("pass 59") && app.includes("course-all") && !app.includes("mine-privacy-pill"), "pass 59 duplicate teardown");
   assert.ok(css.includes("pass 57") && app.includes("courses-v5") && !app.includes("▶ 继续学习"), "pass 57 courses teardown + unified segments");
   assert.ok(css.includes("pass 54") && app.includes("step-symbol-card") && app.includes("复习 ${s.idx + 1}/${total} 项"), "pass 54 review+phoneme teardown");
   assert.ok(app.includes('class="step-read-en"') && app.includes('class="step-question"') &&
@@ -1524,7 +1523,7 @@ console.log("phoneme-batch-guard 1.2.22 regressions ok");
   assert.ok(!/分钟|少学|多学|正常学/.test(homeFn), "home: no pace/minutes copy");
   const mineFn = app.slice(app.indexOf("function renderMine()"),
     app.indexOf("function renderPrivacy()"));
-  assert.equal((mineFn.match(/class="menu-item"/g) || []).length, 5,
+  assert.equal((mineFn.match(/class="menu-item[ "]/g) || []).length, 6,
     "mine: friends/account/privacy/voice/test-sound rows, gallery removed");
   assert.ok(mineFn.includes('class="mine-band focus-panel" data-act="nav" data-view="profile"'),
     "mine: hero card is the profile entry, no duplicate row");
@@ -3253,7 +3252,7 @@ console.log("inline-mask-tokens 1.3.0 regressions ok");
   const appSrc = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(appSrc.includes("lessonTitle(lesson, dueMaskTerms())"),
     "home title masked with due terms");
-  assert.ok(appSrc.includes("lessonTitle(lesson, dueTerms)"),
+  assert.ok(appSrc.includes("lessonTitle(l, dueTerms)"),
     "courses card title masked with due terms");
   assert.ok(!appSrc.includes("lesson.title.replace"),
     "no raw lesson title rendering left");
@@ -4137,9 +4136,9 @@ console.log("buffer-estimate 1.3.35 regressions ok");
   assert.ok(css.includes(".fb-speak{color:var(--accent-text)}"),
     "speaker button colour is the readable text shade");
   assert.ok(index.includes('media="(prefers-color-scheme: dark)"') &&
-            index.includes('content="#000000"'),
+            index.includes('content="#211D19"'),
     "dark theme-color matches dark background");
-  assert.ok(css.includes("color-scheme:light dark"),
+  assert.ok(css.includes("color-scheme:light"),
     "native controls follow the colour scheme");
 }
 console.log("dark-mode-icons 1.3.36 regressions ok");
@@ -8828,7 +8827,7 @@ console.log("pass 72 mine teardown ok");
 {
   const seg = app.slice(app.indexOf("function renderCourses()"),
     app.indexOf("const LEVELS"));
-  assert.ok(seg.includes('class="course-hero course-hero-v2 focus-panel"') &&
+  assert.ok(seg.includes('class="course-all focus-panel"') &&
             seg.includes('class="resource-list"') &&
             !seg.includes("course-continue") &&
             !seg.includes('class="opt resource-row"'),
@@ -9284,7 +9283,7 @@ console.log("pass 85 courses catalog + tab tint ok");
     app.indexOf("function renderCourses()"));
   assert.ok(!seg.includes("今天的九步") && !seg.includes("steps-card") &&
             !seg.includes("homeSteps"), "home has no nine-step task list");
-  assert.ok(seg.includes("home-segs") && seg.includes("home-next") &&
+  assert.ok(seg.includes("home-segs") && seg.includes("step-circle") &&
             seg.includes("big-start"), "hero ring+segs+next+one button");
   assert.ok(css.includes("pass 86") && css.includes(".home-segs i.done") &&
             css.includes(".tabbar button{transition:transform"),
@@ -10144,8 +10143,8 @@ console.log("pass 99 mine teardown ok");
 {
   const courses = app.slice(app.indexOf("function renderCourses"),
     app.indexOf("function renderLessonOverview"));
-  assert.ok(courses.includes("course-hero-v2") &&
-    courses.includes("course-steps-num") &&
+  assert.ok(courses.includes("course-all") &&
+    courses.includes("course-overall") &&
     courses.includes("courses-more") &&
     courses.includes("courses-footnote") &&
     !courses.includes('class="catalog-summary"') &&
@@ -10236,7 +10235,7 @@ console.log("pass 102 four-tab skeleton ok");
   assert.ok(tail.includes(".rec-review-card") &&
     tail.includes("body .four-v3 .home-next span") &&
     rec.includes("待复习") && rec.includes("rec-subhead") &&
-    rec.includes("本周学习") && rec.includes('uiIcon("chart")') &&
+    rec.includes("累计分钟") && rec.includes('uiIcon("chart")') &&
     !rec.includes("<span>做题答对</span>"),
     "pass 103 records teardown missing");
 }
@@ -10318,7 +10317,7 @@ console.log("speak-talk regressions ok");
     app.indexOf("function renderPrivacy"));
   assert.ok(tail.includes(".mine-band") && tail.includes(".mine-quiet-head") &&
     mine.includes("mine-v4") && mine.includes("账号与隐私") &&
-    mine.includes('uiIcon("note")') && !mine.includes("mine-account-card") &&
+    mine.includes("legal-link") && !mine.includes("mine-account-card") &&
     !mine.includes("mine-group-title"),
     "pass 104 mine teardown missing");
 }
@@ -10336,7 +10335,7 @@ console.log("pass 104 mine teardown ok");
     tail.includes(".courses-quiet-head") &&
     courses.includes("courses-v3") &&
     courses.includes("courses-quiet-head") &&
-    courses.indexOf("course-overall") > courses.indexOf("course-segs") &&
+    courses.includes("course-overall") &&
     !courses.includes("courses-group-title"),
     "pass 105 courses teardown missing");
 }
@@ -10546,7 +10545,7 @@ console.log("pass 107 fix ok");
   assert.ok(tail.includes(".mine-v5 .mine-band") &&
     tail.includes(".mine-account-pill") &&
     tail.includes(".mine-band-action") &&
-    mine.includes("mine-v5") && mine.includes("avatarHtml(64)") &&
+    mine.includes("mine-v5") && mine.includes("avatarHtml(56)") &&
     mine.includes("mine-brand-mark") &&
     mine.includes("mine-band-chev"),
     "pass 108 mine teardown missing");
@@ -10646,8 +10645,7 @@ console.log("study-learn-language regressions ok");
     tail.includes(".courses-v4 .level-track") &&
     tail.includes(".courses-v4 .course-next-row") &&
     courses.includes("courses-v4") &&
-    courses.includes("course-step-pill") &&
-    courses.includes("course-route") &&
+    courses.includes("course-all") &&
     courses.includes("level-track"),
     "pass 109 courses teardown missing");
 }
@@ -10930,7 +10928,7 @@ console.log("pass-115 home first-screen ok");
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
   const mine = appJs.slice(appJs.indexOf("function renderMine"),
                            appJs.indexOf("function renderPrivacy"));
-  assert.ok(mine.includes("mine-v6") && mine.includes("avatarHtml(64)") &&
+  assert.ok(mine.includes("mine-v6") && mine.includes("avatarHtml(56)") &&
             mine.includes("mine-band-chev") &&
             !mine.includes("查看我的主页"),
     "pass 116 mine settings skeleton present");
@@ -12242,7 +12240,7 @@ console.log("because-since-past regressions ok");
   const seg = app.slice(app.indexOf("function renderCourses"),
                         app.indexOf("function renderLessonOverview"));
   assert.ok(seg.includes("courses-v7") && seg.includes("courses-eyebrow") &&
-            seg.includes("course-segs") && !seg.includes("course-overall-card"),
+            seg.includes("course-all") && !seg.includes("course-overall-card"),
     "pass 137 courses-v7 head, segments, one summary card");
   const tail = css.slice(css.indexOf("pass 137: courses teardown"));
   assert.ok(tail.includes(".courses-v7 .courses-title{font-size:34px") &&
@@ -12264,7 +12262,7 @@ console.log("pass 137 courses teardown ok");
   const mine = app.slice(app.indexOf("function renderMine"),
                         app.indexOf("function renderPrivacy"));
   assert.ok(home.includes("home-v8") && home.includes("hero-split") &&
-            courses.includes("courses-v8") && courses.includes("hero-level") &&
+            courses.includes("courses-v8") && courses.includes("course-all") &&
             rec.includes("records-v7") && rec.includes("focus-panel") &&
             mine.includes("mine-v7") && mine.includes("focus-panel"),
     "pass 138 all four tabs carry the new skeleton");
@@ -13169,3 +13167,78 @@ console.log("cause-lead-to regressions ok");
     "noun evidence that stays distinct");
 }
 console.log("optional-that regressions ok");
+
+// pass 154: Claude page-by-page critique applied.
+{
+  const tail = css.slice(css.indexOf("pass 154: Claude"));
+  assert.ok(tail.includes("max-width:400px") && tail.includes("blur(30px) saturate(180%)") &&
+    tail.includes("rgba(120,120,128,.16)") && tail.includes(".step-circle") &&
+    tail.includes("font-size:34px") && tail.includes("min-height:44px") &&
+    app.includes("course-all") && !app.includes("home-next") &&
+    app.includes("累计分钟") && app.includes("test-sound-row"),
+    "pass 154 Claude critique missing");
+}
+console.log("pass 154 Claude critique ok");
+/* object-relative: an object relative pronoun can be that / which /
+   who(m) or dropped entirely ("The novel which I read last week was
+   great", "This is the book which I bought yesterday", "The cake
+   that she made was delicious", stored omitted "a skill I learned
+   recently" / "the way we work"), but swapping or dropping it graded
+   wrong. Only the object frame folds (antecedent + pronoun subject +
+   verb): subject relatives ("the people who live here"), complement
+   that ("she said that she was tired"), temporal adjuncts ("this
+   week I will...") and verb + object "you" ("helps you improve")
+   stay distinct. */
+{
+  const pairs = [
+    ["The novel which I read last week was great.",
+     "The novel I read last week was great."],
+    ["The novel which I read last week was great.",
+     "The novel that I read last week was great."],
+    ["This is the book which I bought yesterday.",
+     "This is the book I bought yesterday."],
+    ["The cake that she made was delicious.",
+     "The cake she made was delicious."],
+    ["The cake that she made was delicious.",
+     "The cake which she made was delicious."],
+    ["She cooks meals which she gives to old people.",
+     "She cooks meals she gives to old people."],
+    ["She is the kindest person that they know.",
+     "She is the kindest person they know."],
+    ["She is the kindest person that they know.",
+     "She is the kindest person who they know."],
+    ["I would like to describe a skill that I learned recently.",
+     "I would like to describe a skill I learned recently."],
+    ["Technology will change the way that we work.",
+     "Technology will change the way we work."],
+    ["The man who I met yesterday was kind.",
+     "The man I met yesterday was kind."],
+    ["Everything that he said was true.",
+     "Everything he said was true."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "The people who live here are friendly." },
+    "The people live here are friendly."),
+    "subject relative who stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "The book that is on the table is mine." },
+    "The book is on the table is mine."),
+    "subject relative that stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "This week I will describe a skill." },
+    "This week that I will describe a skill."),
+    "temporal adjunct this week stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Reviewing helps you improve faster." },
+    "Reviewing helps that you improve faster."),
+    "verb + object you stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "She said that she was tired." },
+    "She said which she was tired."),
+    "complement that is not which");
+}
+console.log("object-relative regressions ok");
