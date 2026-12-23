@@ -977,6 +977,14 @@
          （几乎不；勉强， d105) is not folded: "barely passed" means
          just passed, the opposite of "hardly passed". */
       .replace(/\bscarcely\b/g, "hardly")
+      /* In the inversion frame only, "barely" （几乎不；勉强， d105,
+         taught beside hardly/scarcely) means the same as hardly:
+         "Barely had I sat down when the phone rang." = 刚坐下就...,
+         the d145 stored sentence. Typing barely there graded wrong.
+         Only "barely had ... when" folds; "could barely hear" (only
+         just able), "barely passed" (just passed), "barely anyone"
+         and "barely had time" (no when-clause) stay distinct. */
+      .replace(/\bbarely had\b(?=.*\bwhen\b)/g, "hardly had")
       /* Sentence-opening "overall" (d111/d147/d158/d164, 总的来说）
          and "in general" (d70/d168, same gloss) are the same
          summarising adverb, both stored sentence-initially (d111/
