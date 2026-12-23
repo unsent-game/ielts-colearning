@@ -7920,3 +7920,12 @@ body .four-v3.courses-v9 .courses-more,body .four-v3.records-v8 .group-card{
   border:0;box-shadow:none}
 body .four-v3.mine-v8 .mine-band-chev{
   background:transparent;width:auto;height:auto;border-radius:0}
+
+/* pass 139 fix2: root cause of centred hero — pass 138 hero-split
+   grid align-items:center survived into the flex column, shrinking
+   children to centre. Stretch them; strip catalog side borders. */
+body .four-v3.home-v9 .hero-split,body .four-v3.courses-v9 .hero-split{
+  align-items:stretch}
+body .four-v3.courses-v9 details.catalog-level,
+body .four-v3.courses-v9 .level-lessons{
+  border-left:0;border-right:0;border-top:0;box-shadow:none}
