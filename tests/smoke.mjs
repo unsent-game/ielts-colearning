@@ -9747,7 +9747,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -12468,3 +12468,30 @@ console.log("pass 141 fix ok");
     "pass 141 fix2 specificity");
 }
 console.log("pass 141 fix2 ok");
+
+
+// pass 142: four-tab teardown 5 — iOS Settings index skeleton on
+// ALL four tabs (grouped grey, stacked large title, blue banner
+// strip, single-column grouped rows), replacing pass 141 mosaic.
+{
+  const home = app.slice(app.indexOf("function renderHome"),
+                           app.indexOf("function renderCourses"));
+  const courses = app.slice(app.indexOf("function renderCourses"),
+                              app.indexOf("function renderLessonDetail"));
+  const rec = app.slice(app.indexOf("function renderRecords"),
+                          app.indexOf("function importNeedsConfirm"));
+  const mine = app.slice(app.indexOf("function renderMine"),
+                           app.indexOf("function renderPrivacy"));
+  assert.ok(home.includes("home-v12") && courses.includes("courses-v12") &&
+            rec.includes("records-v11") && mine.includes("mine-v11"),
+    "pass 142 all four tabs carry the Settings index skeleton");
+  const tail = css.slice(css.indexOf("pass 142: FOUR-TAB"));
+  assert.ok(tail.includes("background:#F2F2F7") &&
+            tail.includes("font-size:34px") &&
+            tail.includes("border-radius:10px") &&
+            tail.includes(".hero-day") && tail.includes("width:100%;height:56px") &&
+            tail.includes("grid-template-columns:1fr 1fr 1fr") &&
+            !tail.includes("#FF8A3D"),
+    "pass 142 grouped grey, banner strip, grouped rows, no orange");
+}
+console.log("pass 142 four-tab Settings index teardown ok");
