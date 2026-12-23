@@ -12943,3 +12943,43 @@ console.log("pass 152 vertical grouped rows ok");
     "have to do with （与…有关） is not obligation");
 }
 console.log("must-have-to regressions ok");
+
+// a-few-some: "some" (d28 一些 "I have some apples for you") and
+// "a few" (d28/d40/d70 几个；一些 "I have a few friends/questions")
+// before a plural countable noun graded each other wrong. Bare
+// terms, any （疑问/否定 contrast), only a few, uncountable nouns
+// and negative few stay distinct.
+{
+  const pairs = [
+    ["I have some apples for you.", "I have a few apples for you."],
+    ["I have a few questions.", "I have some questions."],
+    ["I have a few friends in the city.",
+     "I have some friends in the city."],
+    ["I have a few questions about the lesson.",
+     "I have some questions about the lesson."],
+    ["She has some good friends here.",
+     "She has a few good friends here."],
+    ["We stayed some days and met some people.",
+     "We stayed a few days and met a few people."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "a few" }, "some"),
+    "bare a few/some stay distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Do you have any questions?" },
+    "Do you have a few questions?"),
+    "any （疑问句） is not a few");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Only a few people came." }, "Only some people came."),
+    "only a few keeps its scarcity emphasis");
+  assert.ok(!L.gradeAnswer(
+    { answer: "I have some water." }, "I have a few water."),
+    "a few + uncountable stays wrong");
+  assert.ok(!L.gradeAnswer(
+    { answer: "He has few friends here." }, "He has some friends here."),
+    "negative few is not some");
+}
+console.log("a-few-some regressions ok");
