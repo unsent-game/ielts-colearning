@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.440";
+const SHELL_VERSION = "1.3.441";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -49,6 +49,7 @@ let view = { name: "home" };
 const TAB_VIEWS = ["home", "courses", "records", "mine"];
 const LS_GUEST = "ielts7-guest-v1";
 let navStack = [], historyDepth = 0, suppressPop = false, authBusy = false,
+  authMode = "otp", otpEmail = "", otpCooldownUntil = 0, otpTick = null,
   deleteBusy = "", lastRunSyncMode = "", deleteLocalStamp = null,
   deleteLocalAborted = false;
 function isTab(name) { return TAB_VIEWS.includes(name); }
@@ -3140,6 +3141,11 @@ function statsSummary() {
 }
 function avatarHtml(size) {
   const pr = profile();
+  /* Guest: never show a stored avatar/nickname initial as if an
+     account were logged in (boss 2026-12-24: 没登录就能改头像).
+     Profile data stays saved for the next login, just not shown. */
+  if (!account.currentUser())
+    return `<div class="avatar-fallback" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.42)}px">学</div>`;
   if (pr.avatar) return `<img class="avatar" src="${esc(pr.avatar)}" alt="头像" style="width:${size}px;height:${size}px">`;
   /* First whole character: slice(0, 1) on an emoji-first nickname
      ("😀小明") left half a surrogate pair and a broken glyph. */
@@ -3169,9 +3175,9 @@ function renderMine() {
      like Settings), plain grey right values, tighter groups so
      关于 is on the first screen. Actions/ids unchanged. */
   $app.innerHTML = `<div class="four-v3 mine-v3 mine-v4 mine-v5 mine-v6 mine-v7 mine-v8 mine-v9 mine-v10 mine-v11 mine-v12 mine-v13 mine-v14 mine-v15 mine-v16 mine-v17 pass156"><div class="tab-head"><h1 class="page-title">我的</h1></div>
-    <button class="mine-band focus-panel" data-act="nav" data-view="profile" aria-label="打开我的主页">
+    <button class="mine-band focus-panel" data-act="nav" data-view="${user ? "profile" : "account"}" aria-label="${user ? "打开我的主页" : "还没登录，点这里登录后打开我的主页"}">
       ${avatarHtml(56)}
-      <span class="mine-band-text"><b>${esc(pr.nickname || (user ? "我的主页" : "未登录"))}</b>
+      <span class="mine-band-text"><b>${esc(user ? (pr.nickname || "我的主页") : "未登录")}</b>
       <span class="mine-account-pill">${esc(accountLine)}</span></span>
       <span class="mine-band-chev" aria-hidden="true">›</span>
     </button>
@@ -3187,7 +3193,7 @@ function renderMine() {
     <h2 class="mine-quiet-head">账号与隐私</h2>
     <div class="menu-list">
       <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}<span class="menu-text">${user ? "账号" : "登录 / 注册账号"}<small>${user ? "同步和登录状态" : "换手机也不丢进度"}</small></span><span class="menu-arrow">›</span></button>
-      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span class="menu-text">隐私设置<small>主页谁能看、数据怎么删</small></span><span class="menu-value">${pr.visibility === "public" ? "摘要公开" : "仅自己可见"}</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span class="menu-text">隐私设置<small>主页谁能看、数据怎么删</small></span><span class="menu-value">${user ? (pr.visibility === "public" ? "摘要公开" : "仅自己可见") : "登录后设置"}</span><span class="menu-arrow">›</span></button>
     </div>
     <h2 class="mine-quiet-head">显示</h2>
     <div class="menu-list">
@@ -3350,8 +3356,32 @@ function renderAccount() {
     html += `<section class="group-card privacy-group acct-group">
       <div class="privacy-status">${uiIcon("cloud")}<span><b>本机模式</b><small>云端账号未开通，学习数据只存在这台设备，不会上传，也不会出现在公开网站上。开通步骤见软件 README「个人账号与隐私」。</small></span></div>
     </section>`;
+  } else if (!user && authMode !== "password") {
+    /* Primary login (boss 2026-12-24): email one-time code, no
+       password to remember. First-time email registers with the
+       same code. Password login stays as the secondary entrance. */
+    const cooldown = Math.max(0, Math.ceil((otpCooldownUntil - Date.now()) / 1000));
+    html += `<h2 class="group-title">邮箱验证码登录</h2>
+    <section class="group-card privacy-group acct-group acct-form">
+      <label class="field acct-field"><span>邮箱</span><input type="email" id="auth-email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="${otpEmail ? "next" : "send"}" inputmode="email" placeholder="you@example.com" value="${esc(otpEmail || savedEmail)}"></label>
+      ${otpEmail ? `<label class="field acct-field"><span>验证码</span><input type="text" id="auth-otp-code" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" inputmode="numeric" maxlength="6" placeholder="邮箱里的 6 位数字"></label>` : ""}
+    </section>
+    ${otpEmail
+      ? `<button class="big-start primary acct-primary" data-act="auth-otp-verify">登录</button>
+    <section class="group-card privacy-group acct-group">
+      <button class="privacy-action" id="otp-resend" data-act="auth-otp-send" ${cooldown ? "disabled" : ""}>${cooldown ? "重新发送（" + cooldown + " 秒）" : "重新发送验证码"}</button>
+      <button class="privacy-action" data-act="auth-otp-change-email">换个邮箱</button>
+    </section>
+    <p class="acct-footnote">验证码已发到 ${esc(otpEmail)}，几分钟内有效。没收到看一下垃圾邮件箱；输错或过期了，重新发送再输最新一封的码。</p>`
+      : `<button class="big-start primary acct-primary" data-act="auth-otp-send">发送验证码</button>
+    <p class="acct-footnote">不用记密码：邮箱收到 6 位验证码，输进来就登录。第一次用的邮箱会自动注册。没收到看一下垃圾邮件箱。</p>`}
+    <section class="group-card privacy-group acct-group">
+      <button class="privacy-action" data-act="auth-mode-password">用密码登录</button>
+      <button class="privacy-action" data-act="welcome-guest">先看看，游客模式</button>
+    </section>
+    <p class="acct-footnote">进度、错题、笔记只有你自己能看。</p>`;
   } else if (!user) {
-    html += `<h2 class="group-title">登录</h2>
+    html += `<h2 class="group-title">密码登录</h2>
     <section class="group-card privacy-group acct-group acct-form">
       <label class="field acct-field"><span>邮箱</span><input type="email" id="auth-email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" inputmode="email" placeholder="you@example.com" value="${esc(savedEmail)}"></label>
       <label class="field acct-field"><span>密码</span><span class="auth-pass-wrap">
@@ -3360,6 +3390,7 @@ function renderAccount() {
     </section>
     <button class="big-start primary acct-primary" data-act="auth-login">登录</button>
     <section class="group-card privacy-group acct-group">
+      <button class="privacy-action" data-act="auth-mode-otp">用邮箱验证码登录（不用记密码）</button>
       <button class="privacy-action" data-act="auth-register">第一次用，注册账号</button>
       <button class="privacy-action" data-act="auth-forgot">忘记密码</button>
       <button class="privacy-action" data-act="welcome-guest">先看看，游客模式</button>
@@ -3394,6 +3425,21 @@ function renderAccount() {
     </section>`;
   }
   $app.innerHTML = html + "</div>"; bind();
+  /* Resend countdown ticks in place (no full re-render, so a code
+     being typed is never disturbed); stops itself off-page. */
+  clearInterval(otpTick); otpTick = null;
+  if (!user && authMode !== "password" && otpEmail &&
+      otpCooldownUntil > Date.now() &&
+      document.querySelector && document.querySelector("#otp-resend")) {
+    otpTick = setInterval(() => {
+      const btn = document.querySelector && document.querySelector("#otp-resend");
+      const left = Math.ceil((otpCooldownUntil - Date.now()) / 1000);
+      if (!btn || view.name !== "account") { clearInterval(otpTick); otpTick = null; return; }
+      if (left <= 0) { clearInterval(otpTick); otpTick = null;
+        btn.disabled = false; btn.textContent = "重新发送验证码"; }
+      else btn.textContent = "重新发送（" + left + " 秒）";
+    }, 500);
+  }
 }
 function privacyCard(user) {
   /* pass 70: grouped iOS lists — visibility first (the one choice),
@@ -3401,6 +3447,24 @@ function privacyCard(user) {
      Actions, ids and copy meaning unchanged. */
   const pr = profile();
   const pub = pr.visibility === "public";
+  /* Guest has no homepage to show anyone: visibility is an account
+     setting, so guide to login instead of letting a guest flip a
+     meaningless local switch (boss 2026-12-24). */
+  if (!user) return `<h2 class="group-title">主页可见范围</h2>
+    <section class="group-card privacy-group">
+      <div class="privacy-status">${uiIcon("lock")}<span><b>还没登录，没有主页</b><small>头像、昵称、简介和主页可见范围都是账号功能，登录后才能设置。游客模式学习不受影响，进度只存在这台手机里。</small></span></div>
+      <button class="privacy-action acct-nav" data-act="nav" data-view="account"><span>去登录 / 注册</span><span class="menu-arrow">›</span></button>
+    </section>
+    <h2 class="group-title">学习记录</h2>
+    <section class="group-card privacy-group">
+      <div class="privacy-row privacy-row-tall"><span>只有你自己能看<small>游客模式下进度、答题、错题、笔记只存在这台手机里，不上传。登录后才会存到你的账号里。</small></span></div>
+      <div class="privacy-row"><span>进度备份</span><small>在「记录」页导出和恢复</small></div>
+    </section>
+    <h2 class="group-title">删除数据</h2>
+    <section class="group-card privacy-group">
+      <button class="privacy-action privacy-danger" data-act="delete-local" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-local" ? "正在删除…" : "删除本机数据"}</button>
+    </section>
+    <p class="privacy-foot">删本机数据会删掉这台手机上的学习记录，删了就找不回来了，建议先在「记录」页存一份备份。</p>`;
   return `<h2 class="group-title">主页可见范围</h2>
     <section class="group-card privacy-group">
       <div class="privacy-status">${uiIcon(pub ? "globe" : "lock")}<span><b>${pub ? "公开主页摘要" : "私密（仅自己可见，默认）"}</b><small>${pub ? "别人能看到昵称、头像、简介和学了多少天" : "别人看不到你的主页"}</small></span></div>
@@ -3443,6 +3507,27 @@ function renderProfile() {
      save pill, privacy grouped row. Actions/ids/copy unchanged. */
   const pr = profile(), st = statsSummary(), user = account.currentUser();
   if (user) loadFriends(false);
+  if (!user) {
+    /* Guest gate (boss 2026-12-24): avatar/nickname/bio are account
+       profile, not local decoration. No edit fields, no avatar
+       picker; guide to login. Learning stays fully available. */
+    $app.innerHTML = backHeader("") + `<div class="profile-v3">
+    ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
+    <section class="profile-id">
+      <div class="sub-head-row"><span class="sub-tile">${bareIcon("people",18)}</span><h1 class="page-title">个人主页</h1></div>
+      <div class="profile-head">${avatarHtml(84)}<div class="profile-id-text">
+        <b>还没登录</b>
+        <p>头像、昵称、简介是登录后才有的主页，游客模式改不了。</p>
+        <p class="profile-id-meta">游客模式可以完整学习，进度只存在这台手机里。</p>
+      </div></div>
+    </section>
+    <button class="big-start primary profile-save" data-act="nav" data-view="account">去登录 / 注册</button>
+    <div class="menu-list profile-privacy">
+      <button class="menu-item" data-act="nav" data-view="friends">${uiIcon("people")}<span>好友</span><span class="menu-value">登录后可用</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置</span><span class="menu-value">登录后设置</span><span class="menu-arrow">›</span></button>
+    </div></div>`;
+    bind(); return;
+  }
   $app.innerHTML = backHeader("") + `<div class="profile-v3">
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     <section class="profile-id">
@@ -3789,6 +3874,9 @@ function renderFriendProfile(userId) {
   $app.innerHTML = html; bind();
 }
 async function friendAction(kind, b) {
+  if (!account.currentUser()) {
+    authMsg = "登录后才能用好友功能。"; navigate({ name: "account" }); return;
+  }
   if (friendsState.busyId) return;
   const id = b.dataset.id, uid = b.dataset.uid || id;
   friendsState.busyId = uid;
@@ -3822,6 +3910,7 @@ async function friendAction(kind, b) {
 /* Typed-but-unsaved nickname/bio must survive the re-render that changing
    or removing the avatar triggers; read them back before rendering. */
 function captureProfileInputs() {
+  if (!account.currentUser()) return; /* guest: nothing to capture */
   const nick = document.getElementById("profile-nickname");
   const bio = document.getElementById("profile-bio");
   /* No slice here: normalizeProfile truncates by character on the next
@@ -3837,6 +3926,9 @@ function captureProfileInputs() {
    avatar, overwrite the newer pick, or land on the wrong profile. */
 let avatarSeq = 0;
 function processAvatar(file) {
+  if (!account.currentUser()) {
+    authMsg = "登录后才能换头像。"; navigate({ name: "account" }); return;
+  }
   const seq = ++avatarSeq;
   const stateAtPick = S;
   const userAtPick = account.currentUser();
@@ -4726,6 +4818,7 @@ async function galleryDetect(photo) {
 const ENTER_ACT = { "review-input": "review-submit", "spell-input": "vocab-spell",
   "pattern-input": null, "dict-input": "listen-dict", "quiz-input": "quiz-submit",
   "recall-input": "vocab-reveal", "auth-password": "auth-login",
+  "auth-otp-code": "auth-otp-verify",
   "new-password": "auth-change-password", "profile-bio": "profile-save",
   "friend-search": "friend-search" };
 /* Form fields where return means "next field", not submit: without these
@@ -4772,7 +4865,17 @@ function bind() {
       if (e.isComposing || e.keyCode === 229) return;
       if (e.key !== "Enter") return;
       e.preventDefault();
-      const nextId = ENTER_NEXT[inp.id];
+      let nextId = ENTER_NEXT[inp.id];
+      if (inp.id === "auth-email" && authMode !== "password") {
+        /* OTP mode: Enter sends the code, or moves to the code box
+           once one is already on its way. */
+        if (otpEmail) nextId = "auth-otp-code";
+        else {
+          const sendBtn = document.querySelector('[data-act="auth-otp-send"]');
+          if (sendBtn) { sendBtn.click(); return; }
+          nextId = null;
+        }
+      }
       if (nextId) {
         const next = document.getElementById(nextId);
         if (next && next.focus) next.focus();
@@ -4885,6 +4988,68 @@ function act(name, b, e) {
     case "rerender": render(); break;
     case "start": S.started = true; save(); startFlow(); break;
     case "start-fresh": S.started = true; save(); render(); break;
+    case "auth-mode-password": authMode = "password"; authMsg = ""; render(); break;
+    case "auth-mode-otp": authMode = "otp"; authMsg = ""; render(); break;
+    case "auth-otp-change-email":
+      otpEmail = ""; otpCooldownUntil = 0; authMsg = ""; render(); break;
+    case "auth-otp-send": {
+      if (authBusy) break;
+      const email = L.normalizeEmail(document.getElementById("auth-email").value);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        authMsg = "没成功：邮箱格式不对，请检查（比如 you@example.com）";
+        render(); break;
+      }
+      if (otpEmail === email && Date.now() < otpCooldownUntil) {
+        authMsg = "验证码刚发过，等倒计时结束再重新发送，先看一下邮箱和垃圾邮件箱。";
+        render(); break;
+      }
+      authBusy = true;
+      if (b) { b.disabled = true; b.textContent = "正在发送…"; }
+      (async () => {
+        try {
+          try { localStorage.setItem("ielts7-auth-email", email); } catch (e) {}
+          await account.sendEmailOtp(email);
+          otpEmail = email;
+          otpCooldownUntil = Date.now() + 60000;
+          authMsg = "验证码已发到 " + email + "，把邮箱里的 6 位数字输进来。没收到看一下垃圾邮件箱。";
+        } catch (e) { authMsg = "没成功：" + e.message; }
+        authBusy = false; render();
+        const codeEl = document.querySelector &&
+          document.querySelector("#auth-otp-code");
+        if (codeEl && codeEl.focus) codeEl.focus();
+      })(); } break;
+    case "auth-otp-verify": {
+      if (authBusy) break;
+      const email = otpEmail ||
+        L.normalizeEmail(document.getElementById("auth-email").value);
+      const codeEl = document.getElementById("auth-otp-code");
+      const code = String(codeEl ? codeEl.value : "")
+        .normalize("NFKC").replace(/[^0-9]/g, "");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        authMsg = "没成功：邮箱格式不对，请检查（比如 you@example.com）";
+        render(); break;
+      }
+      if (code.length !== 6) {
+        authMsg = "没成功：验证码是 6 位数字，检查一下再输。";
+        render(); break;
+      }
+      authBusy = true;
+      if (b) { b.disabled = true; b.textContent = "正在登录…"; }
+      (async () => {
+        try {
+          await account.verifyEmailOtp(email, code);
+          otpEmail = ""; otpCooldownUntil = 0;
+          authMsg = "登录成功，正在同步进度…";
+          await syncNow("auto");
+          if (!syncConflict) authMsg = "登录成功。" + syncStatus;
+          authBusy = false; finishAuthNav(); return;
+        } catch (e) {
+          /* Wrong/expired code: stay on the code step so a fresh
+             code can be typed or resent (errMsg wording says which). */
+          authMsg = "没成功：" + e.message;
+        }
+        authBusy = false; render();
+      })(); } break;
     case "auth-register": case "auth-login": case "auth-forgot": {
       if (authBusy) break;
       const email = L.normalizeEmail(document.getElementById("auth-email").value);
@@ -4988,6 +5153,9 @@ function act(name, b, e) {
           authMsg = ok ? "已用本机进度覆盖云端。" : syncStatus; }
         catch (e) { authMsg = "上传没成功：" + e.message; } render(); })(); break;
     case "delete-cloud": case "delete-local": {
+      if (name === "delete-cloud" && !account.currentUser()) {
+        authMsg = "还没登录，云端没有你的数据。"; navigate({ name: "account" }); break;
+      }
       /* Single-flight + through the sync queue (see deleteCloudNow):
          a double tap used to fire two deletions, and a deletion
          racing an in-flight upload could be silently undone by it. */
@@ -5019,20 +5187,28 @@ function act(name, b, e) {
         else render();
       })(); } break;
     case "profile-save":
+      if (!account.currentUser()) {
+        authMsg = "登录后才能编辑主页。"; navigate({ name: "account" }); break;
+      }
       profile().nickname = document.getElementById("profile-nickname").value.trim();
       profile().bio = document.getElementById("profile-bio").value.trim();
       profile(); /* normalize (character truncation) before persisting */
-      save(); authMsg = "主页已保存" + (account.currentUser() ? "，正在同步…" : "（本机模式）。");
+      save(); authMsg = "主页已保存，正在同步…";
       render(); break;
     case "profile-visibility":
+      if (!account.currentUser()) {
+        authMsg = "登录后才能设置主页可见范围。";
+        navigate({ name: "account" }); break;
+      }
       profile().visibility = b.dataset.v; save();
       authMsg = b.dataset.v === "public"
-        ? (account.currentUser()
-          ? "主页已设为公开，别人能搜到你、加你好友（只露昵称/头像/简介/统计，邮箱错题笔记永不公开）。"
-          : "已记下这个设置：登录后才会同步公开；现在只是这台手机上的设置，别人还看不到。")
+        ? "主页已设为公开，别人能搜到你、加你好友（只露昵称/头像/简介/统计，邮箱错题笔记永不公开）。"
         : "主页已设为私密，别人搜不到你；已是好友的人仍能看主页摘要，删掉好友就看不到了。";
       render(); break;
     case "avatar-remove":
+      if (!account.currentUser()) {
+        authMsg = "登录后才能换头像。"; navigate({ name: "account" }); break;
+      }
       avatarSeq++; /* a decode still in flight must not resurrect it */
       captureProfileInputs();
       profile().avatar = ""; save(); authMsg = "头像已移除。"; render(); break;
@@ -5052,6 +5228,9 @@ function act(name, b, e) {
         ta.remove();
       } } break;
     case "friend-search": {
+      if (!account.currentUser()) {
+        authMsg = "登录后才能找好友。"; navigate({ name: "account" }); break;
+      }
       const input = document.getElementById("friend-search");
       const term = input ? input.value.trim() : "";
       friendsState.searchTerm = term;
@@ -5494,7 +5673,7 @@ function act(name, b, e) {
     } break;
   }
 }
-const PRESERVE_INPUTS = ["auth-email", "auth-password", "review-input", "pattern-input",
+const PRESERVE_INPUTS = ["auth-email", "auth-password", "auth-otp-code", "review-input", "pattern-input",
   "quiz-input", "dict-input", "spell-input", "recall-input",
   "profile-nickname", "profile-bio", "note-w0", "note-w1", "note-w2",
   "note-pattern", "note-cause", "new-password", "gallery-en", "gallery-zh",
