@@ -1920,6 +1920,29 @@
             return "predict";
           return m;
         })
+      /* Noun "section" (d153 部分；章节 "This section explains the
+         causes of the problem") and noun "segment" (d157 部分；扇区
+         "The largest segment represents food spending") are the
+         same part-of-a-whole noun in parallel stored examples, but
+         typing one where the other is stored graded wrong. Only
+         the noun after a determiner/ordinal/size adjective (or
+         before of/is/explains-style verbs) folds onto section:
+         IELTS "Section Three" (d173) is a named test part and
+         never takes segment, verb "segment the market", noun
+         modifier "market segment" and the bare terms stay
+         distinct. */
+      .replace(/\bsegments?\b/g, function (m, offset, whole) {
+        var before = whole.slice(0, offset),
+            after = whole.slice(offset + m.length);
+        if (!before.trim() && !after.trim()) return m;
+        if (/\b(the|a|an|this|that|these|those|each|every|first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)|next|previous|following|final|last|main|largest|smallest|biggest|large|big|small|single|whole|entire|separate|different|same|other|another|new|upper|lower|top|bottom) $/
+              .test(before))
+          return m === "segments" ? "sections" : "section";
+        if (/^ (of|is|was|are|were|explains|represents|shows|covers|contains|describes|discusses)\b/
+              .test(after) && /\b(in|of|from|into) $/.test(before))
+          return m === "segments" ? "sections" : "section";
+        return m;
+      })
       /* "flexible" (d166, 灵活的, "My working hours are quite
          flexible", plus "flexible hours" / "online learning is
          flexible" / "a flexible vocabulary") and "adaptable"
