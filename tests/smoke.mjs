@@ -13294,3 +13294,31 @@ console.log("indefinite-pronoun regressions ok");
     "pass 156 four-tab css/night missing");
 }
 console.log("pass 156 four-tab rebuild ok");
+
+/* additionally-furthermore: "additionally" is the same adverbial
+   connector as furthermore/moreover/"in addition," (d71/d111/d134/
+   d147/d171, 此外；而且), but swapping it in graded wrong. It takes
+   no complement, so "additionally to buses" stays wrong and the bare
+   d147 fill answer "in addition" (prompt supplies "to buses") must
+   not accept bare "additionally" either. */
+{
+  const pairs = [
+    ["In addition, Mum made a cake.", "Additionally, Mum made a cake."],
+    ["Furthermore, the policy would reduce costs.",
+     "Additionally, the policy would reduce costs."],
+    ["Moreover, it saves time.", "Additionally, it saves time."],
+    ["The plan is cheap; in addition, it is simple.",
+     "The plan is cheap; additionally, it is simple."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "In addition to buses, the city has a metro." },
+    "Additionally to buses, the city has a metro."),
+    "additionally to buses is wrong");
+  assert.ok(!L.gradeAnswer({ answer: "in addition" }, "additionally"),
+    "bare fill answer in addition is not additionally");
+}
+console.log("additionally-furthermore regressions ok");
