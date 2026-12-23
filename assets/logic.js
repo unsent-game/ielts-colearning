@@ -758,6 +758,33 @@
           return sp + (pre || "") + map[verb] + " to " + obj +
             (obj2 ? " " + obj2 : "");
         })
+      /* "contribute to" (d139 促成；导致, quiz fill "Stress can ____
+         poor sleep", d134 "A number of factors contribute to traffic
+         congestion") fills the same cause slot as "lead to" /
+         "result in" (d110 导致, already folded above), but typing
+         one where the other is stored graded wrong. Only the cause
+         sense folds (bare fill answer and trailing skeleton form
+         included): donating/effort toward a charity, fund, project
+         or discussion, counting toward a score, and contributing
+         to well-being cannot take "lead to" and stay distinct. */
+      .replace(/^contribute to$/, "lead to")
+      .replace(/(^| )(contribute|contributes|contributed|contributing) to$/g,
+        function (m, sp, verb) {
+          var map = { contribute: "lead", contributes: "leads",
+                      contributed: "led", contributing: "leading" };
+          return sp + map[verb] + " to";
+        })
+      .replace(/\b(contribute|contributes|contributed|contributing) to ([a-z]+)(?: ([a-z]+))?(?: ([a-z]+))?/g,
+        function (m, verb, obj, obj2, obj3) {
+          var block = /^(charity|fund|funds|project|projects|campaign|society|organisation|organization|church|community|team|group|discussion|debate|conversation|meeting|effort|efforts|score|scores|well|being|work)$/;
+          if (block.test(obj) || (obj2 && block.test(obj2)) ||
+              (obj3 && block.test(obj3)))
+            return m;
+          var map = { contribute: "lead", contributes: "leads",
+                      contributed: "led", contributing: "leading" };
+          return map[verb] + " to " + obj +
+            (obj2 ? " " + obj2 : "") + (obj3 ? " " + obj3 : "");
+        })
       /* "for example" (d71/d171) and "for instance" (d147/d168) are
          both taught terms for 例如 and both appear in
          back-translations / quiz fill; typing one where the other
