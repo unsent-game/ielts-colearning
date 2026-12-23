@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.383";
+const SHELL_VERSION = "1.3.384";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -763,7 +763,7 @@ function renderHome() {
   const dateLine = new Intl.DateTimeFormat("zh-CN",
     { timeZone: "Asia/Shanghai", month: "long", day: "numeric", weekday: "long" })
     .format(new Date());
-  let html = soundBanner() + `<section class="home-v2 four-v3 home-v3 home-v4 home-v5 home-v6 home-v7 home-v8 home-v9 home-v10 home-v11">
+  let html = soundBanner() + `<section class="home-v2 four-v3 home-v3 home-v4 home-v5 home-v6 home-v7 home-v8 home-v9 home-v10 home-v11 home-v12">
     <div class="home-head"><p class="home-date">${dateLine}</p>
     <p class="home-greeting">今天</p><p class="home-greet-sub">${greetingWord()}，学完这一课就好</p></div>`;
   if (!lesson) {
@@ -885,7 +885,7 @@ function renderCourses() {
   const dots = STEPS.map(([k], i) =>
     `<i class="${doneSteps.includes(k) ? "done" : i === idx ? "now" : ""}"></i>`).join("");
   const levelLabel = (LEVELS.find(([c]) => c === curLevel) || [])[1] || "";
-  $app.innerHTML = soundBanner() + `<div class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11">
+  $app.innerHTML = soundBanner() + `<div class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12">
     <div class="courses-head"><p class="courses-eyebrow">${curLevel} ${levelLabel} · 第 ${lesson.day} 课</p>
     <h1 class="courses-title">课程</h1>
     <p class="courses-sub">一共 ${CONTENT.lessons.length} 课，按顺序一课一课来</p></div>
@@ -2832,7 +2832,7 @@ function renderRecords() {
      metrics in one row, week strip under a hairline, quiet
      heads at 24px rhythm, 56px rows with plain grey values.
      Masking/locking/actions untouched. */
-  $app.innerHTML = `<div class="four-v3 records-v3 records-v4 records-v5 records-v6 records-v7 records-v8 records-v9 records-v10"><div class="tab-head"><p class="tab-eyebrow">最近七天</p><h1 class="page-title">记录</h1><p class="tab-sub">学过多少，一眼看清</p></div>
+  $app.innerHTML = `<div class="four-v3 records-v3 records-v4 records-v5 records-v6 records-v7 records-v8 records-v9 records-v10 records-v11"><div class="tab-head"><p class="tab-eyebrow">最近七天</p><h1 class="page-title">记录</h1><p class="tab-sub">学过多少，一眼看清</p></div>
     <section class="rec-summary-v3 focus-panel">
       <div class="rec-metrics">
         <div class="rec-metric"><span>连续天数</span><b>${streak}<small> 天</small></b></div>
@@ -3125,7 +3125,7 @@ function renderMine() {
      Now a compact white profile row (avatar/name/account/chevron,
      like Settings), plain grey right values, tighter groups so
      关于 is on the first screen. Actions/ids unchanged. */
-  $app.innerHTML = `<div class="four-v3 mine-v3 mine-v4 mine-v5 mine-v6 mine-v7 mine-v8 mine-v9 mine-v10"><div class="tab-head"><p class="tab-eyebrow">账号与设置</p><h1 class="page-title">我的</h1><p class="tab-sub">好友、声音和隐私都在这里</p></div>
+  $app.innerHTML = `<div class="four-v3 mine-v3 mine-v4 mine-v5 mine-v6 mine-v7 mine-v8 mine-v9 mine-v10 mine-v11"><div class="tab-head"><p class="tab-eyebrow">账号与设置</p><h1 class="page-title">我的</h1><p class="tab-sub">好友、声音和隐私都在这里</p></div>
     <button class="mine-band focus-panel" data-act="nav" data-view="profile" aria-label="打开我的主页">
       ${avatarHtml(64)}
       <span class="mine-band-text"><b>${esc(pr.nickname || "我的主页")}</b>
