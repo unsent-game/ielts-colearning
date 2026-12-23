@@ -12983,3 +12983,34 @@ console.log("must-have-to regressions ok");
     "negative few is not some");
 }
 console.log("a-few-some regressions ok");
+
+// friend-code-qs-prefix: a stored code can itself start with QS
+// (Q and S are both in the charset). Typing it bare ("QS7K3M9Q",
+// no QS- prefix) used to strip the code's own first two letters,
+// normalize to "", and fall through to nickname search blaming a
+// private profile. Only a 10-char QS+code form loses the prefix.
+{
+  const store = new Map();
+  const acct = Account.createAccount(
+    { SUPABASE_URL: "https://abcd1234.supabase.co", SUPABASE_ANON_KEY: "anon" },
+    { storage: { getItem: k => store.get(k) ?? null,
+                 setItem: (k, v) => store.set(k, v),
+                 removeItem: k => store.delete(k) },
+      fetch: async () => ({ ok: true, status: 200,
+        text: async () => "[]" }) });
+  assert.equal(acct.normalizeFriendCode("QS7K3M9Q"), "QS7K3M9Q",
+    "bare code starting with QS keeps its own letters");
+  assert.equal(acct.normalizeFriendCode("qs7k 3m9q"), "QS7K3M9Q",
+    "bare QS-starting code, lowercase + space");
+  assert.equal(acct.normalizeFriendCode("QS-QS7K-3M9Q"), "QS7K3M9Q",
+    "prefixed QS-starting code still strips only the prefix");
+  assert.equal(acct.normalizeFriendCode("QS-7K3M-9QX2"), "7K3M9QX2",
+    "ordinary prefixed code unchanged");
+  assert.equal(acct.normalizeFriendCode("qs7k3m9qx2"), "7K3M9QX2",
+    "prefix without hyphen unchanged");
+  assert.equal(acct.normalizeFriendCode("QS7K3M9"), "",
+    "7-char fragment is not a code");
+  assert.equal(acct.normalizeFriendCode("QS-QS7K3M9Q2"), "",
+    "overlong code rejected");
+}
+console.log("friend-code-qs-prefix regressions ok");
