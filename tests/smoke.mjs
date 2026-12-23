@@ -4415,6 +4415,25 @@ console.log("bogus-resume-day 1.3.52 regressions ok");
 }
 console.log("speech-chunk-hard-cut 1.3.53 regressions ok");
 
+/* speech-chunk-decimal: a dot inside 7.0 / e.g. / Dr. was treated as a
+   sentence end in long texts, and rejoining chunks inserted a space —
+   TTS read "7. 0" / "e. g." instead of the number/abbreviation. */
+{
+  const texts = [
+    "Dr. Smith paid 3.5 pounds, e.g. for tea. ".repeat(10).trim(),
+    "Mr. Lee met Mrs. Chen at 9.30 a.m. in the U.K. ".repeat(6).trim(),
+    "The score rose from 6.5 to 7.0 in one year. ".repeat(8).trim(),
+  ];
+  for (const t of texts) {
+    const chunks = L.speechChunks(t);
+    assert.equal(chunks.join(" "), t, "decimal/abbreviation dots stay intact");
+    assert.ok(chunks.every(c => c.length <= 140), "chunks still cap length");
+    assert.ok(!chunks.some(c => /\d\. \d|e\. g\.|a\. m\./.test(c)),
+      "no space inserted inside a number or abbreviation");
+  }
+}
+console.log("speech-chunk-decimal regressions ok");
+
 /* phoneme-distractor-ambiguous 1.3.54: symbol-test distractors picked
    by fixed queue offsets (+3/+7) sometimes named a sound also present
    in the example word (boy -> /b/, tour -> /t/, book -> /k/, measure
