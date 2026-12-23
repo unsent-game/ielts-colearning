@@ -14074,3 +14074,40 @@ console.log("essential-vital-necessary regressions ok");
   }
 }
 console.log("so-noun-subject regressions ok");
+
+/* meanwhile-at-the-same-time: "meanwhile" (d71, 与此同时, "Mum
+   cooked. Meanwhile, Dad set the table", d164 "Companies, meanwhile,
+   can cut office costs") written as "at the same time" in the same
+   clause-initial / parenthetical slot graded wrong. Only that
+   adverbial frame folds (a following clause is required); the
+   clause-final simultaneity use ("arrived at the same time",
+   "at the same time as them", "at the same time of day") and the
+   bare terms stay distinct. */
+{
+  const pairs = [
+    ["Mum cooked. Meanwhile, Dad set the table.",
+     "Mum cooked. At the same time, Dad set the table."],
+    ["We ran to a small hut. Meanwhile, Dad saved the cake.",
+     "We ran to a small hut. At the same time, Dad saved the cake."],
+    ["Companies, meanwhile, can cut office costs and hire across regions.",
+     "Companies, at the same time, can cut office costs and hire across regions."],
+    ["Meanwhile, prices kept rising.",
+     "At the same time, prices kept rising."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["meanwhile", "at the same time"],
+    ["We arrived at the same time.", "We arrived meanwhile."],
+    ["We arrived at the same time as them.", "We arrived meanwhile as them."],
+    ["Classes start at the same time of day.", "Classes start meanwhile of day."],
+    ["A person may hold more than one identity at the same time.",
+     "A person may hold more than one identity meanwhile."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("meanwhile-at-the-same-time regressions ok");
