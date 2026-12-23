@@ -13742,3 +13742,47 @@ console.log("in-short-conclusion regressions ok");
   }
 }
 console.log("free-spare-time regressions ok");
+
+/* every-day-daily: "every day" / "each day" / adverbial "daily"
+   are all taught as 每天 (d71 "He practised daily", d77 "walking
+   daily", "a little each day"), but swapping them graded wrong.
+   Adjectival "daily life/effort/practice/schedule", "the daily
+   newspaper" and one-word "everyday" stay distinct. */
+{
+  const pairs = [
+    ["He practised daily. As a result, he improved fast.",
+     "He practised every day. As a result, he improved fast."],
+    ["He lost weight by walking daily.",
+     "He lost weight by walking every day."],
+    ["You make progress when you practise daily.",
+     "You make progress when you practise every day."],
+    ["Listen, speak, read and write a little each day.",
+     "Listen, speak, read and write a little every day."],
+    ["Walking daily helps you stay fit.",
+     "Walking every day helps you stay fit."],
+    ["He reads daily and writes weekly.",
+     "He reads every day and writes weekly."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["Technology has changed our daily lives.",
+     "Technology has changed our every day lives."],
+    ["Success comes from daily effort.",
+     "Success comes from every day effort."],
+    ["Daily practice can reinforce new vocabulary.",
+     "Every day practice can reinforce new vocabulary."],
+    ["Keep a regular daily schedule before the test.",
+     "Keep a regular every day schedule before the test."],
+    ["The daily newspaper is cheap.",
+     "The every day newspaper is cheap."],
+    ["Everyday clothes cost more.", "Every day clothes cost more."],
+    ["He reads weekly.", "He reads every day."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("every-day-daily regressions ok");
