@@ -7714,3 +7714,8 @@ body .four-v3.courses-v8 .hero-level b{color:#0A84FF}
   body .four-v3.courses-v8 .course-hero-v2.focus-panel,
   body .four-v3.records-v7 .rec-summary-v3.focus-panel,
   body .four-v3.mine-v7 .mine-band.focus-panel{background:#1C1C1E}}
+
+/* pass 138 fix2: screenshot self-pick — next-step value was black
+   on the black panel (old .home-next b colour). Pin it white. */
+body .four-v3.home-v8 .home-next b,
+body .four-v3.courses-v8 .course-next-row b{color:#fff}
