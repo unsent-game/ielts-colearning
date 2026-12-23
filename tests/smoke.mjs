@@ -12559,3 +12559,13 @@ console.log("pass 143 four-tab centred ring teardown ok");
   }
 }
 console.log("many-much-a-lot-of regressions ok");
+
+
+// pass 143 fix: courses hero-top centred group specificity.
+{
+  const tail = css.slice(css.indexOf("pass 143 fix"));
+  assert.ok(tail.includes(".courses-v13.courses-v13 .course-hero-top") &&
+            tail.includes("margin-left:0;margin-right:0"),
+    "pass 143 fix specificity");
+}
+console.log("pass 143 fix ok");
