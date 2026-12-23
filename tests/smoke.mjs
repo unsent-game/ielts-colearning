@@ -11067,8 +11067,8 @@ console.log("so-therefore regressions ok");
     ["Evidence supports this view", "Evidence helps this view"],
     ["My family always supports my dreams",
      "My family always helps my dreams"],
-    ["Most people are in favour of the plan",
-     "Most people support the plan"],
+    /* "are in favour of the plan" = "support the plan" since the
+       in-favour-of-support fold below; it is no longer a ne pair. */
     ["She supports her dreams", "She helps her dreams"],
     ["support", "supporter"],
     ["Tom helped his neighbour carry the boxes",
@@ -13355,3 +13355,48 @@ console.log("additionally-furthermore regressions ok");
     "post-noun society in general is not rewritten");
 }
 console.log("in-general-generally regressions ok");
+
+/* in-favour-of-support: "be in favour of" (d72 赞成 "Most people are
+   in favour of the plan", d162 支持；赞成 "I am in favour of hybrid
+   working") and "support" (d53/d83/d111 支持 "Evidence supports this
+   view", pattern "Some people support the plan") are the same
+   endorse verb, but swapping them graded wrong. The be-in-favour-of
+   forms fold onto the agreeing support verb form, negatives
+   included; "do me a favour", "in favour of" with no be-verb in a
+   noun phrase ("a vote in favour of the plan") and bare "favour"
+   stay distinct. */
+{
+  const pairs = [
+    ["Most people are in favour of the plan.",
+     "Most people support the plan."],
+    ["On balance, I am in favour of hybrid working.",
+     "On balance, I support hybrid working."],
+    ["She is in favour of the new road.",
+     "She supports the new road."],
+    ["He was in favour of building the road.",
+     "He supported building the road."],
+    ["They are not in favour of the plan.",
+     "They do not support the plan."],
+    ["He is not in favour of the plan.",
+     "He does not support the plan."],
+    ["I am strongly in favour of the plan.",
+     "I strongly support the plan."],
+    ["She has been in favour of the plan for years.",
+     "She has supported the plan for years."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "Can you do me a favour?" },
+    "Can you do me a support?"),
+    "do me a favour is not support");
+  assert.ok(!L.gradeAnswer(
+    { answer: "The vote in favour of the plan was clear." },
+    "The vote support the plan was clear."),
+    "noun-phrase in favour of is not rewritten");
+  assert.ok(!L.gradeAnswer({ answer: "favour" }, "support"),
+    "bare favour is not support");
+}
+console.log("in-favour-of-support regressions ok");
