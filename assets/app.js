@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.368";
+const SHELL_VERSION = "1.3.369";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -763,7 +763,7 @@ function renderHome() {
   const dateLine = new Intl.DateTimeFormat("zh-CN",
     { timeZone: "Asia/Shanghai", month: "long", day: "numeric", weekday: "long" })
     .format(new Date());
-  let html = soundBanner() + `<section class="home-v2 four-v3 home-v3 home-v4 home-v5 home-v6 home-v7">
+  let html = soundBanner() + `<section class="home-v2 four-v3 home-v3 home-v4 home-v5 home-v6 home-v7 home-v8">
     <div class="home-head"><p class="home-date">${dateLine}</p>
     <p class="home-greeting">今天</p><p class="home-greet-sub">${greetingWord()}，学完这一课就好</p></div>`;
   if (!lesson) {
@@ -805,10 +805,11 @@ function renderHome() {
        inside the band under the button, and tonight/tomorrow is
        a quiet 13px head over grouped rows with solid-blue tiles
        like records/mine/courses. */
-    html += `<div class="home-hero home-hero-v2">
-      <div class="home-hero-top"><p class="home-kicker">第 ${lesson.day} 课 · ${done ? "正在学" : "今天开始"}</p><span class="home-step-pill">${done}/${STEPS.length} 步</span></div>
+    html += `<div class="home-hero home-hero-v2 focus-panel">
+      <div class="hero-split"><div class="hero-day" aria-hidden="true"><small>第</small><b>${lesson.day}</b><small>课</small></div>
+      <div class="hero-main"><div class="home-hero-top"><p class="home-kicker">${done ? "正在学" : "今天开始"}</p><span class="home-step-pill">${done}/${STEPS.length} 步</span></div>
       <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
-      <p class="home-meta-line">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型 · 可以拆开学</p>
+      <p class="home-meta-line">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型 · 可以拆开学</p></div></div>
       <div class="home-segs" role="img" aria-label="已完成 ${done} / ${STEPS.length} 步">${dots}</div>
       <p class="home-next"><span>下一步</span><b>${done ? STEPS[idx][1].replace(/^第\d步 /, "") : "从第 1 步开始，一步一步来"}</b></p>
       <button class="big-start primary" data-act="start">${idx ? "继续学习" : "开始学习"}</button>
@@ -884,15 +885,16 @@ function renderCourses() {
   const dots = STEPS.map(([k], i) =>
     `<i class="${doneSteps.includes(k) ? "done" : i === idx ? "now" : ""}"></i>`).join("");
   const levelLabel = (LEVELS.find(([c]) => c === curLevel) || [])[1] || "";
-  $app.innerHTML = soundBanner() + `<div class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7">
+  $app.innerHTML = soundBanner() + `<div class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8">
     <div class="courses-head"><p class="courses-eyebrow">${curLevel} ${levelLabel} · 第 ${lesson.day} 课</p>
     <h1 class="courses-title">课程</h1>
     <p class="courses-sub">一共 ${CONTENT.lessons.length} 课，按顺序一课一课来</p></div>
-    <section class="course-hero course-hero-v2">
-      <div class="course-hero-top"><p class="course-kicker">${doneCount >= STEPS.length ? "这一课已学完" : doneCount ? "正在学" : "今天开始"}</p>
+    <section class="course-hero course-hero-v2 focus-panel">
+      <div class="hero-split"><div class="hero-day hero-level" aria-hidden="true"><b>${curLevel}</b><small>第 ${lesson.day} 课</small></div>
+      <div class="hero-main"><div class="course-hero-top"><p class="course-kicker">${doneCount >= STEPS.length ? "这一课已学完" : doneCount ? "正在学" : "今天开始"}</p>
         <span class="course-steps-num course-step-pill">${doneCount}/${STEPS.length} 步</span></div>
       <h2 class="course-hero-title">${esc(lessonTitle(lesson, dueTerms))}</h2>
-      <p class="course-hero-sub">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型 · 可以拆开学</p>
+      <p class="course-hero-sub">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型 · 可以拆开学</p></div></div>
       <div class="course-segs" role="img" aria-label="已完成 ${doneCount} / ${STEPS.length} 步">${dots}</div>
       <p class="course-hero-meta course-next-row"><span>下一步</span><b>${doneCount < STEPS.length && idx < STEPS.length ? STEPS[idx][1].replace(/^第\d步 /, "") : "这一课的九步都学完了"}</b></p>
       ${doneCount < STEPS.length ? `<button class="big-start primary" data-act="start">${doneCount ? "继续学习" : "开始学习"}</button>` : ""}
@@ -2830,8 +2832,8 @@ function renderRecords() {
      metrics in one row, week strip under a hairline, quiet
      heads at 24px rhythm, 56px rows with plain grey values.
      Masking/locking/actions untouched. */
-  $app.innerHTML = `<div class="four-v3 records-v3 records-v4 records-v5 records-v6"><h1 class="page-title">记录</h1>
-    <section class="rec-summary-v3">
+  $app.innerHTML = `<div class="four-v3 records-v3 records-v4 records-v5 records-v6 records-v7"><div class="tab-head"><p class="tab-eyebrow">最近七天</p><h1 class="page-title">记录</h1><p class="tab-sub">学过多少，一眼看清</p></div>
+    <section class="rec-summary-v3 focus-panel">
       <div class="rec-metrics">
         <div class="rec-metric"><span>连续天数</span><b>${streak}<small> 天</small></b></div>
         <div class="rec-metric"><span>累计学习</span><b>${totalDays}<small> 天</small></b></div>
@@ -3123,8 +3125,8 @@ function renderMine() {
      Now a compact white profile row (avatar/name/account/chevron,
      like Settings), plain grey right values, tighter groups so
      关于 is on the first screen. Actions/ids unchanged. */
-  $app.innerHTML = `<div class="four-v3 mine-v3 mine-v4 mine-v5 mine-v6"><h1 class="page-title">我的</h1>
-    <button class="mine-band" data-act="nav" data-view="profile" aria-label="打开我的主页">
+  $app.innerHTML = `<div class="four-v3 mine-v3 mine-v4 mine-v5 mine-v6 mine-v7"><div class="tab-head"><p class="tab-eyebrow">账号与设置</p><h1 class="page-title">我的</h1><p class="tab-sub">好友、声音和隐私都在这里</p></div>
+    <button class="mine-band focus-panel" data-act="nav" data-view="profile" aria-label="打开我的主页">
       ${avatarHtml(64)}
       <span class="mine-band-text"><b>${esc(pr.nickname || "我的主页")}</b>
       <span class="mine-account-pill">${esc(accountLine)}</span></span>
