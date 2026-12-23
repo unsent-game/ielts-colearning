@@ -6550,6 +6550,48 @@ console.log("maybe-perhaps regressions ok");
 }
 console.log("section-segment regressions ok");
 
+/* track-record-scores: "record" (d176 录音；记录, d180 listening
+   "Record your four scores and the evidence behind each") and
+   "track" (d177 追踪；记录 "Track scores by section to see real
+   progress") are the same keep-a-written-account verb before
+   scores/progress/results/spending, but typing one where the other
+   is stored graded wrong. The audio sense, the sports noun,
+   tracking a person/thing and bare terms stay distinct. */
+{
+  const pairs = [
+    ["Track scores by section to see real progress.",
+     "Record scores by section to see real progress."],
+    ["Record your four scores and the evidence behind each.",
+     "Track your four scores and the evidence behind each."],
+    ["She tracks her progress every week.",
+     "She records her progress every week."],
+    ["Tracking your results helps you improve.",
+     "Recording your results helps you improve."],
+    ["He recorded his spending for a month.",
+     "He tracked his spending for a month."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "Record yourself and listen for repeated errors." },
+    "Track yourself and listen for repeated errors."),
+    "audio record yourself is not track yourself");
+  assert.ok(!L.gradeAnswer(
+    { answer: "The recording will not repeat in the test." },
+    "The tracking will not repeat in the test."),
+    "the recording (audio) is not tracking");
+  assert.ok(!L.gradeAnswer(
+    { answer: "She broke the school record for the 100 metres." },
+    "She broke the school track for the 100 metres."),
+    "sports record is not track");
+  assert.ok(!L.gradeAnswer(
+    { answer: "record" }, "track"),
+    "bare record is not track");
+}
+console.log("track-record-scores regressions ok");
+
 /* conclusion-summary 1.3.139: "in conclusion" (d147, 总之),
    "in summary" (d171, 总之), "to conclude" (d112) and
    "to summarise" (d116) are the same sentence-opening summariser
