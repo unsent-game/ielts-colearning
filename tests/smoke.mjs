@@ -13905,3 +13905,39 @@ console.log("these-days-nowadays regressions ok");
   }
 }
 console.log("personally-in-my-opinion regressions ok");
+
+/* at-last-finally: "at last" (d67 reading "Last year he decided
+   to learn at last", zh 终于； d133 "...and, at last, pressed
+   send") is the same outcome adverb as finally/eventually, but
+   swapping them graded wrong. Only the in-clause adverb folds;
+   the bare phrase, "at last count", "at last week's meeting"
+   and the firstly/secondly sequence frame stay distinct. */
+{
+  const pairs = [
+    ["Last year he decided to learn at last.",
+     "Last year he decided to learn finally."],
+    ["At last, the bus arrived.", "Finally, the bus arrived."],
+    ["She finally passed the exam.", "She at last passed the exam."],
+    ["She bought a ticket and, at last, pressed send.",
+     "She bought a ticket and, finally, pressed send."],
+    ["Finally, they reached the top of the mountain.",
+     "At last, they reached the top of the mountain."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["at last", "finally"],
+    ["At last count, 200 people came.",
+     "Finally count, 200 people came."],
+    ["At last week's meeting, she spoke.",
+     "Finally week's meeting, she spoke."],
+    ["Firstly, we waited. Secondly, we ate. Finally, we left.",
+     "Firstly, we waited. Secondly, we ate. At last, we left."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("at-last-finally regressions ok");
