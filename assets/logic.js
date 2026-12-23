@@ -1164,6 +1164,23 @@
          "nowadays" lands on "now" (the same canon form in-clause
          "currently" folds to above), so all three present-time
          adverbs agree at clause edges. */
+      /* "these days" (d110 listening "Why are so many students
+         stressed these days?", zh 现在） is the same present-time
+         adverb as "nowadays" above, but swapping them graded
+         wrong. Only the adverbial use folds onto "nowadays" (the
+         clause-edge folds below then land it on "now" like
+         nowadays itself): "one of these days" （总有一天）, "in/
+         during/all these days", subject "these days are..." and
+         the bare phrase stay distinct. */
+      .replace(/\bthese days\b/g, function (m, offset, whole) {
+        var before = whole.slice(0, offset);
+        var after = whole.slice(offset + m.length);
+        if (!before && !after) return m;
+        if (/(?:^| )(?:of|in|during|all) $/.test(before)) return m;
+        if (/^ (?:are|were|seem|seems|feel|feels|have|has|bring|brings|of)\b/
+          .test(after) && !before) return m;
+        return "nowadays";
+      })
       .replace(/^nowadays(?= [a-z])/, "now")
       .replace(/ nowadays$/, " now")
       /* "at the moment" (d103 "The bridge is being repaired at
