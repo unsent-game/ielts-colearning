@@ -14664,3 +14664,36 @@ console.log("argument-thesis regressions ok");
   }
 }
 console.log("pause-hesitation regressions ok");
+/* outline-plan: "outline" (d112 提纲, "Write an outline before you
+   start") and "plan" (d175 计划；提纲, "A five-minute plan saves
+   rewriting time") are the same essay-planning noun in those frames,
+   but swapping them graded wrong. Only the writing frames fold; the
+   general sense, the verb and the bare terms stay distinct. */
+{
+  const pairs = [
+    ["Write an outline before you start.",
+     "Write a plan before you start."],
+    ["A five-minute plan saves rewriting time.",
+     "A five-minute outline saves rewriting time."],
+    ["Make an essay outline first.",
+     "Make an essay plan first."],
+    ["Draft your outline before writing.",
+     "Draft your plan before writing."],
+    ["Your plan saves rewriting time.",
+     "Your outline saves rewriting time."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["We have a plan for the weekend.", "We have an outline for the weekend."],
+    ["Write a plan for the weekend.", "Write an outline for the weekend."],
+    ["We plan to travel in July.", "We outline to travel in July."],
+    ["plan", "outline"]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("outline-plan regressions ok");
