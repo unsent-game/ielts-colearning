@@ -2387,7 +2387,7 @@
          objects), so every cross swap meets; bare "tackle" folds
          like bare "deal with", bare "address" never does （地址）. */
       .replace(/^tackle$/, "handle")
-      .replace(/\b(addressing|addresses|addressed|address|tackling|tackles|tackled|tackle) (?!(?:the|a|an) (?:audience|crowd|meeting|conference|class|public|nation|committee|board|letter|envelope|package)\b)(?=(?:the|a|an|this|that|these|those|one|it|them|poverty|pollution|air|crime|unemployment|inequality|homelessness|corruption|traffic|congestion|waste|emissions|hunger|disease|climate|shortage|problem|issue|question|counterargument|stress|anxiety|pressure|complaints)\b)/g,
+      .replace(/\b(addressing|addresses|addressed|address|tackling|tackles|tackled|tackle) (?!(?:the|a|an) (?:audience|crowd|meeting|conference|class|public|nation|committee|board|letter|envelope|package)\b)(?=(?:the|a|an|this|that|these|those|one|it|them|poverty|pollution|air|crime|unemployment|inequality|homelessness|corruption|traffic|congestion|waste|emissions|hunger|disease|climate|shortage|problems?|issues?|question|counterargument|stress|anxiety|pressure|complaints)\b)/g,
         function (m, form) {
           return /ing$/.test(form) ? "handling "
             : /(?:es|s)$/.test(form) && form !== "address" &&
@@ -2414,6 +2414,25 @@
             : form === "copes" ? "handles "
             : form === "coped" ? "handled " : "handle ";
         })
+      /* "solve" (d90 解决 "Can you solve this maths problem?",
+         stored quiz "Everyone should try harder to solve it") and
+         "tackle" (d163 应对；解决（问题） "Cities must tackle air
+         pollution at its source") share the 解决 gloss in problem
+         frames, but typing one where the other is stored graded
+         wrong. Solve folds onto "handle" under the same
+         problem-like object guard as tackle/address above, so
+         every cross swap meets; "solve for x" and the noun
+         "problem-solving" take no such object and stay distinct.
+         Bare "solve" folds like bare "tackle". */
+      .replace(/^solve$/, "handle")
+      .replace(/\b(solving|solves|solved|solve) (?=(?:the|a|an|this|that|these|those|one|it|them|poverty|pollution|air|crime|unemployment|inequality|homelessness|corruption|traffic|congestion|waste|emissions|hunger|disease|climate|shortage|problems?|issues?|question|counterargument|stress|anxiety|pressure|complaints)\b)/g,
+        function (m, form) {
+          return form === "solving" ? "handling "
+            : form === "solves" ? "handles "
+            : form === "solved" ? "handled " : "handle ";
+        })
+      .replace(/\b(be|is|are|was|were|been|being) solved\b(?! to\b)/g,
+        "$1 handled")
       /* "transform" (d135) and "convert" (d169) are taught with the
          identical gloss 转换 in parallel "X into Y" examples ("You
          can transform an active sentence into a passive one" /
