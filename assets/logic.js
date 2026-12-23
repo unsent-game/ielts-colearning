@@ -2646,6 +2646,23 @@
           return { recommend: "suggest", recommends: "suggests",
             recommended: "suggested", recommending: "suggesting" }[verb];
         })
+      /* "discipline" (d125 纪律；自律, "Good discipline creates a
+         calm environment for learning", "both methods require
+         discipline and regular practice") and "self-discipline"
+         (d164 自律, "Online study demands considerable
+         self-discipline", "it requires self-discipline") are the
+         same self-control noun in those frames, but swapping them
+         graded wrong. Only the self-control frames fold (require /
+         demand / need / build / develop / lack / show + optional
+         considerable/great/strong/real/much/more/good, and
+         good/considerable/great + self discipline): the imposed
+         sense ("strict discipline", "balance discipline with
+         student freedom"), the subject sense ("academic
+         discipline"), the verb and the bare terms stay distinct. */
+      .replace(/\b(require|requires|required|requiring|demand|demands|demanded|need|needs|needed|build|builds|building|develop|develops|developing|lack|lacks|lacking|show|shows|showing) (considerable |great |strong |real |much |more |good )?self discipline\b/g,
+        "$1 $2discipline")
+      .replace(/\b(good|considerable|great) self discipline\b/g,
+        "$1 discipline")
       /* "put off" (d98, 推迟） and "postpone" (d103, same gloss)
          are the same transitive verb in parallel stored examples
          ("Do not put off your homework" / "The meeting had to be
