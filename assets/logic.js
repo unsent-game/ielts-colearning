@@ -903,6 +903,25 @@
         if (/^ [a-z]+ (?:was|were|had)\b/.test(after) &&
             !/^ (?:january|february|march|april|may|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday|last|yesterday)\b/.test(after))
           return "because";
+        /* Lexical-verb causal clause: the lessons store because
+           with plain verbs ("because they enjoy the habit" d69,
+           "because it helps me relax" d96, "because you need a
+           car" d114, "because I loved books" d60, "because the
+           main road felt dangerous" d155), but only be/modal/had
+           clauses folded, so the since form graded wrong. A
+           present-perfect main clause is the temporal pattern
+           ("I have lived here since I moved", "since she
+           graduated"), so that never folds here. */
+        if (!/\b(?:have|has) (?:been|[a-z]+(?:ed|en))\b/.test(whole)) {
+          var irrPast = "(?:rose|fell|lost|left|felt|thought|knew|grew|became|began|brought|bought|caught|chose|drove|gave|got|kept|led|made|met|paid|ran|read|said|saw|sent|spent|stood|took|taught|told|understood|went|won|wrote|broke|built|held|meant|sold|sat|slept|spoke|wore)";
+          if (new RegExp("^ (?:i|you|he|she|it|we|they) (?:[a-z]+(?:ed|s)|" + irrPast + "|enjoy|need|think|reduce|help|want|like|love|know|live|work|study|prefer|believe|agree|matter|cost)\\b").test(after))
+            return "because";
+          if (new RegExp("^ (?:the|a|an|this|that|these|those|both|all|many|most|my|your|his|her|its|our|their) [a-z]+(?: [a-z]+)? (?:[a-z]+ed|" + irrPast + ")\\b").test(after))
+            return "because";
+          if (new RegExp("^ [a-z]+ (?:[a-z]+(?:ed|s)|" + irrPast + ")\\b").test(after) &&
+              !/^ (?:january|february|march|april|may|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday|last|yesterday|then|childhood)\b/.test(after))
+            return "because";
+        }
         return m;
       })
       /* "despite" (d71 "Despite the rain, the match continued",
