@@ -2278,6 +2278,26 @@
               .test(before)) return m;
         return m === "effects" ? "impacts" : "impact";
       })
+      /* Verb "affect" (d76 "Climate change affects farmers
+         everywhere", d134 "sleep affects learning") is the same
+         影响 verb as "influence"/"impact" (d110, folded above),
+         but typing one where the other is stored graded wrong.
+         Verb forms fold to the impact forms; the bare term and
+         noun-slot uses ("a huge affect on...", "a flat affect")
+         stay distinct, so noun misuse is not accepted. */
+      .replace(/\baffect(s|ed|ing)?\b/g,
+        function (m, suf, offset, whole) {
+          var before = whole.slice(0, offset),
+              after = whole.slice(offset + m.length);
+          if (!before.trim() && !after.trim()) return m;
+          if (!suf && /\b(a|an|the|this|that|huge|big|great|real|good|bad|positive|negative|direct|strong|major|minor|significant|little|much|flat|blunted) $/
+                .test(before)) return m;
+          if (suf === "s" && /\b(the|these|those) $/.test(before))
+            return m;
+          return suf === "s" ? "impacts"
+            : suf === "ed" ? "impacted"
+            : suf === "ing" ? "impacting" : "impact";
+        })
       /* Verb "forecast" (d173, 预测， "Forecast the answer type
          before the recording starts") and verb "predict" (d89/d168,
          预测， "It is hard to predict the weather", plus the d173
