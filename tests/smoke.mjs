@@ -251,8 +251,8 @@ assert.ok(css.includes("safe-area-inset-top") && css.includes("100dvh"), "safe-a
 assert.ok(/input\[type=text\][\s\S]*?font-size:16px/.test(css), "inputs 16px, no iOS zoom");
 assert.ok(css.includes("prefers-color-scheme:dark") && css.includes(".hero"), "dark mode + hero");
 assert.ok(app.includes('accept=".json,.txt,application/json,text/plain"'), "iOS file picker accepts .json");
-assert.ok(app.includes("handleAuthCallback") && app.includes("onvoiceschanged"),
-  "auth callback + async voices wired");
+assert.ok(!app.includes("handleAuthCallback") && app.includes("onvoiceschanged"),
+  "no-login: auth callback not triggered, async voices wired");
 assert.ok(app.includes("ielts7-update-dismissed"), "update banner dismiss sticks");
 
 console.log("smoke ok: content, scheduling, caps, grading, masking, update detection, SW shell, privacy/sync/profile");
@@ -582,12 +582,13 @@ console.log("carry-vocab 1.2.4 regressions ok");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
   const syncJs = fs.readFileSync(path.join(root, "assets/sync.js"), "utf8");
   const accountJs = fs.readFileSync(path.join(root, "assets/account.js"), "utf8");
-  assert.ok(app.includes("function shouldWelcome()") && app.includes("LS_GUEST"),
-    "welcome gate with remembered guest choice");
-  assert.ok(app.includes('data-act="welcome-login"') && app.includes("先看看，游客模式"),
-    "welcome primary login, guest secondary");
-  assert.ok(app.includes("!guestChosen() && !hasAnyProgress()"),
-    "imported/existing progress skips welcome");
+  assert.ok(app.includes("function shouldWelcome()") && app.includes("return false;"),
+    "no-login: no welcome gate, straight into learning");
+  assert.ok(!app.includes('data-act="welcome-login"') && !app.includes("先看看，游客模式") &&
+    !app.includes("登录 / 注册") && !app.includes("发送验证码"),
+    "no login/register/code interface left");
+  assert.ok(app.includes('["account", "friends", "friend-profile"].includes(next.name)'),
+    "deleted account/friends routes redirect to mine");
   for (const t of ["home", "courses", "records", "mine"])
     assert.ok(index.includes(`data-nav="${t}"`), "tab " + t);
   assert.ok(index.includes('id="tabbar"') && css.includes(".tabbar{position:fixed"),
@@ -639,8 +640,8 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(coursesFn.includes('<details class="fold courses-more-fold">') &&
             !coursesFn.includes("page-sub") && !coursesFn.includes("lesson.goal"),
     "resources folded, no sub/goal pile-up");
-  assert.ok(app.includes("function renderMine()") && app.includes("隐私设置"),
-    "mine owns account/profile/privacy entries");
+  assert.ok(app.includes("function renderMine()") && app.includes("数据与隐私") && app.includes("本机学习者"),
+    "mine owns local profile/privacy entries, no account");
   assert.ok(app.includes("function goBack()") && app.includes("navStack"),
     "in-app back stack");
   assert.ok(app.includes('addEventListener("popstate"'), "browser/phone back gesture");
@@ -649,12 +650,12 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(app.includes('class="back-btn" data-act="back"') &&
             css.includes(".back-btn{min-height:48px"), "big back tap target");
   /* Account pass 75: back row + large title like privacy/profile. */
-  assert.ok(app.includes('<h1 class="page-title">账号</h1>'), "account large title");
+  assert.ok(!app.includes('<h1 class="page-title">账号</h1>'), "account page deleted");
   /* Bedtime pass 44: back row + 34pt large title like records. */
   assert.ok(app.includes('backHeader("")') &&
             app.includes('<h1 class="page-title">睡前听力</h1>') &&
-            app.includes('<h1 class="page-title">个人主页</h1>') &&
-            app.includes('<h1 class="page-title">隐私设置</h1>'),
+            app.includes('<h1 class="page-title">本机资料</h1>') &&
+            app.includes('<h1 class="page-title">数据与隐私</h1>'),
     "bedtime/profile back row + large title");
   /* Resource pass 48: back row + kicker + large title + document card. */
   assert.ok(app.includes('class="res-card"') && css.includes(".res-li::before"),
@@ -681,12 +682,12 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(css.includes("pass 56") && css.includes(".group-title .ui-icon"), "pass 56 records/mine + chrome");
   assert.ok(css.includes("pass 60") && css.includes("width:calc((100% - 12px)/4 - 16px)"), "pass 60 chrome/state weight");
   assert.ok(css.includes("pass 62") && css.includes("flex-direction:column-reverse") && app.includes("btn.offsetWidth - 16") && app.includes("dragging ? 1.0"), "pass 62 records teardown + lens tracking");
-  assert.ok(css.includes("pass 63") && app.includes("acct-footnote") && !app.includes("注册一个账号，进度就能存到云端") && !app.includes("home-hero-meta") && app.includes("catalog-day"), "pass 63 account teardown + repeat sweep");
+  assert.ok(css.includes("pass 63") && !app.includes("acct-footnote") && !app.includes("注册一个账号，进度就能存到云端") && !app.includes("home-hero-meta") && app.includes("catalog-day"), "pass 63 account teardown + repeat sweep");
   assert.ok(css.includes("pass 64") && css.includes("max-height:760px"), "pass 64 nav handoff + home first screen");
   assert.ok(css.includes("pass 78") && css.includes(".tl-item+.tl-item .tl-dot{margin-left:0}") && css.includes(".home-hero .big-start.primary") && css.includes("background:#007AFF;background-image:none"), "pass 78 tile inset + system blue primary");
   assert.ok(css.includes("pass 77") && css.includes("--accent:#007AFF") && css.includes("--bg:#F2F2F7") && css.includes(".progress-ring") && css.includes(".tl-dot.c0{background:#007AFF}") && css.includes("blur(20px) saturate(180%)"), "pass 77 whole-app teardown system blue");
   assert.ok(css.includes("pass 76") && css.includes(".card.flow-card{background:transparent") && css.includes(".feedback-sheet::before"), "pass 76 flow shell second skeleton");
-  assert.ok(css.includes("pass 75") && app.includes("acct-identity") && app.includes("acct-primary") && app.includes("privacy-danger\" data-act=\"auth-logout\""), "pass 75 account second skeleton");
+  assert.ok(css.includes("pass 75") && !app.includes("acct-identity") && !app.includes("acct-primary") && !app.includes('data-act="auth-logout"'), "pass 75 account second skeleton");
   assert.ok(css.includes("pass 74") && app.includes("home-kicker") && app.includes("home-segs") && !app.includes("home-stats") && !app.includes("day-pill") && app.includes("今晚和明天"), "pass 74 home second skeleton");
   assert.ok(css.includes("pass 59") && app.includes("course-all") && !app.includes("mine-privacy-pill"), "pass 59 duplicate teardown");
   assert.ok(css.includes("pass 57") && app.includes("courses-v5") && !app.includes("▶ 继续学习"), "pass 57 courses teardown + unified segments");
@@ -703,7 +704,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(app.includes("returnResume"), "inserted review preserves breakpoint");
   assert.ok(app.includes("authBusy"), "auth double-submit guard");
   assert.ok(app.includes("PRESERVE_INPUTS"), "re-render keeps typed input");
-  assert.ok(app.includes('reason: "imported"'), "import while logged in asks, no silent overwrite");
+  assert.ok(!app.includes('reason: "imported"'), "no-login import is local only, no cloud conflict");
   assert.ok(app.includes("meta.userId"), "sync bookkeeping bound to account");
   assert.ok(syncJs.includes("malformed breakpoint"), "corrupt resume sanitized");
   assert.ok(accountJs.includes("claims.sub"), "auth callback JWT user fallback");
@@ -745,7 +746,7 @@ console.log("scroll-position 1.2.5 regressions ok");
     "recording stop helper + double-tap mic guard");
   for (const fn of ["function navigate(next, opts)", "function goBack()",
                     "function completeStep()"]) {
-    const body = app.slice(app.indexOf(fn), app.indexOf(fn) + 220);
+    const body = app.slice(app.indexOf(fn), app.indexOf(fn) + 520);
     assert.ok(body.includes("stopRecording()"), fn + " stops the mic");
   }
   assert.ok(app.includes('addEventListener("popstate"') &&
@@ -1389,7 +1390,7 @@ console.log("deletion-sticks 1.2.19 regressions ok");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes("e.isComposing || e.keyCode === 229"),
     "IME-composition Enter never submits a half-typed answer");
-  assert.ok((app.match(/autocorrect="off"/g) || []).length >= 10,
+  assert.ok((app.match(/autocorrect="off"/g) || []).length >= 6,
     "typed-answer inputs disable autocorrect");
 }
 console.log("ime-typing 1.2.20 regressions ok");
@@ -1523,10 +1524,11 @@ console.log("phoneme-batch-guard 1.2.22 regressions ok");
   assert.ok(!/分钟|少学|多学|正常学/.test(homeFn), "home: no pace/minutes copy");
   const mineFn = app.slice(app.indexOf("function renderMine()"),
     app.indexOf("function renderPrivacy()"));
-  assert.equal((mineFn.match(/class="menu-item[ "]/g) || []).length, 6,
-    "mine: friends/account/privacy/voice/test-sound rows, gallery removed");
-  assert.ok(mineFn.includes('class="mine-band focus-panel" data-act="nav" data-view="${user ? "profile" : "account"}"'),
-    "mine: hero card is profile entry logged in, login entry as guest");
+  assert.equal((mineFn.match(/class="menu-item[ "]/g) || []).length, 4,
+    "mine: privacy/night/voice/test-sound rows, no friends/account/gallery");
+  assert.ok(mineFn.includes('class="mine-band focus-panel" data-act="nav" data-view="profile"') &&
+    !mineFn.includes("friends") && !mineFn.includes("登录"),
+    "mine: hero card is local profile entry, no login");
   assert.ok(mineFn.includes('class="mine-band focus-panel"') && mineFn.includes('class="menu-value"')
     && !mineFn.includes("声音与版本"),
     "mine: profile hero + pass 72 sound value rows, no fold");
@@ -1730,7 +1732,7 @@ console.log("double-tap-guard 1.2.27 regressions ok");
   assert.ok(!app.includes('L.normalize(given).replace(/ /g, "")'),
     "old space-only comparison is gone");
   assert.ok(app.includes("function formatSyncTime") &&
-            app.includes("esc(formatSyncTime(meta.lastSyncAt))"),
+            app.includes("formatSyncTime(at)"),
     "last-sync time formatted for Asia/Shanghai, not raw UTC slice");
   assert.ok(!app.includes('meta.lastSyncAt.replace("T"'),
     "raw UTC slice display is gone");
@@ -1906,8 +1908,8 @@ console.log("wrong-prompt-masking 1.2.34 regressions ok");
   assert.equal(Sync.decideSync({ cloudHasState: false,
     localHasProgress: true }).action, "upload");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
-  assert.ok(app.includes("meta.syncHold = true"),
-    "import while logged in sets the sync hold");
+  assert.ok(app.includes("function scheduleSync()") && app.includes("never triggered"),
+    "no-login: sync retained dormant, import never uploads");
   assert.ok(app.includes("meta.foreignLocal = true"),
     "account switch with local progress sets foreignLocal");
   assert.ok(app.includes("foreignLocal: !!meta.foreignLocal") &&
@@ -2457,8 +2459,6 @@ console.log("avatar-image-guard 1.2.59 regressions ok");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   const seg = app.slice(app.indexOf("const ENTER_ACT"),
     app.indexOf("function stopBedtime"));
-  assert.ok(seg.includes('"new-password": "auth-change-password"'),
-    "return in new-password submits the password change");
   assert.ok(seg.includes('"profile-bio": "profile-save"'),
     "return in profile bio saves the profile");
   assert.ok(seg.includes('"profile-nickname": "profile-bio"') &&
@@ -2472,8 +2472,7 @@ console.log("avatar-image-guard 1.2.59 regressions ok");
   assert.ok(bindSeg.includes("ENTER_NEXT[inp.id]") &&
             bindSeg.includes(".focus()"),
     "bind() focuses the next field on return");
-  assert.ok(app.includes('id="new-password" autocomplete="new-password" enterkeyhint="done"'),
-    "new-password keyboard key says done");
+  assert.ok(!app.includes('id="new-password"'), "no password form left");
 }
 console.log("enter-key-forms 1.2.60 regressions ok");
 
@@ -2559,8 +2558,8 @@ console.log("explicit-sync-queue 1.2.63 regressions ok");
     "logout/change-password show progress");
   assert.ok(seg.includes("L.normalizePassword(pwEl.value) === pw"),
     "change-password success clears only the submitted value");
-  assert.ok(app.includes('data-act="auth-change-password" ${authBusy ? "disabled" : ""}'),
-    "re-render during auth work keeps change-password disabled");
+  assert.ok(!app.includes('data-act="auth-change-password"'),
+    "no change-password button left");
 }
 console.log("auth-single-flight 1.2.64 regressions ok");
 
@@ -2578,11 +2577,11 @@ console.log("auth-single-flight 1.2.64 regressions ok");
   const seg = app.slice(app.indexOf('case "delete-cloud"'),
     app.indexOf('case "profile-save"'));
   assert.ok(seg.includes("if (deleteBusy) break;") &&
-            seg.includes("await syncNow(name)") &&
+            seg.includes("deleteLocalNow()") &&
             !seg.includes("account.deleteCloudState()"),
-    "delete buttons single-flight and queued, not direct");
-  assert.ok(app.includes('data-act="delete-cloud" ${deleteBusy ? "disabled" : ""}'),
-    "re-render during deletion keeps delete buttons disabled");
+    "local delete single-flight, direct local only");
+  assert.ok(!app.includes('data-act="delete-cloud"'),
+    "no cloud-delete button left");
 }
 console.log("delete-vs-sync 1.2.65 regressions ok");
 
@@ -2600,8 +2599,8 @@ console.log("delete-vs-sync 1.2.65 regressions ok");
   const seg = app.slice(app.indexOf("function applyImportedBackup"),
     app.indexOf("function bindImportInput"));
   assert.ok(seg.includes("syncQueued = false") &&
-            seg.includes("meta.syncHold = true"),
-    "import cancels queued sync and sets the hold");
+            !seg.includes("syncHold"),
+    "import cancels queued sync, local only");
   const push = app.slice(app.indexOf("async function pushAll()"),
     app.indexOf("async function pullAll()"));
   assert.ok(push.includes("const replaced = stateGen !== genAtStart") &&
@@ -8701,9 +8700,8 @@ console.log("protect-preserve regressions ok");
 // features as bare hairline rows, no centred onboarding template.
 {
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
-  assert.ok(app.includes('class="welcome-brand"') &&
-            app.includes("从零开始，<br>一天一课。"),
-    "welcome brand row + left headline");
+  assert.ok(!app.includes('class="welcome-brand"'),
+    "welcome interface deleted, straight into learning");
   assert.ok(css.includes("pass 65") &&
             css.includes(".welcome-features{background:none"),
     "welcome features de-carded to hairline rows");
@@ -8782,11 +8780,11 @@ console.log("pass 69 records teardown ok");
   const seg = app.slice(app.indexOf("function privacyCard"),
     app.indexOf("function renderProfile"));
   assert.ok(seg.includes('class="group-card privacy-group"') &&
-            seg.includes('class="privacy-status"') &&
             seg.includes("privacy-danger") &&
             !seg.includes("card privacy-page") &&
             seg.includes('data-act="delete-local"') &&
-            seg.includes('id="new-password"'),
+            !seg.includes('id="new-password"') &&
+            seg.includes("只存在这台手机里"),
     "privacy grouped rows, old single card gone, actions kept");
   assert.ok(css.includes("pass 70") && css.includes(".privacy-row{"),
     "privacy list css present");
@@ -9441,7 +9439,7 @@ console.log("pass 88 done/rest teardown ok");
 {
   const seg = app.slice(app.indexOf("function renderProfile"),
     app.indexOf("function captureProfileInputs"));
-  assert.ok(seg.includes("profile-v3") && seg.includes("profile-vis") &&
+  assert.ok(seg.includes("profile-v3") && seg.includes("本机资料") &&
             seg.includes("avatarHtml(84)"),
     "profile iOS identity skeleton");
   assert.ok(css.includes("pass 89") && css.includes(".profile-v2 .profile-stats{"),
@@ -9551,8 +9549,8 @@ console.log("crime-offence regressions ok");
 // pass 90: welcome teardown — solid blue brand, white grouped
 // features, guest grouped row; indigo gradient gone from welcome.
 {
-  assert.ok(app.includes('class="welcome welcome-v2 welcome-v3 welcome-v4"'),
-    "welcome v2 skeleton");
+  assert.ok(!app.includes("welcome-v2"),
+    "welcome skeleton deleted");
   assert.ok(css.includes("pass 90: teardown — welcome page") &&
             css.includes(".welcome-v2 .welcome-features{background:var(--card)"),
     "welcome features white grouped card");
@@ -9784,7 +9782,7 @@ console.log("pass 93 four-tab skeleton ok");
   const mine = app.slice(app.indexOf("function renderMine"), app.indexOf("function renderPrivacy"));
   assert.ok(tail.includes(".menu-value{margin-left:auto") &&
     tail.includes("details.catalog-level>summary .level-badge") &&
-    !mine.includes("mine-vis") && mine.includes('class="menu-value">${user ? (pr.visibility'),
+    !mine.includes("mine-vis") && mine.includes('class="menu-value">仅本机'),
     "pass 94 mine teardown missing");
 }
 console.log("pass 94 mine teardown ok");
@@ -10314,7 +10312,7 @@ console.log("speak-talk regressions ok");
   const mine = app.slice(app.indexOf("function renderMine"),
     app.indexOf("function renderPrivacy"));
   assert.ok(tail.includes(".mine-band") && tail.includes(".mine-quiet-head") &&
-    mine.includes("mine-v4") && mine.includes("账号与隐私") &&
+    mine.includes("mine-v4") && mine.includes("数据与隐私") &&
     mine.includes("legal-link") && !mine.includes("mine-account-card") &&
     !mine.includes("mine-group-title"),
     "pass 104 mine teardown missing");
@@ -10717,13 +10715,11 @@ console.log("pass 109 courses teardown ok");
   await acct.deleteFriendship("f1");
   assert.equal(calls.at(-1).method, "DELETE", "reject/withdraw/remove deletes row");
   const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
-  for (const needle of ["renderFriends", "renderFriendProfile",
-      'data-view="friends"', "friend-search", "friend-accept",
-      // pass 111: friends page teardown — blue band skeleton
-      "four-v3 friends-v2", "friend-band", "friend-band-code",
-      "friend-feature-card", "和朋友互相督促",
-      "friend-delete", "pendingIncomingCount", "acceptedFriendCount"])
-    assert.ok(appJs.includes(needle), "friends UI has " + needle);
+  for (const needle of ['data-view="friends"', "friend-band-code",
+      "friend-feature-card", "和朋友互相督促"])
+    assert.ok(!appJs.includes(needle), "friends UI deleted: no " + needle);
+  assert.ok(appJs.includes("renderFriends") && appJs.includes("never triggered"),
+    "friends code retained dormant, no entry");
   const schema = fs.readFileSync(path.join(root, "supabase/schema.sql"), "utf8");
   for (const needle of ["create table if not exists public.friendships",
       "friendships_pair_unique", "least(requester, addressee)",
@@ -10792,10 +10788,8 @@ console.log("friends regressions ok");
   assert.equal(Sync.normalizeProfile({ friendCode: "junk!" }).friendCode,
     "", "junk code dropped");
   const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
-  for (const needle of ["myFriendCodeHtml", "friend-copy-code",
-      "lookupFriendCode", "sendFriendRequestByCode", "ensureFriendCode",
-      "我的起步说号"])
-    assert.ok(appJs.includes(needle), "friend code UI has " + needle);
+  for (const needle of ["myFriendCodeHtml", "我的起步说号"])
+    assert.ok(!appJs.includes(needle), "friend code UI deleted: no " + needle);
   const schema = fs.readFileSync(path.join(root, "supabase/schema.sql"), "utf8");
   for (const needle of ["friend_code", "profiles_friend_code_unique",
       "gen_friend_code", "lookup_friend_code",
@@ -10805,9 +10799,8 @@ console.log("friends regressions ok");
 }
 // pass 112: welcome joins blue-band system; tab inertia clamped.
 {
-  assert.ok(app.includes('class="welcome-band"') &&
-            css.includes("pass 112: welcome teardown"),
-    "welcome blue band skeleton");
+  assert.ok(!app.includes('class="welcome-band"'),
+    "welcome band deleted");
   assert.ok(app.includes("clamp(v * 0.07") &&
             app.includes("lastMoveT > 90"),
     "tab lens fast-drag overshoot clamped");
@@ -10881,9 +10874,8 @@ console.log("friends-load-cooldown regressions ok");
     "mine page has no duplicate friends head");
   assert.ok(!appJs.includes("friend-band-stats"),
     "friend band stats duplicate removed");
-  assert.ok(appJs.indexOf("friend-search-card") <
-    appJs.indexOf("friend-hint"),
-    "friends search comes before privacy hint");
+  assert.ok(!appJs.includes("friend-search-card"),
+    "friends search UI deleted");
 }
 console.log("pass-113 audit regressions ok");
 
@@ -10947,11 +10939,8 @@ console.log("pass-116 mine settings skeleton ok");
   const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   const fn = appJs.slice(appJs.indexOf("function renderFriendProfile"),
                          appJs.indexOf("async function friendAction"));
-  assert.ok(fn.includes("friendsState.profileTried"),
-    "friend-profile fetch records a per-profile cooldown");
-  assert.ok(fn.includes("Date.now() - (friendsState.profileTried[") &&
-            fn.includes(">= 60000"),
-    "friend-profile refetch is cooldown-guarded");
+  assert.ok(fn.includes("renderMine()"),
+    "friend-profile route deleted, lands on mine");
   assert.ok(!fn.includes("if (rows.length) friendsState.profiles[userId] = rows[0];\n        if (view.name"),
     "empty friend-profile result does not re-render (no loop)");
 }
@@ -11175,7 +11164,7 @@ console.log("article-text-passage regressions ok");
 {
   const seg = app.slice(app.indexOf("function renderWelcome"),
                         app.indexOf("let noSound"));
-  assert.ok(seg.includes("welcome-v4"), "pass 120 welcome-v4 present");
+  assert.ok(seg.includes("renderHome()") && !seg.includes("welcome-v4"), "welcome route goes home");
   const tail = css.slice(css.indexOf("pass 120: welcome teardown"), css.indexOf("pass 121:"));
   assert.ok(tail.includes(".welcome-v4 .welcome-band{background:var(--card") &&
             tail.includes(".welcome-v4 .big-start.primary{background:#007AFF") &&
@@ -11247,7 +11236,7 @@ console.log("pass 121 lesson overview teardown ok");
 // pass 122: friends teardown — white summary card, no blue band,
 // no orphan stats markup from pass 113.
 {
-  assert.ok(app.includes("friends-v3"), "pass 122 friends-v3 present");
+  assert.ok(!app.includes("friends-v3"), "friends page deleted");
   assert.ok(!app.includes("待处理申请</span></div>"),
     "pass 122 orphan stats markup gone");
   const tail = css.slice(css.indexOf("pass 122: friends teardown"), css.indexOf("pass 123:"));
@@ -11435,8 +11424,8 @@ console.log("pass 124 flow teardown ok");
 {
   const seg = app.slice(app.indexOf("function renderAccount"),
     app.indexOf("function renderAccount") + 1400);
-  assert.ok(seg.includes("acct-v2") && seg.includes("acct-head"),
-    "pass 125 acct-v2 header present");
+  assert.ok(seg.includes("renderMine()") && !seg.includes("acct-v2"),
+    "account/login page deleted");
   const tail = css.slice(css.indexOf("pass 125: account/login teardown"), css.indexOf("pass 126:"));
   assert.ok(tail.includes(".acct-v2 .acct-head") &&
     tail.includes("border-radius:24px") && !tail.includes("linear-gradient"),
@@ -11942,9 +11931,8 @@ console.log("cause-reason regressions ok");
     !tail.includes("linear-gradient"),
     "pass 133 friend profile white cards, segmented thumb, no gradient");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
-  assert.ok(app.includes("friends-v4") &&
-    app.includes("这里只显示主页摘要"),
-    "pass 133 friend profile sub-head in app.js");
+  assert.ok(!app.includes("friends-v4"),
+    "friend profile page deleted");
 }
 console.log("pass 133 friend-profile teardown ok");
 
@@ -14303,6 +14291,30 @@ console.log("pass157 glass/privacy regressions ok");
   }
 }
 console.log("contribute-to-lead-to regressions ok");
+/* transform (d135 转换) / convert (d169 转换): same into-slot. */
+{
+  for (const [a, b] of [
+    ["transform", "convert"],
+    ["You can transform an active sentence into a passive one.",
+     "You can convert an active sentence into a passive one."],
+    ["Transform the verb into a noun.", "Convert the verb into a noun."],
+    ["The warehouse was transformed into flats.",
+     "The warehouse was converted into flats."],
+    ["She transforms data into charts.", "She converts data into charts."]
+  ]) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["Count correct answers and convert honestly.",
+     "Count correct answers and transform honestly."],
+    ["He converted to a new religion.", "He transformed to a new religion."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("transform-convert regressions ok");
 /* 1.3.441: email-code login (signInWithOtp/verifyOtp equivalents)
    + guest account gate. OTP mail only contains the 6-digit code if
    the Supabase Magic Link template includes {{ .Token }}. */
@@ -14345,18 +14357,11 @@ console.log("contribute-to-lead-to regressions ok");
   const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   const acctJs = fs.readFileSync(path.join(root, "assets/account.js"), "utf8");
   assert.ok(acctJs.includes("{{ .Token }}"), "template requirement documented in code");
-  assert.ok(appJs.includes('authMode = "otp"'), "code login is primary mode");
-  assert.ok(appJs.includes("用密码登录") && appJs.includes("用邮箱验证码登录（不用记密码）"),
-    "password login kept as secondary");
-  assert.ok(appJs.includes("otpCooldownUntil = Date.now() + 60000"),
-    "60s resend cooldown");
-  assert.ok(appJs.includes("还没登录") && appJs.includes("游客模式改不了"),
-    "guest profile gate copy");
-  assert.ok(appJs.includes('data-view="${user ? "profile" : "account"}"'),
-    "guest mine band goes to login, not profile edit");
-  assert.ok(appJs.includes("登录后才能换头像") &&
-            appJs.includes("登录后才能设置主页可见范围") &&
-            appJs.includes("登录后才能用好友功能"),
-    "guest action guards");
+  assert.ok(!appJs.includes("用密码登录") && !appJs.includes("发送验证码"),
+    "no login form left in UI");
+  assert.ok(appJs.includes("本机学习者") && appJs.includes("保存本机资料"),
+    "local profile editable without login");
+  assert.ok(appJs.includes("/^(auth-|sync-|friend-)/"),
+    "stale login/sync/friend actions never fire");
 }
 console.log("email-otp + guest-gate regressions ok");

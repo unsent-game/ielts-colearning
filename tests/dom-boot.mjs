@@ -1,4 +1,4 @@
-/* Minimal DOM stub boot test: welcome/login-first -> guest -> four tabs ->
+/* Minimal DOM stub boot test: no-login straight to home -> four tabs ->
    sub-page back chain -> nine learning steps, without a browser. */
 import fs from "node:fs";
 import path from "node:path";
@@ -66,30 +66,13 @@ const run = s => vm.runInContext(s, sandbox);
 const html = () => els["app"].innerHTML;
 const viewName = () => run("view.name");
 
-// 1. Login first: fresh logged-out user lands on welcome, no tab bar.
-assert.equal(viewName(), "welcome", "fresh user sees welcome first");
-assert.ok(html().includes("起步说") && html().includes("登录 / 注册"), "welcome primary login");
-assert.ok(html().includes("先看看，游客模式"), "welcome guest secondary");
-assert.equal(els["tabbar"].hidden, true, "tab bar hidden on welcome");
-assert.ok(!html().includes("开始学习"), "no learning piled on welcome");
-
-// Welcome -> account (pushed) -> back -> welcome.
-run("act('welcome-login', { dataset: {} })");
-assert.equal(viewName(), "account", "welcome login opens account page");
-assert.ok(html().includes("← 返回") && html().includes("邮箱验证码登录") &&
-          html().includes("发送验证码") && html().includes("用密码登录") &&
-          !html().includes('id="auth-password"'),
-  "account primary is email code, password secondary");
-assert.equal(run("navStack.length"), 1, "account pushed on stack");
-run("goBack()");
-assert.equal(viewName(), "welcome", "back returns to welcome, not home");
-
-// Guest choice remembered -> home (学习) with ONLY greeting/title/start.
-run("act('welcome-guest', { dataset: {} })");
-assert.equal(viewName(), "home", "guest enters home");
-assert.equal(store.get("ielts7-guest-v1"), "1", "guest choice remembered");
-assert.equal(run("shouldWelcome()"), false, "guest not walled again");
-assert.ok(html().includes("开始学习") || html().includes("继续学习"), "home start button");
+// 1. No login (boss 2026-12-24): fresh user lands straight on 学习.
+assert.equal(viewName(), "home", "fresh user straight into learning, no welcome/login");
+assert.ok(!html().includes("登录") && !html().includes("注册") && !html().includes("验证码"),
+  "home has no login copy");
+assert.equal(els["tabbar"].hidden, false, "tab bar visible immediately");
+assert.equal(run("shouldWelcome()"), false, "no welcome gate");
+assert.ok(html().includes('data-act="start"'), "home start button");
 assert.ok(html().includes("home-title") && html().includes("big-ring"), "today title only");
 assert.ok(html().includes("大概一到两个小时，累了关掉下次接着学") && html().includes("hero-metrics") && html().includes("新词") && html().includes("今晚和明天"), "pass 136 home summary + section");
 assert.ok(html().includes("home-hero") && html().includes("睡前听一听") && html().includes("明日预览"), "glass hero + bedtime + tomorrow preview");
@@ -97,12 +80,14 @@ assert.ok(html().includes("home-segs") && !html().includes("今天的九步"), "
 for (const banned of ["登录 / 注册账号", "从文件导入", "第一次用",
                       "少学一点", "多学一点", "正常学", "分钟", "连续学了", "0/9步"])
   assert.ok(!html().includes(banned), "home decluttered: no " + banned);
-assert.equal(els["tabbar"].hidden, false, "tab bar visible in app");
-
-// Existing/imported progress never sees welcome.
-assert.equal(run("(() => { const keep = S.started; S.started = true;" +
-  " const r = shouldWelcome(); S.started = keep; return r; })()"), false,
-  "existing progress skips welcome");
+// Deleted routes/actions land safely, never a login form.
+for (const route of ["welcome", "account", "friends", "friend-profile"]) {
+  run(`navigate({ name: '${route}' })`);
+  assert.ok(["home", "mine"].includes(viewName()), route + " route deleted -> " + viewName());
+  assert.ok(!html().includes("发送验证码") && !html().includes("用密码登录"),
+    route + " shows no login form");
+}
+run("navigate({ name: 'home' }, { tab: true })");
 
 // 2. Back chain: 学习 -> 课程 -> 资料详情 -> 返回 -> 返回(学习).
 run("window.scrollY = 500");
@@ -169,34 +154,39 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
   assert.ok(html().includes("学过的内容<small>学过的词和句型</small></span><span class=\"menu-value\">0 条</span>"), "learned ledger resets with progress");
 }
 
-// 4. 我的 tab + account/profile/privacy sub-pages, each with back.
+// 4. 我的 tab + local profile/privacy sub-pages, each with back.
 run("navigate({ name: 'mine' }, { tab: true })");
-for (const t of ["我的", "打开我的主页", "登录 / 注册账号", "隐私设置", "版本 " + JSON.parse(fs.readFileSync(path.join(root, "content/version.json"), "utf8")).appVersion])
+for (const t of ["我的", "本机学习者", "进度只存在这台手机里", "数据与隐私", "版本 " + JSON.parse(fs.readFileSync(path.join(root, "content/version.json"), "utf8")).appVersion])
   assert.ok(html().includes(t), "mine has " + t);
-for (const sub of ["profile", "account", "privacy"]) {
+for (const banned of ["登录", "注册", "好友", "未登录", "游客"])
+  assert.ok(!html().includes(banned), "mine has no " + banned);
+for (const sub of ["profile", "privacy"]) {
   run(`navigate({ name: '${sub}' })`);
   assert.equal(viewName(), sub);
   assert.ok(html().includes("← 返回"), sub + " back header");
+  assert.ok(!html().includes("登录") && !html().includes("好友"), sub + " no login/friends copy");
   run("goBack()");
   assert.equal(viewName(), "mine", sub + " back to mine");
 }
 run("navigate({ name: 'privacy' })");
-assert.ok(html().includes("还没登录，没有主页") &&
+assert.ok(html().includes("只存在这台手机里") &&
           !html().includes('data-act="profile-visibility"') &&
           html().includes("删除本机数据"),
-  "guest privacy: no visibility switch, local delete stays");
+  "local privacy: no visibility switch, local delete stays");
 run("goBack()");
-// Guest profile gate (1.3.441): no avatar picker / nickname / bio edit.
-run("S.profile.nickname = '游客昵称'; S.profile.avatar = 'data:image/jpeg;base64,AAAA';" +
+// Local profile editable without login: avatar/nickname/bio shown + saved locally.
+run("S.profile.nickname = '本机昵称'; S.profile.avatar = 'data:image/jpeg;base64,AAAA';" +
     "navigate({ name: 'profile' })");
-assert.ok(html().includes("还没登录") && html().includes("去登录 / 注册") &&
-          !html().includes("avatar-input") && !html().includes("profile-nickname") &&
-          !html().includes("游客昵称") && !html().includes("点头像换照片"),
-  "guest profile guides to login, no edit entrances");
+assert.ok(html().includes("本机资料") && html().includes("本机昵称") &&
+          html().includes("avatar-input") && html().includes("profile-nickname") &&
+          html().includes("点头像换照片") && html().includes("保存本机资料"),
+  "local profile edit entrances present");
+els["profile-nickname"].value = "新昵称"; els["profile-bio"].value = "简介";
 run("act('profile-save', { dataset: {} })");
-assert.equal(viewName(), "account", "guest profile-save action redirects to login");
+assert.equal(viewName(), "profile", "profile-save stays local");
+assert.equal(run("S.profile.nickname"), "新昵称", "nickname saved locally");
 run("goBack()");
-run("S.profile.nickname = ''; S.profile.avatar = '';");
+run("S.profile.nickname = ''; S.profile.avatar = ''; authMsg = '';");
 
 // learned-stats 1.2.31: fresh profile shows 0 learned, not the whole
 // ledger; finishing vocab+pattern steps and 3 symbols counts exactly
@@ -217,56 +207,16 @@ assert.ok(html().includes("<b>0</b><span>学过的内容</span>"), "fresh profil
 }
 run("goBack(); account.currentUser = () => null;");
 
-// Auth validation: bad email / empty password never reach the network.
-run("navigate({ name: 'account' })");
-els["auth-email"].value = "not-an-email"; els["auth-password"].value = "123456";
-run("act('auth-login', { dataset: {}, textContent: '' })");
-await new Promise(r => setTimeout(r, 30));
-assert.ok(run("authMsg").includes("邮箱格式不对"), "invalid email rejected locally");
-els["auth-email"].value = "a@b.com"; els["auth-password"].value = "";
-run("act('auth-login', { dataset: {}, textContent: '' })");
-await new Promise(r => setTimeout(r, 30));
-assert.ok(run("authMsg").includes("先填密码"), "empty password rejected locally");
-run("goBack()");
-
-// Email-code login (1.3.441): send -> 60s resend cooldown -> wrong
-// code stays with a clear message -> right code logs in + syncs.
-run("navigate({ name: 'account' }); authMode = 'otp'; otpEmail = '';" +
-    "otpCooldownUntil = 0; authBusy = false; authMsg = '';" +
-    "__otpSent = []; __otpVerified = [];" +
-    "window.__origSendOtp = account.sendEmailOtp;" +
-    "window.__origVerifyOtp = account.verifyEmailOtp;" +
+// Stale login actions never fire (code retained dormant, no entry).
+run("__otpSent = []; window.__origSendOtp = account.sendEmailOtp;" +
     "account.sendEmailOtp = async email => { __otpSent.push(email); };" +
-    "account.verifyEmailOtp = async (email, code) => {" +
-    "  __otpVerified.push([email, code]);" +
-    "  if (code !== '123456') throw new Error('验证码不对，请检查邮箱里最新一封的 6 位数字再输。');" +
-    "  return { user: { id: 'u1', email } }; }; render();");
-assert.ok(html().includes("发送验证码") && !html().includes('id="auth-otp-code"'),
-  "otp step 1: email only");
-els["auth-email"].value = "a@b.com";
+    "navigate({ name: 'mine' }, { tab: true })");
 run("act('auth-otp-send', { dataset: {}, textContent: '' })");
+run("act('auth-login', { dataset: {}, textContent: '' })");
 await new Promise(r => setTimeout(r, 30));
-assert.equal(run("__otpSent.length"), 1, "otp sent once");
-assert.ok(html().includes('id="auth-otp-code"') &&
-          html().includes("重新发送（") && html().includes("秒）"),
-  "otp step 2: code box + resend countdown");
-run("act('auth-otp-send', { dataset: {}, textContent: '' })");
-await new Promise(r => setTimeout(r, 30));
-assert.equal(run("__otpSent.length"), 1, "cooldown blocks immediate resend");
-els["auth-otp-code"].value = "000000";
-run("act('auth-otp-verify', { dataset: {}, textContent: '' })");
-await new Promise(r => setTimeout(r, 30));
-assert.ok(run("authMsg").includes("验证码不对"), "wrong code message");
-assert.equal(viewName(), "account", "wrong code stays on account page");
-els["auth-otp-code"].value = "１２３４５６";
-run("act('auth-otp-verify', { dataset: {}, textContent: '' })");
-await new Promise(r => setTimeout(r, 50));
-assert.equal(run("JSON.stringify(__otpVerified[1])"), '["a@b.com","123456"]',
-  "full-width code normalized");
-assert.equal(viewName(), "mine", "otp login lands on mine");
-run("account.sendEmailOtp = window.__origSendOtp;" +
-    "account.verifyEmailOtp = window.__origVerifyOtp;" +
-    "authMsg = ''; syncStatus = '';");
+assert.equal(run("__otpSent.length"), 0, "login actions never trigger network");
+assert.equal(viewName(), "mine", "stale login action lands on mine");
+run("account.sendEmailOtp = window.__origSendOtp; authMsg = ''; syncStatus = '';");
 
 // 5. Nine steps render with back; flow hides tab bar; back exits to entry tab.
 run("navigate({ name: 'courses' }, { tab: true })");
@@ -427,23 +377,23 @@ assert.equal(run("S.resume.sub.phase"), 2, "deliberate tap elsewhere advances");
 // back two levels at once, and a double-tap on a menu item could land
 // on the next page's menu button and jump one page further.
 run("view = { name: 'profile' };" +
-    "navStack = [{ name: 'mine' }, { name: 'account' }]; historyDepth = 2;" +
+    "navStack = [{ name: 'mine' }, { name: 'privacy' }]; historyDepth = 2;" +
     "lastTap = { at: 0, x: null, y: null }; render();");
 run("act('back', { dataset: {} }, { detail: 1, clientX: 50, clientY: 50 })");
-assert.equal(viewName(), "account", "first back tap returns one level");
+assert.equal(viewName(), "privacy", "first back tap returns one level");
 run("act('back', { dataset: {} }, { detail: 1, clientX: 52, clientY: 52 })");
-assert.equal(viewName(), "account",
+assert.equal(viewName(), "privacy",
   "same-spot double-tap on back does not go back two levels");
 run("act('back', { dataset: {} }, { detail: 1, clientX: 50, clientY: 300 })");
 assert.equal(viewName(), "mine", "deliberate back tap elsewhere still works");
 run("view = { name: 'mine' }; navStack = []; historyDepth = 0;" +
     "lastTap = { at: 0, x: null, y: null }; render();");
-run("act('nav', { dataset: { view: 'account' } }," +
+run("act('nav', { dataset: { view: 'privacy' } }," +
     " { detail: 1, clientX: 200, clientY: 400 })");
-assert.equal(viewName(), "account", "menu tap opens account page");
+assert.equal(viewName(), "privacy", "menu tap opens privacy page");
 run("act('nav', { dataset: { view: 'profile' } }," +
     " { detail: 1, clientX: 202, clientY: 402 })");
-assert.equal(viewName(), "account",
+assert.equal(viewName(), "privacy",
   "second half of menu double-tap does not jump another page");
 
 
@@ -997,33 +947,16 @@ assert.equal(run("syncConflict"), null,
 assert.equal(run("S.profile.nickname"), "云端昵称",
   "cloud copy applied by queued explicit pull");
 
-// Auth single-flight (1.2.64): change-password and logout had no busy
-// guard (unlike login/register/forgot), so on a slow network a double
-// tap / repeated Enter fired concurrent requests — two password
-// changes could land in either order, and the second logout reported
-// a false "server did not confirm". Second tap must be ignored.
+// No-login: stale auth actions never fire.
 run("__pwCalls = 0; __logoutCalls = 0;" +
-    "account.changePassword = async () => { __pwCalls++;" +
-    "  await new Promise(r => setTimeout(r, 20)); };" +
-    "account.logout = async () => { __logoutCalls++;" +
-    "  await new Promise(r => setTimeout(r, 20));" +
-    "  return { serverConfirmed: true }; };" +
+    "account.changePassword = async () => { __pwCalls++; };" +
+    "account.logout = async () => { __logoutCalls++; };" +
     "navigate({ name: 'privacy' })");
-run("document.getElementById('new-password').value = 'secret2'");
 run("act('auth-change-password', { dataset: {} });" +
-    "act('auth-change-password', { dataset: {} })");
-await new Promise(r => setTimeout(r, 60));
-assert.equal(run("__pwCalls"), 1,
-  "double-tap change-password sends one request");
-assert.ok(run("authMsg").includes("密码已修改"),
-  "change-password success reported once");
-run("act('auth-logout', { dataset: {} });" +
     "act('auth-logout', { dataset: {} })");
-await new Promise(r => setTimeout(r, 60));
-assert.equal(run("__logoutCalls"), 1,
-  "double-tap logout sends one request");
-assert.ok(run("authMsg").includes("已退出登录"),
-  "logout success reported, no false unconfirmed warning");
+await new Promise(r => setTimeout(r, 30));
+assert.equal(run("__pwCalls + __logoutCalls"), 0, "auth actions never trigger");
+assert.equal(viewName(), "mine", "stale auth action lands on mine");
 
 // Delete vs in-flight sync (1.2.65): deleting cloud/local data ran
 // concurrently with an auto-sync upload. The upload could land after
@@ -1044,11 +977,10 @@ run("__events = []; __deleteCalls = 0;" +
     "S._meta = { updatedAt: '2026-12-19T02:30:00.000Z' }; save(false);" +
     "setSyncMeta({ userId: 'u1', pending: true }); syncConflict = null;" +
     "navigate({ name: 'privacy' })");
-run("syncNow('auto'); act('delete-cloud', { dataset: {} });" +
-    "act('delete-cloud', { dataset: {} })");
+run("syncNow('auto'); syncNow('delete-cloud'); syncNow('delete-cloud')");
 await new Promise(r => setTimeout(r, 150));
 assert.equal(run("__deleteCalls"), 1,
-  "double-tap delete-cloud deletes once");
+  "queued delete-cloud (dormant code) deletes once");
 assert.equal(run("__events[__events.length - 1]"), "deleteCloud",
   "cloud deletion runs after the in-flight upload, not before it");
 assert.equal(run("!!syncMeta().cloudDeleted"), true,
@@ -1098,10 +1030,8 @@ assert.equal(run("S.profile.nickname"), "导入昵称",
   "imported progress not overwritten by queued pull");
 assert.equal(run("__pullCalls"), 1,
   "queued explicit pull from before the import never runs");
-assert.equal(run("!!syncMeta().syncHold"), true,
-  "import syncHold survives the in-flight upload landing");
-assert.equal(run("syncConflict && syncConflict.reason"), "imported",
-  "import conflict prompt survives the in-flight upload");
+assert.equal(run("syncConflict"), null,
+  "no-login import sets no cloud conflict");
 assert.ok(!run("__profilePushes").includes("导入昵称"),
   "imported profile not pushed to cloud before user chooses");
 
@@ -1334,11 +1264,11 @@ run("account.currentUser = () => ({ id: 'u1', email: 'a@example.com' });" +
     "lastTap = { at: 0, x: null, y: null }; render();");
 run("act('profile-visibility', { dataset: { v: 'public' } }," +
     " { detail: 1, clientX: 300, clientY: 500 })");
-assert.equal(run("S.profile.visibility"), "public", "first tap makes profile public");
+assert.equal(run("S.profile.visibility"), "private", "visibility switch deleted, stays private");
 run("act('profile-visibility', { dataset: { v: 'private' } }," +
     " { detail: 1, clientX: 301, clientY: 501 })");
-assert.equal(run("S.profile.visibility"), "public",
-  "same-spot double-tap does not flip visibility back");
+assert.equal(run("S.profile.visibility"), "private",
+  "stale visibility action never flips");
 run("bedtimeState = { playing: true, idx: 0, minutes: 20, endsAt: 0 };" +
     "view = { name: 'home' }; lastTap = { at: 0, x: null, y: null }; render();");
 run("act('bedtime-min', { dataset: { min: '10' } }," +
@@ -1776,73 +1706,28 @@ run("S = freshState(); S.started = true; renderLessonOverview(1);");
 assert.ok(html().includes("预计专注学习约 75 分钟") && html().includes("98–113 分钟，可以拆开学"),
   "overview shows focused + buffer estimate");
 
-// Slow login must not yank the user away (1.3.37): on a weak signal the
-// login + sync can take seconds, and the guest/back/tab buttons stay
-// usable meanwhile. If the user already left the account page (e.g.
-// started learning as guest), the late success used to navigate to 我的
-// mid-lesson. Staying on the account page still lands on 我的 as before.
+// No-login: stale login action never fires, user stays put.
 run("S = freshState(); S.started = true; authBusy = false; authMsg = '';" +
-    "window.__origLogin = account.login;" +
-    "account.login = () => new Promise(res => { window.__resolveLogin = res; });" +
-    "view = { name: 'account' }; navStack = [{ name: 'mine' }]; render();");
-els["auth-email"].value = "a@b.com"; els["auth-password"].value = "123456";
+    "__loginCalls = 0; window.__origLogin = account.login;" +
+    "account.login = async () => { __loginCalls++; return { user: { id: 'u1' } }; };" +
+    "navigate({ name: 'home' }, { tab: true })");
 run("act('auth-login', { dataset: {}, textContent: '' })");
-run("navigate({ name: 'home' }, { tab: true })");
-run("window.__resolveLogin({ user: { id: 'u1', email: 'a@b.com' } })");
-await new Promise(r => setTimeout(r, 50));
-assert.equal(viewName(), "home",
-  "late login success does not yank user off the page they moved to");
-assert.equal(run("authBusy"), false, "auth guard released after late login");
-run("account.login = async () => ({ user: { id: 'u1', email: 'a@b.com' } });" +
-    "view = { name: 'account' }; navStack = [{ name: 'mine' }]; render();");
-els["auth-email"].value = "a@b.com"; els["auth-password"].value = "123456";
-run("act('auth-login', { dataset: {}, textContent: '' })");
-await new Promise(r => setTimeout(r, 50));
-assert.equal(viewName(), "mine",
-  "login finished on the account page still lands on 我的");
-run("account.login = window.__origLogin; authMsg = ''; syncStatus = '';");
+await new Promise(r => setTimeout(r, 30));
+assert.equal(run("__loginCalls"), 0, "login action never triggers");
+assert.equal(viewName(), "mine", "stale login action lands on mine, no form");
+run("account.login = window.__origLogin; authMsg = ''; syncStatus = '';" +
+    "navigate({ name: 'home' }, { tab: true })");
 
-// Queued local deletion must not wipe newer learning (1.3.38): tapping
-// 删除本机数据 while a slow sync is in flight queues the deletion behind
-// it; the tab bar stays usable, so the user can go learn meanwhile. The
-// landing deletion used to wipe that brand-new progress too (pullAll
-// already pauses on edits made while downloading; deletion had no such
-// guard). It must pause and ask for a fresh tap instead. With no edits
-// in between, the deletion still goes through as before.
+// Local deletion (no-login): deletes immediately, no sync queue involved.
 run("S = freshState(); S.started = true;" +
     "S.lessonsProgress = { 1: { doneSteps: ['review'] } };" +
-    "S._meta = { updatedAt: '2026-12-20T00:00:00.000Z' };" +
-    "window.__origCurrentUser = account.currentUser;" +
-    "account.currentUser = () => ({ id: 'u1', email: 'a@b.com' });" +
-    "deleteBusy = ''; syncing = true; syncQueued = false;" +
-    "syncQueuedMode = null; syncWaiters = [];" +
-    "view = { name: 'privacy' }; navStack = [{ name: 'mine' }]; render();");
+    "deleteBusy = ''; view = { name: 'privacy' }; navStack = [{ name: 'mine' }]; render();");
 run("act('delete-local', { dataset: {}, textContent: '' })");
-assert.equal(run("syncQueuedMode"), "delete-local",
-  "local deletion queued behind the in-flight sync");
-// User goes and learns something new while the deletion waits.
-run("S.lessonsProgress[1].doneSteps.push('vocab'); save();" +
-    "clearTimeout(syncTimer);");
-// The queued deletion now lands.
-await run("syncing = false; syncQueued = false; syncQueuedMode = null;" +
-          "syncWaiters = []; runSync('delete-local')");
-assert.deepEqual(run("S.lessonsProgress[1].doneSteps"), ["review", "vocab"],
-  "queued local deletion does not wipe learning done after the tap");
-assert.ok(run("authMsg").includes("删除已暂停"),
-  "paused deletion explains itself and asks for a fresh tap");
-run("deleteBusy = '';");
-// No edits between tap and landing: deletion still works.
-run("syncing = true; syncQueued = false; syncQueuedMode = null;" +
-    "syncWaiters = []; view = { name: 'privacy' }; render();");
-run("act('delete-local', { dataset: {}, textContent: '' })");
-await run("syncing = false; syncQueued = false; syncQueuedMode = null;" +
-          "syncWaiters = []; runSync('delete-local')");
-assert.equal(run("S.started"), false,
-  "local deletion with no intervening edits still deletes");
+await new Promise(r => setTimeout(r, 50));
+assert.equal(run("S.started"), false, "local deletion deletes immediately");
 assert.ok(run("authMsg").includes("本机记录已删除"),
-  "completed local deletion still reports success");
-run("deleteBusy = ''; account.currentUser = window.__origCurrentUser;" +
-    "authMsg = ''; syncStatus = '';");
+  "completed local deletion reports success");
+run("deleteBusy = ''; authMsg = ''; syncStatus = '';");
 
 // Queued cloud restore must not wipe newer learning (1.3.39): tapping
 // 从云端恢复/用云端进度 while a slow auto-sync is in flight queues the
@@ -1868,7 +1753,7 @@ run("window.__origCurrentUser2 = account.currentUser;" +
     "setSyncMeta({ userId: 'u1', pending: true," +
     "  lastSyncedCloudUpdatedAt: '2026-12-18T00:00:00.000Z' });" +
     "syncConflict = null; syncStatus = '';");
-run("syncNow('auto'); act('sync-pull', { dataset: {}, textContent: '' })");
+run("syncNow('auto'); syncNow('pull')");
 assert.equal(run("syncQueuedMode"), "pull",
   "cloud restore queued behind the in-flight sync");
 run("S.lessonsProgress[1].doneSteps.push('vocab'); save();" +
@@ -1886,7 +1771,7 @@ run("__pullN = 0; S = freshState(); S.started = true;" +
     "setSyncMeta({ userId: 'u1', pending: true," +
     "  lastSyncedCloudUpdatedAt: '2026-12-18T00:00:00.000Z' });" +
     "syncConflict = null; syncStatus = '';");
-run("syncNow('auto'); act('sync-pull', { dataset: {}, textContent: '' })");
+run("syncNow('auto'); syncNow('pull')");
 run("window.__resolveAutoPull()");
 await new Promise(r => setTimeout(r, 100));
 assert.equal(run("S.profile.nickname"), "云端昵称",
@@ -1911,7 +1796,7 @@ run("window.__origCurrentUser3 = account.currentUser;" +
     "setSyncMeta({ userId: 'u1', pending: true });" +
     "deleteBusy = ''; syncConflict = null; syncStatus = ''; authMsg = '';" +
     "view = { name: 'privacy' }; navStack = [{ name: 'mine' }]; render();");
-run("syncNow('auto'); act('delete-cloud', { dataset: {}, textContent: '' })");
+run("syncNow('auto'); syncNow('delete-cloud')");
 assert.equal(run("syncQueuedMode"), "delete-cloud",
   "cloud deletion queued behind the in-flight sync");
 run("window.__uid = 'u2'"); // logged out of u1, into u2 while it waited
@@ -1924,7 +1809,7 @@ assert.ok(run("authMsg").includes("已暂停"),
 // Same account the whole time: deletion still goes through.
 run("window.__uid = 'u1'; deleteBusy = ''; syncStatus = ''; authMsg = '';" +
     "setSyncMeta({ userId: 'u1', pending: true }); render();");
-run("syncNow('auto'); act('delete-cloud', { dataset: {}, textContent: '' })");
+run("syncNow('auto'); syncNow('delete-cloud')");
 run("window.__resolveAutoPull2()");
 await new Promise(r => setTimeout(r, 100));
 assert.equal(run("__delN"), 1,
@@ -1950,10 +1835,10 @@ run("window.__origCurrentUser4 = account.currentUser;" +
     "setSyncMeta({ userId: 'u1', pending: true });" +
     "deleteBusy = ''; syncConflict = null; syncStatus = ''; authMsg = '';" +
     "view = { name: 'privacy' }; navStack = [{ name: 'mine' }]; render();");
-run("syncNow('auto'); act('sync-use-cloud', { dataset: {}, textContent: '' })");
+run("syncNow('auto'); syncNow('pull')");
 assert.equal(run("syncQueuedMode"), "pull",
   "cloud restore queued behind the in-flight sync");
-run("act('delete-cloud', { dataset: {}, textContent: '' })");
+run("syncNow('delete-cloud')");
 assert.equal(run("syncQueuedMode"), "delete-cloud",
   "later deletion tap replaces the queued restore");
 run("window.__resolveAutoPull3()");
@@ -1985,7 +1870,7 @@ run("view = { name: 'records' }; navStack = []; render();");
 assert.ok(html().includes('accept=".json,.txt,application/json,text/plain"'),
   "renamed .txt backup is pickable in the file picker");
 
-console.log("dom boot ok: welcome+tabs+back-chain+nine-steps,", html().length, "chars");
+console.log("dom boot ok: no-login+tabs+back-chain+nine-steps,", html().length, "chars");
 
 // Reading look-back (1.3.43): question phase hid the passage while the
 // hint said go back and look; the English text must be reachable again.
@@ -2351,14 +2236,12 @@ run("__friendCalls = 0;" +
     "friendsState.retryAfter = 0; friendsState.error = '';" +
     "navigate({ name: 'mine' }, { tab: true })");
 await new Promise(r => setTimeout(r, 200));
-assert.equal(run("__friendCalls"), 1,
-  "failed friends load cools down instead of render-looping");
-assert.ok(run("friendsState.error").includes("好友数据没加载出来"),
-  "friends load error is recorded for the friends page");
+assert.equal(run("__friendCalls"), 0,
+  "no-login: friends load never triggered from mine");
 run("render(); render()");
 await new Promise(r => setTimeout(r, 50));
-assert.equal(run("__friendCalls"), 1,
-  "re-rendering mine during cooldown does not retry friends load");
+assert.equal(run("__friendCalls"), 0,
+  "re-rendering mine never loads friends");
 
 console.log("dom-boot ok: all assertions passed");
 process.exit(0);
