@@ -9747,7 +9747,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -12387,3 +12387,27 @@ console.log("solve-tackle regressions ok");
     "pass 140 fix specificity");
 }
 console.log("pass 140 fix ok");
+
+// pass 141: four-tab teardown 4 — white mosaic skeleton on ALL
+// four tabs (boss 2026-12-23 08:09).
+{
+  const home = app.slice(app.indexOf("function renderHome"),
+                        app.indexOf("function renderCourses"));
+  const courses = app.slice(app.indexOf("function renderCourses"),
+                            app.indexOf("function renderLessonDetail"));
+  const rec = app.slice(app.indexOf("function renderRecords"),
+                        app.indexOf("function importNeedsConfirm"));
+  const mine = app.slice(app.indexOf("function renderMine"),
+                         app.indexOf("function renderPrivacy"));
+  assert.ok(home.includes("home-v11") && courses.includes("courses-v11") &&
+            rec.includes("records-v10") && mine.includes("mine-v10"),
+    "pass 141 all four tabs carry the mosaic skeleton");
+  const tail = css.slice(css.indexOf("pass 141: FOUR-TAB"));
+  assert.ok(tail.includes("background:#fff") &&
+            tail.includes("border-radius:50%") &&
+            tail.includes("grid-template-columns:1fr 1fr") &&
+            tail.includes("background:#F2F2F7") &&
+            !tail.includes("#FF8A3D"),
+    "pass 141 white mosaic, medallion, tile grid, no orange");
+}
+console.log("pass 141 four-tab mosaic teardown ok");
