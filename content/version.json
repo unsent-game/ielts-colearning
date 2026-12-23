@@ -1,6 +1,6 @@
 {
- "appVersion": "1.3.432",
- "contentVersion": "2026.12.23-533",
- "notes": "判分修复：It is essential that… 写成 vital/necessary 这类必不可少的说法互换不再判错。学习内容和你的进度不变。",
+ "appVersion": "1.3.433",
+ "contentVersion": "2026.12.23-534",
+ "notes": "判分修复：As a result / Consequently 这类因此的说法写成 So 开头互换不再判错。学习内容和你的进度不变。",
  "updatedAt": "2026-12-23"
 }
