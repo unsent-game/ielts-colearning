@@ -3683,6 +3683,18 @@
             return m;
           return "must " + verb;
         })
+      /* "take part in" (d97 参加, "Many students take part in the
+         race") and "participate in" are the same verb frame, but
+         swapping them graded wrong in every tense. Only the
+         in-frame (or clause-final "can take part") folds, tense
+         preserved; "take part of ..." (take some of it) and the
+         noun "part" alone stay distinct. */
+      .replace(/\b(take|takes|took|taking|taken) part(?= in(?: [a-z]|$)|$)/g,
+        function (m, verb) {
+          return { take: "participate", takes: "participates",
+            took: "participated", taking: "participating",
+            taken: "participated" }[verb];
+        })
       /* "meanwhile" (d71 与此同时, "Mum cooked. Meanwhile, Dad set
          the table", d164 "Companies, meanwhile, can cut office
          costs") and clause-initial / parenthetical "at the same
