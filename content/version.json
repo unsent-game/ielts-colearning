@@ -1,6 +1,6 @@
 {
- "appVersion": "1.3.412",
- "contentVersion": "2026.12.23-513",
- "notes": "四个界面全部重做：学习健身摘要、课程音乐资料库、记录健康摘要、我的设置分组。学习内容和你的进度不变。",
+ "appVersion": "1.3.413",
+ "contentVersion": "2026.12.23-514",
+ "notes": "四个界面全部重做；判分修复：additionally 与 furthermore/moreover/in addition 同义说法不再判错。学习内容和你的进度不变。",
  "updatedAt": "2026-12-23"
 }
