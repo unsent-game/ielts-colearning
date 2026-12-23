@@ -6741,6 +6741,45 @@ console.log("advice-recommendation regressions ok");
 }
 console.log("besides-hence-clause regressions ok");
 
+/* besides-noun-subject: adverbial "Besides, ..." before a noun
+   subject is the same connector as "in addition," / "furthermore,"
+   (d171 "In addition, the scheme creates local jobs", d134
+   "Furthermore, the policy would reduce costs"), and prepositional
+   "besides English" (d71) is exactly "in addition to English"
+   (d147 "In addition to buses, the city has a metro"), but both
+   swaps graded wrong. Only those frames fold: "furthermore
+   English", bare "besides" and "in addition to" typed for the
+   adverbial connector stay wrong. */
+{
+  const pairs = [
+    ["In addition, the scheme creates local jobs.",
+     "Besides, the scheme creates local jobs."],
+    ["Furthermore, the policy would reduce costs for families.",
+     "Besides, the policy would reduce costs for families."],
+    ["Furthermore, prices are rising fast.",
+     "Besides, prices are rising fast."],
+    ["Besides English, she speaks French.",
+     "In addition to English, she speaks French."],
+    ["In addition to buses, the city has a metro.",
+     "Besides buses, the city has a metro."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "Besides English, she speaks French." },
+    "Furthermore English, she speaks French."),
+    "prepositional besides is not furthermore");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Furthermore, the scheme creates local jobs." },
+    "In addition to the scheme creates local jobs."),
+    "in addition to is not the adverbial connector");
+  assert.ok(!L.gradeAnswer({ answer: "besides" }, "in addition to"),
+    "bare besides is not in addition to");
+}
+console.log("besides-noun-subject regressions ok");
+
 /* probably-likely 1.3.143: "probably" (d35/d68/d89, 很可能) and
    adverbial "likely" (d139, same gloss) are the same prediction
    adverb in the stored pattern "It will probably rain tomorrow"
@@ -12800,3 +12839,19 @@ console.log("pass 147 four-tab dark-stage sheet teardown ok");
     "pass 148 white planner, outlined numeral, icon dock, no orange");
 }
 console.log("pass 148 four-tab calendar planner teardown ok");
+
+// pass 149: white default + 夜晚护眼 toggle (boss 2026-12-23 11:56-11:58).
+{
+  const mine = app.slice(app.indexOf("function renderMine"), app.indexOf("function renderPrivacy"));
+  assert.ok(mine.includes("夜晚护眼") && mine.includes('data-act="night-toggle"') &&
+            mine.includes('role="switch"') && mine.includes("ios-switch"),
+    "pass 149 mine carries the night eye-care switch");
+  assert.ok(app.includes('LS_NIGHT = "ielts7-night-v1"') &&
+            app.includes('case "night-toggle"') && app.includes("applyNight()"),
+    "pass 149 night choice persisted and applied");
+  const tail = css.slice(css.indexOf("pass 149:"));
+  assert.ok(tail.includes('html[data-night="1"]') && tail.includes("#211D19") &&
+            tail.includes("#F0E7DA") && !tail.includes("#FF8A3D"),
+    "pass 149 warm eye-care dark, cream text, no orange");
+}
+console.log("pass 149 white default + night eye-care ok");
