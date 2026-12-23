@@ -14548,3 +14548,45 @@ console.log("take-part-participate regressions ok");
   }
 }
 console.log("suggest-recommend regressions ok");
+/* discipline-self-discipline: "discipline" (d125 纪律；自律, "Good
+   discipline creates a calm environment for learning", "both methods
+   require discipline and regular practice") and "self-discipline"
+   (d164 自律, "Online study demands considerable self-discipline",
+   "it requires self-discipline") are the same self-control noun in
+   those frames, but swapping them graded wrong. Only the
+   self-control frames fold; the imposed sense ("strict discipline",
+   "balance discipline with student freedom"), the subject sense,
+   the verb and the bare terms stay distinct. */
+{
+  const pairs = [
+    ["Good discipline creates a calm environment for learning.",
+     "Good self-discipline creates a calm environment for learning."],
+    ["Online study demands considerable self-discipline.",
+     "Online study demands considerable discipline."],
+    ["Although online learning is flexible, it requires self-discipline.",
+     "Although online learning is flexible, it requires discipline."],
+    ["Similarly, both methods require discipline and regular practice.",
+     "Similarly, both methods require self-discipline and regular practice."],
+    ["Students need self-discipline to study alone.",
+     "Students need discipline to study alone."],
+    ["Considerable self-discipline helps learners keep going.",
+     "Considerable discipline helps learners keep going."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["Strict discipline keeps the school calm.",
+     "Strict self-discipline keeps the school calm."],
+    ["Schools must balance discipline with student freedom.",
+     "Schools must balance self-discipline with student freedom."],
+    ["discipline", "self-discipline"],
+    ["History is an academic discipline.",
+     "History is an academic self-discipline."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("discipline-self-discipline regressions ok");
