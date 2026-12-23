@@ -13485,3 +13485,53 @@ console.log("in-particular-especially regressions ok");
     "a majority of one stays distinct");
 }
 console.log("majority-most regressions ok");
+
+/* a-number-of-many: "a number of" (d134 许多 "A number of factors
+   contribute to this problem / traffic congestion") and "many"
+   (d28 许多（可数） "Many people like football") are the same
+   quantifier before a plural noun, but swapping them graded wrong.
+   Only that frame folds (incl. a large/great number of, and
+   "many of the/them"); "the number of" （数量， singular verb),
+   "a small number of" （少数）, bare "a number of" and a singular
+   noun stay distinct. The d134 skeleton must also accept the
+   many-form substitution sentence. */
+{
+  const pairs = [
+    ["A number of factors contribute to this problem.",
+     "Many factors contribute to this problem."],
+    ["A number of factors contribute to traffic congestion.",
+     "Many factors contribute to traffic congestion."],
+    ["Many people like football.",
+     "A number of people like football."],
+    ["A large number of students passed.", "Many students passed."],
+    ["A number of the students passed.", "Many of the students passed."],
+    ["A number of them agreed.", "Many of them agreed."],
+    ["A number of young people agree.", "Many young people agree."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "The number of visitors rose." },
+    "Many visitors rose."),
+    "the number of stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "A small number of students passed." },
+    "Many students passed."),
+    "a small number of is not many");
+  assert.ok(!L.gradeAnswer({ answer: "a number of" }, "many"),
+    "bare a number of is not many");
+  assert.ok(!L.gradeAnswer(
+    { answer: "A number of one is enough." }, "Many one is enough."),
+    "a number of one stays distinct");
+  assert.ok(L.skeletonOk(
+    "Many factors contribute to traffic congestion.",
+    ["a", "number", "of", "contribute", "to"]),
+    "d134 skeleton accepts many-form");
+  assert.ok(L.skeletonSentenceOk(
+    "Many factors contribute to it.",
+    ["a", "number", "of", "contribute", "to"]),
+    "d134 many-form is a finished sentence, not a fragment");
+}
+console.log("a-number-of-many regressions ok");
