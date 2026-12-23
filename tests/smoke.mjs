@@ -13242,3 +13242,15 @@ console.log("pass 154 Claude critique ok");
     "complement that is not which");
 }
 console.log("object-relative regressions ok");
+
+// pass 155: v1.3.408 screenshot residuals fixed.
+{
+  const tail = css.slice(css.indexOf("pass 155:"));
+  assert.ok(tail.includes("grid-template-columns:repeat(3,minmax(0,1fr))") &&
+    tail.includes("padding-left:57px") && tail.includes("rgba(240,231,218,.55)") &&
+    tail.includes("#8FC1F2") && tail.includes(".home-tomorrow{min-height:60px") &&
+    tail.includes(".catalog-progress{margin:12px 0 0") &&
+    tail.includes("height:.5px") && tail.includes("font-weight:400"),
+    "pass 155 screenshot residuals missing");
+}
+console.log("pass 155 screenshot residuals ok");
