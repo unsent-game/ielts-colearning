@@ -1,6 +1,6 @@
 {
- "appVersion": "1.3.427",
- "contentVersion": "2026.12.23-528",
- "notes": "判分修复：these days 与 nowadays 这类如今/现在的说法互换不再判错。学习内容和你的进度不变。",
+ "appVersion": "1.3.428",
+ "contentVersion": "2026.12.23-529",
+ "notes": "判分修复：句首 Personally 与 In my opinion 这类表达观点的说法互换不再判错。学习内容和你的进度不变。",
  "updatedAt": "2026-12-23"
 }
