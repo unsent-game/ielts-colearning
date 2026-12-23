@@ -2012,6 +2012,41 @@
          "spare part/room" (extra) and "free ticket" (no cost)
          keep their form. */
       .replace(/\bspare time\b/g, "free time")
+      /* "every day" (每天, "Reading every day builds your
+         vocabulary"), "each day" (每天, "Listen, speak, read and
+         write a little each day") and adverbial "daily" (每天,
+         d71 "He practised daily", d77 "walking daily", d97 "when
+         you practise daily") are the same frequency, but swapping
+         them graded wrong. "each day" always folds. "daily" folds
+         only in adverb slots: sentence-initial before a clause
+         subject, at the end after a verb, before a connector, or
+         after an -ing/-ed verb before a verb. Adjectival "daily
+         life/lives/effort/practice/schedule", "the daily
+         newspaper" and one-word "everyday" (日常的) keep their
+         form, so "every day life" stays wrong. No lookbehind
+         (older iOS Safari). */
+      .replace(/\beach day\b/g, "every day")
+      .replace(/\bdaily\b/g, function (m, offset, whole) {
+        var before = whole.slice(0, offset).trim(),
+            after = whole.slice(offset + m.length).trim(),
+            prev = before ? before.split(" ").pop() : "",
+            next = after ? after.split(" ")[0] : "";
+        if (!prev &&
+            /^(i|you|he|she|it|we|they|the|a|an|this|that|these|those)$/
+              .test(next))
+          return "every day";
+        if (!prev ||
+            /^(the|a|an|this|that|these|those|my|your|his|her|its|our|their|more|most|regular)$/
+              .test(prev))
+          return m;
+        if (!next) return "every day";
+        if (/^(as|and|but|so|because|when|before|after|to|consequently|therefore|thus|hence|however|moreover|furthermore|nevertheless|meanwhile|instead|finally|in|at|on)$/
+              .test(next))
+          return "every day";
+        if (/(ing|ed)$/.test(prev) && /^[a-z]+s$/.test(next))
+          return "every day";
+        return m;
+      })
       /* "the majority of" (d115/d157, 大多数 "The majority of
          people travel by bus", "The majority of residents support
          the plan") and "most" (d50 "Most people use a smartphone
