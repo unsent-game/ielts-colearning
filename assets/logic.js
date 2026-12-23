@@ -3168,6 +3168,20 @@
       .replace(/\ban essential (roles?)\b/g, "an important $1")
       .replace(/\b(?:crucial|vital|key|major|central|essential) (roles?)\b/g,
         "important $1")
+      /* Predicative essential/vital/necessary/crucial are the same
+         必不可少 judgement: "It is essential that every student
+         submit the form" (d144) written with vital/necessary, and
+         "digital skills become essential" (d164) written vital,
+         graded wrong. Only be/become/remain/seem + optional
+         not/absolutely before that/to/for or at clause end folds
+         onto essential; attributive "essential bills", weaker
+         "important", and the bare terms stay distinct. */
+      .replace(/\b(is|are|was|were|be|been|being|seems|seem|remains|remain|became|becomes|become) ((?:not )?(?:absolutely |really |truly )?)vital\b(?= that\b| to\b| for\b|$)/g,
+        "$1 $2essential")
+      .replace(/\b(is|are|was|were|be|been|being|seems|seem|remains|remain|became|becomes|become) ((?:not )?(?:absolutely |really |truly )?)necessary\b(?= that\b| to\b| for\b|$)/g,
+        "$1 $2essential")
+      .replace(/\b(is|are|was|were|be|been|being|seems|seem|remains|remain|became|becomes|become) ((?:not )?(?:absolutely |really |truly )?)crucial\b(?= that\b| to\b| for\b|$)/g,
+        "$1 $2essential")
       /* "be against" (d72) and "oppose" (d111) are taught with the
          identical gloss 反对 in parallel examples ("He is against
          building the road" / "Many residents oppose the new road",
