@@ -8124,3 +8124,18 @@ body .four-v3.mine-v9 .mine-friends-list .menu-arrow{color:#C7C7CC}
   body .four-v3.mine-v9 .mine-band.focus-panel{padding:20px}}
 @media (prefers-reduced-motion:reduce){
   body .four-v3.home-v10 .focus-panel,body .four-v3.mine-v9 .menu-item{transition:none}}
+
+/* pass 140 fix: screenshot self-pick — courses primary lost its
+   white capsule (older courses-v6 hero rule, 4 classes, beat the
+   pass 140 rule) and home row glyphs were blue-on-blue (pass
+   136/137 svg stroke). Mirror+beat specificity, pin white. */
+body .four-v3.courses-v10 .course-hero-v2 .big-start.primary,
+body .four-v3.home-v10 .home-hero-v2 .big-start.primary{
+  background:#fff;color:#007AFF;border-radius:999px;min-height:54px;
+  font-weight:800;box-shadow:none}
+body .four-v3.home-v10 .home-row span.ui-icon svg,
+body .four-v3.home-v10 .home-tomorrow span.ui-icon svg{
+  stroke:#fff;color:#fff}
+@media (prefers-color-scheme:dark){
+  body .four-v3.courses-v10 .course-hero-v2 .big-start.primary,
+  body .four-v3.home-v10 .home-hero-v2 .big-start.primary{color:#0A84FF}}
