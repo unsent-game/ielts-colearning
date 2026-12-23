@@ -1995,6 +1995,31 @@
         "most of $1 ")
       .replace(/\b(?:the|a) majority of (?!(?:one|two|three|four|five|six|seven|eight|nine|ten)\b)(?=[a-z])/g,
         "most ")
+      /* "a number of" (d134 许多 "A number of factors contribute
+         to this problem / traffic congestion") and "many" (d28
+         许多（可数） "Many people like football") are the same
+         quantifier before a plural noun, but swapping them graded
+         wrong. Only that frame folds (a large/great number of
+         too; one optional adjective in between, or "many of"
+         before a determiner/pronoun). "the number of" （数量，
+         singular verb), "a small number of" （少数）, bare
+         "a number of" and a singular noun ("a number of one")
+         keep their form. */
+      .replace(/\ba (?:large |big |great )?number of (the|these|those|them|us|you|my|your|his|her|their|our) /g,
+        "many of $1 ")
+      .replace(/\ba (?:large |big |great )?number of ([a-z]+)(?: (?=([a-z]+)))?/g,
+        function (m, w1, w2) {
+          var IRREG = { people: 1, children: 1, men: 1, women: 1,
+            feet: 1, teeth: 1, geese: 1, mice: 1, oxen: 1 };
+          var plural = function (w) {
+            return !!w && w !== "news" && (IRREG[w] ||
+              (w.length > 2 && /s$/.test(w) &&
+               !/(?:ss|us|is)$/.test(w)));
+          };
+          if (plural(w1) || plural(w2))
+            return "many " + w1 + (w2 ? " " : "");
+          return m;
+        })
       /* "in particular" (d147/d167, 尤其；特别, "I enjoy team
          sports, in particular football", "New employees, in
          particular, may struggle") and "especially"/
@@ -3389,6 +3414,11 @@
       } else if (skeleton[i] === "majority" && words[k] === "most") {
         i++; /* bare skeleton majority (d115); in a sentence
                 "the majority of ..." folds to "most ..." */
+      } else if (skeleton[i] === "a" &&
+          skeleton[i + 1] === "number" && skeleton[i + 2] === "of" &&
+          words[k] === "many") {
+        i += 3; /* skeleton "a number of" (d134); in a sentence
+                   it folds to "many ..." */
       } else if (/^(which|who|whom)$/.test(skeleton[i]) && words[k] === "that") {
         i++; /* skeleton "the book which" is a fragment; in a full
                 sentence the object relative folds to that (or is
@@ -3415,6 +3445,16 @@
        when the sentence really carries the folded time; a bare
        "it is half past" has no folded pair and stays a fragment. */
     var minute = clockFragmentMinute(skel), effective = skel.length;
+    /* Skeleton "a number of" (3 tokens) folds to "many" (1) in a
+       finished sentence, so it counts two less there; a bare
+       "a number of contribute to" has no "many" and stays a
+       fragment. */
+    for (var j = 0; j + 2 < skel.length; j++) {
+      if (skel[j] === "a" && skel[j + 1] === "number" &&
+          skel[j + 2] === "of" && words.indexOf("many") >= 0) {
+        effective -= 2; break;
+      }
+    }
     if (minute) {
       for (var k = 0; k + 1 < words.length; k++) {
         if (/^\d{1,2}$/.test(words[k]) && words[k + 1] === minute) {
