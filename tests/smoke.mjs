@@ -13322,3 +13322,36 @@ console.log("pass 156 four-tab rebuild ok");
     "bare fill answer in addition is not additionally");
 }
 console.log("additionally-furthermore regressions ok");
+
+/* in-general-generally: sentence-initial "In general," (d70/d168,
+   总的来说） is the same hedging adverbial as "generally" /
+   "generally speaking", but swapping them graded wrong. Bare
+   "in general" / "generally" stay distinct, "in general terms"
+   keeps its complement, post-noun "society in general" is not
+   rewritten. */
+{
+  const pairs = [
+    ["In general, I like my job.", "Generally, I like my job."],
+    ["In general, people value convenience more than before.",
+     "Generally speaking, people value convenience more than before."],
+    ["In general, life in our town is quiet and slow.",
+     "Generally, life in our town is quiet and slow."],
+    ["Generally speaking, I enjoy my job.", "In general, I enjoy my job."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "in general" }, "generally"),
+    "bare in general is not generally");
+  assert.ok(!L.gradeAnswer({ answer: "generally" }, "in general"),
+    "bare generally is not in general");
+  assert.ok(!L.gradeAnswer(
+    { answer: "In general terms, it works." },
+    "Generally terms, it works."),
+    "in general terms keeps its complement");
+  assert.ok(!L.gradeAnswer(
+    { answer: "society in general" }, "society generally"),
+    "post-noun society in general is not rewritten");
+}
+console.log("in-general-generally regressions ok");
