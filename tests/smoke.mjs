@@ -14185,3 +14185,39 @@ console.log("affect-influence regressions ok");
   }
 }
 console.log("advocate-support regressions ok");
+/* "precisely" (d106 正是；确切地 "That is precisely what I meant",
+   d169 精确地 "match precisely in meaning") and "exactly" (d140
+   "tells you exactly what to improve", d154 "Copy the spelling
+   exactly", d169 "names exactly as they are") are the same adverb
+   in parallel stored examples, but typing one where the other is
+   stored graded wrong. Only the adverb in a sentence folds; the
+   bare terms and adjective "precise" stay distinct. */
+{
+  const pairs = [
+    ["That is precisely what I meant.",
+     "That is exactly what I meant."],
+    ["Choose words that match precisely in meaning and tone.",
+     "Choose words that match exactly in meaning and tone."],
+    ["Specific feedback tells you exactly what to improve.",
+     "Specific feedback tells you precisely what to improve."],
+    ["Copy the spelling exactly from the passage.",
+     "Copy the spelling precisely from the passage."],
+    ["It is hard to predict exactly how work will change.",
+     "It is hard to predict precisely how work will change."],
+    ["Keep technical terms and names exactly as they are.",
+     "Keep technical terms and names precisely as they are."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["precisely", "exactly"],
+    ["Give a precise answer.", "Give a precisely answer."],
+    ["Give a precise answer.", "Give a exactly answer."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("precisely-exactly regressions ok");
