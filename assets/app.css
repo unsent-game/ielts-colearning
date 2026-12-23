@@ -9201,3 +9201,188 @@ body .four-v3.home-v13.home-v14 .home-title,body .four-v3.courses-v13.courses-v1
 body .four-v3.records-v12.records-v13 .rec-metric b{font-size:30px}}
 @media (prefers-reduced-motion:reduce){
 body .four-v3.home-v13.home-v14 .focus-panel,body .four-v3.mine-v12.mine-v13 .menu-item{transition:none}}
+
+/* --- pass 145: FOUR-TAB teardown 8 (boss 2026-12-23 08:09).
+   Pass 144 was black masthead + overlapping white sheet + left
+   timeline. Pass 145 replaces the whole skeleton on ALL four
+   tabs with an iOS Health / App Store Today language: pale
+   blue-grey ground, black 34px title under a blue capsule
+   eyebrow, one tall white chart card (huge outlined day/level
+   numeral, nine steps as vertical bars, black capsule primary),
+   and below a two-column grid of square white tiles with the
+   icon on top (no timeline, no rows, no chevrons). Records
+   metrics become three separate tiles over a week tile; mine
+   identity becomes a centred profile card. Glass stays only in
+   top/tab layers + lens state; blue/grey/black/white only. --- */
+body .four-v3.home-v14.home-v15,body .four-v3.courses-v14.courses-v15,
+body .four-v3.records-v13.records-v14,body .four-v3.mine-v13.mine-v14{
+  background:#E9EFF8;margin:0 -16px;padding:8px 18px 72px;border-radius:0}
+body .four-v3.home-v14.home-v15 .home-head,body .four-v3.courses-v14.courses-v15 .courses-head,
+body .four-v3.records-v13.records-v14 .tab-head,body .four-v3.mine-v13.mine-v14 .tab-head{
+  display:block;text-align:left;padding:22px 2px 18px;margin:0;border-bottom:0}
+body .four-v3.home-v14.home-v15 .home-date,body .four-v3.courses-v14.courses-v15 .courses-eyebrow,
+body .four-v3.records-v13.records-v14 .tab-eyebrow,body .four-v3.mine-v13.mine-v14 .tab-eyebrow{
+  display:inline-block;background:#007AFF;color:#fff;font-size:12px;font-weight:800;
+  letter-spacing:.08em;padding:5px 12px;margin:0;border-radius:999px;text-align:left}
+body .four-v3.home-v14.home-v15 .home-greeting,body .four-v3.courses-v14.courses-v15 .courses-title,
+body .four-v3.records-v13.records-v14 .page-title,body .four-v3.mine-v13.mine-v14 .page-title{
+  font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:#000;margin:12px 0 0;text-align:left}
+body .four-v3.home-v14.home-v15 .home-greet-sub,body .four-v3.courses-v14.courses-v15 .courses-sub,
+body .four-v3.records-v13.records-v14 .tab-sub,body .four-v3.mine-v13.mine-v14 .tab-sub{
+  color:#5B6B82;font-size:15px;margin:6px 0 0;text-align:left;width:auto}
+body .four-v3.home-v14.home-v15 .home-hero-v2,
+body .four-v3.courses-v14.courses-v15 .course-hero-v2.focus-panel,
+body .four-v3.records-v13.records-v14 .rec-summary-v3.focus-panel,
+body .four-v3.mine-v13.mine-v14 .mine-band.focus-panel{
+  background:#fff;color:#000;border:0;border-radius:36px;
+  box-shadow:0 10px 30px rgba(0,60,140,.10);padding:26px 24px;margin-top:0;text-align:left}
+body .four-v3.home-v14.home-v15 .hero-split,body .four-v3.courses-v14.courses-v15 .hero-split{
+  display:flex;flex-direction:row;align-items:flex-end;gap:18px}
+body .four-v3.home-v14.home-v15 .hero-day,body .four-v3.courses-v14.courses-v15 .hero-day{
+  order:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
+  gap:0;width:auto;height:auto;flex:none;border-radius:0;background:transparent;
+  border:0;padding:0;margin:0;text-align:left;box-sizing:border-box}
+body .four-v3.home-v14.home-v15 .hero-day b,body .four-v3.courses-v14.courses-v15 .hero-day b{
+  font-size:76px;font-weight:800;color:transparent;-webkit-text-stroke:2.5px #007AFF;
+  letter-spacing:-.04em;line-height:.95}
+body .four-v3.home-v14.home-v15 .hero-day small,body .four-v3.courses-v14.courses-v15 .hero-day small{
+  color:#007AFF;font-size:13px;font-weight:800}
+body .four-v3.home-v14.home-v15 .hero-main,body .four-v3.courses-v14.courses-v15 .hero-main{
+  order:1;flex:1;width:auto;min-width:0;text-align:left;margin-top:0;padding-bottom:6px}
+body .four-v3.home-v14.home-v15 .home-kicker,body .four-v3.courses-v14.courses-v15 .course-kicker{color:#007AFF}
+body .four-v3.home-v14.home-v15 .home-step-pill,body .four-v3.courses-v14.courses-v15 .course-step-pill{
+  background:#E9EFF8;color:#5B6B82}
+body .four-v3.home-v14.home-v15 .home-title,body .four-v3.courses-v14.courses-v15 .course-hero-title{
+  color:#000;font-size:23px}
+body .four-v3.home-v14.home-v15 .home-meta-line,body .four-v3.courses-v14.courses-v15 .course-hero-sub{color:#5B6B82}
+/* nine steps as a vertical bar chart, not a track */
+body .four-v3.home-v14.home-v15 .home-segs,body .four-v3.courses-v14.courses-v15 .course-segs{
+  display:flex;align-items:flex-end;justify-content:flex-start;gap:7px;height:72px;
+  margin-top:22px;padding:14px 16px;background:#E9EFF8;border-radius:22px;box-sizing:border-box}
+body .four-v3.home-v14.home-v15 .home-segs i,body .four-v3.courses-v14.courses-v15 .course-segs i{
+  flex:1;width:auto;height:22px;border-radius:7px;background:#C9D8EE}
+body .four-v3.home-v14.home-v15 .home-segs i:nth-child(3n),body .four-v3.courses-v14.courses-v15 .course-segs i:nth-child(3n){height:34px}
+body .four-v3.home-v14.home-v15 .home-segs i:nth-child(3n+1),body .four-v3.courses-v14.courses-v15 .course-segs i:nth-child(3n+1){height:28px}
+body .four-v3.home-v14.home-v15 .home-segs i.done,body .four-v3.courses-v14.courses-v15 .course-segs i.done{background:#007AFF;height:42px}
+body .four-v3.home-v14.home-v15 .home-segs i.now,body .four-v3.courses-v14.courses-v15 .course-segs i.now{
+  background:#000;box-shadow:none;height:42px}
+body .four-v3.home-v14.home-v15 .home-next,body .four-v3.courses-v14.courses-v15 .course-next-row{
+  border-top:0;margin-top:18px;padding-top:0}
+body .four-v3.home-v14.home-v15 .home-hero-v2 .big-start.primary,
+body .four-v3.courses-v14.courses-v15 .course-hero-v2 .big-start.primary{
+  display:block;background:#000;color:#fff;border-radius:999px;min-height:56px;
+  margin:18px 0 0;font-weight:800;box-shadow:none;width:100%}
+body .four-v3.home-v14.home-v15 .home-footnote{color:#5B6B82;text-align:center}
+body .four-v3.courses-v14.courses-v15 .catalog-progress{background:#E9EFF8}
+body .four-v3.courses-v14.courses-v15 .course-route span{background:#E9EFF8;color:#5B6B82}
+body .four-v3.courses-v14.courses-v15 .course-route span.now{background:#000;color:#fff}
+body .four-v3.home-v14.home-v15 .home-quiet-head,body .four-v3.courses-v14.courses-v15 .courses-quiet-head,
+body .four-v3.records-v13.records-v14 .rec-quiet-head,body .four-v3.mine-v13.mine-v14 .mine-quiet-head{
+  color:#000;font-size:20px;font-weight:800;margin:30px 0 14px;text-align:left;border-left:0;padding-left:0}
+/* below: two-column square tiles, icon on top, no timeline */
+body .four-v3.home-v14.home-v15 .home-rows,body .four-v3.courses-v14.courses-v15 .courses-more,
+body .four-v3.mine-v13.mine-v14 .menu-list{
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;position:relative;background:transparent;
+  border-radius:0;box-shadow:none;overflow:visible;padding-left:0}
+body .four-v3.home-v14.home-v15 .home-rows::before,body .four-v3.courses-v14.courses-v15 .courses-more::before,
+body .four-v3.mine-v13.mine-v14 .menu-list::before{content:none}
+body .four-v3.home-v14.home-v15 .home-row,body .four-v3.home-v14.home-v15 .home-tomorrow,
+body .four-v3.courses-v14.courses-v15 .courses-more-row,body .four-v3.courses-v14.courses-v15 .courses-more-fold,
+body .four-v3.mine-v13.mine-v14 .menu-item,body .four-v3.mine-v13.mine-v14 .legal-link{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:12px;
+  position:relative;width:100%;min-height:132px;padding:20px;background:#fff;border-radius:28px;
+  border:0;text-align:left;color:#000;font-weight:700;box-sizing:border-box;margin-top:0;
+  box-shadow:0 6px 20px rgba(0,60,140,.07)}
+body .four-v3.home-v14.home-v15 .home-row::before,body .four-v3.home-v14.home-v15 .home-tomorrow::before,
+body .four-v3.courses-v14.courses-v15 .courses-more-row::before,body .four-v3.courses-v14.courses-v15 .courses-more-fold::before,
+body .four-v3.mine-v13.mine-v14 .menu-item::before,body .four-v3.mine-v13.mine-v14 .legal-link::before{content:none}
+body .four-v3.courses-v14.courses-v15 .courses-more-fold summary{
+  display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:0;padding:0;text-align:left}
+body .four-v3.home-v14.home-v15 .home-row span.ui-icon,body .four-v3.home-v14.home-v15 .home-tomorrow span.ui-icon,
+body .four-v3.courses-v14.courses-v15 .courses-more span.ui-icon,
+body .four-v3.records-v13.records-v14 span.ui-icon,
+body .four-v3.mine-v13.mine-v14 .menu-item span.ui-icon,body .four-v3.mine-v13.mine-v14 .legal-link span.ui-icon{
+  width:48px;height:48px;background:#007AFF;border-radius:16px;color:#fff;flex:none}
+body .four-v3.home-v14.home-v15 .home-row span.ui-icon svg,body .four-v3.home-v14.home-v15 .home-tomorrow span.ui-icon svg,
+body .four-v3.courses-v14.courses-v15 .courses-more span.ui-icon svg,
+body .four-v3.records-v13.records-v14 span.ui-icon svg,
+body .four-v3.mine-v13.mine-v14 .menu-item span.ui-icon svg,body .four-v3.mine-v13.mine-v14 .legal-link span.ui-icon svg{
+  stroke:#fff;color:#fff}
+body .four-v3.home-v14.home-v15 .home-row-label{font-size:17px;font-weight:800;color:#000}
+body .four-v3.home-v14.home-v15 .home-row-text{flex:none;text-align:left}
+body .four-v3.home-v14.home-v15 .home-row-text small{color:#5B6B82}
+body .four-v3.home-v14.home-v15 .home-row .menu-arrow,
+body .four-v3.courses-v14.courses-v15 .courses-more-row .menu-arrow,
+body .four-v3.mine-v13.mine-v14 .menu-item .menu-arrow,body .four-v3.mine-v13.mine-v14 .legal-link .menu-arrow,
+body .four-v3.courses-v14.courses-v15 .fold-arrow{display:none}
+body .four-v3.courses-v14.courses-v15 .courses-more-row .menu-value,
+body .four-v3.mine-v13.mine-v14 .menu-value{color:#5B6B82;margin-left:0;font-size:13px;font-weight:600}
+body .four-v3.courses-v14.courses-v15 details.catalog-level{
+  border-radius:28px;box-shadow:0 6px 20px rgba(0,60,140,.07);margin-top:14px;background:#fff}
+body .four-v3.courses-v14.courses-v15 .level-badge{background:#000;color:#fff;border-radius:999px}
+/* records: three separate metric tiles + week tile */
+body .four-v3.records-v13.records-v14 .rec-summary-v3.focus-panel{background:transparent;box-shadow:none;padding:0}
+body .four-v3.records-v13.records-v14 .rec-metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+body .four-v3.records-v13.records-v14 .rec-metric,body .four-v3.records-v13.records-v14 .rec-metric:first-child,
+body .four-v3.records-v13.records-v14 .rec-metric:last-child{
+  display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px;background:#fff;
+  border:0;border-radius:26px;padding:20px 16px;box-shadow:0 6px 20px rgba(0,60,140,.07);box-sizing:border-box}
+body .four-v3.records-v13.records-v14 .rec-metric+.rec-metric{border-left:0}
+body .four-v3.records-v13.records-v14 .rec-metric span{color:#5B6B82;font-size:13px;font-weight:700}
+body .four-v3.records-v13.records-v14 .rec-metric b{color:#000;font-size:36px}
+body .four-v3.records-v13.records-v14 .rec-metric b small{color:#5B6B82}
+body .four-v3.records-v13.records-v14 .rec-week{
+  background:#fff;border-radius:26px;border:0;margin-top:12px;padding:20px;
+  box-shadow:0 6px 20px rgba(0,60,140,.07)}
+body .four-v3.records-v13.records-v14 .week-day i{background:#E9EFF8;color:#5B6B82}
+body .four-v3.records-v13.records-v14 .week-day.on i{background:#007AFF;color:#fff}
+body .four-v3.records-v13.records-v14 .group-card,body .four-v3.records-v13.records-v14 .rec-more-card{
+  border-radius:28px;box-shadow:0 6px 20px rgba(0,60,140,.07);background:#fff}
+/* mine: centred profile card, friends as black tile */
+body .four-v3.mine-v13.mine-v14 .mine-band{
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;width:100%;box-sizing:border-box}
+body .four-v3.mine-v13.mine-v14 .mine-band .avatar,body .four-v3.mine-v13.mine-v14 .mine-band .avatar-fallback{
+  width:88px!important;height:88px!important;border-radius:50%;margin:0;flex:none;
+  box-shadow:0 0 0 4px #E9EFF8,0 0 0 7px #007AFF}
+body .four-v3.mine-v13.mine-v14 .mine-band-text{align-items:center;gap:8px;flex:none}
+body .four-v3.mine-v13.mine-v14 .mine-band-text b{color:#000;font-size:26px}
+body .four-v3.mine-v13.mine-v14 .mine-account-pill{background:#E9EFF8;color:#5B6B82;border:0}
+body .four-v3.mine-v13.mine-v14 .mine-band-chev{display:none}
+body .four-v3.mine-v13.mine-v14 .mine-friends-list{display:block;margin-top:16px}
+body .four-v3.mine-v13.mine-v14 .mine-friends-list .menu-item{
+  background:#000;color:#fff;min-height:104px;width:100%;flex-direction:row;
+  align-items:center;justify-content:flex-start;font-weight:800;border-radius:28px;border-bottom:0}
+body .four-v3.mine-v13.mine-v14 .mine-friends-list .menu-item span.ui-icon{background:#007AFF;color:#fff}
+body .four-v3.mine-v13.mine-v14 .mine-friends-list .menu-item>span:not(.ui-icon):not(.menu-arrow):not(.menu-value){color:#fff;font-size:19px}
+body .four-v3.mine-v13.mine-v14 .mine-friends-list .menu-value{color:rgba(255,255,255,.75);margin-left:auto}
+@media (prefers-color-scheme:dark){
+body .four-v3.home-v14.home-v15,body .four-v3.courses-v14.courses-v15,
+body .four-v3.records-v13.records-v14,body .four-v3.mine-v13.mine-v14{background:#0B1220}
+body .four-v3.home-v14.home-v15 .home-greeting,body .four-v3.courses-v14.courses-v15 .courses-title,
+body .four-v3.records-v13.records-v14 .page-title,body .four-v3.mine-v13.mine-v14 .page-title,
+body .four-v3.home-v14.home-v15 .home-title,body .four-v3.courses-v14.courses-v15 .course-hero-title,
+body .four-v3.mine-v13.mine-v14 .mine-band-text b,body .four-v3.records-v13.records-v14 .rec-metric b,
+body .four-v3.home-v14.home-v15 .home-quiet-head,body .four-v3.courses-v14.courses-v15 .courses-quiet-head,
+body .four-v3.records-v13.records-v14 .rec-quiet-head,body .four-v3.mine-v13.mine-v14 .mine-quiet-head,
+body .four-v3.home-v14.home-v15 .home-row-label{color:#fff}
+body .four-v3.home-v14.home-v15 .home-hero-v2,
+body .four-v3.courses-v14.courses-v15 .course-hero-v2.focus-panel,
+body .four-v3.mine-v13.mine-v14 .mine-band.focus-panel,
+body .four-v3.home-v14.home-v15 .home-row,body .four-v3.home-v14.home-v15 .home-tomorrow,
+body .four-v3.courses-v14.courses-v15 .courses-more-row,body .four-v3.courses-v14.courses-v15 .courses-more-fold,
+body .four-v3.courses-v14.courses-v15 details.catalog-level,
+body .four-v3.records-v13.records-v14 .rec-metric,body .four-v3.records-v13.records-v14 .rec-week,
+body .four-v3.records-v13.records-v14 .group-card,body .four-v3.records-v13.records-v14 .rec-more-card,
+body .four-v3.mine-v13.mine-v14 .menu-item,body .four-v3.mine-v13.mine-v14 .legal-link{
+  background:#1C1C1E;color:#fff}
+body .four-v3.home-v14.home-v15 .home-segs,body .four-v3.courses-v14.courses-v15 .course-segs{background:#2C2C2E}
+body .four-v3.home-v14.home-v15 .home-hero-v2 .big-start.primary,
+body .four-v3.courses-v14.courses-v15 .course-hero-v2 .big-start.primary{background:#fff;color:#000}
+body .four-v3.mine-v13.mine-v14 .mine-friends-list .menu-item{background:#fff;color:#000}
+body .four-v3.mine-v13.mine-v14 .mine-friends-list .menu-item>span:not(.ui-icon):not(.menu-arrow):not(.menu-value){color:#000}}
+@media (max-width:420px){
+body .four-v3.home-v14.home-v15 .hero-day b,body .four-v3.courses-v14.courses-v15 .hero-day b{font-size:60px}
+body .four-v3.records-v13.records-v14 .rec-metric b{font-size:30px}
+body .four-v3.records-v13.records-v14 .rec-metric{padding:16px 12px}}
+@media (prefers-reduced-motion:reduce){
+body .four-v3.home-v14.home-v15 .focus-panel,body .four-v3.mine-v13.mine-v14 .menu-item{transition:none}}
