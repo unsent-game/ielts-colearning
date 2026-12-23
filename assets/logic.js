@@ -933,6 +933,17 @@
          bare "additionally" likewise stays distinct from the bare
          d147 fill answer "in addition". */
       .replace(/\badditionally\b(?! to\b)(?= [a-z])/g, "furthermore")
+      /* Sentence-initial "generally" / "generally speaking" (stored
+         "Generally speaking, I enjoy my job") is the same hedging
+         adverbial as sentence-initial "In general," (d70/d168,
+         总的来说；一般而言）, which already folds to "overall"
+         below, but typing generally where in general is stored
+         graded wrong. Fold initial generally to the same "overall":
+         bare "generally" stays distinct from bare "in general",
+         "generally terms" is not a phrase, and post-noun "society
+         in general" is not rewritten. */
+      .replace(/^generally speaking\b(?= [a-z])/g, "overall")
+      .replace(/^generally\b(?! (?:terms|than)\b)(?= [a-z])/g, "overall")
       /* Adverbial "in addition," (d71/d171, 此外） is the same
          connector as "furthermore" (d111/d134/d147, taught together
          in d147): "In addition, we need more time" / "In addition,
