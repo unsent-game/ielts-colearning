@@ -1017,6 +1017,15 @@
       .replace(/\bfrom my (?:point of view|viewpoint|perspective)\b/g,
         "in my opinion")
       .replace(/\bin my view\b/g, "in my opinion")
+      /* "personally" (d72 就个人而言 "Personally, I prefer tea",
+         pattern "Personally, I am in favour of the plan") is taught
+         in the same opinion lesson as "in my opinion" above and is
+         the same clause-initial opinion opener, but swapping them
+         graded wrong. Only the clause-initial opener folds: the
+         bare term keeps its own gloss, and "personally speaking",
+         medial "I personally think" and "take it personally"
+         （当真/介意） never fold. */
+      .replace(/^personally(?= (?!speaking\b)[a-z])/, "in my opinion")
       /* "similarly" and "likewise" are taught side by side in d114
          with the identical gloss 同样地 (examples "Similarly, online
          courses save travel time." / "She enjoys reading; likewise,
