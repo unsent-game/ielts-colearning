@@ -2679,6 +2679,23 @@
         "$1 argument")
       .replace(/\b(my|your|his|her|their|our|the) thesis (was|is|should|must|appears|seems)\b/g,
         "$1 argument $2")
+      /* "pause" (d96 停顿, "A short pause is better than silence",
+         "speaking without long pauses") and "hesitation" (d176
+         犹豫；停顿, "Long hesitation breaks fluency") are the same
+         speaking-stop noun in those frames, but swapping them
+         graded wrong. Only the noun frames fold (short/long/brief/
+         frequent/repeated + hesitation(s), a/the/another +
+         hesitation, without + hesitation(s)): the verb "pause the
+         recording / she paused", "showed no hesitation" and the
+         bare terms stay distinct. */
+      .replace(/\b(short|long|brief|frequent|repeated) hesitations?\b/g,
+        function (m, adj) {
+          return adj + (m.endsWith("s") ? " pauses" : " pause");
+        })
+      .replace(/\b(a|the|another) hesitation\b(?! to\b)/g, "$1 pause")
+      .replace(/\bwithout hesitations?\b/g, function (m) {
+        return m.endsWith("s") ? "without pauses" : "without pause";
+      })
       /* "put off" (d98, 推迟） and "postpone" (d103, same gloss)
          are the same transitive verb in parallel stored examples
          ("Do not put off your homework" / "The meeting had to be
