@@ -1963,16 +1963,27 @@
          included, like "an issue"), determiner + opportunity + to,
          an adjective phrase ("a fair opportunity" = "a fair
          chance", d125), and plural "opportunities to". The 可能性
-         sense ("a chance of snow"), "by chance", "job
-         opportunities", "into an opportunity", "take the
-         opportunity" (vs take the chance = risk it) and the bare
-         terms keep their own gloss nuance and stay distinct. */
+         sense ("a chance of snow"), "by chance", "into an
+         opportunity", "take the opportunity" (vs take the
+         chance = risk it) and the bare terms keep their own gloss
+         nuance and stay distinct. Plural "opportunities" in the
+         stored d55 sentence ("Cities offer more job
+         opportunities") is the same countable 机会 noun as
+         "chances" after a domain noun (job/career/...), a
+         quantifier/adjective (more/many/equal/missed/...) or
+         before "for", so those fold too; bare "opportunities"
+         and the 可能性 sense stay distinct. */
       .replace(/\ban opportunity to\b/g, "a chance to")
       .replace(/\b(the|this|that|every|each|no|my|your|his|her|its|our|their) opportunity to\b/g,
         "$1 chance to")
       .replace(/\b(great|good|fair|excellent|real|rare|unique|wonderful|fantastic|golden|second|another|last|first|equal|better|best) opportunity\b/g,
         "$1 chance")
       .replace(/\bopportunities to\b/g, "chances to")
+      .replace(/\b(job|career|work|education|learning|business|training) opportunities\b/g,
+        "$1 chances")
+      .replace(/\b(more|many|few|fewer|equal|missed|new|great|good|better|best|real|rare|various|different|limited) opportunities\b/g,
+        "$1 chances")
+      .replace(/\bopportunities for\b/g, "chances for")
       /* "chiefly" (d106) and "primarily" (d165) are taught with
          the identical gloss 主要地 in parallel passive examples
          ("The delay was chiefly caused by traffic" / "The change
