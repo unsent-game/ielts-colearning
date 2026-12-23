@@ -12261,3 +12261,56 @@ console.log("tradition-custom regressions ok");
     "pass 139 white editorial, blue rule, hairline lists, no black panel");
 }
 console.log("pass 139 four-tab editorial teardown ok");
+
+/* journey-trip: "journey" (d44/d79 旅程 "Have a safe journey
+   home", "The journey took three days by train", d102 "after the
+   long journey") and "trip" (d31 "We planned a short trip for
+   May", d32 "How was your trip?", d79 "How was your trip to the
+   old town?") name the same travel in noun frames, but swapping
+   them graded wrong. Only those frames fold trip(s) onto
+   journey(s); the bare terms, fixed field/day/school/round
+   trips, the verb trip over, and journey times stay distinct. */
+{
+  const ok = [
+    ["The journey took three days by train.",
+     "The trip took three days by train."],
+    ["We planned a short trip for May.",
+     "We planned a short journey for May."],
+    ["How was your trip?", "How was your journey?"],
+    ["I am exhausted after the long journey.",
+     "I am exhausted after the long trip."],
+    ["Have a safe journey home!", "Have a safe trip home!"],
+    ["How was your trip to the old town?",
+     "How was your journey to the old town?"],
+    ["For short trips, the bus is usually the cheapest choice.",
+     "For short journeys, the bus is usually the cheapest choice."],
+    ["It was a memorable trip for several reasons.",
+     "It was a memorable journey for several reasons."],
+    ["People generally prefer shorter journeys.",
+     "People generally prefer shorter trips."],
+    ["We hope you will enjoy your trip.",
+     "We hope you will enjoy your journey."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `journey/trip accepted: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `journey/trip reverse accepted: ${answer}`);
+  }
+  const bad = [
+    ["journey", "trip"],
+    ["a field trip", "a field journey"],
+    ["a day trip", "a day journey"],
+    ["the school trip", "the school journey"],
+    ["a round trip ticket", "a round journey ticket"],
+    ["Do not trip over the step.", "Do not journey over the step."],
+    ["a reduction in journey times", "a reduction in trip times"],
+  ];
+  for (const [answer, input] of bad) {
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `journey/trip stays distinct: ${input}`);
+    assert.ok(!L.gradeAnswer({ answer: input }, answer),
+      `journey/trip reverse stays distinct: ${answer}`);
+  }
+}
+console.log("journey-trip regressions ok");
