@@ -7443,3 +7443,90 @@ body .four-v3.home-v7 .home-segs i.now{
 @media (prefers-color-scheme:dark){
   body .four-v3.home-v7 .home-segs i.now{
     box-shadow:inset 0 0 0 2.5px #0A84FF}}
+
+/* --- pass 137: courses teardown courses-v7, iOS Fitness skeleton.
+   Home pass 136 set the language (eyebrow + 34px title + one
+   summary card, ring now-segment, capsule button); courses was
+   the last tab with a bare title over two stacked progress
+   cards. Now same head, ONE summary card (today + segments +
+   next + capsule + hairline overall row), catalog is the body,
+   level/lesson rows 56-60px hairline grouped. Glass only on
+   top/tab layers + lens state; solid blue primary; blue/grey/
+   black/white, no emoji, no gallery. --- */
+body .courses-v7{padding-bottom:118px}
+body .courses-v7 .courses-head{padding:6px 4px 14px}
+body .courses-v7 .courses-eyebrow{color:#6E6E73;font-size:13px;
+  font-weight:600;letter-spacing:.02em;margin:0 0 2px}
+body .courses-v7 .courses-title{font-size:34px;font-weight:700;
+  letter-spacing:-.02em;line-height:1.12;color:#000;margin:0}
+body .courses-v7 .courses-sub{color:#6E6E73;font-size:15px;margin:4px 0 0}
+body .courses-v7 .course-hero-v2{border-radius:24px;padding:20px}
+body .courses-v7 .course-hero-title{font-size:26px;line-height:1.25;margin-top:6px}
+body .courses-v7 .course-hero-sub{color:#6E6E73;font-size:14px;margin:8px 0 0}
+body .courses-v7 .course-segs{display:flex;gap:4px;margin-top:16px}
+body .courses-v7 .course-segs i{flex:1;height:6px;border-radius:3px;
+  background:rgba(60,60,67,.16)}
+body .courses-v7 .course-segs i.done{background:#007AFF}
+body .courses-v7 .course-segs i.now{background:#fff;
+  box-shadow:inset 0 0 0 2.5px #007AFF}
+body .courses-v7 .course-next-row{margin-top:14px;padding-top:14px;
+  border-top:.5px solid rgba(60,60,67,.16)}
+body .courses-v7 .course-hero-v2 .big-start.primary{min-height:54px;
+  border-radius:999px;background:#007AFF;color:#fff;font-size:17px;
+  font-weight:600;width:100%}
+body .courses-v7 .course-overall{display:flex;align-items:flex-end;
+  justify-content:space-between;gap:12px;margin-top:18px;padding-top:16px;
+  border-top:.5px solid rgba(60,60,67,.16)}
+body .courses-v7 .course-overall span{font-size:15px;font-weight:600;color:#000;
+  display:flex;flex-direction:column;gap:1px}
+body .courses-v7 .course-overall span small{color:#6E6E73;font-size:13px;
+  font-weight:400}
+body .courses-v7 .course-overall b{font-size:24px;color:#000;line-height:1}
+body .courses-v7 .course-overall b small{color:#6E6E73;font-size:13px;
+  font-weight:400}
+body .courses-v7 .catalog-progress{height:6px;border-radius:3px;margin-top:12px;
+  background:rgba(60,60,67,.14);overflow:hidden}
+body .courses-v7 .catalog-progress i{display:block;height:100%;
+  background:#007AFF;border-radius:3px}
+body .courses-v7 .course-route{display:flex;align-items:center;gap:6px;
+  margin-top:14px}
+body .courses-v7 .course-route span{font-size:12px;font-weight:600;
+  color:#8E8E93;padding:3px 8px;border-radius:999px;
+  background:rgba(60,60,67,.08)}
+body .courses-v7 .course-route span.now{color:#007AFF;
+  background:rgba(0,122,255,.12)}
+body .courses-v7 .course-route i{flex:1;height:.5px;
+  background:rgba(60,60,67,.2)}
+body .courses-v7 details.catalog-level{border-radius:20px;margin-top:14px}
+body .courses-v7 details.catalog-level>summary{min-height:60px}
+body .courses-v7 .catalog-lesson{min-height:56px}
+body .courses-v7 .courses-quiet-head{color:#6E6E73;font-size:13px;
+  font-weight:600;margin:22px 6px 8px}
+body .courses-v7 .courses-more{border-radius:20px;overflow:hidden}
+body .courses-v7 .courses-footnote{color:#6E6E73;font-size:13px;
+  text-align:center;margin:16px 12px 0}
+@media (prefers-color-scheme:dark){
+  body .courses-v7 .courses-title,body .courses-v7 .course-overall span,
+  body .courses-v7 .course-overall b{color:#fff}
+  body .courses-v7 .courses-eyebrow,body .courses-v7 .courses-sub,
+  body .courses-v7 .course-hero-sub,body .courses-v7 .courses-quiet-head,
+  body .courses-v7 .courses-footnote,
+  body .courses-v7 .course-overall span small,
+  body .courses-v7 .course-overall b small{color:#98989F}
+  body .courses-v7 .course-segs i{background:rgba(84,84,88,.55)}
+  body .courses-v7 .course-segs i.done{background:#0A84FF}
+  body .courses-v7 .course-segs i.now{background:#1C1C1E;
+    box-shadow:inset 0 0 0 2.5px #0A84FF}
+  body .courses-v7 .course-next-row,body .courses-v7 .course-overall{
+    border-top-color:rgba(84,84,88,.5)}
+  body .courses-v7 .course-hero-v2 .big-start.primary{background:#0A84FF}
+  body .courses-v7 .catalog-progress{background:rgba(84,84,88,.45)}
+  body .courses-v7 .catalog-progress i{background:#0A84FF}
+  body .courses-v7 .course-route span{background:rgba(84,84,88,.35);
+    color:#98989F}
+  body .courses-v7 .course-route span.now{color:#0A84FF;
+    background:rgba(10,132,255,.2)}}
+@media (max-width:420px){
+  body .courses-v7 .courses-title{font-size:31px}
+  body .courses-v7 .course-hero-title{font-size:24px}
+  body .courses-v7 .course-hero-v2{padding:16px}}
