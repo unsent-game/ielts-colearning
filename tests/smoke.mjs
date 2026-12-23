@@ -9747,7 +9747,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -12236,3 +12236,28 @@ console.log("pass 138 fix ok");
   }
 }
 console.log("tradition-custom regressions ok");
+
+// pass 139: four-tab teardown 2 — white editorial skeleton on ALL
+// four tabs (boss 2026-12-23 08:09: visibly different every round).
+{
+  const home = app.slice(app.indexOf("function renderHome"),
+                        app.indexOf("function renderCourses"));
+  const courses = app.slice(app.indexOf("function renderCourses"),
+                        app.indexOf("function renderLessonOverview"));
+  const rec = app.slice(app.indexOf("function renderRecords"),
+                        app.indexOf("function importNeedsConfirm"));
+  const mine = app.slice(app.indexOf("function renderMine"),
+                        app.indexOf("function renderPrivacy"));
+  assert.ok(home.includes("home-v9") && courses.includes("courses-v9") &&
+            rec.includes("records-v8") && mine.includes("mine-v8"),
+    "pass 139 all four tabs carry the editorial skeleton");
+  const tail = css.slice(css.indexOf("pass 139: FOUR-TAB"));
+  assert.ok(tail.includes("border-top:6px solid #007AFF") &&
+            tail.includes("font-size:44px") &&
+            tail.includes(".home-rows{display:block") &&
+            tail.includes(".menu-list{display:block") &&
+            tail.includes("grid-template-columns:1fr 1fr 1fr") &&
+            !tail.includes("#FF8") && !tail.includes("focus-panel{background:#000"),
+    "pass 139 white editorial, blue rule, hairline lists, no black panel");
+}
+console.log("pass 139 four-tab editorial teardown ok");
