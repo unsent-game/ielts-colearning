@@ -14734,3 +14734,50 @@ console.log("outline-plan regressions ok");
   }
 }
 console.log("progress-improvement regressions ok");
+/* check-review: "check" (d51 核实；检查, "Always check the news
+   before you share it") and "review" (d178 检查；回顾, "Review
+   flagged questions in the final minutes") are the same look-over
+   verb before an object, but swapping them graded wrong. Only
+   verb + object (and the passive) folds; noun "review" (peer /
+   light / final review), "review at intervals", "review for verb
+   forms", "check in" and the bare terms stay distinct. */
+{
+  const pairs = [
+    ["Always check the news before you share it.",
+     "Always review the news before you share it."],
+    ["Review flagged questions in the final minutes.",
+     "Check flagged questions in the final minutes."],
+    ["Review old words every week.", "Check old words every week."],
+    ["I reviewed my notes and practised listening.",
+     "I checked my notes and practised listening."],
+    ["Teachers should review borderline cases and explain final grades.",
+     "Teachers should check borderline cases and explain final grades."],
+    ["Check your answer at the end.", "Review your answer at the end."],
+    ["Review chunks in sentences, never as isolated translations.",
+     "Check chunks in sentences, never as isolated translations."],
+    ["The answers were reviewed by two teachers.",
+     "The answers were checked by two teachers."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["The paper passed peer review.", "The paper passed peer check."],
+    ["The day before, do only light review.",
+     "The day before, do only light check."],
+    ["Welcome to the final review session of this course.",
+     "Welcome to the final check session of this course."],
+    ["Review at increasing intervals: one, three, seven days.",
+     "Check at increasing intervals: one, three, seven days."],
+    ["Proofread for verb forms and articles.",
+     "Review for verb forms and articles."],
+    ["We checked in at three in the afternoon.",
+     "We reviewed in at three in the afternoon."],
+    ["check", "review"]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("check-review regressions ok");
