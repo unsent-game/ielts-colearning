@@ -718,6 +718,34 @@
           return sp + (pre || "") + map[verb] + " to " + obj +
             (obj2 ? " " + obj2 : "");
         })
+      /* "cause" as a verb (d110 导致, "Smoking can cause serious
+         illness") and "lead to" (d110 导致, "Poor diet can lead to
+         illness") are taught in the same lesson with the same gloss,
+         but typing one where the other is stored graded wrong.
+         Only the verb with a following object folds
+         (cause/causes/caused/causing -> lead/leads/led/leading to):
+         the noun ("a major cause of disease", "the main cause",
+         "two main causes", "causes and solutions"), the passive
+         "caused by traffic", "cause for concern", a place object
+         ("the road leads to the station" cannot take "causes"),
+         "caused him to leave" (lead takes its object before "to")
+         and the bare term stay distinct. */
+      .replace(/(^| )([a-z']+ )?(cause|causes|caused|causing) ([a-z]+)(?: ([a-z]+))?/g,
+        function (m, sp, pre, verb, obj, obj2) {
+          if (/^(of|for|by|and|or|is|are|was|were|to)$/.test(obj))
+            return m;
+          if (pre &&
+              /^(a|an|the|this|that|these|those|my|your|his|her|its|our|their|main|major|root|principal|key|one|two|three|first|only|real|true|possible|common|same|final|overall) $/.test(pre))
+            return m;
+          var place = /^(station|school|college|university|hospital|airport|village|town|city|door|gate|bridge|park|shop|store|market|office|home|house|room|building|centre|center|library|museum|hotel|restaurant|beach|sea|river|lake|mountain|forest|garden|street|road)$/;
+          if (place.test(obj) ||
+              (/^(a|an|the|this|that)$/.test(obj) && obj2 && place.test(obj2)))
+            return m;
+          var map = { cause: "lead", causes: "leads",
+                      caused: "led", causing: "leading" };
+          return sp + (pre || "") + map[verb] + " to " + obj +
+            (obj2 ? " " + obj2 : "");
+        })
       /* "for example" (d71/d171) and "for instance" (d147/d168) are
          both taught terms for 例如 and both appear in
          back-translations / quiz fill; typing one where the other
