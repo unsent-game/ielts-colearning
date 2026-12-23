@@ -1943,6 +1943,23 @@
           return m === "segments" ? "sections" : "section";
         return m;
       })
+      /* "record" (d176, 录音；记录 "Record yourself and listen
+         for repeated errors", d180 listening "Record your four
+         scores and the evidence behind each") and "track" (d177,
+         追踪；记录 "Track scores by section to see real
+         progress") are the same keep-a-written-account verb before
+         scores/progress/results/spending, but typing one where the
+         other is stored graded wrong. Only that frame folds: the
+         audio sense ("record yourself", "the recording will not
+         repeat"), the sports noun ("broke the school record"),
+         following a person/thing ("track it for one month" costs,
+         tracking who holds which opinion) and the bare terms stay
+         distinct. */
+      .replace(/\b(record|records|recorded|recording)\b(?= (?:(?:the|a|an|this|that|these|those|each|every|all|my|your|his|her|its|our|their) )?(?:[a-z]+ )?(?:scores?|progress|results?|performance|spending|costs?|expenses|errors?|mistakes?)\b)/g,
+        function (m, verb) {
+          return { record: "track", records: "tracks",
+            recorded: "tracked", recording: "tracking" }[verb];
+        })
       /* "flexible" (d166, 灵活的, "My working hours are quite
          flexible", plus "flexible hours" / "online learning is
          flexible" / "a flexible vocabulary") and "adaptable"
