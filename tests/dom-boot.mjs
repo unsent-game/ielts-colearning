@@ -87,8 +87,8 @@ assert.equal(viewName(), "home", "guest enters home");
 assert.equal(store.get("ielts7-guest-v1"), "1", "guest choice remembered");
 assert.equal(run("shouldWelcome()"), false, "guest not walled again");
 assert.ok(html().includes("开始学习") || html().includes("继续学习"), "home start button");
-assert.ok(html().includes("home-title") && html().includes("第 1 课"), "today title only");
-assert.ok(html().includes("大概一到两个小时，累了关掉下次接着学") && html().includes("home-meta-line") && html().includes("可以拆开学") && html().includes("今晚和明天"), "pass 136 home summary + section");
+assert.ok(html().includes("home-title") && html().includes("big-ring"), "today title only");
+assert.ok(html().includes("大概一到两个小时，累了关掉下次接着学") && html().includes("hero-metrics") && html().includes("新词") && html().includes("今晚和明天"), "pass 136 home summary + section");
 assert.ok(html().includes("home-hero") && html().includes("睡前听一听") && html().includes("明日预览"), "glass hero + bedtime + tomorrow preview");
 assert.ok(html().includes("home-segs") && !html().includes("今天的九步"), "pass 86 home: segs in hero, no step list");
 for (const banned of ["登录 / 注册账号", "从文件导入", "第一次用",
@@ -152,7 +152,7 @@ assert.ok((html().match(/<details class="fold rec-fold">/g) || []).length >= 4,
 // records must say 0 条 with no ledger rows (not 学过的内容（27 条）
 // listing untaught words); finishing Day1 vocab+pattern and 3 symbols
 // (hello still carry-queued) shows exactly those 11+3+3 ledger items.
-assert.ok(html().includes("学过的内容</span><span class=\"menu-value\">0 条</span>"), "fresh records learned = 0");
+assert.ok(html().includes("学过的内容<small>学过的词和句型</small></span><span class=\"menu-value\">0 条</span>"), "fresh records learned = 0");
 assert.ok(html().includes("还没学过的内容"), "fresh records empty state");
 assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed");
 {
@@ -160,10 +160,10 @@ assert.ok(!html().includes("<td>hello</td>"), "untaught ledger word not listed")
     " S.carryVocab = ['hello']; S.phonemeOffset = 3;" +
     " const items = learnedLedgerItems(); render(); return items.length; })()");
   assert.equal(n, 17, "learned ledger = 11 vocab + 3 grammar + 3 symbols");
-  assert.ok(html().includes("学过的内容</span><span class=\"menu-value\">17 条</span>"), "records header matches rows");
+  assert.ok(html().includes("学过的内容<small>学过的词和句型</small></span><span class=\"menu-value\">17 条</span>"), "records header matches rows");
   assert.ok(!html().includes("<td>hello</td>"), "carry-queued word still not listed");
   run("S.lessonsProgress = {}; S.carryVocab = []; S.phonemeOffset = null; render()");
-  assert.ok(html().includes("学过的内容</span><span class=\"menu-value\">0 条</span>"), "learned ledger resets with progress");
+  assert.ok(html().includes("学过的内容<small>学过的词和句型</small></span><span class=\"menu-value\">0 条</span>"), "learned ledger resets with progress");
 }
 
 // 4. 我的 tab + account/profile/privacy sub-pages, each with back.
@@ -596,7 +596,7 @@ run("CONTENT.ledger.pop(); delete S.lessonsProgress[99];");
 run("S.activityDates = [IeltsLogic.todayStr(), '2999-01-01']; S.stats = " +
     "{ quizAttempts: 0, quizCorrect: 0, gameAttempts: 0, gameCorrect: 0, byCategory: [] };" +
     "navigate({ name: 'records' }, { tab: true })");
-assert.ok(html().includes("累计学习</span><b>1<small> 天</small></b>") && html().includes("rec-week"), "records excludes future activity day (pass 84 summary)");
+assert.ok(html().includes("累计分钟") && html().includes("<b>1<small> 天</small></b><span>连续天</span>") && html().includes("rec-week"), "records excludes future activity day (pass 84 summary)");
 run("S.quizDone = { 1: { score: 5, total: 10, date: '' } };" +
     "S.resume = { day: 1, stepIdx: 6, sub: {} };" +
     "view = { name: 'flow', day: 1, stepIdx: 6 }; render()");
