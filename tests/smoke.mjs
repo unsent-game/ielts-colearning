@@ -6508,6 +6508,48 @@ console.log("perhaps-possibly regressions ok");
 }
 console.log("maybe-perhaps regressions ok");
 
+/* section-segment: noun "section" (d153 部分；章节 "This section
+   explains the causes of the problem") and noun "segment" (d157
+   部分；扇区 "The largest segment represents food spending") are
+   the same part-of-a-whole noun, but typing one where the other
+   is stored graded wrong. IELTS "Section Three" (d173), verb
+   "segment the market", "market segment" and bare terms stay
+   distinct. */
+{
+  const pairs = [
+    ["This section explains the causes of the problem.",
+     "This segment explains the causes of the problem."],
+    ["The largest segment represents food spending.",
+     "The largest section represents food spending."],
+    ["in this section", "in this segment"],
+    ["the first section of the test",
+     "the first segment of the test"],
+    ["these sections", "these segments"],
+    ["a large segment of the chart",
+     "a large section of the chart"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "Section Three is usually an academic discussion." },
+    "Segment Three is usually an academic discussion."),
+    "IELTS Section Three is not Segment Three");
+  assert.ok(!L.gradeAnswer(
+    { answer: "section" }, "segment"),
+    "bare section is not segment");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Segment the market by age." },
+    "Section the market by age."),
+    "verb segment is not section");
+  assert.ok(!L.gradeAnswer(
+    { answer: "the market segment" },
+    "the market section"),
+    "market segment is not market section");
+}
+console.log("section-segment regressions ok");
+
 /* conclusion-summary 1.3.139: "in conclusion" (d147, 总之),
    "in summary" (d171, 总之), "to conclude" (d112) and
    "to summarise" (d116) are the same sentence-opening summariser
