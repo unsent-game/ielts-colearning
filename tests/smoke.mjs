@@ -9864,7 +9864,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12 courses-v13 courses-v14 courses-v15 courses-v16 courses-v17"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12 courses-v13 courses-v14 courses-v15 courses-v16 courses-v17 courses-v18"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -12782,3 +12782,21 @@ console.log("pass 146 four-tab blue-spine ledger teardown ok");
     "pass 147 dark ground, white sheet, dark rows, no orange");
 }
 console.log("pass 147 four-tab dark-stage sheet teardown ok");
+
+// pass 148: four-tab teardown 11 — white calendar planner + icon dock.
+{
+  const home = app.slice(app.indexOf("function renderHome"), app.indexOf("function renderCourses"));
+  const courses = app.slice(app.indexOf("function renderCourses"), app.indexOf("function renderLessonDetail"));
+  const rec = app.slice(app.indexOf("function renderRecords"), app.indexOf("function importNeedsConfirm"));
+  const mine = app.slice(app.indexOf("function renderMine"), app.indexOf("function renderPrivacy"));
+  assert.ok(home.includes("home-v18") && courses.includes("courses-v18") &&
+            rec.includes("records-v17") && mine.includes("mine-v17"),
+    "pass 148 all four tabs carry the calendar planner skeleton");
+  const tail = css.slice(css.indexOf("pass 148: FOUR-TAB"));
+  assert.ok(tail.includes("font-size:48px") &&
+            tail.includes("-webkit-text-stroke:2.5px #007AFF") &&
+            tail.includes("grid-template-columns:1fr 1fr 1fr") &&
+            !tail.includes("#FF8A3D"),
+    "pass 148 white planner, outlined numeral, icon dock, no orange");
+}
+console.log("pass 148 four-tab calendar planner teardown ok");
