@@ -301,7 +301,12 @@
   function objMap(v) {
     if (!isPlainObject(v)) return null;
     var out = {};
-    Object.keys(v).forEach(function (k) { if (isPlainObject(v[k])) out[k] = v[k]; });
+    /* "__proto__" is not a day/term/id this app ever writes, and
+       assigning it would swap the map's prototype for the imported
+       entry instead of storing a row. Drop that one key. */
+    Object.keys(v).forEach(function (k) {
+      if (k !== "__proto__" && isPlainObject(v[k])) out[k] = v[k];
+    });
     return out;
   }
   /* Scheduling fields are compared as YYYY-MM-DD strings, so a malformed
@@ -369,14 +374,14 @@
   function boolMap(v) {
     if (!isPlainObject(v)) return null;
     var out = {};
-    Object.keys(v).forEach(function (k) { if (v[k]) out[k] = true; });
+    Object.keys(v).forEach(function (k) { if (k !== "__proto__" && v[k]) out[k] = true; });
     return out;
   }
   function reviewQueueItems(v) {
     if (!Array.isArray(v)) return null;
     /* Same kind+id twice (stored queue built from duplicate-id wrong
        items) re-grades the same entry and never advances the other. */
-    var seenQ = {};
+    var seenQ = Object.create(null);
     return v.filter(isPlainObject).map(function (it) {
       if (["wrong", "weak", "ledger"].indexOf(it.kind) < 0) return null;
       if (!(typeof it.id === "string" && it.id) &&
@@ -598,7 +603,7 @@
       st.quizCorrect = Math.min(st.quizCorrect || 0, st.quizAttempts || 0);
       st.gameCorrect = Math.min(st.gameCorrect || 0, st.gameAttempts || 0);
       if (Array.isArray(state.stats.byCategory)) {
-        var byCat = {};
+        var byCat = Object.create(null); /* a category named __proto__/toString must be a row, not Object.prototype */
         state.stats.byCategory.forEach(function (c) {
           if (!isPlainObject(c) || typeof c.category !== "string" || !c.category) return;
           var attempts = numField(c.attempts, 1000000),
@@ -632,7 +637,7 @@
          inflated 已学天数, and a fast-clock device's tomorrow-dated
          activity counted a study day that has not happened yet (the
          progress itself is kept; studying that day for real re-adds it). */
-      var seenDay = {}, today = todayStr();
+      var seenDay = Object.create(null), today = todayStr();
       out.activityDates = dates.filter(function (d) {
         return validDate(d) && d <= today && !seenDay[d] && (seenDay[d] = 1);
       }).sort();
@@ -682,7 +687,7 @@
            an unanswerable 「 」 prompt — both rescheduled forever.
            Trim, drop blank terms, blank meaning stays "" (never due). */
         w.term = (typeof w.term === "string" && w.term.trim() ? w.term : t).trim();
-        if (!w.term) return;
+        if (!w.term || w.term === "__proto__") return;
         w.meaning = typeof w.meaning === "string" ? w.meaning.trim() : "";
         w.phonetic = typeof w.phonetic === "string" ? w.phonetic.trim() : "";
         if (["active", "conquered", "retired"].indexOf(w.status) < 0) w.status = "active";
@@ -694,7 +699,11 @@
            with a broken date is due today rather than never. */
         w.nextDate = w.status === "retired" ? null
           : (validDate(w.nextDate) || todayStr());
-        var prev = weakByTerm[w.term];
+        /* Own-property lookup: a term like "toString"/"constructor"
+           otherwise "merges" into the inherited function and the
+           entry vanishes (and mutates that function). */
+        var prev = Object.prototype.hasOwnProperty.call(weakByTerm, w.term)
+          ? weakByTerm[w.term] : null;
         if (!prev) { weakByTerm[w.term] = w; return; }
         prev.meaning = prev.meaning || w.meaning;
         prev.phonetic = prev.phonetic || w.phonetic;
@@ -715,7 +724,7 @@
        colliding with a real id) meant the second item's schedule never
        moved and it stayed due forever. Later duplicates get a suffix;
        both items and their progress are kept. */
-    var seenWrongId = {};
+    var seenWrongId = Object.create(null);
     out.wrong = (out.wrong || []).map(function (w, i) {
       var wid = typeof w.id === "string" && w.id ? w.id : "w-imported-" + i;
       if (seenWrongId[wid]) {
@@ -733,7 +742,7 @@
          pick is graded wrong, stage resets, and it stays due forever.
          Drop such options so review falls back to typed input, where
          the answer is reachable. Duplicates go too. */
-      var seenOpt = {}, options = (Array.isArray(w.options) ? w.options : [])
+      var seenOpt = Object.create(null), options = (Array.isArray(w.options) ? w.options : [])
         .map(function (x) { return typeof x === "string" ? x.trim() : x; })
         .filter(function (x) {
           return typeof x === "string" && x && !seenOpt[x] && (seenOpt[x] = 1);
