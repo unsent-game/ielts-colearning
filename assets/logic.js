@@ -2696,6 +2696,31 @@
       .replace(/\bwithout hesitations?\b/g, function (m) {
         return m.endsWith("s") ? "without pauses" : "without pause";
       })
+      /* "outline" (d112 提纲, "Write an outline before you start")
+         and "plan" (d175 计划；提纲, "A five-minute plan saves
+         rewriting time") are the same essay-planning noun in those
+         frames, but swapping them graded wrong. Only the writing
+         frames fold (essay/writing/5 minute + plan(s), write/make/
+         draft/prepare + a/the/your/my + plan + before you start/
+         write or before writing, and a/the/your/my + plan + before
+         you start/write, before writing or saves rewriting): the
+         general sense ("a plan for the weekend", "write a plan for
+         the weekend"), the verb "plan to travel" and the bare terms
+         stay distinct. */
+      .replace(/\b(essay|writing|5 minute|five minute) plans?\b/g,
+        function (m, kind) {
+          return kind + (m.endsWith("s") ? " outlines" : " outline");
+        })
+      .replace(/\b(write|writes|wrote|make|makes|made|draft|drafts|drafted|prepare|prepares|prepared) (a|an|the|your|my) plan (before you (?:start|write)|before writing)\b/g,
+        function (m, verb, det, tail) {
+          return verb + " " + (det === "a" || det === "an" ? "an" : det) +
+            " outline " + tail;
+        })
+      .replace(/\b(a|an|the|your|my) plan (before you (?:start|write)|before writing|saves rewriting)\b/g,
+        function (m, det, tail) {
+          return (det === "a" || det === "an" ? "an" : det) +
+            " outline " + tail;
+        })
       /* "put off" (d98, 推迟） and "postpone" (d103, same gloss)
          are the same transitive verb in parallel stored examples
          ("Do not put off your homework" / "The meeting had to be
