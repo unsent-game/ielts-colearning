@@ -891,6 +891,29 @@
          does not fold. */
       .replace(/\bbesides(?= (?:i|you|he|she|it|we|they|there)\b)/g,
         "furthermore")
+      /* Same adverbial "Besides, ..." before a noun subject: d171
+         stores "In addition, the scheme creates local jobs" and
+         d134 "Furthermore, the policy would reduce costs", but the
+         besides form graded wrong because only pronoun subjects
+         folded above. Punctuation is stripped before this chain,
+         so the clause is recognised by its shape instead:
+         determiner + noun + auxiliary/modal, determiner + noun +
+         a common third-person verb, or a bare plural subject +
+         plural auxiliary. Prepositional "Besides English, she
+         speaks French" matches none of these (English + she), so
+         "furthermore English" stays wrong. */
+      .replace(/\bbesides(?= (?:the|a|an|this|that|these|those|my|your|his|her|its|our|their) \w+ (?:is|are|was|were|has|have|had|will|would|can|could|should|must|may|might|creates|saves|helps|brings|gives|makes|shows|means|adds|provides|offers|allows|reduces|increases|improves|supports|encourages|requires|involves|includes|leads|causes|affects|changes|works|matters|exists|remains|seems|appears|becomes|gets|takes|needs|wants|looks|feels|sounds)\b)/g,
+        "furthermore")
+      .replace(/\bbesides(?= \w+ (?:are|were|have|will|would|can|could|should|must)\b)/g,
+        "furthermore")
+      /* Prepositional "besides English" (d71) is exactly "in
+         addition to English" (d147 "In addition to buses, the
+         city has a metro"), but the swap graded wrong. Folded
+         after the adverbial rules above so "in addition to the
+         scheme creates..." can never reach "furthermore"; the
+         bare d147 fill answer "in addition" (prompt supplies
+         "to buses") is untouched. */
+      .replace(/\bin addition to (?=\w)/g, "besides ")
       /* "rarely" (d39/d105/d145, 很少；难得) and "seldom"
          (d105/d145, same gloss) are the same frequency adverb, and
          the d105 pattern hint itself says 换 seldom, but typing one
