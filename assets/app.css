@@ -10729,3 +10729,76 @@ html[data-night="1"] .tabbar::after{background:linear-gradient(180deg,rgba(33,29
 html[data-night="1"] .tab-lens{background:rgba(240,231,218,.16)!important}
 @media (prefers-reduced-transparency:reduce){
   .tabbar{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+
+/* --- pass 155: v1.3.408 screenshot residuals. Older high-specificity
+   passes were still winning over pass 154 (metrics stacked, values
+   centred, thick separators); force the intended iOS layout. --- */
+/* 1 records: three metrics across, number over label, equal columns */
+body .four-v3.records-v16.records-v17 .rec-metrics{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  width:100%!important;border:none!important}
+body .four-v3.records-v16.records-v17 .rec-metric{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:flex-start!important;text-align:center!important;
+  padding:4px 6px!important;border:none!important;min-width:0!important}
+body .four-v3.records-v16.records-v17 .rec-metric b{order:-1!important}
+body .four-v3.records-v16.records-v17 .rec-metric span{order:0!important}
+/* more-records: title 17/400 left, value hard right before chevron */
+body .four-v3 .rec-more-card details.fold.rec-fold>summary{
+  display:flex!important;align-items:center!important;width:100%!important;
+  box-sizing:border-box!important;gap:12px!important;text-align:left!important}
+body .four-v3 .rec-more-card .fold-text{
+  flex:0 1 auto!important;font-size:17px!important;line-height:22px!important;
+  font-weight:400!important}
+body .four-v3 .rec-more-card details.fold.rec-fold>summary .menu-value{
+  margin-left:auto!important;text-align:right!important;flex:none!important}
+body .four-v3 .rec-more-card details.fold.rec-fold>summary .fold-arrow{
+  margin-left:-6px!important;flex:none!important}
+/* separators: true .5px hairlines, inset, never overshooting the card */
+body .four-v3 .rec-more-card details.fold.rec-fold+details.fold.rec-fold{
+  border-top:none!important;position:relative!important}
+body .four-v3 .rec-more-card details.fold.rec-fold+details.fold.rec-fold::before{
+  content:"";position:absolute;top:0;left:57px;right:16px;height:.5px;
+  background:rgba(60,60,67,.29)}
+body .four-v3 .home-row+*::before,body .four-v3 .menu-item+.menu-item::before,
+body .four-v3 .legal-link+.legal-link::before,body .four-v3 .catalog-lesson::before{
+  height:.5px!important;left:57px!important;right:16px!important;
+  background:rgba(60,60,67,.29)!important}
+body .four-v3 .rec-more-card,body .four-v3 .group-card,
+body .four-v3 details.catalog-level,body .four-v3 .home-rows,
+body .four-v3 .menu-list{overflow:hidden!important}
+/* 2 mine: icon-less rows align text with icon rows (16+29+12) */
+body .four-v3 .menu-item.test-sound-row,body .four-v3 .legal-link{
+  padding-left:57px!important}
+body .four-v3 .legal-link{display:flex!important;align-items:center!important;
+  width:100%!important;box-sizing:border-box!important;text-align:left!important}
+body .four-v3 .legal-link .menu-arrow{margin-left:auto!important}
+/* 3 night: todo circles visible, continue blue readable on warm dark */
+html[data-night="1"] body .four-v3 .home-step-row.todo .step-circle{
+  border:1.5px solid rgba(240,231,218,.55)!important;background:transparent!important}
+html[data-night="1"] body .four-v3 .home-step-row.now .step-circle{
+  border:2px solid #8FC1F2!important}
+html[data-night="1"] body .four-v3 .step-continue{color:#8FC1F2!important}
+html[data-night="1"] body .four-v3 .home-step-row.todo .home-row-label{color:#CFC2AE!important}
+html[data-night="1"] body .four-v3 .rec-more-card details.fold.rec-fold+details.fold.rec-fold::before,
+html[data-night="1"] body .four-v3 .home-row+*::before,
+html[data-night="1"] body .four-v3 .menu-item+.menu-item::before,
+html[data-night="1"] body .four-v3 .legal-link+.legal-link::before,
+html[data-night="1"] body .four-v3 .catalog-lesson::before{
+  background:rgba(240,231,218,.22)!important}
+/* 4 home tomorrow subtitle never clipped; courses card no empty line */
+body .four-v3 .home-tomorrow{min-height:60px!important;height:auto!important;
+  padding-top:10px!important;padding-bottom:10px!important;margin:0!important;
+  overflow:visible!important;box-sizing:border-box!important}
+body .four-v3 .home-row-text{display:flex!important;flex-direction:column!important;
+  justify-content:center!important;min-width:0!important}
+body .four-v3 .home-row-text .home-row-label,
+body .four-v3 .home-row-text small{display:block!important;overflow:visible!important}
+body .four-v3 .course-all{padding:16px!important}
+body .four-v3 .course-all::before,body .four-v3 .course-all>*::before{content:none!important}
+body .four-v3 .course-all>*{border-top:none!important;border-bottom:none!important}
+body .four-v3 .course-overall{margin:0!important;padding:0!important}
+body .four-v3 .catalog-progress{margin:12px 0 0!important;height:6px!important;
+  border-radius:3px!important;background:rgba(120,120,128,.2)!important;overflow:hidden!important}
+body .four-v3 .catalog-progress i{display:block!important;height:100%!important;
+  background:#007AFF!important;border-radius:3px!important}
