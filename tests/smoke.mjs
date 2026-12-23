@@ -14510,3 +14510,41 @@ console.log("proto-keys regressions ok");
   }
 }
 console.log("take-part-participate regressions ok");
+/* suggest-recommend: "suggest" (d65/d104 建议, "She suggested that
+   we leave early", "He suggested leaving earlier") and "recommend"
+   (d45 推荐, "What do you recommend today?") take the same frames
+   (noun / gerund / that-clause), but swapping them graded wrong.
+   Only the propose sense folds: the indicate sense (d138/d139
+   "The data suggest a link", "Studies suggest that...") and the
+   bare terms stay distinct. */
+{
+  const pairs = [
+    ["She suggested that we leave early.",
+     "She recommended that we leave early."],
+    ["He suggested leaving earlier.",
+     "He recommended leaving earlier."],
+    ["What do you recommend today?",
+     "What do you suggest today?"],
+    ["I suggest a short break.", "I recommend a short break."],
+    ["She suggests taking the bus.", "She recommends taking the bus."],
+    ["I am suggesting a new plan.", "I am recommending a new plan."],
+    ["What do you recommend?", "What do you suggest?"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["The data suggest a link between income and health.",
+     "The data recommend a link between income and health."],
+    ["Studies suggest that sleep improves memory.",
+     "Studies recommend that sleep improves memory."],
+    ["The evidence suggests that feedback improves writing.",
+     "The evidence recommends that feedback improves writing."],
+    ["suggest", "recommend"]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("suggest-recommend regressions ok");
