@@ -13066,3 +13066,49 @@ console.log("friend-code-qs-prefix regressions ok");
     "barely had time (no when-clause) stays distinct");
 }
 console.log("barely-inversion regressions ok");
+
+/* cause-lead-to: d110 teaches verb "cause" （导致， "Smoking can
+   cause serious illness") beside "lead to" （导致， "Poor diet can
+   lead to illness"), but swapping them in a sentence graded wrong.
+   Only the verb with an object folds; the noun ("a major cause of
+   disease", "two main causes"), passive "caused by", place objects
+   ("the road leads to the station") and the bare term stay distinct. */
+{
+  const pairs = [
+    ["Poor diet can lead to illness.",
+     "Poor diet can cause illness."],
+    ["Smoking can cause serious illness.",
+     "Smoking can lead to serious illness."],
+    ["Failure to plan leads to problems.",
+     "Failure to plan causes problems."],
+    ["His refusal to cooperate caused delays.",
+     "His refusal to cooperate led to delays."],
+    ["The introduction of bus lanes led to a reduction in journey times.",
+     "The introduction of bus lanes caused a reduction in journey times."],
+    ["Public speaking causes anxiety for many.",
+     "Public speaking leads to anxiety for many."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "Smoking is a major cause of disease." },
+    "Smoking is a major lead to of disease."),
+    "noun cause of stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "The delay was caused by traffic." },
+    "The delay was led to by traffic."),
+    "caused by stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "This road leads to the station." },
+    "This road causes the station."),
+    "place object lead to stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "This essay will examine the causes and possible solutions." },
+    "This essay will examine the leads to and possible solutions."),
+    "noun causes and stays distinct");
+  assert.ok(!L.gradeAnswer({ answer: "lead to" }, "cause"),
+    "bare cause is not lead to");
+}
+console.log("cause-lead-to regressions ok");
