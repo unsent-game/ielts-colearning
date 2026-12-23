@@ -1550,10 +1550,10 @@
             (/(?:indicates|demonstrates|shows)$/.test(verb)
               ? "suggests" : "suggested");
         })
-      .replace(/\bit (indicates|indicated|demonstrates|demonstrated|shows|showed) that\b/g,
+      .replace(/\bit (indicates|indicated|demonstrates|demonstrated|shows|showed) (?:that )?(?=(?:that |(?:he|she|it|they|we|you|i|there) |(?:the|a|an|this|these|those|my|your|his|her|its|our|their|every|each|all|many|most|some|no) [a-z]+ (?:is|are|was|were|has|have|had|will|would|can|could|may|might|should|must|[a-z]+s|[a-z]+ed)\b|(?:[a-z]+[a-rt-z]s|sleep|change|education|homework|traffic|pollution|technology|exercise|reading|smoking|work|time|money|health|life|music|english|research|evidence|data|information|progress|success|failure|growth|demand|access|support|pressure|stress|crime|poverty|inequality|unemployment|inflation|development|behaviour|behavior) ))/g,
         function (m, verb) {
           return "it " + (/(?:indicates|demonstrates|shows)$/.test(verb)
-            ? "suggests" : "suggested") + " that";
+            ? "suggests" : "suggested") + " that ";
         })
       .replace(/\bit (has|have|had) (shown|demonstrated|indicated) that\b/g,
         "it $1 suggested that")
@@ -1580,6 +1580,21 @@
             { imply: "suggest", implies: "suggests",
               implied: "suggested", implying: "suggesting" }[verb];
         })
+      /* Complementizer "that" after a reporting/cognition verb is
+         optional ("Studies suggest that sleep improves memory"
+         d139, "She said that she was tired", "Teachers argue that
+         phones..."), but dropping it graded wrong. Canon inserts
+         the "that" before a clause subject (pronoun, determiner
+         phrase with its verb, plural/mass/gerund subject), so the
+         stored form and skeletons ("admitted that") are untouched:
+         demonstrative "I think that book is good", purpose
+         "so that", "provided that", noun "evidence that...",
+         object uses ("know it well", "suggest solutions",
+         "suggested leaving") never gain a "that". */
+      .replace(/\b(tell|tells|told|warn|warns|warned|inform|informs|informed|remind|reminds|reminded) (me|you|him|her|us|them) (?=(?:(?:he|she|it) (?:is|was|has|had|will|would|can|could|may|might|should|must|[a-z]+s|[a-z]+ed)\b|(?:i|you|we|they) [a-z]+|there (?:is|are|was|were)|(?:the|a|an|this|these|those|my|your|his|her|its|our|their|every|each|all|many|most|some|no) [a-z]+ (?:is|are|was|were|has|have|had|will|would|can|could|may|might|should|must|[a-z]+s|[a-z]+ed)\b|(?:[a-z]+[a-rt-z]s|sleep|change|education|homework|traffic|pollution|technology|exercise|reading|smoking|work|time|money|health|life|music|english|research|evidence|data|information|progress|success|failure|growth|demand|access|support|pressure|stress|crime|poverty|inequality|unemployment|inflation|development|behaviour|behavior) (?!(?:to|a|an|the|in|on|of|for|with|and|or|by|at|from)\b)(?:is|are|was|were|has|have|had|will|would|can|could|may|might|should|must|[a-z]+s|[a-z]+ed|[a-z]+[a-wxz]\b)\b))/g,
+        "$1 $2 that ")
+      .replace(/\b(think|thinks|thought|say|says|said|know|knows|knew|suggest|suggests|suggested|indicate|indicates|indicated|demonstrate|demonstrates|demonstrated|show|shows|showed|imply|implies|implied|hope|hopes|hoped|believe|believes|believed|argue|argues|argued|claim|claims|claimed|contend|contends|contended|admit|admits|admitted|agree|agrees|agreed|feel|feels|felt|note|notes|noted|report|reports|reported|assume|assumes|assumed|suppose|supposes|supposed|expect|expects|expected|realise|realises|realised|realize|realizes|realized|understand|understands|understood|remember|remembers|remembered|warn|warns|warned|maintain|maintains|maintained|insist|insists|insisted|propose|proposes|proposed|promise|promises|promised|announce|announces|announced|reply|replies|replied|check|checks|checked|predict|predicts|predicted|point out|points out|pointed out) (?=(?:(?:he|she|it) (?:is|was|has|had|will|would|can|could|may|might|should|must|[a-z]+s|[a-z]+ed)\b|(?:i|you|we|they) [a-z]+|there (?:is|are|was|were)|(?:the|a|an|this|these|those|my|your|his|her|its|our|their|every|each|all|many|most|some|no) [a-z]+ (?:is|are|was|were|has|have|had|will|would|can|could|may|might|should|must|[a-z]+s|[a-z]+ed)\b|(?:[a-z]+[a-rt-z]s|sleep|change|education|homework|traffic|pollution|technology|exercise|reading|smoking|work|time|money|health|life|music|english|research|evidence|data|information|progress|success|failure|growth|demand|access|support|pressure|stress|crime|poverty|inequality|unemployment|inflation|development|behaviour|behavior) (?!(?:to|a|an|the|in|on|of|for|with|and|or|by|at|from)\b)(?:is|are|was|were|has|have|had|will|would|can|could|may|might|should|must|[a-z]+s|[a-z]+ed|[a-z]+[a-wxz]\b)|[a-z]+ing (?:[a-z]+ )?(?:is|are|was|were|has|have|had)\b))/g,
+        "$1 that ")
       /* "arrange" (d92 安排, stored "Could we arrange a meeting
          next week?" / "let us arrange a time") and verb "schedule"
          (d149 时间表；安排) are the same verb before a meeting/time
