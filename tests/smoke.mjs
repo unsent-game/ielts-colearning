@@ -14440,3 +14440,37 @@ console.log("besides-noun-past regressions ok");
   }
 }
 console.log("since-lexical-verb regressions ok");
+/* proto-keys: an imported/cloud backup naming a stats category
+   "__proto__" (or a weak term "toString"/"constructor") used to merge
+   into Object.prototype / inherited functions instead of a fresh row:
+   attempts/correct landed on Object.prototype for the whole session
+   and the real entry vanished. Junk keys must stay inert, real rows
+   beside them must survive. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {},
+    wrong: [], weak: {}, stats: {}, quizDone: {}, notes: {}, activityDates: [],
+    carryVocab: [], resume: null, seeded: false, started: false, profile: {}, _meta: {} };
+  const cleaned = Sync.sanitizeState(JSON.parse(JSON.stringify({
+    stats: { quizAttempts: 4, quizCorrect: 3, byCategory: [
+      { category: "__proto__", attempts: 3, correct: 2 },
+      { category: "词汇", attempts: 1, correct: 1 }] },
+    weak: { a: { term: "toString", meaning: "x", status: "active", wrongCount: 1 },
+            b: { term: "constructor", meaning: "y", status: "active", wrongCount: 2 },
+            c: { term: "__proto__", meaning: "z", status: "active" },
+            d: { term: "hello", meaning: "你好", status: "active" } },
+    lessonsProgress: { 1: { doneSteps: ["review"] } },
+    notes: { 1: { hardWords: ["hello"], pattern: "p", cause: "c" } }
+  })), defaults);
+  assert.equal({}.attempts, undefined, "Object.prototype not polluted (attempts)");
+  assert.equal({}.correct, undefined, "Object.prototype not polluted (correct)");
+  assert.ok(cleaned.stats.byCategory.some(c => c.category === "词汇" && c.attempts === 1),
+    "real category row survives");
+  assert.equal(cleaned.weak.toString.wrongCount, 1, "weak toString kept as own entry");
+  assert.equal(cleaned.weak.constructor.wrongCount, 2, "weak constructor kept as own entry");
+  assert.ok(cleaned.weak.hello, "ordinary weak entry survives");
+  assert.ok(!Object.prototype.hasOwnProperty.call(cleaned.weak, "__proto__"),
+    "weak __proto__ dropped, not a prototype");
+  assert.deepEqual(cleaned.lessonsProgress[1].doneSteps, ["review"]);
+  assert.deepEqual(cleaned.notes[1].hardWords, ["hello"]);
+}
+console.log("proto-keys regressions ok");
