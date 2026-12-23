@@ -13712,3 +13712,33 @@ console.log("remained-stable-stayed-same regressions ok");
   }
 }
 console.log("in-short-conclusion regressions ok");
+
+/* free-spare-time: "free time" (d64 空闲时间) and "in my spare
+   time" (d166 在空闲时间) name the same leisure time, but typing
+   one where the other is stored graded wrong. Only the "spare
+   time" phrase folds; "spare part/room" and "free ticket" stay
+   distinct. */
+{
+  const pairs = [
+    ["In my spare time, I read history books.",
+     "In my free time, I read history books."],
+    ["If I had more free time, I would read more.",
+     "If I had more spare time, I would read more."],
+    ["free time", "spare time"],
+    ["in my spare time", "in my free time"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["We need a spare part.", "We need a free part."],
+    ["The spare room is small.", "The free room is small."],
+    ["A free ticket helps.", "A spare ticket helps."],
+    ["free time", "available time"]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("free-spare-time regressions ok");
