@@ -4390,8 +4390,16 @@
      let speak() queue them; words are never lost or reordered. */
   function speechChunks(text) {
     var MAX = 140;
-    var s = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+    var s = String(text == null ? "" : text).replace(/\s+/g, " ")
+      .replace(/\u0001/g, "").trim();
     if (s.length <= MAX) return [s];
+    /* A dot inside 7.0 / e.g. / Dr. is not a sentence end: splitting
+       there and rejoining with a space made TTS read "7. 0" / "e. g.".
+       Protect those dots while splitting, restore them in the chunks. */
+    s = s.replace(/\b(?:e\.g|i\.e|a\.m|p\.m|U\.K|U\.S|Dr|Mr|Mrs|Ms|St)\./gi,
+      function (m) { return m.replace(/\./g, "\u0001"); });
+    var prev;
+    do { prev = s; s = s.replace(/(\d)\.(\d)/g, "$1\u0001$2"); } while (s !== prev);
     var sentences = s.match(/[^.!?]+[.!?]+["'”’)]*|[^.!?]+$/g) || [s];
     var pieces = [];
     sentences.forEach(function (sent) {
@@ -4415,7 +4423,8 @@
       else cur = cur ? cur + " " + p : p;
     });
     if (cur) chunks.push(cur);
-    return chunks.length ? chunks : [s];
+    if (!chunks.length) chunks = [s];
+    return chunks.map(function (c) { return c.replace(/\u0001/g, "."); });
   }
   function validateNote(note) {
     /* Full-width English from a Chinese IME (ｈｅｌｌｏ) is still English,
