@@ -14800,3 +14800,26 @@ console.log("progress-improvement regressions ok");
   }
 }
 console.log("check-review regressions ok");
+
+/* import-duplicate-wrong-scale: a corrupt backup carrying tens of
+   thousands of wrong items with the SAME id froze import — suffix
+   assignment rescanned from -2 for every duplicate (quadratic; 100k
+   duplicates never finished). Suffixes must stay unique and linear. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {},
+    wrong: [], weak: {}, stats: {}, quizDone: {}, notes: {}, activityDates: [],
+    carryVocab: [], resume: null, seeded: false, started: false, profile: {}, _meta: {} };
+  const many = Array.from({ length: 30000 }, (_, i) =>
+    ({ id: "q1", prompt: "Q" + i, answer: "a" }));
+  many.push({ id: "q1-2", prompt: "real suffixed id", answer: "b" });
+  const t0 = Date.now();
+  const cleaned = Sync.sanitizeState({ wrong: many }, defaults);
+  assert.ok(Date.now() - t0 < 5000,
+    "30k duplicate wrong ids sanitize fast, took " + (Date.now() - t0) + "ms");
+  assert.equal(cleaned.wrong.length, 30001, "duplicate wrong items kept at scale");
+  assert.equal(new Set(cleaned.wrong.map(w => w.id)).size, 30001,
+    "wrong ids unique at scale");
+  assert.equal(cleaned.wrong[0].id, "q1");
+  assert.equal(cleaned.wrong[1].id, "q1-2");
+}
+console.log("import-duplicate-wrong-scale regressions ok");
