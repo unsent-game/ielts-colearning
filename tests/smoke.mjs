@@ -1526,9 +1526,9 @@ console.log("phoneme-batch-guard 1.2.22 regressions ok");
     app.indexOf("function renderPrivacy()"));
   assert.equal((mineFn.match(/class="menu-item"/g) || []).length, 5,
     "mine: friends/account/privacy/voice/test-sound rows, gallery removed");
-  assert.ok(mineFn.includes('class="mine-band" data-act="nav" data-view="profile"'),
+  assert.ok(mineFn.includes('class="mine-band focus-panel" data-act="nav" data-view="profile"'),
     "mine: hero card is the profile entry, no duplicate row");
-  assert.ok(mineFn.includes('class="mine-band"') && mineFn.includes('class="menu-value"')
+  assert.ok(mineFn.includes('class="mine-band focus-panel"') && mineFn.includes('class="menu-value"')
     && !mineFn.includes("声音与版本"),
     "mine: profile hero + pass 72 sound value rows, no fold");
   const recFn = app.slice(app.indexOf("function renderRecords()"),
@@ -8672,7 +8672,7 @@ console.log("pass 72 mine teardown ok");
 {
   const seg = app.slice(app.indexOf("function renderCourses()"),
     app.indexOf("const LEVELS"));
-  assert.ok(seg.includes('class="course-hero course-hero-v2"') &&
+  assert.ok(seg.includes('class="course-hero course-hero-v2 focus-panel"') &&
             seg.includes('class="resource-list"') &&
             !seg.includes("course-continue") &&
             !seg.includes('class="opt resource-row"'),
@@ -9747,7 +9747,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -12086,3 +12086,86 @@ console.log("because-since-past regressions ok");
     "pass 137 large title, ring now-segment, capsule button");
 }
 console.log("pass 137 courses teardown ok");
+
+// pass 138: four-tab teardown — black focus panel + split hero +
+// two-column tiles on ALL four tabs (boss 2026-12-23 08:09).
+{
+  const home = app.slice(app.indexOf("function renderHome"),
+                        app.indexOf("function renderCourses"));
+  const courses = app.slice(app.indexOf("function renderCourses"),
+                        app.indexOf("function renderLessonOverview"));
+  const rec = app.slice(app.indexOf("function renderRecords"),
+                        app.indexOf("function importNeedsConfirm"));
+  const mine = app.slice(app.indexOf("function renderMine"),
+                        app.indexOf("function renderPrivacy"));
+  assert.ok(home.includes("home-v8") && home.includes("hero-split") &&
+            courses.includes("courses-v8") && courses.includes("hero-level") &&
+            rec.includes("records-v7") && rec.includes("focus-panel") &&
+            mine.includes("mine-v7") && mine.includes("focus-panel"),
+    "pass 138 all four tabs carry the new skeleton");
+  const tail = css.slice(css.indexOf("pass 138: FOUR-TAB"));
+  assert.ok(tail.includes(".focus-panel{background:#000") &&
+            tail.includes("grid-template-columns:1fr 1fr") &&
+            tail.includes(".rec-metric:first-child b{font-size:72px") &&
+            !tail.includes("#FF8"),
+    "pass 138 black panel, tiles, giant streak, no orange");
+}
+console.log("pass 138 four-tab teardown ok");
+
+/* figure-evidence-verb: the figure->number fold (line ~1052) ran
+   before the evidence-verb fold, so "The figures indicate..."
+   (d141 stored) became "numbers suggest" while "figures
+   demonstrate/illustrate" stayed "figures suggest" and graded
+   wrong; singular "figure indicates/shows" became "number
+   indicates/shows" (number was not an evidence subject) and also
+   graded wrong, as did past/perfect/question forms. Bare terms,
+   phone number, person figure, figure out and "number of"
+   must stay distinct. */
+{
+  const ok = [
+    ["The figures indicate a slow recovery.",
+     "The figures demonstrate a slow recovery."],
+    ["The figures indicate a slow recovery.",
+     "The figures illustrate a slow recovery."],
+    ["The figures indicate a slow recovery.",
+     "The numbers demonstrate a slow recovery."],
+    ["The figure indicates a slow recovery.",
+     "The figure shows a slow recovery."],
+    ["The figure indicates a slow recovery.",
+     "The number suggests a slow recovery."],
+    ["The figures indicated a slow recovery.",
+     "The numbers demonstrated a slow recovery."],
+    ["The figures have shown a slow recovery.",
+     "The numbers have shown a slow recovery."],
+    ["The figure has shown a slow recovery.",
+     "The number has demonstrated a slow recovery."],
+    ["What do the figures indicate?",
+     "What do the figures demonstrate?"],
+    ["What does the figure indicate?",
+     "What does the figure show?"],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `figure evidence verb counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `figure evidence verb reverse counts: ${answer}`);
+  }
+  const bad = [
+    ["figure", "number"],
+    ["What is your phone number?", "What is your phone figure?"],
+    ["The figure is tall.", "The number is tall."],
+    ["Figure out the answer.", "Number out the answer."],
+    ["The number of visitors rose last year.",
+     "The figure of visitors rose last year."],
+    ["A number of factors affect health.",
+     "A figure of factors affect health."],
+    ["The sign indicates the exit.", "The sign demonstrates the exit."],
+  ];
+  for (const [answer, input] of bad) {
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `figure/number stays distinct: ${input}`);
+    assert.ok(!L.gradeAnswer({ answer: input }, answer),
+      `figure/number reverse stays distinct: ${answer}`);
+  }
+}
+console.log("figure-evidence-verb regressions ok");
