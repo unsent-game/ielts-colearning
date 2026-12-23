@@ -9780,7 +9780,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12 courses-v13 courses-v14 courses-v15"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12 courses-v13 courses-v14 courses-v15 courses-v16"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -12662,3 +12662,21 @@ console.log("pass 144 four-tab masthead sheet teardown ok");
     "pass 145 pale ground, outlined numeral, tiles, black capsule, no orange");
 }
 console.log("pass 145 four-tab chart tile teardown ok");
+
+// pass 146: four-tab teardown 9 — blue spine ledger.
+{
+  const home = app.slice(app.indexOf("function renderHome"), app.indexOf("function renderCourses"));
+  const courses = app.slice(app.indexOf("function renderCourses"), app.indexOf("function renderLessonDetail"));
+  const rec = app.slice(app.indexOf("function renderRecords"), app.indexOf("function importNeedsConfirm"));
+  const mine = app.slice(app.indexOf("function renderMine"), app.indexOf("function renderPrivacy"));
+  assert.ok(home.includes("home-v16") && courses.includes("courses-v16") &&
+            rec.includes("records-v15") && mine.includes("mine-v15"),
+    "pass 146 all four tabs carry the blue-spine ledger skeleton");
+  const tail = css.slice(css.indexOf("pass 146: FOUR-TAB"));
+  assert.ok(tail.includes("linear-gradient(to right,#007AFF 0 12px,#fff 12px)") &&
+            tail.includes("border-bottom:3px solid #000") &&
+            tail.includes("flex-direction:row-reverse") &&
+            !tail.includes("#FF8A3D"),
+    "pass 146 blue spine, ledger rules, reversed hero, no orange");
+}
+console.log("pass 146 four-tab blue-spine ledger teardown ok");
