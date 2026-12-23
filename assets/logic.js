@@ -172,6 +172,18 @@
     summarises: "summarizes", summarising: "summarizing",
     penalise: "penalize", penalised: "penalized",
     subsidise: "subsidize", subsidised: "subsidized",
+    /* Inflection leftovers of the -ise/-gement bases above: the
+       base forms folded but "If he practises speaking every day"
+       (d37 reading), "the brain organises new information" (d141
+       reading), "subsidising bus fares" (d163), "without
+       acknowledgement" (d135) and "different judgements" (d127
+       reading) still rejected practices / organizes / subsidizing /
+       acknowledgment / judgments. */
+    practises: "practices", organises: "organizes",
+    subsidising: "subsidizing",
+    acknowledgement: "acknowledgment",
+    acknowledgements: "acknowledgments",
+    judgements: "judgments",
     /* Hyphenated compound vocab (hard-working d59, well-being d124,
        note-taking d137, evidence-based d180: 15 terms) is also written
        glued (hardworking, wellbeing, notetaking); normalize turns the
