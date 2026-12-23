@@ -2020,6 +2020,13 @@
             return "many " + w1 + (w2 ? " " : "");
           return m;
         })
+      /* "in the long run" (vocab 从长远看) and "in the long term"
+         (pattern "Y is preferable in the long term", 长期看) are
+         the same adverbial, bare phrase included, but swapping
+         them graded wrong. Only the exact "in the long term"
+         phrase folds: "in the short term" (opposite), adjective
+         "long-term" and noun "a long term" keep their form. */
+      .replace(/\bin the long term\b/g, "in the long run")
       /* "in particular" (d147/d167, 尤其；特别, "I enjoy team
          sports, in particular football", "New employees, in
          particular, may struggle") and "especially"/
