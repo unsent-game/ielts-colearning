@@ -14146,3 +14146,42 @@ console.log("meanwhile-at-the-same-time regressions ok");
   }
 }
 console.log("affect-influence regressions ok");
+/* Verb "advocate" (d162 "Those who advocate a four-day week") vs
+   verb "support" (patterns "support the plan" / "strongly supports
+   the motion"): policy-verb interchange graded wrong. Verb forms
+   fold; bare terms, noun person ("a strong advocate for...",
+   "advocates of reform") and noun-slot misuse ("extra advocate")
+   stay distinct. */
+{
+  const pairs = [
+    ["Those who advocate a four-day week cite productivity studies.",
+     "Those who support a four-day week cite productivity studies."],
+    ["Some people support the plan, whereas others oppose it.",
+     "Some people advocate the plan, whereas others oppose it."],
+    ["Our team strongly supports the motion.",
+     "Our team strongly advocates the motion."],
+    ["The group advocated free school meals.",
+     "The group supported free school meals."],
+    ["They are advocating a ban on cars in the centre.",
+     "They are supporting a ban on cars in the centre."],
+    ["Governments should advocate equal access to education.",
+     "Governments should support equal access to education."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["advocate", "support"],
+    ["She is a strong advocate for children.",
+     "She is a strong support for children."],
+    ["Advocates of reform welcomed the plan.",
+     "Supports of reform welcomed the plan."],
+    ["Vulnerable groups need extra support.",
+     "Vulnerable groups need extra advocate."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("advocate-support regressions ok");
