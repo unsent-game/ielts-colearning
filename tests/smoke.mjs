@@ -13448,3 +13448,40 @@ console.log("in-favour-of-support regressions ok");
     "bare particular is not in particular");
 }
 console.log("in-particular-especially regressions ok");
+
+/* majority-most: "the majority of" (d115/d157 大多数) and "most"
+   (d50) are the same quantifier in the stored sentences, but
+   swapping them graded wrong. Only the "of" frame folds; bare
+   "majority", "the majority" without "of", "majority vote" and
+   "a majority of one" stay distinct. */
+{
+  const pairs = [
+    ["The majority of people travel by bus.",
+     "Most people travel by bus."],
+    ["The majority of residents support the plan.",
+     "Most residents support the plan."],
+    ["Most people use a smartphone every day.",
+     "The majority of people use a smartphone every day."],
+    ["The majority of the people agreed.",
+     "Most of the people agreed."],
+    ["A majority of students passed.", "Most students passed."],
+    ["The majority of them agreed.", "Most of them agreed."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "majority" }, "most"),
+    "bare majority is not most");
+  assert.ok(!L.gradeAnswer(
+    { answer: "The majority voted yes." }, "Most voted yes."),
+    "the majority without of stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "It was a majority vote." }, "It was a most vote."),
+    "majority vote stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "He won by a majority of one." },
+    "He won by most one."),
+    "a majority of one stays distinct");
+}
+console.log("majority-most regressions ok");
