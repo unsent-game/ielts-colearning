@@ -571,6 +571,33 @@
             return k2 + (det ? " of " + det : " ") + w1 + " " + w2;
           return m;
         })
+      /* "some" (d28 一些（肯定句） "I have some apples for you")
+         and "a few" (d28 几个；少数 "I have a few friends in the
+         city", d40/d70 几个；一些 "I have a few questions") are
+         the same small-quantity quantifier before a plural
+         countable noun, but swapping them graded wrong. Only that
+         frame folds (one optional adjective in between: "a few
+         good friends"): the bare terms stay distinct, "any"
+         （疑问/否定 contrast taught in the same lesson) never
+         folds, "only a few" keeps its scarcity emphasis ("only
+         some friends" is not the same), a singular or
+         uncountable noun ("a few water/news") never folds, and
+         negative "few friends" (no "a") is untouched. */
+      .replace(/\ba few ([a-z]+)(?: (?=([a-z]+)))?/g,
+        function (m, w1, w2, offset, whole) {
+          if (/(?:^| )(?:only|just) $/.test(whole.slice(0, offset)))
+            return m;
+          var IRREG = { people: 1, children: 1, men: 1, women: 1,
+            feet: 1, teeth: 1, geese: 1, mice: 1, oxen: 1 };
+          var plural = function (w) {
+            return !!w && w !== "news" && (IRREG[w] ||
+              (w.length > 2 && /s$/.test(w) &&
+               !/(?:ss|us|is)$/.test(w)));
+          };
+          if (plural(w1) || plural(w2))
+            return "some " + w1 + (w2 ? " " : "");
+          return m;
+        })
       /* "meet" (d30 见面 "Let us meet at the station") and
          "meet up" (d92 碰面；见面 "Shall we meet up after
          school?", back-translation "would you like to meet up
