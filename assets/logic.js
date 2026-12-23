@@ -2721,6 +2721,24 @@
           return (det === "a" || det === "an" ? "an" : det) +
             " outline " + tail;
         })
+      /* "progress" (d60/d88/d100 进步， "You have made great
+         progress in English") and "improvement" (d107 改善；进步，
+         "We need an improvement in public transport") are the same
+         getting-better noun in those frames, but swapping them
+         graded wrong. Only the progress frames fold (made/show/
+         see + optional size adjective + improvement(s), need an
+         improvement, a big/great improvement, sentence-initial
+         "Improvement is easier to see"): "a progress" (wrong
+         article), "home improvements", "improvement plan" and the
+         bare terms stay distinct. */
+      .replace(/\b(made|make|makes|making|showed|shows|show|showing|seen|see|saw|sees) ((?:great|good|real|steady|rapid|significant|considerable|much|some|little|no|big|huge) )?improvements?\b/g,
+        function (m, verb, adj) {
+          return verb + " " + (adj || "") + "progress";
+        })
+      .replace(/\b(need|needs|needed) an improvement\b/g, "$1 progress")
+      .replace(/\ba (big|great|huge|significant|real) improvement\b/g,
+        "$1 progress")
+      .replace(/^improvement (?=is easier to see\b)/, "progress ")
       /* "put off" (d98, 推迟） and "postpone" (d103, same gloss)
          are the same transitive verb in parallel stored examples
          ("Do not put off your homework" / "The meeting had to be
