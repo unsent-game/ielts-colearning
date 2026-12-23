@@ -520,6 +520,10 @@
   function sanitizeState(state, defaults) {
     if (!isPlainObject(state)) return null;
     var out = JSON.parse(JSON.stringify(defaults || {}));
+    /* todayStr() builds an Intl formatter; calling it per imported
+       wrong/weak/quiz row made a large corrupt backup take seconds.
+       One sanitize pass happens on one day: compute it once. */
+    var todayOnce = todayStr();
     /* Pace choice removed (1.2.23): any old tier migrates to the fixed
        normal amount; every other field (progress/resume) is untouched. */
     out.tier = "60";
@@ -584,7 +588,7 @@
           total: total,
           /* A quiz cannot have been finished in the future (fast-clock
              sync/import); blank it instead of showing a future date. */
-          date: validDate(q.date) && q.date <= todayStr() ? q.date : "",
+          date: validDate(q.date) && q.date <= todayOnce ? q.date : "",
           note: typeof q.note === "string" ? q.note : ""
         };
         if (!out.quizDone[d].note) delete out.quizDone[d].note;
@@ -637,7 +641,7 @@
          inflated 已学天数, and a fast-clock device's tomorrow-dated
          activity counted a study day that has not happened yet (the
          progress itself is kept; studying that day for real re-adds it). */
-      var seenDay = Object.create(null), today = todayStr();
+      var seenDay = Object.create(null), today = todayOnce;
       out.activityDates = dates.filter(function (d) {
         return validDate(d) && d <= today && !seenDay[d] && (seenDay[d] = 1);
       }).sort();
@@ -698,7 +702,7 @@
         /* Retired stays retired (no date, never due again); anything else
            with a broken date is due today rather than never. */
         w.nextDate = w.status === "retired" ? null
-          : (validDate(w.nextDate) || todayStr());
+          : (validDate(w.nextDate) || todayOnce);
         /* Own-property lookup: a term like "toString"/"constructor"
            otherwise "merges" into the inherited function and the
            entry vanishes (and mutates that function). */
@@ -715,7 +719,7 @@
         else if (prev.status === "retired" && w.status === "conquered")
           prev.status = "conquered";
         prev.nextDate = prev.status === "retired" ? null
-          : [prev.nextDate, w.nextDate].filter(Boolean).sort()[0] || todayStr();
+          : [prev.nextDate, w.nextDate].filter(Boolean).sort()[0] || todayOnce;
       });
       out.weak = weakByTerm;
     }
@@ -723,13 +727,17 @@
        imported/cloud items sharing one (or a generated w-imported-N
        colliding with a real id) meant the second item's schedule never
        moved and it stayed due forever. Later duplicates get a suffix;
-       both items and their progress are kept. */
-    var seenWrongId = Object.create(null);
+       both items and their progress are kept. The next suffix per base id
+       is remembered: rescanning from -2 for every duplicate made a corrupt
+       backup with tens of thousands of same-id wrong items quadratic and
+       froze the tab on import (100k duplicates never finished). */
+    var seenWrongId = Object.create(null), dupNext = Object.create(null);
     out.wrong = (out.wrong || []).map(function (w, i) {
       var wid = typeof w.id === "string" && w.id ? w.id : "w-imported-" + i;
       if (seenWrongId[wid]) {
-        var n = 2;
+        var n = dupNext[wid] || 2;
         while (seenWrongId[wid + "-" + n]) n++;
+        dupNext[wid] = n + 1;
         wid = wid + "-" + n;
       }
       seenWrongId[wid] = 1;
@@ -763,7 +771,7 @@
         stage: clampStage(w.stage),
         nextDate: w.status === "conquered"
           ? (validDate(w.nextDate) || null)
-          : (validDate(w.nextDate) || todayStr()),
+          : (validDate(w.nextDate) || todayOnce),
         wrongCount: isFinite(numValue(w.wrongCount)) ? Math.max(0, Math.floor(numValue(w.wrongCount))) : 1,
         status: w.status === "conquered" ? "conquered" : "active"
       };
@@ -773,7 +781,7 @@
     /* A future lastReviewDate (fast-clock sync/import) is not a real
        review day; drop it so the stamp only ever means a day that
        actually happened. */
-    if (validDate(state.lastReviewDate) && state.lastReviewDate <= todayStr())
+    if (validDate(state.lastReviewDate) && state.lastReviewDate <= todayOnce)
       out.lastReviewDate = state.lastReviewDate;
     else delete out.lastReviewDate;
     out.profile = normalizeProfile(isPlainObject(state.profile) ? state.profile : out.profile);
