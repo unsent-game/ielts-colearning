@@ -13941,3 +13941,34 @@ console.log("personally-in-my-opinion regressions ok");
   }
 }
 console.log("at-last-finally regressions ok");
+
+/* now-and-then-occasionally: "now and then" (d166, 偶尔 "I play
+   badminton now and then with colleagues") and "occasionally"
+   (d176 example "It is fine to self-correct occasionally", 偶尔)
+   are the same frequency adverb, but swapping them graded wrong.
+   Only the in-clause adverb folds (initial/medial/final, incl.
+   "every now and then"); the bare terms stay distinct. */
+{
+  const pairs = [
+    ["I play badminton now and then with colleagues.",
+     "I play badminton occasionally with colleagues."],
+    ["It is fine to self-correct occasionally.",
+     "It is fine to self-correct now and then."],
+    ["Occasionally, we eat out.", "Now and then, we eat out."],
+    ["We eat out every now and then.", "We eat out occasionally."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["now and then", "occasionally"],
+    ["every now and then", "occasionally"],
+    ["I play badminton now and then with colleagues.",
+     "I play badminton sometimes with colleagues."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("now-and-then-occasionally regressions ok");
