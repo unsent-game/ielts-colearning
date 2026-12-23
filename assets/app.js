@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.404";
+const SHELL_VERSION = "1.3.405";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -828,6 +828,10 @@ function renderHome() {
       <button class="big-start primary" data-act="start">${idx ? "继续学习" : "开始学习"}</button>
       <p class="home-footnote">大概一到两个小时，累了关掉下次接着学</p>
     </div>
+    <h2 class="home-quiet-head home-group-title">这一课的九步</h2>
+    <div class="home-rows home-steps">${STEPS.map(([k,label],i)=>{
+      const st=lessonProgress(lesson.day).doneSteps.includes(k)?"done":i===idx?"now":"todo";
+      return `<div class="home-row home-step-row ${st}"><span class="ui-icon step-tile">${stepIcon(k,st==="done")}</span><span class="home-row-text"><span class="home-row-label">${label.replace(/^第\d步 /,"")}</span></span><span class="menu-value">${st==="done"?"学完了":st==="now"?"现在学":"待学"}</span></div>`;}).join("")}</div>
     <h2 class="home-quiet-head home-group-title">今晚和明天</h2>
     <div class="home-rows">
       <button class="home-row" data-act="nav" data-view="bedtime">${uiIcon("moon")}
