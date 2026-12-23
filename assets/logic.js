@@ -2004,6 +2004,14 @@
       .replace(/\bin short (?=(?:the|a|an|this|that|these|those|it|we|they|he|she|i|you|there|my|your|his|her|our|their|both|all|many|most) )/g,
         "in conclusion ")
       .replace(/^in short$/, "in conclusion")
+      /* "free time" (d64 空闲时间 "If I had more free time, I
+         would read more") and "in my spare time" (d166 在空闲时间
+         "In my spare time, I read history books") name the same
+         leisure time, but typing one where the other is stored
+         graded wrong. Only the "spare time" phrase folds, so
+         "spare part/room" (extra) and "free ticket" (no cost)
+         keep their form. */
+      .replace(/\bspare time\b/g, "free time")
       /* "the majority of" (d115/d157, 大多数 "The majority of
          people travel by bus", "The majority of residents support
          the plan") and "most" (d50 "Most people use a smartphone
