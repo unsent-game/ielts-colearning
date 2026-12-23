@@ -12411,3 +12411,42 @@ console.log("pass 140 fix ok");
     "pass 141 white mosaic, medallion, tile grid, no orange");
 }
 console.log("pass 141 four-tab mosaic teardown ok");
+
+// crucial-role: "play a crucial role" (= very important) and
+// significant/important role are one frame; vital/key/major/central/
+// essential role swaps graded wrong before the fold. Predicative
+// crucial/essential and bare terms stay distinct.
+{
+  const good = [
+    ["Education plays a significant role in reducing poverty",
+     "Education plays a crucial role in reducing poverty"],
+    ["Teachers play a crucial role in fostering curiosity",
+     "Teachers play a vital role in fostering curiosity"],
+    ["Teachers play a crucial role in fostering curiosity",
+     "Teachers play a key role in fostering curiosity"],
+    ["Teachers play a crucial role in fostering curiosity",
+     "Teachers play a major role in fostering curiosity"],
+    ["Teachers play a crucial role in fostering curiosity",
+     "Teachers play an essential role in fostering curiosity"],
+    ["Education plays an important role in reducing poverty",
+     "Education plays a central role in reducing poverty"],
+  ];
+  for (const [answer, input] of good) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `crucial-role swap accepted: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `crucial-role reverse swap accepted: ${answer}`);
+  }
+  const bad = [
+    ["It is essential to protect personal data",
+     "It is important to protect personal data"],
+    ["essential bills", "important bills"],
+    ["crucial", "important"],
+    ["a key factor", "an important factor"],
+  ];
+  for (const [answer, input] of bad) {
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `crucial-role stays distinct: ${input}`);
+  }
+}
+console.log("crucial-role regressions ok");
