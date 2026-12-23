@@ -14365,3 +14365,34 @@ console.log("transform-convert regressions ok");
     "stale login/sync/friend actions never fire");
 }
 console.log("email-otp + guest-gate regressions ok");
+/* besides-noun-past: adverbial "Besides, ..." before a noun subject
+   with a past-tense or base-form verb ("Besides, prices rose /
+   rise", "Besides, the policy reduced costs") graded the
+   furthermore form wrong; only pronoun subjects and
+   determiner+noun+auxiliary/third-person shapes folded.
+   Prepositional "Besides English, she speaks French" and bare
+   "besides" stay distinct. */
+{
+  const pairs = [
+    ["Besides, prices rose sharply.", "Furthermore, prices rose sharply."],
+    ["Besides, demand fell.", "Furthermore, demand fell."],
+    ["Besides, the policy reduced costs.", "Furthermore, the policy reduced costs."],
+    ["Besides, costs increased.", "Furthermore, costs increased."],
+    ["Besides, prices rise every year.", "Furthermore, prices rise every year."],
+    ["Besides, students improved.", "Furthermore, students improved."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["Besides English, she speaks French.", "Furthermore English, she speaks French."],
+    ["Besides testing, it saves time.", "Furthermore testing, it saves time."],
+    ["Besides the cost, it is slow.", "Furthermore the cost, it is slow."],
+    ["besides", "furthermore"]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("besides-noun-past regressions ok");
