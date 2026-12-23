@@ -9747,7 +9747,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -12314,3 +12314,29 @@ console.log("pass 139 four-tab editorial teardown ok");
   }
 }
 console.log("journey-trip regressions ok");
+
+// pass 140: four-tab teardown 3 — grouped grey ground, compact
+// header, solid-blue focus card, white inset grouped lists on ALL
+// four tabs (boss 2026-12-23 08:09: every update visibly
+// different, all four interfaces together).
+{
+  const home = app.slice(app.indexOf("function renderHome"),
+                        app.indexOf("function renderCourses"));
+  const courses = app.slice(app.indexOf("function renderCourses"),
+                            app.indexOf("function renderLessonDetail"));
+  const rec = app.slice(app.indexOf("function renderRecords"),
+                        app.indexOf("function importNeedsConfirm"));
+  const mine = app.slice(app.indexOf("function renderMine"),
+                         app.indexOf("function renderPrivacy"));
+  assert.ok(home.includes("home-v10") && courses.includes("courses-v10") &&
+            rec.includes("records-v9") && mine.includes("mine-v9"),
+    "pass 140 all four tabs carry the grouped skeleton");
+  const tail = css.slice(css.indexOf("pass 140: FOUR-TAB"));
+  assert.ok(tail.includes("background:#F2F2F7") &&
+            tail.includes("background:#007AFF;color:#fff") &&
+            tail.includes("border-radius:28px") &&
+            tail.includes("border-radius:20px") &&
+            !tail.includes("#FF8A3D"),
+    "pass 140 grouped grey, blue focus card, inset lists, no orange");
+}
+console.log("pass 140 four-tab grouped teardown ok");
