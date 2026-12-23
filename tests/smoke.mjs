@@ -12895,3 +12895,51 @@ console.log("pass 151 iOS system native four tabs ok");
     "pass 152 vertical iOS rows, metrics number-over-label, tab label unclipped");
 }
 console.log("pass 152 vertical grouped rows ok");
+
+/* must-have-to: d36 teaches must （必须，说话人强调 "We must be
+   quiet in the library") and have to （不得不；必须 "I have to get
+   up early for work", pattern "I have to work on Sunday", he/she
+   has to) in the same lesson, but swapping them in a sentence
+   graded wrong both ways. Only the affirmative present obligation
+   frame folds: bare terms stay distinct (the d36 choice question
+   contrasts them), mustn't/must not （禁止） never meets don't have
+   to （不必）, and will/did/never have to keep their tense/polarity. */
+{
+  const pairs = [
+    ["We must be quiet in the library.",
+     "We have to be quiet in the library."],
+    ["I have to get up early for work.",
+     "I must get up early for work."],
+    ["I have to work on Sunday.", "I must work on Sunday."],
+    ["She has to work on Sunday.", "She must work on Sunday."],
+    ["We must protect the environment.",
+     "We have to protect the environment."],
+    ["Everyone must follow the law.",
+     "Everyone has to follow the law."],
+    ["The report must be submitted by Friday.",
+     "The report has to be submitted by Friday."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "must" }, "have to"),
+    "bare must/have to stay distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "You mustn't park here." },
+    "You don't have to park here."),
+    "mustn't （禁止） is not don't have to （不必）");
+  assert.ok(!L.gradeAnswer(
+    { answer: "You must not break the law." },
+    "You do not have to break the law."),
+    "must not （禁止） is not do not have to （不必）");
+  assert.ok(!L.gradeAnswer(
+    { answer: "I will have to work on Sunday." },
+    "I will must work on Sunday."),
+    "will have to keeps its future form");
+  assert.ok(!L.gradeAnswer(
+    { answer: "It has to do with money." },
+    "It must do with money."),
+    "have to do with （与…有关） is not obligation");
+}
+console.log("must-have-to regressions ok");
