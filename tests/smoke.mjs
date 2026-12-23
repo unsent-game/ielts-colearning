@@ -1525,8 +1525,8 @@ console.log("phoneme-batch-guard 1.2.22 regressions ok");
     app.indexOf("function renderPrivacy()"));
   assert.equal((mineFn.match(/class="menu-item[ "]/g) || []).length, 6,
     "mine: friends/account/privacy/voice/test-sound rows, gallery removed");
-  assert.ok(mineFn.includes('class="mine-band focus-panel" data-act="nav" data-view="profile"'),
-    "mine: hero card is the profile entry, no duplicate row");
+  assert.ok(mineFn.includes('class="mine-band focus-panel" data-act="nav" data-view="${user ? "profile" : "account"}"'),
+    "mine: hero card is profile entry logged in, login entry as guest");
   assert.ok(mineFn.includes('class="mine-band focus-panel"') && mineFn.includes('class="menu-value"')
     && !mineFn.includes("声音与版本"),
     "mine: profile hero + pass 72 sound value rows, no fold");
@@ -2689,7 +2689,7 @@ console.log("update-check-race 1.2.69 regressions ok");
     "stale decode dropped after newer pick/remove/state replacement");
   assert.ok(seg.includes("userIdAtPick"),
     "decode landing after account switch is dropped");
-  assert.ok(app.includes('case "avatar-remove":\n      avatarSeq++;'),
+  assert.ok(/case "avatar-remove":[\s\S]{0,220}avatarSeq\+\+;/.test(app),
     "removing the avatar invalidates an in-flight decode");
   assert.ok(seg.includes('if (view.name === "profile")'),
     "off-page decode finish does not re-render the current page");
@@ -4154,8 +4154,8 @@ console.log("dark-mode-icons 1.3.36 regressions ok");
     "auth finish navigation helper present");
   assert.ok(app.includes('if (view.name === "account") navigate({ name: "mine" }'),
     "only navigate to 我的 when still on account page");
-  assert.equal((app.match(/finishAuthNav\(\); return;/g) || []).length, 2,
-    "both login and register success use the guarded finish");
+  assert.equal((app.match(/finishAuthNav\(\); return;/g) || []).length, 3,
+    "login, register and email-code success use the guarded finish");
   assert.ok(!app.includes('authBusy = false; navigate({ name: "mine" }'),
     "no unconditional yank to 我的 after auth");
 }
@@ -9784,7 +9784,7 @@ console.log("pass 93 four-tab skeleton ok");
   const mine = app.slice(app.indexOf("function renderMine"), app.indexOf("function renderPrivacy"));
   assert.ok(tail.includes(".menu-value{margin-left:auto") &&
     tail.includes("details.catalog-level>summary .level-badge") &&
-    !mine.includes("mine-vis") && mine.includes('class="menu-value">${pr.visibility'),
+    !mine.includes("mine-vis") && mine.includes('class="menu-value">${user ? (pr.visibility'),
     "pass 94 mine teardown missing");
 }
 console.log("pass 94 mine teardown ok");
@@ -14303,3 +14303,60 @@ console.log("pass157 glass/privacy regressions ok");
   }
 }
 console.log("contribute-to-lead-to regressions ok");
+/* 1.3.441: email-code login (signInWithOtp/verifyOtp equivalents)
+   + guest account gate. OTP mail only contains the 6-digit code if
+   the Supabase Magic Link template includes {{ .Token }}. */
+{
+  const calls = [];
+  const store = new Map();
+  const acct = Account.createAccount(
+    { SUPABASE_URL: "https://abcd1234.supabase.co", SUPABASE_ANON_KEY: "anon",
+      CONTENT_BASE_URL: "https://unsent-game.github.io/ielts-colearning/" },
+    { storage: { getItem: k => store.get(k) ?? null,
+                 setItem: (k, v) => store.set(k, v),
+                 removeItem: k => store.delete(k) },
+      fetch: async (url, opts) => {
+        calls.push([url, JSON.parse(opts.body || "{}")]);
+        const body = url.includes("/auth/v1/verify")
+          ? (calls[calls.length - 1][1].token === "123456"
+              ? { access_token: "at", refresh_token: "rt", expires_in: 3600,
+                  user: { id: "u1", email: "a@b.c" } }
+              : null)
+          : {};
+        if (url.includes("/auth/v1/verify") && !body)
+          return { ok: false, status: 403, text: async () => JSON.stringify(
+            { code: "otp_expired", msg: "Token has expired or is invalid" }) };
+        return { ok: true, status: 200, text: async () => JSON.stringify(body) };
+      } });
+  await acct.sendEmailOtp("a@b.c");
+  assert.ok(calls[0][0].endsWith("/auth/v1/otp"), "otp send endpoint");
+  assert.equal(calls[0][1].email, "a@b.c");
+  assert.equal(calls[0][1].create_user, true, "first-time email registers via code");
+  await assert.rejects(acct.verifyEmailOtp("a@b.c", "000000"), /验证码已过期/,
+    "expired/invalid code message in Chinese");
+  const sess = await acct.verifyEmailOtp("a@b.c", "123456");
+  assert.equal(sess.user.email, "a@b.c", "otp verify stores session");
+  const verifyCall = calls[calls.length - 1];
+  assert.ok(verifyCall[0].endsWith("/auth/v1/verify"), "otp verify endpoint");
+  assert.deepEqual(
+    { type: verifyCall[1].type, email: verifyCall[1].email, token: verifyCall[1].token },
+    { type: "email", email: "a@b.c", token: "123456" },
+    "verifyOtp type email payload");
+  const appJs = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const acctJs = fs.readFileSync(path.join(root, "assets/account.js"), "utf8");
+  assert.ok(acctJs.includes("{{ .Token }}"), "template requirement documented in code");
+  assert.ok(appJs.includes('authMode = "otp"'), "code login is primary mode");
+  assert.ok(appJs.includes("用密码登录") && appJs.includes("用邮箱验证码登录（不用记密码）"),
+    "password login kept as secondary");
+  assert.ok(appJs.includes("otpCooldownUntil = Date.now() + 60000"),
+    "60s resend cooldown");
+  assert.ok(appJs.includes("还没登录") && appJs.includes("游客模式改不了"),
+    "guest profile gate copy");
+  assert.ok(appJs.includes('data-view="${user ? "profile" : "account"}"'),
+    "guest mine band goes to login, not profile edit");
+  assert.ok(appJs.includes("登录后才能换头像") &&
+            appJs.includes("登录后才能设置主页可见范围") &&
+            appJs.includes("登录后才能用好友功能"),
+    "guest action guards");
+}
+console.log("email-otp + guest-gate regressions ok");
