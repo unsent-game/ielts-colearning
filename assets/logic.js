@@ -1049,7 +1049,7 @@
          page/question number, "a number of factors", "the number
          of visitors", "figure out" and a person "the figure is
          tall" cannot swap and stay distinct. */
-      .replace(/\b(figures?)(?= (?:rose|risen|fell|fallen|peaked|remained|remains|stayed|increased|decreased|declined|grew|dropped|shows?|indicates?|suggests?|supports?)\b)/g,
+      .replace(/\b(figures?)(?= (?:rose|risen|fell|fallen|peaked|remained|remains|stayed|increased|decreased|declined|grew|dropped|shows?|showed|indicates?|indicated|demonstrates?|demonstrated|illustrates?|illustrated|suggests?|suggested|supports?|(?:has|have|had) (?:shown|demonstrated|indicated|illustrated))\b)/g,
         function (m) { return m === "figures" ? "numbers" : "number"; })
       .replace(/\b(figures?)(?= (?:is|are|was|were) (?:the|not|higher|lower|\d))/g,
         function (m) { return m === "figures" ? "numbers" : "number"; })
@@ -1353,7 +1353,7 @@
          to illustrate your points" d112), the bare terms and
          direction "the sign indicates the exit" （指示） cannot
          swap and stay distinct. */
-      .replace(/\b(evidence|data|results|figures|studies|research|trend|source|letter|analysis|findings|statistics|numbers|report|chart|charts|graph|graphs|table|tables|diagram|survey|surveys|experiment|experiments|case)( however)? (indicates|indicate|indicated|indicating|demonstrates|demonstrate|demonstrated|demonstrating|shows|show|showed|showing|illustrates|illustrate|illustrated|illustrating)\b/g,
+      .replace(/\b(evidence|data|results|figures|studies|research|trend|source|letter|analysis|findings|statistics|numbers|number|report|chart|charts|graph|graphs|table|tables|diagram|survey|surveys|experiment|experiments|case)( however)? (indicates|indicate|indicated|indicating|demonstrates|demonstrate|demonstrated|demonstrating|shows|show|showed|showing|illustrates|illustrate|illustrated|illustrating)\b/g,
         function (m, subj, however, verb) {
           return subj + (however || "") + " " +
             { indicates: "suggests", indicate: "suggest",
@@ -1365,7 +1365,7 @@
               illustrates: "suggests", illustrate: "suggest",
               illustrated: "suggested", illustrating: "suggesting" }[verb];
         })
-      .replace(/\b(evidence|data|results|figures|studies|research|findings|statistics|report|chart|graph|table|survey|experiment) (has|have|had) (shown|demonstrated|indicated|illustrated)\b/g,
+      .replace(/\b(evidence|data|results|figures|figure|numbers|number|studies|research|findings|statistics|report|chart|graph|table|survey|experiment) (has|have|had) (shown|demonstrated|indicated|illustrated)\b/g,
         "$1 $2 suggested")
       .replace(/\b(word|phrase) ([a-z]+) (indicates|indicated|demonstrates|demonstrated|shows|showed)\b/g,
         function (m, subj, adj, verb) {
@@ -1380,7 +1380,7 @@
         })
       .replace(/\bit (has|have|had) (shown|demonstrated|indicated) that\b/g,
         "it $1 suggested that")
-      .replace(/\b(what|how) (does|did) the (evidence|data|research|chart|graph|table|diagram|survey|report) (?:indicate|demonstrate|show|illustrate)\b/g,
+      .replace(/\b(what|how) (do|does|did) the (evidence|data|research|chart|graph|table|diagram|survey|report|figures|figure|numbers|number) (?:indicate|demonstrate|show|illustrate)\b/g,
         "$1 $2 the $3 suggest")
       .replace(/\b(uses|use|used) ([a-z]+ )?to (?:indicate|demonstrate|show)\b/g,
         "$1 $2to suggest")
