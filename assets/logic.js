@@ -1145,6 +1145,27 @@
         })
       .replace(/\b(a|an) (new|quiet|small|safe|friendly) (neighborhood|community)\b(?! (?:service|services|gardens|design)\b)/g,
         "$1 $2 community")
+      /* "tradition" (d54/d79/d130 传统 "Making dumplings is a
+         family tradition", "The festival is a tradition that
+         brings neighbours together") and "custom" (d79 风俗；习惯
+         "It is a custom to give gifts at weddings", d130 习俗
+         "It is a custom to remove shoes before entering the
+         house") name the same handed-down practice in these
+         frames, but swapping them graded wrong. Only the
+         tradition frames fold custom(s) onto tradition(s):
+         family/local/national/old/long/ancient/annual/cultural/
+         religious/wedding + custom(s), and determiner + custom
+         before to/of/that/which. The bare terms, customs as
+         border control (customs officer/duty), custom-made
+         goods, and a personal good/healthy habit stay distinct. */
+      .replace(/\b(family|local|national|old|long|ancient|annual|cultural|religious|wedding) (customs?)\b/g,
+        function (m, adj, noun) {
+          return adj + " " + (noun === "customs" ? "traditions" : "tradition");
+        })
+      .replace(/\b(a|an|the|this|that) (customs?)(?= (?:to|of|that|which)\b)/g,
+        function (m, det, noun) {
+          return det + " " + (noun === "customs" ? "traditions" : "tradition");
+        })
       /* "advantage" (d72/d164 优点；优势 "One advantage is the low
          price", "A clear advantage of online courses is
          flexibility", "the advantages outweigh the disadvantages")
