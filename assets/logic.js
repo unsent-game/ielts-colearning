@@ -1993,6 +1993,17 @@
       .replace(/^to (?:conclude|summarize)(?= [a-z])/, "in conclusion")
       .replace(/^(?:in summary|to conclude|to summarize)$/,
         "in conclusion")
+      /* "in short" is taught as the same conclusion signal ("The
+         lecturer signals conclusions with phrases like 'in
+         short'"), but typing it where "in conclusion" / "in
+         summary" is stored (or the reverse) graded wrong. Only
+         the adverbial before a clause subject (determiner,
+         pronoun or quantifier) and the bare term fold, so
+         "in short answers, keep the auxiliary" and "in short
+         supply" keep their form. */
+      .replace(/\bin short (?=(?:the|a|an|this|that|these|those|it|we|they|he|she|i|you|there|my|your|his|her|our|their|both|all|many|most) )/g,
+        "in conclusion ")
+      .replace(/^in short$/, "in conclusion")
       /* "the majority of" (d115/d157, 大多数 "The majority of
          people travel by bus", "The majority of residents support
          the plan") and "most" (d50 "Most people use a smartphone
