@@ -13786,3 +13786,43 @@ console.log("free-spare-time regressions ok");
   }
 }
 console.log("every-day-daily regressions ok");
+
+/* at-the-moment-now: "at the moment" (d103 "The bridge is being
+   repaired at the moment", substitution hint itself swaps in
+   "now"; d176 "Where do you live at the moment?" 目前） is the
+   same present-time adverb as "now" (d10) / "currently" (d102),
+   but swapping them graded wrong. Bare term, noun "at the moment
+   of/when ..." and "in a moment" stay distinct. */
+{
+  const pairs = [
+    ["The bridge is being repaired at the moment.",
+     "The bridge is being repaired now."],
+    ["The bridge is being repaired at the moment.",
+     "The bridge is being repaired currently."],
+    ["Where do you live at the moment?",
+     "Where do you live now?"],
+    ["At the moment, I live in a small flat near my work.",
+     "Now, I live in a small flat near my work."],
+    ["At the moment, I live in a small flat near my work.",
+     "Currently, I live in a small flat near my work."],
+    ["I am busy at the moment, call me later.",
+     "I am busy now, call me later."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["at the moment", "now"],
+    ["He left at the moment of the explosion.",
+     "He left now of the explosion."],
+    ["She smiled at the moment when the bell rang.",
+     "She smiled now when the bell rang."],
+    ["I will come in a moment.", "I will come now."],
+    ["Wait a moment.", "Wait now."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("at-the-moment-now regressions ok");
