@@ -13865,3 +13865,43 @@ console.log("at-the-moment-now regressions ok");
   }
 }
 console.log("these-days-nowadays regressions ok");
+
+/* personally-in-my-opinion: "personally" (d72 就个人而言
+   "Personally, I prefer tea", pattern "Personally, I am in favour
+   of the plan") and "in my opinion" (same d72 lesson, 在我看来
+   "In my opinion, this plan is better") are the same clause-initial
+   opinion opener, but swapping them graded wrong. Only the
+   clause-initial opener folds; the bare term, "personally
+   speaking", medial "I personally think" and "take it personally"
+   stay distinct. */
+{
+  const pairs = [
+    ["Personally, I am in favour of the plan.",
+     "In my opinion, I am in favour of the plan."],
+    ["Personally, I prefer tea.",
+     "In my opinion, I prefer tea."],
+    ["In my opinion, this plan is better.",
+     "Personally, this plan is better."],
+    ["In my opinion, online learning is useful.",
+     "Personally, online learning is useful."],
+    ["Personally, I am in favour of uniforms.",
+     "In my view, I am in favour of uniforms."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["personally", "in my opinion"],
+    ["Personally speaking, I prefer tea.",
+     "In my opinion speaking, I prefer tea."],
+    ["Do not take it personally.",
+     "Do not take it in my opinion."],
+    ["I personally think it is better.",
+     "I in my opinion think it is better."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("personally-in-my-opinion regressions ok");
