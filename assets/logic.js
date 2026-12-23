@@ -2371,6 +2371,25 @@
                       turned: "refused", turning: "refusing" };
           return map[verb] + " " + obj;
         })
+      /* "give up smoking" (d77, 戒烟, "He gave up smoking last
+         year") and "quit" before an -ing object ("quit smoking /
+         trying / drinking") are the same verb, but typing one
+         where the other is stored graded wrong. Only the -ing
+         object folds: bare "give up" / "quit", "give up hope"
+         and "give up his seat" (surrender senses quit cannot
+         take) stay distinct. "quit" is both base and past, so
+         its tense is read off the word before it (to/modal/do/
+         not/never or sentence start = base "give up"; he/she/it
+         or a plain subject = past "gave up") instead of folding
+         give/gave together and accepting a tense change. */
+      .replace(/\bquits (?=[a-z]+ing\b)/g, "gives up ")
+      .replace(/\bquitting (?=[a-z]+ing\b)/g, "giving up ")
+      .replace(/\bquit (?=[a-z]+ing\b)/g, function (m, offset, whole) {
+        var prev = whole.slice(0, offset).trim().split(" ").pop() || "";
+        if (/^(has|have|had)$/.test(prev)) return "given up ";
+        return !prev || /^(to|will|would|can|could|shall|should|may|might|must|do|does|did|not|never|please)$/.test(prev)
+          ? "give up " : "gave up ";
+      })
       /* "mock exam" (d140) and "mock test" (d179) are taught with
          the identical gloss 模拟考试 in parallel stored examples
          ("A mock exam reveals timing problems", "Take two full
