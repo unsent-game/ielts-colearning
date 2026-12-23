@@ -3014,6 +3014,24 @@
         function (m, prev) {
           return prev === "how" ? m : prev + " often";
         })
+      /* "must" (d36 必须 "We must be quiet in the library") and
+         "have to" (same lesson 不得不；必须 "I have to get up
+         early for work", pattern "I have to work on Sunday",
+         he/she "has to") are the same present obligation before a
+         verb, but swapping them in a sentence graded wrong. Only
+         that frame folds: the bare terms stay distinct (d36
+         contrasts them), "must not" （禁止） never meets "do not
+         have to" （不必） because a preceding do/does/did/not/
+         never/modal blocks the fold, "will have to" keeps its
+         future form, and "have to do with" （与…有关） is not
+         obligation at all. */
+      .replace(/\b(have|has) to (?!(?:do with)\b)([a-z]+)/g,
+        function (m, aux, verb, offset, whole) {
+          var before = whole.slice(0, offset);
+          if (/(?:^| )(?:do|does|did|not|never|will|would|shall|should|can|could|may|might|must|to) $/.test(before))
+            return m;
+          return "must " + verb;
+        })
       .split(" ");
     return numbersToDigits(words).join(" ");
   }
