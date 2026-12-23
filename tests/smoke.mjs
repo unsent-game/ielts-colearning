@@ -12179,3 +12179,60 @@ console.log("figure-evidence-verb regressions ok");
     "pass 138 fix black panel specificity");
 }
 console.log("pass 138 fix ok");
+
+/* tradition-custom: "tradition" (d54/d79/d130 传统 "Making
+   dumplings is a family tradition", "The festival is a tradition
+   that brings neighbours together") and "custom" (d79 风俗；习惯
+   "It is a custom to give gifts at weddings", d130 习俗 "It is a
+   custom to remove shoes before entering the house") name the
+   same handed-down practice in these frames, but swapping them
+   graded wrong. Only the tradition frames fold custom(s) onto
+   tradition(s); the bare terms, customs as border control
+   (customs officer/duty), custom-made goods, and a personal
+   good/healthy habit must stay distinct. */
+{
+  const ok = [
+    ["Making dumplings is a family tradition.",
+     "Making dumplings is a family custom."],
+    ["Eating together is a family tradition.",
+     "Eating together is a family custom."],
+    ["It is a custom to give gifts at weddings.",
+     "It is a tradition to give gifts at weddings."],
+    ["It is a custom to remove shoes before entering the house.",
+     "It is a tradition to remove shoes before entering the house."],
+    ["The festival is a tradition that brings neighbours together.",
+     "The festival is a custom that brings neighbours together."],
+    ["Local traditions differ from town to town.",
+     "Local customs differ from town to town."],
+    ["The custom of removing shoes is common here.",
+     "The tradition of removing shoes is common here."],
+    ["Old traditions should be protected.",
+     "Old customs should be protected."],
+  ];
+  for (const [answer, input] of ok) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `tradition/custom counts: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `tradition/custom reverse counts: ${answer}`);
+  }
+  const bad = [
+    ["tradition", "custom"],
+    ["The customs officer checked our bags.",
+     "The traditions officer checked our bags."],
+    ["They paid customs duty on the car.",
+     "They paid traditions duty on the car."],
+    ["This is a custom-made suit.",
+     "This is a tradition-made suit."],
+    ["Reading before bed is a good habit.",
+     "Reading before bed is a good custom."],
+    ["Drinking water in the morning is a healthy habit.",
+     "Drinking water in the morning is a healthy custom."],
+  ];
+  for (const [answer, input] of bad) {
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `tradition/custom stays distinct: ${input}`);
+    assert.ok(!L.gradeAnswer({ answer: input }, answer),
+      `tradition/custom reverse stays distinct: ${answer}`);
+  }
+}
+console.log("tradition-custom regressions ok");
