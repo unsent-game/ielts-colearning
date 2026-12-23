@@ -13254,3 +13254,26 @@ console.log("object-relative regressions ok");
     "pass 155 screenshot residuals missing");
 }
 console.log("pass 155 screenshot residuals ok");
+/* indefinite -one/-body pronouns are exact synonyms: stored
+   "Everyone must follow the law" / "Someone stole my bike" /
+   "Nobody ever uses cash" rejected everybody / somebody / no one.
+   "every one" (each one) stays distinct from everyone. */
+{
+  const pairs = [
+    ["Everyone must follow the law.", "Everybody must follow the law."],
+    ["Someone stole my bike last night.", "Somebody stole my bike last night."],
+    ["Nobody ever uses cash.", "No one ever uses cash."],
+    ["Do not tell anyone your password.", "Do not tell anybody your password."],
+    ["It is everyone's duty.", "It is everybody's duty."],
+    ["Someone else's bag is here.", "Somebody else's bag is here."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "Everyone came." }, "Every one came."),
+    "every one (each) stays distinct from everyone");
+  assert.ok(!L.gradeAnswer({ answer: "Nobody came." }, "Somebody came."),
+    "nobody is not somebody");
+}
+console.log("indefinite-pronoun regressions ok");
