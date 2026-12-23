@@ -2663,6 +2663,22 @@
         "$1 $2discipline")
       .replace(/\b(good|considerable|great) self discipline\b/g,
         "$1 discipline")
+      /* "argument" (d111 论点；争论, "His argument was clear and
+         logical", "That is a strong argument") and "thesis"
+         (d112 论点；论文, "Your thesis should appear in the first
+         paragraph", "your thesis must be clear in one sentence")
+         are the same claim noun in those frames, but swapping
+         them graded wrong. Only the claim frames fold (strong /
+         fair / clear / compelling / main / central / logical /
+         convincing + thesis, and possessive or "the" + thesis +
+         was/is/should/must/appears/seems): the quarrel sense
+         ("a loud argument", "both sides of the argument"), the
+         dissertation sense ("submitted her thesis") and the bare
+         terms stay distinct. */
+      .replace(/\b(strong|fair|clear|compelling|main|central|logical|convincing) thesis\b/g,
+        "$1 argument")
+      .replace(/\b(my|your|his|her|their|our|the) thesis (was|is|should|must|appears|seems)\b/g,
+        "$1 argument $2")
       /* "put off" (d98, 推迟） and "postpone" (d103, same gloss)
          are the same transitive verb in parallel stored examples
          ("Do not put off your homework" / "The meeting had to be
