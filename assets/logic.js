@@ -1981,6 +1981,20 @@
       .replace(/^to (?:conclude|summarize)(?= [a-z])/, "in conclusion")
       .replace(/^(?:in summary|to conclude|to summarize)$/,
         "in conclusion")
+      /* "the majority of" (d115/d157, 大多数 "The majority of
+         people travel by bus", "The majority of residents support
+         the plan") and "most" (d50 "Most people use a smartphone
+         every day") are the same quantifier, but typing one where
+         the other is stored graded wrong. Only the "of" frame
+         folds: before a determiner/pronoun it becomes "most of"
+         ("the majority of the people" -> "most of the people"),
+         before a bare noun just "most". Bare "majority", "the
+         majority" with no "of", "majority vote" and "a majority
+         of one" keep their form. */
+      .replace(/\b(?:the|a) majority of (the|these|those|them|us|you|it|my|your|his|her|their|our) /g,
+        "most of $1 ")
+      .replace(/\b(?:the|a) majority of (?!(?:one|two|three|four|five|six|seven|eight|nine|ten)\b)(?=[a-z])/g,
+        "most ")
       /* "in particular" (d147/d167, 尤其；特别, "I enjoy team
          sports, in particular football", "New employees, in
          particular, may struggle") and "especially"/
@@ -3372,6 +3386,9 @@
         i += 2; k++; /* folded "6 30" covers "half past" */
       } else if (skeleton[i] === "whereas" && words[k] === "while") {
         i++; /* bare skeleton whereas; in a sentence it folds to while */
+      } else if (skeleton[i] === "majority" && words[k] === "most") {
+        i++; /* bare skeleton majority (d115); in a sentence
+                "the majority of ..." folds to "most ..." */
       } else if (/^(which|who|whom)$/.test(skeleton[i]) && words[k] === "that") {
         i++; /* skeleton "the book which" is a fragment; in a full
                 sentence the object relative folds to that (or is
