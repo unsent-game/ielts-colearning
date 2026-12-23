@@ -1235,6 +1235,23 @@
       .replace(/^ultimately(?= [a-z])/, "finally")
       .replace(/ ultimately(?= [a-z])/g, " finally")
       .replace(/ ultimately$/, " finally")
+      /* "at last" (d67 reading "Last year he decided to learn at
+         last", zh 终于； d133 "...and, at last, pressed send") is
+         the same outcome adverb as finally/eventually above, but
+         swapping them graded wrong. Only the in-clause adverb
+         folds (initial/medial/final): the bare phrase, "at last
+         week's meeting" (at + last week's...), "at last count"
+         （据最新统计） and the firstly/secondly sequence frame
+         (where finally means lastly, not at last) stay distinct. */
+      .replace(/\bat last\b/g, function (m, offset, whole) {
+        var before = whole.slice(0, offset);
+        var after = whole.slice(offset + m.length);
+        if (!before && !after) return m;
+        if (/^ (?:count|week|month|year|night|time|meeting|train|bus|day)\b/
+          .test(after)) return m;
+        if (/\b(?:firstly|secondly|1st|2nd)\b/.test(whole)) return m;
+        return "finally";
+      })
       /* "difference" (d114, 差异 "The main difference is the cost")
          and "contrast" (d114/d158, 对比；差异 "The contrast between
          rich and poor is stark", "The contrast between the two
