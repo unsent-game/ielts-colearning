@@ -1,6 +1,6 @@
 {
- "appVersion": "1.3.416",
- "contentVersion": "2026.12.23-517",
- "notes": "判分修复：in particular 与 especially/particularly 同义说法不再判错。学习内容和你的进度不变。",
+ "appVersion": "1.3.417",
+ "contentVersion": "2026.12.23-518",
+ "notes": "判分修复：the majority of 与 most 同义说法不再判错。学习内容和你的进度不变。",
  "updatedAt": "2026-12-23"
 }
