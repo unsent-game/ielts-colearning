@@ -3092,6 +3092,60 @@
         function (m, prev) {
           return prev === "how" ? m : prev + " often";
         })
+      /* Object relative pronoun: that / which / who(m) or nothing
+         ("The novel which I read last week was great", "This is the
+         book which I bought yesterday", "The cake that she made was
+         delicious", stored omitted "a skill I learned recently" /
+         "the way we work" / "items they had not planned to buy"),
+         but swapping or dropping it graded wrong. Canon folds the
+         explicit which/who/whom to that and inserts that in the
+         omitted form, only in the object frame (antecedent +
+         pronoun subject + verb). Subject relatives ("the people who
+         live here", "the book that is on the table"), complement
+         that ("she said that she was tired" — "said which she"
+         never folds), temporal adjuncts ("this week I will...",
+         "last night I slept", "in the evening we sit"), embedded
+         questions ("how brave she is") and verb + object "you"
+         ("helps you improve", "thank you for...") stay distinct.
+         "who" only folds after a person antecedent and "which"
+         never after one, so "the book who I bought" and "the
+         person which they know" stay wrong. */
+      .replace(/\b([a-z]+) (which|who|whom) (i|you|he|she|we|they) ([a-z]+)\b/g,
+        function (m, ant, rel, subj, verb) {
+          var person = /^(person|people|man|woman|men|women|teacher|student|students|friend|friends|doctor|nurse|writer|author|singer|actor|actress|boy|girl|child|children|mother|father|sister|brother|neighbour|neighbor|visitor|guest|customer|client|worker|driver|farmer|engineer|scientist|artist|player|leader|manager|officer|king|queen|lady|gentleman|guy|kid|baby|adult|human|resident|citizen|member|partner|husband|wife|son|daughter|parent|parents|grandfather|grandmother|grandma|grandpa|uncle|aunt|cousin|classmate|colleague|boss|employee|employer|owner|seller|buyer|reader|listener|speaker|learner|beginner|candidate|applicant|volunteer|stranger|someone|somebody|anyone|anybody|everyone|everybody|nobody|one)$/.test(ant);
+          if (/^(if|when|while|before|after|because|although|though|since|until|unless|so|but|and|or|then|now|here|there|what|how|why|where|that|this|it|is|are|was|were|be|been|have|has|had|do|does|did|can|could|will|would|should|shall|may|might|must|not|no|know|knows|knew|ask|asks|asked|wonder|wonders|wondered|see|sees|saw|tell|tells|told|say|says|said|think|thinks|thought)$/.test(ant))
+            return m;
+          if ((rel === "who" || rel === "whom") && !person) return m;
+          if (rel === "which" && person) return m;
+          return ant + " that " + subj + " " + verb;
+        })
+      .replace(/\b([a-z]+) (i|you|he|she|we|they) ([a-z]+)\b/g,
+        function (m, ant, subj, verb, offset, whole) {
+          var before = whole.slice(0, offset).trim().split(" ");
+          var prev = before[before.length - 1] || "";
+          var prev2 = before[before.length - 2] || "";
+          if (/^(if|when|while|before|after|because|although|though|since|until|unless|lest|so|but|and|or|then|now|here|there|what|how|why|where|who|which|that|this|it|is|are|was|were|be|been|have|has|had|do|does|did|can|could|will|would|should|shall|may|might|must|not|no|yes|thank|thanks|please|sorry|welcome|hello|goodbye|today|yesterday|tomorrow|tonight|sometimes|often|always|usually|never|really|just|also|only|even|still|already|yet|first|second|third|finally|however|therefore|moreover|furthermore|besides|instead|meanwhile|otherwise|consequently|hence|thus|indeed|actually|probably|possibly|perhaps|maybe|certainly|more|less|fewer|better|worse|said|say|says|think|thinks|thought|know|knows|knew|hope|hopes|hoped|believe|believes|believed|argue|argues|argued|claim|claims|claimed|admit|admits|admitted|suggest|suggests|suggested|tell|tells|told|warn|warns|warned|promise|promises|promised|reply|replies|replied|agree|agrees|agreed|feel|feels|felt|note|notes|noted|report|reports|reported|assume|assumes|assumed|suppose|supposes|supposed|expect|expects|expected|understand|understands|understood|remember|remembers|remembered|maintain|maintains|maintained|insist|insists|insisted|propose|proposes|proposed|announce|announces|announced|check|checks|checked|predict|predicts|predicted|help|helps|helped|give|gives|gave|show|shows|showed|teach|teaches|taught|wish|wishes|wished|meet|meets|met|see|sees|saw|call|calls|called|let|lets|make|makes|made|ask|asks|asked|send|sends|sent|bring|brings|brought|offer|offers|offered|remind|reminds|reminded|inform|informs|informed|invite|invites|invited|allow|allows|allowed|encourage|encourages|encouraged|want|wants|wanted|need|needs|needed|like|likes|liked|love|loves|loved|hear|hears|heard|watch|watches|watched|follow|follows|followed|visit|visits|visited|join|joins|joined|support|supports|supported)$/.test(ant))
+            return m;
+          if (/ly$/.test(ant) && ant.length > 4) return m;
+          if (/^(how|what|why|when|where|before|after|while|if)$/.test(prev))
+            return m;
+          if (/^(too|for|good|well|all|both|each|very|so|not|now|then|here|there|today|yesterday|tomorrow|alone|together|back|home|away|out|up|down|off|on|in|at|to|of|with|and|or|but|if|when|because)$/.test(verb))
+            return m;
+          /* Temporal adjunct, not a relative clause: "this week I
+             will", "last night I slept", "every Saturday I take",
+             "in the evening we sit", "in a year you will". "the day
+             I arrived" (prev the, no in/on) still folds. */
+          if (/^(week|month|year|day|morning|afternoon|evening|night|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|spring|summer|autumn|winter)$/.test(ant) &&
+              (/^(this|last|next|every|each|one|a|an|on|in|during)$/.test(prev) ||
+               (/^the$/.test(prev) && /^(in|on|during|before|after)$/.test(prev2))))
+            return m;
+          if (subj === "you" &&
+              !/^(can|could|will|would|should|must|may|might|have|has|had|are|is|was|were|do|does|did)$/.test(verb) &&
+              !/^(the|a|an|this|that|these|those|my|your|his|her|its|our|their|each|every|any|no|all|some|many|most|few|several|both|either|neither|another|other|same|first|second|third|last|next|only)$/.test(prev) &&
+              !/est$/.test(prev) && !/s$/.test(ant) && prev !== "")
+            return m;
+          return ant + " that " + subj + " " + verb;
+        })
       /* "must" (d36 必须 "We must be quiet in the library") and
          "have to" (same lesson 不得不；必须 "I have to get up
          early for work", pattern "I have to work on Sunday",
@@ -3202,6 +3256,10 @@
         i += 2; k++; /* folded "6 30" covers "half past" */
       } else if (skeleton[i] === "whereas" && words[k] === "while") {
         i++; /* bare skeleton whereas; in a sentence it folds to while */
+      } else if (/^(which|who|whom)$/.test(skeleton[i]) && words[k] === "that") {
+        i++; /* skeleton "the book which" is a fragment; in a full
+                sentence the object relative folds to that (or is
+                dropped, which canon re-inserts as that) */
       } else if (words[k] === skeleton[i]) i++;
     }
     return i === skeleton.length;
