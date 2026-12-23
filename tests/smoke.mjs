@@ -10623,6 +10623,15 @@ console.log("friends regressions ok");
   assert.equal(acct.formatFriendCode("7K3M9QX2"), "QS-7K3M-9QX2");
   assert.equal(acct.normalizeFriendCode("qs-7k3m-9qx2"), "7K3M9QX2");
   assert.equal(acct.normalizeFriendCode("7K3M 9QX2"), "7K3M9QX2");
+  // Full-width IME input (same trap as email/password/notes): a code
+  // typed ＱＳ－７Ｋ３Ｍ－９ＱＸ２ used to normalize to "" and fall
+  // through to nickname search, which then blamed a private profile.
+  assert.equal(acct.normalizeFriendCode("ＱＳ－７Ｋ３Ｍ－９ＱＸ２"), "7K3M9QX2",
+    "full-width friend code folds to half-width");
+  assert.equal(acct.normalizeFriendCode("ｑｓ　７ｋ３ｍ　９ｑｘ２"), "7K3M9QX2",
+    "full-width lowercase + ideographic space friend code");
+  assert.equal(acct.normalizeFriendCode("ＱＳ－００００－００００"), "",
+    "full-width ambiguous chars still rejected");
   assert.equal(acct.normalizeFriendCode("小明"), "", "nickname is not a code");
   assert.equal(acct.normalizeFriendCode("QS-0000-0000"), "",
     "ambiguous chars rejected");
