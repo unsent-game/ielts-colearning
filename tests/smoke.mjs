@@ -13400,3 +13400,51 @@ console.log("in-general-generally regressions ok");
     "bare favour is not support");
 }
 console.log("in-favour-of-support regressions ok");
+
+/* in-particular-especially: "in particular" (d147/d167 尤其；特别
+   "I enjoy team sports, in particular football") and
+   "especially"/"particularly" are the same focusing adverb in the
+   stored sentences ("especially with large classes", "New
+   employees, in particular, may struggle"), but swapping them
+   graded wrong. Especially/particularly fold to "in particular"
+   only in focusing slots (bare, sentence-initial, before a
+   preposition/when-clause, parenthetical before a modal, before a
+   noun phrase); before an adjective ("especially important")
+   particularly folds to especially instead, so ungrammatical
+   "in particular important" and "in particular invited" stay
+   wrong, and bare "particular" stays distinct. */
+{
+  const pairs = [
+    ["I enjoy team sports, in particular football.",
+     "I enjoy team sports, especially football."],
+    ["I enjoy team sports, in particular football.",
+     "I enjoy team sports, particularly football."],
+    ["It saves teachers time, especially with large classes.",
+     "It saves teachers time, in particular with large classes."],
+    ["New employees, in particular, may struggle.",
+     "New employees, especially, may struggle."],
+    ["In particular, I remember a small village.",
+     "Especially, I remember a small village."],
+    ["This can create tension, especially when parents disagree.",
+     "This can create tension, in particular when parents disagree."],
+    ["This is particularly important.",
+     "This is especially important."],
+    ["in particular", "especially"],
+    ["in particular", "particularly"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "This is especially important." },
+    "This is in particular important."),
+    "in particular before an adjective stays wrong");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Who is especially invited?" },
+    "Who is in particular invited?"),
+    "in particular before a participle stays wrong");
+  assert.ok(!L.gradeAnswer({ answer: "in particular" }, "particular"),
+    "bare particular is not in particular");
+}
+console.log("in-particular-especially regressions ok");
