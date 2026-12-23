@@ -482,7 +482,13 @@
         var raw = String(input || "");
         try { if (raw.normalize) raw = raw.normalize("NFKC"); } catch (e) {}
         var code = raw.replace(/[\u200b-\u200d\ufeff]/g, "").trim().toUpperCase()
-          .replace(/^QS-?/, "").replace(/[^A-Z0-9]/g, "");
+          .replace(/[^A-Z0-9]/g, "");
+        /* Strip the QS prefix only from the 10-char QS+code form:
+           a stored code can itself start with QS, and typing that
+           code bare ("QS7K3M9Q") used to lose its own first two
+           letters and fall through to nickname search. */
+        if (code.length === 10 && code.indexOf("QS") === 0)
+          code = code.slice(2);
         return /^[A-HJ-KM-NP-Z2-9]{8}$/.test(code) ? code : "";
       },
       formatFriendCode: function (code) {
