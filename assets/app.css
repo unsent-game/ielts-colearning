@@ -8500,3 +8500,8 @@ body .four-v3.records-v10 .week-day.on i{background:#007AFF;color:#fff}
 @media (prefers-color-scheme:dark){
   body .four-v3.records-v10 .week-day i{background:#2C2C2E;color:#98989F}
   body .four-v3.records-v10 .week-day.on i{background:#0A84FF;color:#fff}}
+
+/* pass 141 fix2: friends label still black — the old
+   .menu-list .menu-item>span:not(...)x3 rule carries five
+   classes and beat fix1. Mirror its :not() chain to win. */
+body .four-v3.mine-v10 .mine-friends-list .menu-item>span:not(.ui-icon):not(.menu-arrow):not(.menu-value){color:#fff}
