@@ -1,6 +1,6 @@
 {
- "appVersion": "1.3.399",
- "contentVersion": "2026.12.23-500",
- "notes": "界面按苹果 iOS 系统软件重做：分组灰底、白色分组列表、系统行高与图标，夜晚护眼可来回切换。学习内容和你的进度不变。",
+ "appVersion": "1.3.398",
+ "contentVersion": "2026.12.23-499",
+ "notes": "夜晚护眼修好：卡片和标题不再漏白，关掉护眼立刻全白，开关整行不折字。答题写 Besides, the scheme creates… 或 in addition to English 都算对。学习内容和你的进度不变。",
  "updatedAt": "2026-12-23"
 }
