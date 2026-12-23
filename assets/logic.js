@@ -1252,6 +1252,19 @@
         if (/\b(?:firstly|secondly|1st|2nd)\b/.test(whole)) return m;
         return "finally";
       })
+      /* "now and then" (d166, 偶尔 "I play badminton now and then
+         with colleagues") and "occasionally" (d176 example "It is
+         fine to self-correct occasionally", 偶尔） are the same
+         frequency adverb, but swapping them graded wrong. Only
+         the in-clause adverb folds (initial/medial/final, incl.
+         "every now and then"); the bare terms and the more
+         frequent "sometimes" stay distinct. */
+      .replace(/^occasionally(?= [a-z])/, "now and then")
+      .replace(/ occasionally(?= [a-z])/g, " now and then")
+      .replace(/ occasionally$/, " now and then")
+      .replace(/^every now and then(?= [a-z])/, "now and then")
+      .replace(/ every now and then(?= [a-z])/g, " now and then")
+      .replace(/ every now and then$/, " now and then")
       /* "difference" (d114, 差异 "The main difference is the cost")
          and "contrast" (d114/d158, 对比；差异 "The contrast between
          rich and poor is stark", "The contrast between the two
