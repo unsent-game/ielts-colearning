@@ -10004,3 +10004,159 @@ html[data-night="1"] body .four-v3.mine-v16.mine-v17 .mine-friends-list .menu-it
 html[data-night="1"] .ios-switch{background:#453D34}
 html[data-night="1"] .ios-switch.on{background:#2F6FAD}
 html[data-night="1"] .ios-switch i{background:#F0E7DA}
+
+/* --- pass 150: 夜晚护眼漏染修复 (boss 2026-12-23, browser 实测).
+   Root cause: pass-148 white rules carry four classes
+   (body .four-v3.home-v17.home-v18 .home-hero-v2 = 0,4,1) while
+   pass-149 night rules carried three (0,3,2), so white cards and
+   black titles won under night. This block sits last and uses
+   !important on colour/background only, so every surface flips
+   regardless of skeleton specificity; layout untouched, white
+   mode untouched (all selectors gated on data-night="1"). --- */
+/* ground, outer frame, bars */
+html[data-night="1"],html[data-night="1"] body,html[data-night="1"] #app{
+  background:#211D19!important;color:#DCD2C2!important}
+html[data-night="1"] body .four-v3,html[data-night="1"] body .friends-v2,
+html[data-night="1"] body .privacy-v2,html[data-night="1"] body .legal-v2,
+html[data-night="1"] body .acct-v2,html[data-night="1"] body .profile-v3,
+html[data-night="1"] body .lesson-v2,html[data-night="1"] body .bedtime-v2,
+html[data-night="1"] body .done-v3,html[data-night="1"] body .flow-v2{
+  background:#211D19!important;color:#F0E7DA!important}
+html[data-night="1"] .topbar{background:rgba(33,29,25,.92)!important;
+  border-bottom-color:#453D34!important}
+html[data-night="1"] .brand{color:#9CC3E8!important}
+html[data-night="1"] .tabbar{background:rgba(44,39,33,.82)!important;
+  border-color:rgba(240,231,218,.16)!important;
+  box-shadow:0 10px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(240,231,218,.14)!important}
+html[data-night="1"] .tabbar button{background:transparent!important;color:#B4A892!important}
+html[data-night="1"] .tabbar button[aria-selected="true"],
+html[data-night="1"] .tabbar button.on{color:#9CC3E8!important}
+html[data-night="1"] .tab-lens{background:rgba(111,168,220,.22)!important;
+  border-color:rgba(156,195,232,.38)!important}
+html[data-night="1"] .update-banner{background:#2C2721!important;color:#F0E7DA!important;
+  border-color:#453D34!important}
+/* every card / row / sheet surface */
+html[data-night="1"] body .home-hero-v2,html[data-night="1"] body .course-hero-v2,
+html[data-night="1"] body .rec-summary-v3,html[data-night="1"] body .mine-band,
+html[data-night="1"] body .home-row,html[data-night="1"] body .home-tomorrow,
+html[data-night="1"] body .menu-item,html[data-night="1"] body .legal-link,
+html[data-night="1"] body .courses-more-row,html[data-night="1"] body .courses-more-fold,
+html[data-night="1"] body details.catalog-level,html[data-night="1"] body .group-card,
+html[data-night="1"] body .rec-more-card,html[data-night="1"] body .card,
+html[data-night="1"] body details,html[data-night="1"] body .feedback,
+html[data-night="1"] body .feedback-sheet,html[data-night="1"] body .sheet,
+html[data-night="1"] body .flow-card,html[data-night="1"] body .question,
+html[data-night="1"] body .lesson-card,html[data-night="1"] body .lesson-hero,
+html[data-night="1"] body .bedtime-card,html[data-night="1"] body .bedtime-row,
+html[data-night="1"] body .done-hero,html[data-night="1"] body .done-summary,
+html[data-night="1"] body .done-tile,html[data-night="1"] body .friend-band,
+html[data-night="1"] body .friend-code-card,html[data-night="1"] body .friend-feature-card,
+html[data-night="1"] body .friend-row,html[data-night="1"] body .friend-search-card,
+html[data-night="1"] body .friend-tile,html[data-night="1"] body .acct-form,
+html[data-night="1"] body .acct-group,html[data-night="1"] body .acct-tile,
+html[data-night="1"] body .privacy-group,html[data-night="1"] body .privacy-row,
+html[data-night="1"] body .legal-card,html[data-night="1"] body .profile-row,
+html[data-night="1"] body .notes-card,html[data-night="1"] body .res-card,
+html[data-night="1"] body .sub-head,html[data-night="1"] body .rec-review-card,
+html[data-night="1"] body .guide-line,html[data-night="1"] body .choice-row,
+html[data-night="1"] body .opt,html[data-night="1"] body .letters button,
+html[data-night="1"] body .bedtime-seg,html[data-night="1"] body .privacy-seg,
+html[data-night="1"] body .sound-banner{
+  background:#2C2721!important;color:#F0E7DA!important;
+  border-color:#453D34!important;box-shadow:none!important}
+/* text: cream primary everywhere, muted secondary, blue accents */
+html[data-night="1"] body h1,html[data-night="1"] body h2,html[data-night="1"] body h3,
+html[data-night="1"] body h4,html[data-night="1"] body p,html[data-night="1"] body span,
+html[data-night="1"] body small,html[data-night="1"] body b,html[data-night="1"] body strong,
+html[data-night="1"] body label,html[data-night="1"] body summary,html[data-night="1"] body li,
+html[data-night="1"] body td,html[data-night="1"] body th{
+  color:#F0E7DA!important}
+html[data-night="1"] body .home-greet-sub,html[data-night="1"] body .courses-sub,
+html[data-night="1"] body .tab-sub,html[data-night="1"] body .home-meta-line,
+html[data-night="1"] body .course-hero-sub,html[data-night="1"] body .home-footnote,
+html[data-night="1"] body .home-row-text small,html[data-night="1"] body .menu-value,
+html[data-night="1"] body .level-count,html[data-night="1"] body .catalog-state,
+html[data-night="1"] body .courses-footnote,html[data-night="1"] body .hero-day small,
+html[data-night="1"] body .rec-metric b small,html[data-night="1"] body .muted,
+html[data-night="1"] body .sub-lede,html[data-night="1"] body .page-lede,
+html[data-night="1"] body .acct-lede,html[data-night="1"] body .legal-lede,
+html[data-night="1"] body .group-card small,html[data-night="1"] body .rec-more-card small,
+html[data-night="1"] body .rec-empty,html[data-night="1"] body .menu-arrow,
+html[data-night="1"] body .mine-band-chev,html[data-night="1"] body .catalog-chev,
+html[data-night="1"] body .fold-arrow,html[data-night="1"] body .fb-note,
+html[data-night="1"] body .q-note,html[data-night="1"] body .bedtime-tip,
+html[data-night="1"] body .friend-hint,html[data-night="1"] body .friend-note,
+html[data-night="1"] body .mine-status,html[data-night="1"] body .launch span{
+  color:#B4A892!important}
+html[data-night="1"] body .home-date,html[data-night="1"] body .courses-eyebrow,
+html[data-night="1"] body .tab-eyebrow,html[data-night="1"] body .home-kicker,
+html[data-night="1"] body .course-kicker,html[data-night="1"] body .lesson-kicker,
+html[data-night="1"] body .done-kicker,html[data-night="1"] body .res-kicker,
+html[data-night="1"] body .friend-band-kicker,html[data-night="1"] body .rec-metric b,
+html[data-night="1"] body a{color:#9CC3E8!important}
+html[data-night="1"] body .hero-day b{color:transparent!important;
+  -webkit-text-stroke-color:#6FA8DC!important}
+/* buttons, inputs, options */
+html[data-night="1"] body button{background:#2C2721!important;color:#F0E7DA!important;
+  border-color:#453D34!important}
+html[data-night="1"] body button.primary,html[data-night="1"] body .big-start.primary,
+html[data-night="1"] body .acct-primary,html[data-night="1"] body .lesson-start,
+html[data-night="1"] body .bedtime-play,html[data-night="1"] body .friend-search-btn,
+html[data-night="1"] body .mine-friends-list .menu-item{
+  background:#2F6FAD!important;color:#fff!important;border-color:transparent!important}
+html[data-night="1"] body button.primary *,html[data-night="1"] body .big-start.primary *,
+html[data-night="1"] body .mine-friends-list .menu-item *{color:#fff!important}
+html[data-night="1"] body input,html[data-night="1"] body textarea,
+html[data-night="1"] body select{background:#282219!important;color:#F0E7DA!important;
+  border-color:#453D34!important}
+html[data-night="1"] body input::placeholder,html[data-night="1"] body textarea::placeholder{
+  color:#A2947E!important}
+html[data-night="1"] body .opt.good,html[data-night="1"] body .feedback.good{
+  background:#26332A!important}
+html[data-night="1"] body .opt.bad,html[data-night="1"] body .feedback.bad{
+  background:#3A2A26!important}
+html[data-night="1"] body .danger,html[data-night="1"] body .privacy-danger{
+  color:#E8A49A!important}
+/* icon tiles, pills, tracks, hairlines */
+html[data-night="1"] body span.ui-icon,html[data-night="1"] body .sub-tile,
+html[data-night="1"] body .avatar-fallback{background:#3A332B!important;color:#9CC3E8!important}
+html[data-night="1"] body span.ui-icon svg,html[data-night="1"] body .sub-tile svg{
+  stroke:#9CC3E8!important;color:#9CC3E8!important}
+html[data-night="1"] body .mine-friends-list span.ui-icon{
+  background:rgba(255,255,255,.22)!important;color:#fff!important}
+html[data-night="1"] body .mine-friends-list span.ui-icon svg{
+  stroke:#fff!important;color:#fff!important}
+html[data-night="1"] body .home-step-pill,html[data-night="1"] body .course-step-pill,
+html[data-night="1"] body .mine-account-pill,html[data-night="1"] body .catalog-progress,
+html[data-night="1"] body .course-route span,html[data-night="1"] body .week-day i,
+html[data-night="1"] body .friend-band-pill,html[data-night="1"] body .friend-tag{
+  background:#3A332B!important;color:#DCD2C2!important}
+html[data-night="1"] body .course-route span.now,html[data-night="1"] body .week-day.on i,
+html[data-night="1"] body .level-badge{background:#2F6FAD!important;color:#fff!important}
+html[data-night="1"] body .home-segs i,html[data-night="1"] body .course-segs i,
+html[data-night="1"] body .lesson-segs i,html[data-night="1"] body .done-segs i,
+html[data-night="1"] body .flow-segs i,html[data-night="1"] body .level-track,
+html[data-night="1"] body .cat-bar{background:#453D34!important}
+html[data-night="1"] body .home-segs i.done,html[data-night="1"] body .course-segs i.done,
+html[data-night="1"] body .lesson-segs i.done,html[data-night="1"] body .done-segs i.done,
+html[data-night="1"] body .flow-segs i.done{background:#6FA8DC!important}
+html[data-night="1"] body .home-segs i.now,html[data-night="1"] body .course-segs i.now,
+html[data-night="1"] body .lesson-segs i.now,html[data-night="1"] body .flow-segs i.now{
+  background:#F0E7DA!important}
+html[data-night="1"] body .home-next,html[data-night="1"] body .course-next-row,
+html[data-night="1"] body .rec-metric+.rec-metric,html[data-night="1"] body .rec-week,
+html[data-night="1"] body .catalog-lesson,html[data-night="1"] body .rec-row,
+html[data-night="1"] body .notes-row,html[data-night="1"] body .bedtime-row{
+  border-top-color:#453D34!important;border-bottom-color:#453D34!important}
+html[data-night="1"] .ios-switch{background:#453D34!important}
+html[data-night="1"] .ios-switch.on{background:#2F6FAD!important}
+html[data-night="1"] .ios-switch i{background:#F0E7DA!important}
+/* switch row: full-width row, label never wraps (was squeezed into
+   one column of the three-column dock grid, label broke in two) */
+body .four-v3.mine-v16.mine-v17 .menu-list:has(.night-row){grid-template-columns:1fr}
+body .four-v3.mine-v16.mine-v17 .night-row{grid-column:1/-1;flex-direction:row;
+  align-items:center;justify-content:flex-start;min-height:64px;padding:14px 18px;
+  text-align:left;gap:14px;width:100%}
+body .four-v3.mine-v16.mine-v17 .night-row>span:not(.ui-icon):not(.ios-switch){
+  white-space:nowrap;flex:none}
+body .four-v3.mine-v16.mine-v17 .night-row .ios-switch{margin-left:auto;flex:none}
