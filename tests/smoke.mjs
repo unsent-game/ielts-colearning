@@ -14032,3 +14032,45 @@ console.log("opportunities-chances regressions ok");
   }
 }
 console.log("essential-vital-necessary regressions ok");
+
+/* so-noun-subject: causal "so" before a noun-phrase subject was not
+   folded ("As a result, older people may feel excluded" d168 /
+   "Consequently, demand for elder care is rising" d165 written with
+   sentence-initial "So, ..." graded wrong; "Prices rose, so demand
+   fell" likewise). Only so + noun phrase + finite verb folds, and
+   never after a be/seem/feel verb (degree "is so hot ..."); degree
+   quantifiers (so many/much/few), purpose so that, agreement so do I
+   and the bare term stay distinct. */
+{
+  const pairs = [
+    ["As a result, older people may feel excluded.",
+     "So, older people may feel excluded."],
+    ["Consequently, demand for elder care is rising.",
+     "So, demand for elder care is rising."],
+    ["Prices rose, therefore demand fell.",
+     "Prices rose, so demand fell."],
+    ["Prices rose, therefore demand for housing fell.",
+     "Prices rose, so demand for housing fell."],
+    ["Therefore, older people may feel excluded.",
+     "So older people may feel excluded."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["so", "therefore"],
+    ["The soup is so hot that I cannot eat it.",
+     "The soup is therefore hot that I cannot eat it."],
+    ["There are so many people here.",
+     "There are therefore many people here."],
+    ["So much will change.", "Therefore much will change."],
+    ["I think so.", "I think therefore."],
+    ["He stayed home so that he could rest.",
+     "He stayed home therefore that he could rest."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("so-noun-subject regressions ok");
