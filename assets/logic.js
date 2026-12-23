@@ -3819,6 +3819,29 @@
          stay distinct. */
       .replace(/\bat the same time(?= [a-z])(?! (?:as|of|and|but|or|today|tomorrow|yesterday|next|last)\b)/g,
         "meanwhile")
+      /* "check" (d51 核实；检查, "Always check the news before you
+         share it", "Check your answer at the end") and "review"
+         (d178 检查；回顾, "Review flagged questions in the final
+         minutes", "Teachers should review borderline cases") are
+         the same look-over verb before an object, but typing one
+         where the other is stored graded wrong in every tense.
+         Only verb + object folds onto "check" (determiner /
+         possessive / pronoun object, or a study-material noun
+         phrase), plus the passive; the noun "review" (peer
+         review, light review, final review session), "review at
+         increasing intervals", "review for verb forms" and the
+         bare terms stay distinct, and "check in/out" is never
+         touched. */
+      .replace(/\b(reviewing|reviews|reviewed|review) (?=(?:the|a|an|this|that|these|those|each|every|all|any|some|my|your|his|her|its|our|their|it|them|what|who)\b|(?:[a-z]+ )?(?:questions?|answers?|notes?|words?|cases?|chunks?|topics?|plans?|facts?|sources?|websites?|messages?|details?|errors?|mistakes?|results?|data|work|log|news|spelling|grammar|vocabulary)\b)/g,
+        function (m, form, offset, whole) {
+          var prev = (whole.slice(0, offset).trim().split(" ").pop() || "");
+          if (/^(a|an|the|this|that|peer|light|final|plan|security)$/.test(prev))
+            return m;
+          return { reviewing: "checking ", reviews: "checks ",
+                   reviewed: "checked ", review: "check " }[form];
+        })
+      .replace(/\b(be|is|are|was|were|been|being) reviewed\b/g,
+        "$1 checked")
       .split(" ");
     return numbersToDigits(words).join(" ");
   }
