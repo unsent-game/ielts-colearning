@@ -1166,6 +1166,25 @@
         function (m, det, noun) {
           return det + " " + (noun === "customs" ? "traditions" : "tradition");
         })
+      /* "journey" (d44/d79 旅程 "Have a safe journey home", "The
+         journey took three days by train", d102 "after the long
+         journey") and "trip" (d31 "We planned a short trip for
+         May", d32 "How was your trip?", d79 "How was your trip to
+         the old town?") name the same travel in noun frames, but
+         swapping them graded wrong. Only those frames fold
+         trip(s) onto journey(s): determiner/possessive + optional
+         travel adjective + trip(s), and short/long/shorter/
+         longer/unnecessary/daily/regular/frequent + trips. The
+         bare terms, fixed field/day/school/business/round trips,
+         the verb trip (trip over), and journey times stay
+         distinct. */
+      .replace(/\b(a|an|the|this|that|my|your|his|her|their|our) ((?:(?:short|long|safe|memorable|pleasant|wonderful|great|good|bad|tiring|exhausting|exciting|amazing|fantastic|lovely|nice|happy|relaxing|interesting|unforgettable|special|whole|entire|recent|last|next|first) )*)(trips?)\b/g,
+        function (m, det, adjs, noun) {
+          return det + " " + adjs +
+            (noun === "trips" ? "journeys" : "journey");
+        })
+      .replace(/\b(short|long|shorter|longer|unnecessary|daily|regular|frequent) (trips)\b/g,
+        "$1 journeys")
       /* "advantage" (d72/d164 优点；优势 "One advantage is the low
          price", "A clear advantage of online courses is
          flexibility", "the advantages outweigh the disadvantages")
