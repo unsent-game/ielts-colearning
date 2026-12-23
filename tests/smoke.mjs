@@ -13112,3 +13112,60 @@ console.log("barely-inversion regressions ok");
     "bare cause is not lead to");
 }
 console.log("cause-lead-to regressions ok");
+/* optional-that: complementizer "that" after reporting/cognition
+   verbs is optional in standard English ("Studies suggest that
+   sleep improves memory" d139, "She said that she was tired",
+   "Teachers argue that phones..."), but dropping it graded wrong.
+   Only that use folds: demonstrative "that book", purpose
+   "so that", "provided that" and noun "evidence that" stay. */
+{
+  const pairs = [
+    ["Studies suggest that sleep improves memory.",
+     "Studies suggest sleep improves memory."],
+    ["The evidence suggests that sleep matters.",
+     "The evidence suggests sleep matters."],
+    ["Research shows that sleep matters.",
+     "Research shows sleep matters."],
+    ["She said that she was tired.",
+     "She said she was tired."],
+    ["I think that prices will rise next year.",
+     "I think prices will rise next year."],
+    ["Teachers argue that phones make students lose focus.",
+     "Teachers argue phones make students lose focus."],
+    ["He told me that he was busy.",
+     "He told me he was busy."],
+    ["She admitted that she had made a mistake.",
+     "She admitted she had made a mistake."],
+    ["Some contend that homework should be abolished.",
+     "Some contend homework should be abolished."],
+    ["It indicates that sleep affects concentration.",
+     "It indicates sleep affects concentration."],
+    ["I hope that you are well.",
+     "I hope you are well."],
+    ["We know that the earth is round.",
+     "We know the earth is round."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer(
+    { answer: "I think that book is good." }, "I think book is good."),
+    "demonstrative that book stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "I like that book." }, "I like book."),
+    "demonstrative that stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Speak slowly so that everyone can follow." },
+    "Speak slowly so everyone can follow."),
+    "purpose so that stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "Provided that training is available, automation can help." },
+    "Provided training is available, automation can help."),
+    "provided that stays distinct");
+  assert.ok(!L.gradeAnswer(
+    { answer: "There is evidence that education reduces reoffending." },
+    "There is evidence education reduces reoffending."),
+    "noun evidence that stays distinct");
+}
+console.log("optional-that regressions ok");
