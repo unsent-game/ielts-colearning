@@ -9822,7 +9822,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12 courses-v13 courses-v14 courses-v15 courses-v16"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12 courses-v13 courses-v14 courses-v15 courses-v16 courses-v17"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -12722,3 +12722,21 @@ console.log("pass 145 four-tab chart tile teardown ok");
     "pass 146 blue spine, ledger rules, reversed hero, no orange");
 }
 console.log("pass 146 four-tab blue-spine ledger teardown ok");
+
+// pass 147: four-tab teardown 10 — dark stage + white sheet.
+{
+  const home = app.slice(app.indexOf("function renderHome"), app.indexOf("function renderCourses"));
+  const courses = app.slice(app.indexOf("function renderCourses"), app.indexOf("function renderLessonDetail"));
+  const rec = app.slice(app.indexOf("function renderRecords"), app.indexOf("function importNeedsConfirm"));
+  const mine = app.slice(app.indexOf("function renderMine"), app.indexOf("function renderPrivacy"));
+  assert.ok(home.includes("home-v17") && courses.includes("courses-v17") &&
+            rec.includes("records-v16") && mine.includes("mine-v16"),
+    "pass 147 all four tabs carry the dark-stage sheet skeleton");
+  const tail = css.slice(css.indexOf("pass 147: FOUR-TAB"));
+  assert.ok(tail.includes("background:#101014") &&
+            tail.includes("border-radius:32px") &&
+            tail.includes("background:#1C1C1E") &&
+            !tail.includes("#FF8A3D"),
+    "pass 147 dark ground, white sheet, dark rows, no orange");
+}
+console.log("pass 147 four-tab dark-stage sheet teardown ok");
