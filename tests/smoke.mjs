@@ -14111,3 +14111,38 @@ console.log("so-noun-subject regressions ok");
   }
 }
 console.log("meanwhile-at-the-same-time regressions ok");
+/* Verb "affect" (d76 "Climate change affects farmers everywhere",
+   d134 "sleep affects learning") vs "influence"/"impact" (d110,
+   same gloss 影响): verb interchange graded wrong. Verb forms fold;
+   bare terms and noun-slot misuse ("a huge affect on", "a flat
+   affect") stay distinct. */
+{
+  const pairs = [
+    ["Climate change affects farmers everywhere.",
+     "Climate change influences farmers everywhere."],
+    ["It is widely recognised that sleep affects learning.",
+     "It is widely recognised that sleep impacts learning."],
+    ["Parents strongly influence children's habits.",
+     "Parents strongly affect children's habits."],
+    ["Stress can affect your health.",
+     "Stress can influence your health."],
+    ["The law affected small businesses.",
+     "The law influenced small businesses."],
+    ["Students are affected by noise.",
+     "Students are influenced by noise."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["affect", "influence"],
+    ["He showed a flat affect.", "He showed a flat influence."],
+    ["Technology has had a huge impact on education.",
+     "Technology has had a huge affect on education."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("affect-influence regressions ok");
