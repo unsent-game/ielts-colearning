@@ -13640,3 +13640,42 @@ console.log("british-inflection-leftovers regressions ok");
   }
 }
 console.log("give-up-quit regressions ok");
+
+/* remained-stable-stayed-same: chart sentences stored as "remained
+   stable" (d109, "The number remained stable for five years") and
+   "stayed the same" graded each other wrong, as did unchanged /
+   constant. Only remain/stay + stable/unchanged/constant/the same
+   folds, tense agreeing; stayed home and a bare same/stable do not. */
+{
+  const pairs = [
+    ["The number remained stable for five years.",
+     "The number stayed the same for five years."],
+    ["Prices remain stable during the summer.",
+     "Prices stay the same during the summer."],
+    ["Car ownership remained stable throughout the period.",
+     "Car ownership stayed stable throughout the period."],
+    ["After 2015, visits remained stable at around 52,000.",
+     "After 2015, visits remained unchanged at around 52,000."],
+    ["The figure remains stable.", "The figure stays constant."],
+    ["Then I describe what stayed the same.",
+     "Then I describe what remained stable."],
+    ["The rate is remaining stable.", "The rate is staying the same."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["The number remained stable.", "The number remains stable."],
+    ["He stayed home because he was ill.",
+     "He remained home because he was ill."],
+    ["It is the same book.", "It is the stable book."],
+    ["She has a stable job.", "She has the same job."],
+    ["The number remained stable.", "The number remained silent."],
+    ["stable", "the same"]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("remained-stable-stayed-same regressions ok");
