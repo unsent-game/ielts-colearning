@@ -12521,3 +12521,41 @@ console.log("pass 142 four-tab Settings index teardown ok");
     "pass 143 white ground, centred ring, icon dock, no orange");
 }
 console.log("pass 143 four-tab centred ring teardown ok");
+
+// many-much-a-lot-of: many/much/a lot of are taught in d28/d70 for
+// the same gloss; swapping them before a plural/uncountable noun
+// graded wrong before the fold. Degree frames, bare terms and
+// adverbial a lot stay distinct.
+{
+  const good = [
+    ["Many people like football", "A lot of people like football"],
+    ["There are many people here", "There are a lot of people here"],
+    ["We have much homework today", "We have a lot of homework today"],
+    ["I drink much water", "I drink a lot of water"],
+    ["She saved much money", "She saved a lot of money"],
+    ["Many young people came", "A lot of young people came"],
+    ["We had much fun at the party", "We had a lot of fun at the party"],
+    ["Many of the students passed", "A lot of the students passed"],
+    ["Much of the water is clean", "A lot of the water is clean"],
+    ["Many workers lost their jobs", "A lot of workers lost their jobs"],
+  ];
+  for (const [answer, input] of good) {
+    assert.ok(L.gradeAnswer({ answer }, input),
+      `many-much-a-lot-of swap accepted: ${input}`);
+    assert.ok(L.gradeAnswer({ answer: input }, answer),
+      `many-much-a-lot-of reverse swap accepted: ${answer}`);
+  }
+  const bad = [
+    ["How many people came", "How a lot of people came"],
+    ["so many people", "so a lot of people"],
+    ["a lot of", "many"],
+    ["thanks a lot", "thanks many"],
+    ["much better", "a lot of better"],
+    ["many a time", "a lot of a time"],
+  ];
+  for (const [answer, input] of bad) {
+    assert.ok(!L.gradeAnswer({ answer }, input),
+      `many-much-a-lot-of stays distinct: ${input}`);
+  }
+}
+console.log("many-much-a-lot-of regressions ok");
