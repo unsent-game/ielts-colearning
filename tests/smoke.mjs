@@ -14697,3 +14697,40 @@ console.log("pause-hesitation regressions ok");
   }
 }
 console.log("outline-plan regressions ok");
+/* progress-improvement: "progress" (d60/d88/d100 进步, "You have
+   made great progress in English") and "improvement" (d107
+   改善；进步, "We need an improvement in public transport") are
+   the same getting-better noun in those frames, but swapping
+   them graded wrong. Only the progress frames fold; "a progress",
+   "home improvements", "improvement plan" and the bare terms
+   stay distinct. */
+{
+  const pairs = [
+    ["You have made great progress in English.",
+     "You have made great improvement in English."],
+    ["We have made great progress in medicine.",
+     "We have made great improvement in medicine."],
+    ["She showed great progress.", "She showed great improvement."],
+    ["We need an improvement in public transport.",
+     "We need progress in public transport."],
+    ["There has been a big improvement in his writing.",
+     "There has been big progress in his writing."],
+    ["Progress is easier to see when you record it.",
+     "Improvement is easier to see when you record it."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["We need an improvement in public transport.",
+     "We need a progress in public transport."],
+    ["They paid for home improvements.", "They paid for home progress."],
+    ["Read the improvement plan first.", "Read the progress plan first."],
+    ["progress", "improvement"]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("progress-improvement regressions ok");
