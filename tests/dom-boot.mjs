@@ -76,7 +76,10 @@ assert.ok(!html().includes("开始学习"), "no learning piled on welcome");
 // Welcome -> account (pushed) -> back -> welcome.
 run("act('welcome-login', { dataset: {} })");
 assert.equal(viewName(), "account", "welcome login opens account page");
-assert.ok(html().includes("← 返回") && html().includes("注册账号"), "account back + register");
+assert.ok(html().includes("← 返回") && html().includes("邮箱验证码登录") &&
+          html().includes("发送验证码") && html().includes("用密码登录") &&
+          !html().includes('id="auth-password"'),
+  "account primary is email code, password secondary");
 assert.equal(run("navStack.length"), 1, "account pushed on stack");
 run("goBack()");
 assert.equal(viewName(), "welcome", "back returns to welcome, not home");
@@ -178,13 +181,28 @@ for (const sub of ["profile", "account", "privacy"]) {
   assert.equal(viewName(), "mine", sub + " back to mine");
 }
 run("navigate({ name: 'privacy' })");
-assert.ok(html().includes("私密（仅自己可见，默认）"), "privacy default private");
+assert.ok(html().includes("还没登录，没有主页") &&
+          !html().includes('data-act="profile-visibility"') &&
+          html().includes("删除本机数据"),
+  "guest privacy: no visibility switch, local delete stays");
 run("goBack()");
+// Guest profile gate (1.3.441): no avatar picker / nickname / bio edit.
+run("S.profile.nickname = '游客昵称'; S.profile.avatar = 'data:image/jpeg;base64,AAAA';" +
+    "navigate({ name: 'profile' })");
+assert.ok(html().includes("还没登录") && html().includes("去登录 / 注册") &&
+          !html().includes("avatar-input") && !html().includes("profile-nickname") &&
+          !html().includes("游客昵称") && !html().includes("点头像换照片"),
+  "guest profile guides to login, no edit entrances");
+run("act('profile-save', { dataset: {} })");
+assert.equal(viewName(), "account", "guest profile-save action redirects to login");
+run("goBack()");
+run("S.profile.nickname = ''; S.profile.avatar = '';");
 
 // learned-stats 1.2.31: fresh profile shows 0 learned, not the whole
 // ledger; finishing vocab+pattern steps and 3 symbols counts exactly
 // those (minus a carry word still queued).
-run("navigate({ name: 'profile' })");
+run("account.currentUser = () => ({ id: 'u1', email: 'a@example.com' });" +
+    "navigate({ name: 'profile' })");
 assert.ok(html().includes("<b>0</b><span>学过的内容</span>"), "fresh profile learned = 0");
 {
   const expected = run("(() => { const l = CONTENT.lessons[0];" +
@@ -197,7 +215,7 @@ assert.ok(html().includes("<b>0</b><span>学过的内容</span>"), "fresh profil
   run("S.lessonsProgress = {}; S.carryVocab = []; S.phonemeOffset = null; render()");
   assert.ok(html().includes("<b>0</b><span>学过的内容</span>"), "learned count resets with progress");
 }
-run("goBack()");
+run("goBack(); account.currentUser = () => null;");
 
 // Auth validation: bad email / empty password never reach the network.
 run("navigate({ name: 'account' })");
@@ -210,6 +228,45 @@ run("act('auth-login', { dataset: {}, textContent: '' })");
 await new Promise(r => setTimeout(r, 30));
 assert.ok(run("authMsg").includes("先填密码"), "empty password rejected locally");
 run("goBack()");
+
+// Email-code login (1.3.441): send -> 60s resend cooldown -> wrong
+// code stays with a clear message -> right code logs in + syncs.
+run("navigate({ name: 'account' }); authMode = 'otp'; otpEmail = '';" +
+    "otpCooldownUntil = 0; authBusy = false; authMsg = '';" +
+    "__otpSent = []; __otpVerified = [];" +
+    "window.__origSendOtp = account.sendEmailOtp;" +
+    "window.__origVerifyOtp = account.verifyEmailOtp;" +
+    "account.sendEmailOtp = async email => { __otpSent.push(email); };" +
+    "account.verifyEmailOtp = async (email, code) => {" +
+    "  __otpVerified.push([email, code]);" +
+    "  if (code !== '123456') throw new Error('验证码不对，请检查邮箱里最新一封的 6 位数字再输。');" +
+    "  return { user: { id: 'u1', email } }; }; render();");
+assert.ok(html().includes("发送验证码") && !html().includes('id="auth-otp-code"'),
+  "otp step 1: email only");
+els["auth-email"].value = "a@b.com";
+run("act('auth-otp-send', { dataset: {}, textContent: '' })");
+await new Promise(r => setTimeout(r, 30));
+assert.equal(run("__otpSent.length"), 1, "otp sent once");
+assert.ok(html().includes('id="auth-otp-code"') &&
+          html().includes("重新发送（") && html().includes("秒）"),
+  "otp step 2: code box + resend countdown");
+run("act('auth-otp-send', { dataset: {}, textContent: '' })");
+await new Promise(r => setTimeout(r, 30));
+assert.equal(run("__otpSent.length"), 1, "cooldown blocks immediate resend");
+els["auth-otp-code"].value = "000000";
+run("act('auth-otp-verify', { dataset: {}, textContent: '' })");
+await new Promise(r => setTimeout(r, 30));
+assert.ok(run("authMsg").includes("验证码不对"), "wrong code message");
+assert.equal(viewName(), "account", "wrong code stays on account page");
+els["auth-otp-code"].value = "１２３４５６";
+run("act('auth-otp-verify', { dataset: {}, textContent: '' })");
+await new Promise(r => setTimeout(r, 50));
+assert.equal(run("JSON.stringify(__otpVerified[1])"), '["a@b.com","123456"]',
+  "full-width code normalized");
+assert.equal(viewName(), "mine", "otp login lands on mine");
+run("account.sendEmailOtp = window.__origSendOtp;" +
+    "account.verifyEmailOtp = window.__origVerifyOtp;" +
+    "authMsg = ''; syncStatus = '';");
 
 // 5. Nine steps render with back; flow hides tab bar; back exits to entry tab.
 run("navigate({ name: 'courses' }, { tab: true })");
@@ -784,7 +841,8 @@ assert.equal(els["pattern-input"].value, "",
   "substitution box starts empty, not with the forbidden same sentence");
 assert.notEqual(els["pattern-input"].value, backAnswer,
   "back-translation answer not carried over");
-run("S.profile.nickname = 'old name'; S.profile.bio = 'old bio';" +
+run("account.currentUser = () => ({ id: 'u1', email: 'a@example.com' });" +
+    "S.profile.nickname = 'old name'; S.profile.bio = 'old bio';" +
     "navigate({ name: 'profile' })");
 els["profile-nickname"].value = "new name";
 els["profile-bio"].value = "";
@@ -793,6 +851,7 @@ assert.equal(els["profile-nickname"].value, "new name",
   "edited nickname survives background re-render");
 assert.equal(els["profile-bio"].value, "",
   "cleared bio stays cleared on background re-render");
+run("account.currentUser = () => null; S.profile.nickname = ''; S.profile.bio = '';");
 
 // Reading slow-reader (1.2.50): the next-segment wait used to restart
 // whenever a re-render found readAt older than needSec+30s, so reading
@@ -878,7 +937,8 @@ assert.equal(run("S.resume.sub.phase"), 4, "vocab phase restored");
 // the boss's iPhone because it programmatic-clicked a hidden file
 // input. The rendered profile must use labels bound to a
 // visually-hidden (not hidden/display:none) input, avatar tappable.
-run("navigate({ name: 'profile' })");
+run("account.currentUser = () => ({ id: 'u1', email: 'a@example.com' });" +
+    "navigate({ name: 'profile' })");
 assert.ok(html().includes('<label class="btn-like profile-row" for="avatar-input"><span>换一张头像照片</span>'),
   "avatar pick label bound to input");
 assert.ok(html().includes('<label class="avatar-pick" for="avatar-input"') &&
@@ -889,6 +949,7 @@ assert.ok(html().includes('<input type="file" id="avatar-input" class="visually-
   "avatar input not hidden attribute");
 assert.ok(!html().includes('data-act="avatar-pick"'),
   "no programmatic-click avatar button left");
+run("account.currentUser = () => null;");
 
 // Import pick on iOS (1.2.62): backup restore programmatic-clicked a
 // hidden file input, same as the avatar bug — iPhone could not pick a
@@ -1112,7 +1173,8 @@ assert.equal(run("S.voice"), "en-US",
 // Avatar decode race (1.2.70): picking a photo decodes async; removing the
 // avatar (or picking another, or replacing state via import/delete) before
 // the decode lands must not let the stale photo resurrect/overwrite.
-run("S = freshState(); S.started = true;" +
+run("account.currentUser = () => ({ id: 'u1', email: 'a@example.com' });" +
+    "S = freshState(); S.started = true;" +
     "S.profile.avatar = 'data:image/jpeg;base64,T0xE';" +
     "__imgs = [];" +
     "globalThis.Image = class { constructor() { this.width = 100;" +
@@ -1140,6 +1202,7 @@ run("processAvatar({ size: 100, name: 'RA==' }); S = freshState();" +
     "__imgs[3].onload();");
 assert.equal(run("S.profile.avatar"), "",
   "decode landing after state replacement is dropped");
+run("account.currentUser = () => null;");
 
 // Recording async-start (1.2.72): the mic stream is acquired before the
 // MediaRecorder exists. If creating/starting it throws, the stream tracks
@@ -1266,7 +1329,8 @@ assert.equal(run("S.resume.sub.picked.length"), 2,
 run("act('game-undo', { dataset: {} }, { detail: 1, clientX: 100, clientY: 300 })");
 assert.equal(run("S.resume.sub.picked.length"), 1,
   "deliberate undo tap elsewhere still undoes");
-run("S.profile.visibility = 'private'; view = { name: 'privacy' };" +
+run("account.currentUser = () => ({ id: 'u1', email: 'a@example.com' });" +
+    "S.profile.visibility = 'private'; view = { name: 'privacy' };" +
     "lastTap = { at: 0, x: null, y: null }; render();");
 run("act('profile-visibility', { dataset: { v: 'public' } }," +
     " { detail: 1, clientX: 300, clientY: 500 })");
@@ -1381,7 +1445,8 @@ run("__label.onclick({ detail: 1, clientX: 100, clientY: 200," +
     " preventDefault() { __label.prevented++; } })");
 assert.equal(run("__label.prevented"), 1,
   "deliberate picker tap elsewhere still opens");
-run("document.querySelectorAll = () => []; lastTap = { at: 0, x: null, y: null };");
+run("document.querySelectorAll = () => []; lastTap = { at: 0, x: null, y: null };" +
+    "account.currentUser = () => null;");
 
 
 // Lesson-resume vocab index (1.2.80): a breakpoint idx that indexes no
