@@ -1044,9 +1044,15 @@
          plural auxiliary. Prepositional "Besides English, she
          speaks French" matches none of these (English + she), so
          "furthermore English" stays wrong. */
-      .replace(/\bbesides(?= (?:the|a|an|this|that|these|those|my|your|his|her|its|our|their) \w+ (?:is|are|was|were|has|have|had|will|would|can|could|should|must|may|might|creates|saves|helps|brings|gives|makes|shows|means|adds|provides|offers|allows|reduces|increases|improves|supports|encourages|requires|involves|includes|leads|causes|affects|changes|works|matters|exists|remains|seems|appears|becomes|gets|takes|needs|wants|looks|feels|sounds)\b)/g,
+      .replace(/\bbesides(?= (?:the|a|an|this|that|these|those|my|your|his|her|its|our|their) \w+ (?:is|are|was|were|has|have|had|will|would|can|could|should|must|may|might|creates|saves|helps|brings|gives|makes|shows|means|adds|provides|offers|allows|reduces|increases|improves|supports|encourages|requires|involves|includes|leads|causes|affects|changes|works|matters|exists|remains|seems|appears|becomes|gets|takes|needs|wants|looks|feels|sounds|\w+ed|rose|fell|grew|went|came|took|gave|made|said|saw|got|kept|left|brought|thought|taught|caught|bought|sold|told|found|held|stood|spoke|wrote|chose|drove|broke|began|ran|won|lost|paid|sent|built|spent|met|led|became|drew|knew|flew|threw|wore|froze|stole|woke|hid|blew)\b)/g,
         "furthermore")
-      .replace(/\bbesides(?= \w+ (?:are|were|have|will|would|can|could|should|must)\b)/g,
+      /* Same adverbial before a bare noun subject with a past-tense
+         or base-form verb ("Besides, prices rose / rise",
+         "Besides, demand fell"): only plural auxiliaries folded
+         above, so the furthermore form graded wrong. The verb
+         shape keeps prepositional "Besides English, she speaks
+         French" / "Besides testing, it saves time" distinct. */
+      .replace(/\bbesides(?= (?!the |a |an |this |that |these |those |my |your |his |her |its |our |their )\w+ (?:are|were|have|will|would|can|could|should|must|\w+ed|rose|fell|grew|went|came|took|gave|made|said|saw|got|kept|left|brought|thought|taught|caught|bought|sold|told|found|held|stood|spoke|wrote|chose|drove|broke|began|ran|won|lost|paid|sent|built|spent|met|led|became|drew|knew|flew|threw|wore|froze|stole|woke|hid|blew|rise|fall|increase|decrease|improve|grow|change|work|matter|exist|remain|seem|appear|become|get|take|need|want|look|feel|sound|create|save|help|bring|give|make|show|mean|add|provide|offer|allow|reduce|support|encourage|require|involve|include|lead|cause|affect|produce|develop|play|learn|study|live|speak|read|write|run|walk|eat|drink|travel|depend|belong|happen|occur|continue|start|begin|end|finish|open|close|move|stay|arrive|leave|return|wait|listen|watch|visit|join|meet|call|ask|answer|agree|believe|hope|wish|try|use)\b)/g,
         "furthermore")
       /* Prepositional "besides English" (d71) is exactly "in
          addition to English" (d147 "In addition to buses, the
