@@ -520,6 +520,57 @@
          bare terms stay distinct and adverbial "thanks a lot" /
          "a lot better" (no "of") can never take "plenty of". */
       .replace(/\bplenty of (?=[a-z])/g, "a lot of ")
+      /* "many" (d28 许多（可数） "Many people like football"),
+         "much" (d28 许多（不可数） "How much water") and
+         "a lot of" (d28/d70 很多/许多 "a lot of homework",
+         "There are a lot of people here") are taught in the same
+         lesson for the same gloss, but typing one where another
+         is stored ("Many people like football" for the a-lot-of
+         example, "much homework" for the stored a lot of) graded
+         wrong. Fold a lot of onto many before a plural noun and
+         onto much before an uncountable one (one optional
+         adjective or determiner in between: "a lot of young
+         people", "a lot of the water" -> "many of the ...").
+         Bare "a lot of", adverbial "thanks a lot", a singular
+         countable ("a lot of book") and degree frames that
+         cannot take a lot of ("how/so/too a lot of people")
+         never fold. */
+      .replace(/\ba lot of ((?:the|these|those|my|your|his|her|their|our) )?([a-z]+)(?: ([a-z]+))?/g,
+        function (m, det, w1, w2, offset, whole) {
+          if (/(?:^| )(?:how|so|too|as) $/.test(whole.slice(0, offset)))
+            return m;
+          var UNCOUNT = { homework: 1, time: 1, money: 1, water: 1,
+            fun: 1, information: 1, advice: 1, furniture: 1,
+            equipment: 1, traffic: 1, work: 1, research: 1,
+            evidence: 1, progress: 1, knowledge: 1, music: 1,
+            rain: 1, snow: 1, food: 1, rice: 1, bread: 1, sugar: 1,
+            salt: 1, oil: 1, air: 1, space: 1, help: 1, support: 1,
+            effort: 1, energy: 1, attention: 1, milk: 1, coffee: 1,
+            tea: 1, news: 1, health: 1, education: 1, pollution: 1,
+            waste: 1, paper: 1, glass: 1, wood: 1, plastic: 1,
+            metal: 1, electricity: 1, power: 1, experience: 1,
+            patience: 1, confidence: 1, courage: 1, love: 1,
+            happiness: 1, safety: 1, freedom: 1, beauty: 1,
+            nature: 1, data: 1, stress: 1, land: 1, room: 1 };
+          var IRREG = { people: 1, children: 1, men: 1, women: 1,
+            feet: 1, teeth: 1, geese: 1, mice: 1, oxen: 1 };
+          var kind = function (w) {
+            if (!w) return null;
+            if (UNCOUNT[w]) return "much";
+            if (IRREG[w]) return "many";
+            if (w.length > 2 && /s$/.test(w) &&
+                !/(?:ss|us|is)$/.test(w)) return "many";
+            return null;
+          };
+          var k1 = kind(w1);
+          if (k1)
+            return k1 + (det ? " of " + det : " ") + w1 +
+              (w2 ? " " + w2 : "");
+          var k2 = kind(w2);
+          if (k2)
+            return k2 + (det ? " of " + det : " ") + w1 + " " + w2;
+          return m;
+        })
       /* "meet" (d30 见面 "Let us meet at the station") and
          "meet up" (d92 碰面；见面 "Shall we meet up after
          school?", back-translation "would you like to meet up
