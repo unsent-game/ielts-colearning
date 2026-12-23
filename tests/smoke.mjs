@@ -13679,3 +13679,36 @@ console.log("give-up-quit regressions ok");
   }
 }
 console.log("remained-stable-stayed-same regressions ok");
+
+/* in-short-conclusion: "in short" is taught as a conclusion signal
+   ("The lecturer signals conclusions with phrases like 'in short'"),
+   the same summariser as "in conclusion" / "in summary", but typing
+   one where another is stored graded wrong. Only the adverbial
+   before a clause subject (determiner/pronoun) and the bare term
+   fold; "in short answers" and "in short supply" stay distinct. */
+{
+  const pairs = [
+    ["In short, the policy has been beneficial.",
+     "In conclusion, the policy has been beneficial."],
+    ["In short, it was a successful experiment.",
+     "In summary, it was a successful experiment."],
+    ["In short, both sides have merit.",
+     "To conclude, both sides have merit."],
+    ["in short", "in conclusion"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["In short answers, keep the auxiliary and drop the rest.",
+     "In conclusion answers, keep the auxiliary and drop the rest."],
+    ["Food was in short supply during the war.",
+     "Food was in conclusion supply during the war."],
+    ["He gave a short answer.", "He gave a conclusion answer."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("in-short-conclusion regressions ok");
