@@ -14474,3 +14474,39 @@ console.log("since-lexical-verb regressions ok");
   assert.deepEqual(cleaned.notes[1].hardWords, ["hello"]);
 }
 console.log("proto-keys regressions ok");
+/* take-part-participate: "take part in" (d97 参加, "Many students
+   take part in the race") and "participate in" are the same verb
+   frame, but swapping them graded wrong in every tense. Only the
+   in-frame / clause-final form folds, tense preserved; "take part
+   of ..." (take some) and the noun "part" stay distinct. */
+{
+  const pairs = [
+    ["Many students take part in the race.",
+     "Many students participate in the race."],
+    ["She takes part in the meeting every week.",
+     "She participates in the meeting every week."],
+    ["They took part in the game yesterday.",
+     "They participated in the game yesterday."],
+    ["He is taking part in the contest.",
+     "He is participating in the contest."],
+    ["We have taken part in the activity.",
+     "We have participated in the activity."],
+    ["Everyone can take part.", "Everyone can participate."],
+    ["Take part in the discussion.", "Participate in the discussion."],
+    ["take part", "participate"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["Take part of the cake.", "Participate of the cake."],
+    ["This part is hard.", "This participate is hard."],
+    ["He took part in the play.", "He joined the play."],
+    ["She takes part in the race.", "She participates the race."]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("take-part-participate regressions ok");
