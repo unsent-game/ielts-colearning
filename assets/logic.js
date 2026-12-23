@@ -1166,6 +1166,21 @@
          adverbs agree at clause edges. */
       .replace(/^nowadays(?= [a-z])/, "now")
       .replace(/ nowadays$/, " now")
+      /* "at the moment" (d103 "The bridge is being repaired at
+         the moment", whose substitution hint itself swaps in
+         "now"; d176 "Where do you live at the moment?" 目前） is
+         the same present-time adverb as now/currently above, but
+         swapping them graded wrong. Only the in-clause phrase
+         folds to "now": the bare term keeps its own gloss, and
+         noun uses "at the moment of/when ..." （在…的那一刻）
+         never fold. */
+      .replace(/\bat the moment\b/g, function (m, offset, whole) {
+        var before = whole.slice(0, offset);
+        var after = whole.slice(offset + m.length);
+        if (!before && !after) return m;
+        if (/^ (?:of|when)\b/.test(after)) return m;
+        return "now";
+      })
       /* "finally" (d60/d71/d93/d160, 最后；终于 "Finally, they
          reached the top of the mountain") and "in the end"
          (d60/d167, 最后；最终 "In the end, everything worked out
