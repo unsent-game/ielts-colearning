@@ -12377,3 +12377,13 @@ console.log("pass 140 four-tab grouped teardown ok");
   }
 }
 console.log("solve-tackle regressions ok");
+
+// pass 140 fix: courses white capsule + home white glyph specificity.
+{
+  const tail = css.slice(css.indexOf("pass 140 fix"));
+  assert.ok(tail.includes(".courses-v10 .course-hero-v2 .big-start.primary") &&
+            tail.includes(".home-v10 .home-row span.ui-icon svg") &&
+            tail.includes("stroke:#fff"),
+    "pass 140 fix specificity");
+}
+console.log("pass 140 fix ok");
