@@ -2341,6 +2341,21 @@
         if (!before.trim() && !after.trim()) return m;
         return "exactly";
       })
+      /* "entirely" (d138, "A literal reading misses the joke
+         entirely") and "completely" (d72 "I agree with you
+         completely", d127 "completely objective", d132
+         "rejecting a source completely") are the same adverb
+         （完全） in parallel stored examples, but typing one
+         where the other is stored graded wrong. Only the
+         adverb inside a sentence folds onto completely; the
+         bare terms (vocab recall) and adjective "complete"
+         stay distinct. */
+      .replace(/\bentirely\b/g, function (m, offset, whole) {
+        var before = whole.slice(0, offset),
+            after = whole.slice(offset + m.length);
+        if (!before.trim() && !after.trim()) return m;
+        return "completely";
+      })
       /* Verb "forecast" (d173, 预测， "Forecast the answer type
          before the recording starts") and verb "predict" (d89/d168,
          预测， "It is hard to predict the weather", plus the d173
