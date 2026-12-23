@@ -926,6 +926,13 @@
          stored graded wrong. "moreover" is only ever this connector,
          so it folds to "furthermore". */
       .replace(/\bmoreover\b/g, "furthermore")
+      /* "additionally" is the same adverbial connector as
+         furthermore/moreover/"in addition," but swapping it in
+         graded wrong. It takes no complement, so a following clause
+         word is required and "additionally to buses" never folds;
+         bare "additionally" likewise stays distinct from the bare
+         d147 fill answer "in addition". */
+      .replace(/\badditionally\b(?! to\b)(?= [a-z])/g, "furthermore")
       /* Adverbial "in addition," (d71/d171, 此外） is the same
          connector as "furthermore" (d111/d134/d147, taught together
          in d147): "In addition, we need more time" / "In addition,
