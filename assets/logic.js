@@ -2626,6 +2626,26 @@
       .replace(/\ba recommendations?\b/g, "advice")
       .replace(/\brecommendations\b/g, "advice")
       .replace(/\brecommendation\b/g, "advice")
+      /* "suggest" (d65/d104 建议, "She suggested that we leave
+         early", "He suggested leaving earlier") and "recommend"
+         (d45 推荐, "What do you recommend today?") take the same
+         propose frames (noun / gerund / that-clause), but swapping
+         them graded wrong. Only that sense folds, tense preserved:
+         the indicate sense (d138/d139 "The data suggest a link",
+         "Studies suggest that sleep improves memory", evidence /
+         results / source / phrase subjects) and the bare terms
+         stay distinct. */
+      .replace(/\b(recommend|recommends|recommended|recommending)\b/g,
+        function (m, verb, offset, whole) {
+          var before = whole.slice(0, offset);
+          if (!before.trim() && !whole.slice(offset + m.length).trim())
+            return m;
+          if (/\b(data|evidence|results?|studies|study|research|findings|source|phrase|word|text|figures?|trend|pattern)( [a-z]+ly)? $/.test(before))
+            return m;
+          if (/\buses? [a-z]+ to $/.test(before)) return m;
+          return { recommend: "suggest", recommends: "suggests",
+            recommended: "suggested", recommending: "suggesting" }[verb];
+        })
       /* "put off" (d98, 推迟） and "postpone" (d103, same gloss)
          are the same transitive verb in parallel stored examples
          ("Do not put off your homework" / "The meeting had to be
