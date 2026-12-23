@@ -9747,7 +9747,7 @@ console.log("like-enjoy regressions ok");
     app.indexOf("function renderLessonOverview"));
   assert.ok(tail.includes(".courses-v2 .level-lessons{background:var(--card)") &&
     tail.includes(".course-overall{") &&
-    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12 courses-v13"') &&
+    courses.includes('class="courses-v2 four-v3 courses-v3 courses-v4 courses-v5 courses-v6 courses-v7 courses-v8 courses-v9 courses-v10 courses-v11 courses-v12 courses-v13 courses-v14"') &&
     courses.includes('class="course-overall"') &&
     courses.includes('class="level-lessons"') &&
     courses.includes('class="level-count"') &&
@@ -12569,3 +12569,28 @@ console.log("many-much-a-lot-of regressions ok");
     "pass 143 fix specificity");
 }
 console.log("pass 143 fix ok");
+
+// pass 144: four-tab teardown 7 — black masthead + overlapping
+// white sheet + left timeline on ALL four tabs, replacing pass
+// 143 centred ring.
+{
+  const home = app.slice(app.indexOf("function renderHome"),
+                           app.indexOf("function renderCourses"));
+  const courses = app.slice(app.indexOf("function renderCourses"),
+                              app.indexOf("function renderLessonDetail"));
+  const rec = app.slice(app.indexOf("function renderRecords"),
+                          app.indexOf("function importNeedsConfirm"));
+  const mine = app.slice(app.indexOf("function renderMine"),
+                           app.indexOf("function renderPrivacy"));
+  assert.ok(home.includes("home-v14") && courses.includes("courses-v14") &&
+            rec.includes("records-v13") && mine.includes("mine-v13"),
+    "pass 144 all four tabs carry the masthead sheet skeleton");
+  const tail = css.slice(css.indexOf("pass 144: FOUR-TAB"));
+  assert.ok(tail.includes("linear-gradient(#000 0,#000 252px,#F2F2F7 252px)") &&
+            tail.includes("font-size:40px") &&
+            tail.includes("margin-top:-34px") &&
+            tail.includes("padding-left:28px") &&
+            !tail.includes("#FF8A3D"),
+    "pass 144 black masthead, overlapping sheet, timeline, no orange");
+}
+console.log("pass 144 four-tab masthead sheet teardown ok");
