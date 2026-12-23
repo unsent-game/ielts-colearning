@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.441";
+const SHELL_VERSION = "1.3.442";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -77,7 +77,8 @@ function hasAnyProgress() { return !!(S.started || Sync.hasProgress(S)); }
    sees the welcome screen. Logged-in, guest-chosen, or anyone with existing
    (e.g. imported) progress goes straight in — data is never held hostage. */
 function shouldWelcome() {
-  return account.configured && !account.currentUser() && !guestChosen() && !hasAnyProgress();
+  /* No-login local mode (boss 2026-12-24): open straight into 学习. */
+  return false;
 }
 function historySnapshot() { return { ielts: true, view: view, stack: navStack, depth: historyDepth }; }
 function writeHistory(push) {
@@ -115,6 +116,10 @@ function restoreScroll(v) {
 }
 function navigate(next, opts) {
   opts = opts || {};
+  /* Deleted login/account/friends routes: stale entries land safely. */
+  if (next.name === "welcome") next = { name: "home" };
+  if (["account", "friends", "friend-profile"].includes(next.name))
+    next = { name: "mine" };
   stopRecording(); /* leaving the page must never leave the mic running */
   if (view.name === "bedtime" && next.name !== "bedtime") stopBedtime();
   rememberScroll();
@@ -156,44 +161,10 @@ function backHeader(title) {
     aria-label="返回上一页">← 返回</button>${title ? `<h2>${esc(title)}</h2>` : ""}</div>`;
 }
 function renderWelcome() {
-  /* pass 120 teardown: welcome was the last blue-band page;
-     white summary card like home/courses/records/mine 116-119.
-     (pass 112 teardown: welcome was the oldest skeleton left
-     (pass 90) — pale tiles, bare headline on grey, no blue band,
-     first screen read as a different app from the four tabs +
-     friends (pass 102-111). Now same system: one solid-blue
-     band owns brand + headline + sub, features are 68px grouped
-     rows with solid-blue 36 tiles, actions pinned at the foot.
-     Copy/actions unchanged; glass stays on chrome only. */
-  $app.innerHTML = `<section class="welcome welcome-v2 welcome-v3 welcome-v4">
-    <div class="welcome-band">
-    <div class="welcome-brand">
-      <div class="welcome-icon" aria-hidden="true">${bareIcon("chat",22)}</div>
-      <span><b>起步说</b><small>零基础学英语</small></span>
-    </div>
-    <div class="welcome-head">
-      <h1>从零开始，<br>一天一课。</h1>
-      <p class="welcome-sub">不用自己找资料、不用排计划。跟着走，慢慢冲雅思 7.0。</p>
-    </div>
-    </div>
-    <div class="welcome-features">
-      <div class="welcome-feature">${uiIcon("book")}<span><b>每天一课，跟着走就行</b><small>新词、句型、听力、阅读一步步来</small></span></div>
-      <div class="welcome-feature">${uiIcon("refresh")}<span><b>忘了的会再测</b><small>记不住的词自动排回来重学</small></span></div>
-      <div class="welcome-feature">${uiIcon("moon")}<span><b>睡前听学过的</b><small>循环播放，到时间自动停</small></span></div>
-    </div>
-    <div class="welcome-actions">
-      <button class="big-start primary" data-act="welcome-login">登录 / 注册</button>
-      <button class="welcome-guest" data-act="welcome-guest">先看看，游客模式</button>
-      <p class="welcome-note">登录后进度存到你的账号，换手机也不丢。游客模式也能完整学习，进度只存在这台手机里。</p>
-    </div>
-    </section>`;
-  bind();
+  /* Login/welcome interface deleted: go straight to 学习. */
+  view = { name: "home" }; renderHome();
 }
 let noSound = false, bedtimeTimer = null, bedtimeTick = null, gameTimer = null, recallTick = null, readingTick = null, recorder = null, recChunks = [], recUrl = null, recUrlKey = null;
-/* The recall round's seconds-left line must actually count down: it
-   was static text, still reading "还剩约 15 秒" right up to the
-   sudden timeout grading. Tick only that line (a full re-render
-   every second could rebuild the options under the player's finger). */
 function stopRecallTick() {
   if (recallTick) { clearInterval(recallTick); recallTick = null; }
 }
@@ -2905,11 +2876,8 @@ function renderRecords() {
       <pre class="content">${esc(L.maskContent([l.phonemes, l.reviewSummary, l.newContent, l.learnerWriting, l.tomorrow].filter(Boolean).join("\n"), [...due]))}</pre></details>`).join("")}
     ${Object.keys(S.notes).map(d => `<details class="rec-note-item"><summary><span>我的笔记 · 第 ${esc(d)} 天</span><span class="fold-arrow">›</span></summary>
       <pre class="content">最难的3个词：${esc(L.maskInline(S.notes[d].hardWords.join("、"), [...due]))}\n句型：${esc(L.maskInline(S.notes[d].pattern, [...due]))}\n为什么错：${esc(L.maskInline(S.notes[d].cause, [...due]))}</pre></details>`).join("")}</details>
-    <details class="fold rec-fold"><summary>${uiIcon("save")}<span class="fold-text">备份进度<small>换手机不丢进度</small></span><span class="menu-value">${account.currentUser() ? "已登录" : "本机"}</span><span class="fold-arrow">›</span></summary>
-    <p class="rec-note">${account.currentUser()
-      ? "已登录 " + esc(account.currentUser().email) + "，进度会自动存到你的账号里，只有你自己能看。"
-      : account.configured ? "还没登录，进度只存在这台手机里。登录后换手机也不丢。"
-      : "进度只存在这台手机里。"}换手机之前，可以先把进度存成一个备份文件。</p>
+    <details class="fold rec-fold"><summary>${uiIcon("save")}<span class="fold-text">备份进度<small>换手机不丢进度</small></span><span class="menu-value">本机</span><span class="fold-arrow">›</span></summary>
+    <p class="rec-note">进度只存在这台手机里。换手机之前，可以先把进度存成一个备份文件，再在新手机上恢复。</p>
     <div class="rec-actions"><button class="rec-action" data-act="export"><span>把进度存成备份文件</span><span class="menu-arrow">›</span></button>
     <label class="rec-action" for="import-input"><span>从备份文件恢复进度</span><span class="menu-arrow">›</span></label>
     <input type="file" id="import-input" class="visually-hidden-input" accept=".json,.txt,application/json,text/plain"></div>
@@ -2949,15 +2917,7 @@ function applyImportedBackup(restored) {
     queuedPullStamp = null; queuedSyncUserId = null;
     waiters.forEach(w => w.resolve(false));
   }
-  if (account.currentUser()) {
-    S._meta = { updatedAt: new Date().toISOString() };
-    save(false);
-    const meta = syncMeta(); meta.pending = true; meta.syncHold = true; setSyncMeta(meta);
-    syncConflict = { action: "conflict", reason: "imported" };
-    syncStatus = "刚导入了本机备份，云端还有一份进度，请在「我的」里选保留哪一份，不会悄悄覆盖。";
-    render();
-    alert("进度恢复好了。云端还有一份旧进度，去「我的」里选保留哪一份，我不会悄悄覆盖任何一边。");
-  } else { save(); render(); alert("进度恢复好了，接着学吧。"); }
+  save(); render(); alert("进度恢复好了，接着学吧。");
 }
 /* Reading a picked backup is async (a file still downloading from
    iCloud/Files can take a while): a slow older pick landing after a
@@ -3002,7 +2962,7 @@ function bindImportInput() {
         /* A newer pick superseding this one needs no explanation; a
            state/account change does, or the pick just vanishes. */
         if (seq === importSeq)
-          alert("刚才这台手机上的进度或登录账号变了，这份备份没有恢复，你现在的进度没有动。想恢复的话，再选一次这个文件。");
+          alert("刚才这台手机上的进度变了，这份备份没有恢复，你现在的进度没有动。想恢复的话，再选一次这个文件。");
         return;
       }
       /* A backup that passed through WeChat/QQ or a Windows editor can
@@ -3141,11 +3101,7 @@ function statsSummary() {
 }
 function avatarHtml(size) {
   const pr = profile();
-  /* Guest: never show a stored avatar/nickname initial as if an
-     account were logged in (boss 2026-12-24: 没登录就能改头像).
-     Profile data stays saved for the next login, just not shown. */
-  if (!account.currentUser())
-    return `<div class="avatar-fallback" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.42)}px">学</div>`;
+  /* Local learner profile: avatar/nickname live on this device. */
   if (pr.avatar) return `<img class="avatar" src="${esc(pr.avatar)}" alt="头像" style="width:${size}px;height:${size}px">`;
   /* First whole character: slice(0, 1) on an emoji-first nickname
      ("😀小明") left half a surrogate pair and a broken glyph. */
@@ -3155,45 +3111,18 @@ function avatarHtml(size) {
 /* ---------- 我的 (mine tab): three rows only — avatar/nickname, account,
    privacy. Sound + version folded under 更多. --- */
 function renderMine() {
-  const user = account.currentUser();
-  if (user) loadFriends(false);
-  const meta = syncMeta();
   const pr = profile();
-  const accountLine = !account.configured
-    ? "只存在这台手机里"
-    : user ? `已登录 ${user.email}${meta.pending ? " · 待同步" : ""}`
-    : guestChosen() ? "游客模式" : "还没登录";
-  /* pass 104: mine teardown — identity is its own blue band
-     (was fused to white account rows in one card), section
-     heads drop from competing 22px to quiet iOS-Settings
-     13px grey, legal rows get distinct glyphs. */
-  /* pass 108: centred Contacts profile band, account pill, white capsule action. */
-  /* pass 116: mine teardown — iOS Settings skeleton. The centred
-     blue band ate half the first screen, value pills stretched
-     into long bars, and 关于 hid under the floating tab bar.
-     Now a compact white profile row (avatar/name/account/chevron,
-     like Settings), plain grey right values, tighter groups so
-     关于 is on the first screen. Actions/ids unchanged. */
   $app.innerHTML = `<div class="four-v3 mine-v3 mine-v4 mine-v5 mine-v6 mine-v7 mine-v8 mine-v9 mine-v10 mine-v11 mine-v12 mine-v13 mine-v14 mine-v15 mine-v16 mine-v17 pass156"><div class="tab-head"><h1 class="page-title">我的</h1></div>
-    <button class="mine-band focus-panel" data-act="nav" data-view="${user ? "profile" : "account"}" aria-label="${user ? "打开我的主页" : "还没登录，点这里登录后打开我的主页"}">
+    <button class="mine-band focus-panel" data-act="nav" data-view="profile" aria-label="打开本机资料">
       ${avatarHtml(56)}
-      <span class="mine-band-text"><b>${esc(user ? (pr.nickname || "我的主页") : "未登录")}</b>
-      <span class="mine-account-pill">${esc(accountLine)}</span></span>
+      <span class="mine-band-text"><b>${esc(pr.nickname || "本机学习者")}</b>
+      <span class="mine-account-pill">进度只存在这台手机里</span></span>
       <span class="mine-band-chev" aria-hidden="true">›</span>
     </button>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
-    ${syncConflict ? `<div class="feedback bad">${inlineIcon("alert")}${syncConflict.reason === "account-switch"
-      ? "这台手机上的进度是上一个账号留下的，已暂停自动同步，不会传到当前账号。"
-      : "本机和云端都有新进度，已暂停自动同步，不会悄悄覆盖任何一边。"}
-      <div class="mine-conflict-actions"><button data-act="sync-use-cloud">用云端进度（覆盖本机）</button>
-      <button data-act="sync-use-local">用本机进度（覆盖云端）</button></div></div>` : ""}
-    <div class="menu-list mine-friends-list">
-      <button class="menu-item" data-act="nav" data-view="friends">${uiIcon("people")}<span class="menu-text">好友<small>一起学，互相看主页摘要</small></span><span class="menu-value">${user ? (pendingIncomingCount() ? pendingIncomingCount() + " 条申请待处理" : acceptedFriendCount() != null ? acceptedFriendCount() + " 位好友" : "") : "登录后可用"}</span>${pendingIncomingCount() ? `<span class="friend-badge">${pendingIncomingCount()}</span>` : ""}<span class="menu-arrow">›</span></button>
-    </div>
-    <h2 class="mine-quiet-head">账号与隐私</h2>
+    <h2 class="mine-quiet-head">数据与隐私</h2>
     <div class="menu-list">
-      <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}<span class="menu-text">${user ? "账号" : "登录 / 注册账号"}<small>${user ? "同步和登录状态" : "换手机也不丢进度"}</small></span><span class="menu-arrow">›</span></button>
-      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span class="menu-text">隐私设置<small>主页谁能看、数据怎么删</small></span><span class="menu-value">${user ? (pr.visibility === "public" ? "摘要公开" : "仅自己可见") : "登录后设置"}</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span class="menu-text">数据与隐私<small>本机数据、备份和删除</small></span><span class="menu-value">仅本机</span><span class="menu-arrow">›</span></button>
     </div>
     <h2 class="mine-quiet-head">显示</h2>
     <div class="menu-list">
@@ -3210,7 +3139,6 @@ function renderMine() {
       <button class="legal-link" data-act="nav" data-view="terms"><span>用户协议</span><span class="menu-arrow">›</span></button>
       <button class="legal-link" data-act="nav" data-view="about"><span>关于「起步说」</span><span class="menu-arrow">›</span></button>
     </div>
-    ${syncStatus ? `<p class="mine-status">${esc(syncStatus)}</p>` : ""}
     <div class="mine-brand"><span class="mine-brand-mark">起</span>
       <span>起步说 · 版本 ${esc(SHELL_VERSION)}</span></div></div>
 `;
@@ -3223,10 +3151,10 @@ function renderPrivacy() {
      grouped cards radius 24, row labels never squeezed vertical.
      Actions, ids and copy unchanged. */
   $app.innerHTML = `<div class="privacy-v2">` + backHeader("") +
-    `<section class="sub-head"><div class="sub-head-row"><span class="sub-tile">${uiIcon("lock")}</span><h1 class="page-title">隐私设置</h1></div>
-    <p class="sub-lede">默认私密。公开也只露主页摘要，学习记录永远只有你自己能看。</p></section>` +
+    `<section class="sub-head"><div class="sub-head-row"><span class="sub-tile">${uiIcon("lock")}</span><h1 class="page-title">数据与隐私</h1></div>
+    <p class="sub-lede">学习记录只存在这台手机里，不上传。</p></section>` +
     (authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : "") +
-    privacyCard(account.currentUser()) + `</div>`;
+    privacyCard() + `</div>`;
   bind();
 }
 /* ---------- 隐私政策 / 用户协议 / 关于 (上架合规页, app 内中文) ---
@@ -3237,56 +3165,33 @@ const CONTACT_PLACEHOLDER = "3626746956@qq.com";
 function renderLegal(kind) {
   const pages = {
     "privacy-policy": ["隐私政策", `
-      <p>「起步说」是零基础学英语、冲雅思的学习应用。本页说明我们收集什么、存在哪里、你怎么导出和删除。</p>
-      <h3>我们收集什么</h3>
-      <p>· <b>账号邮箱</b>：你注册/登录时填写的邮箱，只用来登录和找回密码，永远不会公开显示。<br>
-      · <b>学习数据</b>：学习进度、答题记录、错题、笔记、复习安排，以及你自己填写的昵称、头像、简介。<br>
-      不登录用游客模式时，以上学习数据只存在你这台设备里，不上传。<br></p>
-      <h3>存在哪里（云同步）</h3>
-      <p>登录后，学习数据会通过云服务 <b>Supabase</b> 同步到你的账号下，这样换手机也能接着学。
-      数据按账号隔离，只有你自己的账号能读写；本应用没有广告追踪，也不会把你的记录卖给或分享给第三方做营销。</p>
-      <h3>默认私密，公开主页只露摘要</h3>
-      <p>你的主页<b>默认私密、仅自己可见</b>：私密时别人按昵称搜不到你；知道你的起步说号的人能精确输入编号找到你并申请，申请前只看到你的头像和昵称。起步说号是注册后自动生成的固定随机编号，不是邮箱或手机号，也不是连续序号。
-      你主动在「隐私设置」里选公开后，别人能按昵称搜到你并发送好友申请，也只能看到
-      <b>昵称、头像、简介和学习统计摘要</b>（如累计学习天数）。
-      成为好友后，好友能看你的主页摘要；你之后改回私密，已是好友的人仍能看，
-      在「我的 → 好友」里删掉好友，对方就看不到了。
-      <b>账号邮箱、错题、笔记、答题记录永远只有你自己能看</b>，好友也看不到。</p>
+      <p>「起步说」是零基础学英语、冲雅思的学习应用。打开就能学，不用注册。</p>
+      <h3>数据存在哪里</h3>
+      <p>学习进度、答题记录、错题、笔记、复习安排，以及你填写的昵称、头像、简介，
+      都只存在你这台设备里，不上传。本应用没有广告追踪，也不会把你的记录卖给或分享给第三方做营销。</p>
       <h3>导出你的数据</h3>
       <p>在「记录」页的「备份进度」里，点「把进度存成备份文件」即可把全部学习数据导出成一个文件，
-      保存在你自己手里，换设备时也能用它恢复。</p>
+      保存在你自己手里，换设备时也能用它恢复。备份文件请自己保管好。</p>
       <h3>删除你的数据</h3>
-      <p>在「我的 → 隐私设置」里可以：<br>
-      · <b>删除云端存的进度</b>：删掉云端保存的学习进度和主页资料，删后不会自动重新上传（本机记录还在）；<br>
-      · <b>删除本机数据</b>：清掉这台设备上的全部学习记录（云端副本还在、不会自动拉回来）。<br>
-      两处都删，学习数据就删干净了。</p>
-      <p><b>关于删除账号本身（如实说明）</b>：目前应用内<b>还没有自助删除登录账号的功能</b>——
-      上面的删除删的是学习数据和主页，注册用的邮箱账号本身还会保留。如果你想连账号一起注销，
-      请通过下方联系方式联系我们人工处理；在自助删号功能上线前，我们不会假装它已经存在。</p>
+      <p>在「我的 → 数据与隐私」里点「删除本机数据」，即可清掉这台设备上的全部学习记录，删了就找不回来了，
+      建议先导出一份备份。</p>
       <h3>儿童与年龄提示</h3>
-      <p>本应用不是专门面向儿童设计的。未成年人在监护人同意和陪同下使用；如果发现儿童未经监护人同意
-      提供了个人信息，请通过下方联系方式告知我们，我们会尽快删除。</p>
+      <p>本应用不是专门面向儿童设计的。未成年人在监护人同意和陪同下使用。</p>
       <h3>免责</h3>
       <p>本应用是学习辅助工具，<b>不保证任何考试分数或结果</b>（包括雅思成绩），学习效果因人而异。</p>
       <h3>联系我们</h3>
-      <p>隐私相关问题、删除账号请求，请联系：${CONTACT_PLACEHOLDER}</p>
+      <p>隐私相关问题，请联系：${CONTACT_PLACEHOLDER}</p>
       <p class="muted small">本政策如有更新，会在应用内更新本页；继续使用即视为知悉更新后的内容。</p>`],
     "terms": ["用户协议", `
-      <p>使用「起步说」即表示你同意本协议。不同意的话，请不要注册账号，可以用游客模式先看看，或停止使用。</p>
+      <p>使用「起步说」即表示你同意本协议。不同意的话，请停止使用。</p>
       <h3>服务内容</h3>
-      <p>本应用提供零基础英语课程、间隔复习、错题本和睡前听力等学习功能，课程内容会通过云端更新逐步增加。
+      <p>本应用提供零基础英语课程、间隔复习、错题本和睡前听力等学习功能，课程内容会通过更新逐步增加。
       功能和内容可能调整、增减，我们会尽量不影响你已有的学习进度。</p>
-      <h3>账号</h3>
-      <p>注册账号需要一个你自己的邮箱。请保管好密码，不要把账号借给他人；账号下的操作视为你本人的操作。
-      忘记密码可以用登录页的重置邮件找回。</p>
       <h3>使用规则</h3>
-      <p>请勿用本应用从事违法活动，勿恶意刷取、攻击或干扰服务，勿冒充他人。昵称、简介、头像请勿包含违法或侵权内容，
-      我们有权对违规账号限制或停止服务。</p>
+      <p>请勿用本应用从事违法活动，勿恶意刷取、攻击或干扰服务。昵称、简介、头像请勿包含违法或侵权内容。</p>
       <h3>你的数据</h3>
-      <p>学习数据的收集、云同步（Supabase）、导出和删除方式见「隐私政策」。简单说：默认私密，
-      公开主页也只露昵称、头像、简介和统计摘要；你可以在「记录」页导出备份，
-      在「我的 → 隐私设置」删除云端和本机数据。目前应用内暂无自助删除登录账号的功能，
-      注销账号请通过下方联系方式联系我们。</p>
+      <p>学习数据只存在你的设备里，导出和删除方式见「隐私政策」。简单说：你可以在「记录」页导出备份，
+      在「我的 → 数据与隐私」删除本机数据。换设备前请先导出备份，否则进度不会自己跟过去。</p>
       <h3>儿童与年龄提示</h3>
       <p>未成年人在监护人同意和陪同下使用本应用。</p>
       <h3>免责</h3>
@@ -3297,16 +3202,14 @@ function renderLegal(kind) {
       <p>本协议如有更新，会在应用内更新本页。问题请联系：${CONTACT_PLACEHOLDER}</p>`],
     "about": ["关于「起步说」", `
       <p>「起步说」陪零基础学习者一天一课、一步步学英语，慢慢冲雅思 7.0：
-      引导式九步学习、间隔复习、错题本、睡前听力，资料全在应用内，可离线学。</p>
-      <p>课程按 <b>A1 → A2 → B1 → B2 → C1</b> 规划、按顺序排队解锁，新课通过云端更新陆续到达；
+      引导式九步学习、间隔复习、错题本、睡前听力，资料全在应用内，可离线学。打开就能学，不用注册。</p>
+      <p>课程按 <b>A1 → A2 → B1 → B2 → C1</b> 规划、按顺序排队解锁；
       在「课程」页可以浏览全部级别、单元和课的目录，点课先看概览。漏学一天没关系，
       未完成的课只往后排，学过的不会删。</p>
       <p><b>版本</b>：${esc(SHELL_VERSION)}</p>
-      <h3>账号与数据</h3>
-      <p>登录后学习数据经 Supabase 云同步到你的账号，默认私密；公开主页也只露昵称、头像、简介和统计摘要，
-      邮箱、错题、笔记永远仅自己可见。导出备份在「记录」页；删除云端进度/主页和本机数据在
-      「我的 → 隐私设置」。如实说明：<b>目前应用内还没有自助删除登录账号的功能</b>，
-      删数据不会注销邮箱账号本身，注销请联系我们人工处理。</p>
+      <h3>你的数据</h3>
+      <p>进度、错题、笔记和本机资料都只存在这台设备里，不上传。导出备份在「记录」页；
+      删除本机数据在「我的 → 数据与隐私」。换手机前记得先导出备份。</p>
       <h3>联系我们</h3>
       <p>${CONTACT_PLACEHOLDER}</p>
       <h3>免责</h3>
@@ -3315,10 +3218,6 @@ function renderLegal(kind) {
       <button data-act="nav" data-view="terms">用户协议</button></div>`],
   };
   const [title, body] = pages[kind] || pages.about;
-  // pass 68: split the old single-card paragraph wall into an
-  // iOS Settings document — large title, lede, one white grouped
-  // card per section with its heading outside the card. Legal
-  // wording itself is untouched.
   const chunks = body.split(/<h3>(.*?)<\/h3>/s);
   const intro = chunks[0].trim();
   let sections = "";
@@ -3326,231 +3225,46 @@ function renderLegal(kind) {
     sections += `<section class="legal-sec"><h2>${chunks[i]}</h2>` +
       `<div class="legal-card">${chunks[i + 1].trim()}</div></section>`;
   }
-  /* pass 126 teardown: legal pages were pass-68 bare title + lede
-     on grey; now white header card like tabs/subpages (116-125),
-     intro inside the card, quiet 13px section heads, radius-24
-     cards. Legal wording itself untouched. */
   $app.innerHTML = `<div class="legal-v2">` + backHeader("") +
     `<section class="sub-head"><div class="sub-head-row"><span class="sub-tile">${uiIcon(kind === "about" ? "info" : "doc")}</span><h1 class="page-title">${esc(title)}</h1></div>` +
     `<div class="legal-lede">${intro}</div></section>` + sections + `</div>`;
   bind();
 }
-
 function renderAccount() {
-  /* pass 125 teardown: account/login was pass-75 bare-title skeleton;
-     white summary card like tabs/subpages 116-124. (pass 75:
-     account page. Old single card stacked equal-weight button rows
-     (login = register, three sync pills, logout not red). Now: big
-     title, identity/status first, one solid primary action, the
-     rest hairline grouped rows, destructive logout last in red.
-     Actions, ids and copy meaning unchanged. */
-  const user = account.currentUser();
-  const meta = syncMeta();
-  const savedEmail = (() => { try { return localStorage.getItem("ielts7-auth-email") || ""; } catch (e) { return ""; } })();
-  let html = `<div class="acct-v2">` + backHeader("") + `<section class="acct-head">
-    <div class="acct-head-row"><span class="acct-tile">${uiIcon("cloud")}</span><h1 class="page-title">账号</h1></div>
-    <p class="page-lede acct-lede">${user ? "进度存到云端，换手机也不丢。" : "登录后进度存到云端，换手机也不丢；不登录也能学。"}</p></section>
-    ${authMsg ? `<div class="feedback acct-feedback">${esc(authMsg)}</div>` : ""}
-    ${syncStatus ? `<p class="acct-sync-note">${esc(syncStatus)}</p>` : ""}`;
-  if (!account.configured) {
-    html += `<section class="group-card privacy-group acct-group">
-      <div class="privacy-status">${uiIcon("cloud")}<span><b>本机模式</b><small>云端账号未开通，学习数据只存在这台设备，不会上传，也不会出现在公开网站上。开通步骤见软件 README「个人账号与隐私」。</small></span></div>
-    </section>`;
-  } else if (!user && authMode !== "password") {
-    /* Primary login (boss 2026-12-24): email one-time code, no
-       password to remember. First-time email registers with the
-       same code. Password login stays as the secondary entrance. */
-    const cooldown = Math.max(0, Math.ceil((otpCooldownUntil - Date.now()) / 1000));
-    html += `<h2 class="group-title">邮箱验证码登录</h2>
-    <section class="group-card privacy-group acct-group acct-form">
-      <label class="field acct-field"><span>邮箱</span><input type="email" id="auth-email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="${otpEmail ? "next" : "send"}" inputmode="email" placeholder="you@example.com" value="${esc(otpEmail || savedEmail)}"></label>
-      ${otpEmail ? `<label class="field acct-field"><span>验证码</span><input type="text" id="auth-otp-code" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" inputmode="numeric" maxlength="6" placeholder="邮箱里的 6 位数字"></label>` : ""}
-    </section>
-    ${otpEmail
-      ? `<button class="big-start primary acct-primary" data-act="auth-otp-verify">登录</button>
-    <section class="group-card privacy-group acct-group">
-      <button class="privacy-action" id="otp-resend" data-act="auth-otp-send" ${cooldown ? "disabled" : ""}>${cooldown ? "重新发送（" + cooldown + " 秒）" : "重新发送验证码"}</button>
-      <button class="privacy-action" data-act="auth-otp-change-email">换个邮箱</button>
-    </section>
-    <p class="acct-footnote">验证码已发到 ${esc(otpEmail)}，几分钟内有效。没收到看一下垃圾邮件箱；输错或过期了，重新发送再输最新一封的码。</p>`
-      : `<button class="big-start primary acct-primary" data-act="auth-otp-send">发送验证码</button>
-    <p class="acct-footnote">不用记密码：邮箱收到 6 位验证码，输进来就登录。第一次用的邮箱会自动注册。没收到看一下垃圾邮件箱。</p>`}
-    <section class="group-card privacy-group acct-group">
-      <button class="privacy-action" data-act="auth-mode-password">用密码登录</button>
-      <button class="privacy-action" data-act="welcome-guest">先看看，游客模式</button>
-    </section>
-    <p class="acct-footnote">进度、错题、笔记只有你自己能看。</p>`;
-  } else if (!user) {
-    html += `<h2 class="group-title">密码登录</h2>
-    <section class="group-card privacy-group acct-group acct-form">
-      <label class="field acct-field"><span>邮箱</span><input type="email" id="auth-email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" inputmode="email" placeholder="you@example.com" value="${esc(savedEmail)}"></label>
-      <label class="field acct-field"><span>密码</span><span class="auth-pass-wrap">
-      <input type="password" id="auth-password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="至少 6 位">
-      <button type="button" class="auth-pass-toggle" data-act="auth-toggle-password">显示</button></span></label>
-    </section>
-    <button class="big-start primary acct-primary" data-act="auth-login">登录</button>
-    <section class="group-card privacy-group acct-group">
-      <button class="privacy-action" data-act="auth-mode-otp">用邮箱验证码登录（不用记密码）</button>
-      <button class="privacy-action" data-act="auth-register">第一次用，注册账号</button>
-      <button class="privacy-action" data-act="auth-forgot">忘记密码</button>
-      <button class="privacy-action" data-act="welcome-guest">先看看，游客模式</button>
-    </section>
-    <p class="acct-footnote">进度、错题、笔记只有你自己能看。注册后会收到确认邮件，点邮件里的链接确认再回来登录；没收到就看一下垃圾邮件箱。</p>`;
-  } else {
-    html += `<section class="group-card privacy-group acct-group">
-      <div class="acct-identity">${avatarHtml(56)}<span>
-      <b>${esc(profile().nickname || "未设置昵称")}</b>
-      <small>账号邮箱（仅自己可见）：${esc(user.email)}</small>
-      <small>${meta.lastSyncAt ? "上次同步 " + esc(formatSyncTime(meta.lastSyncAt)) : "还没同步过"}${meta.pending ? " · 有改动待同步（联网后自动同步）" : ""}</small>
-      </span></div>
-    </section>
-    ${syncConflict ? `<div class="feedback bad acct-feedback">${inlineIcon("alert")}${syncConflict.reason === "account-switch"
-        ? "这台手机上的进度是上一个账号留下的，不会自动传到当前账号。请选一份保留："
-        : "本机和云端都有新进度，请选一份保留，另一份会被覆盖："}
-        <div class="mine-conflict-actions"><button data-act="sync-use-cloud">用云端进度</button>
-        <button data-act="sync-use-local">用本机进度</button></div></div>` : ""}
-    <h2 class="group-title">同步</h2>
-    <section class="group-card privacy-group acct-group">
-      <button class="privacy-action" data-act="sync-now">立即同步</button>
-      <button class="privacy-action" data-act="sync-pull">从云端恢复</button>
-      <button class="privacy-action" data-act="sync-push">上传本机进度</button>
-    </section>
-    <h2 class="group-title">账号</h2>
-    <section class="group-card privacy-group acct-group">
-      <button class="privacy-action acct-nav" data-act="nav" data-view="profile"><span>个人主页</span><span class="menu-arrow">›</span></button>
-      <button class="privacy-action acct-nav" data-act="nav" data-view="privacy"><span>隐私设置</span><span class="menu-arrow">›</span></button>
-    </section>
-    <section class="group-card privacy-group acct-group acct-logout-group">
-      <button class="privacy-action privacy-danger" data-act="auth-logout" ${authBusy ? "disabled" : ""}>${authBusy ? "正在处理…" : "退出登录"}</button>
-    </section>`;
-  }
-  $app.innerHTML = html + "</div>"; bind();
-  /* Resend countdown ticks in place (no full re-render, so a code
-     being typed is never disturbed); stops itself off-page. */
-  clearInterval(otpTick); otpTick = null;
-  if (!user && authMode !== "password" && otpEmail &&
-      otpCooldownUntil > Date.now() &&
-      document.querySelector && document.querySelector("#otp-resend")) {
-    otpTick = setInterval(() => {
-      const btn = document.querySelector && document.querySelector("#otp-resend");
-      const left = Math.ceil((otpCooldownUntil - Date.now()) / 1000);
-      if (!btn || view.name !== "account") { clearInterval(otpTick); otpTick = null; return; }
-      if (left <= 0) { clearInterval(otpTick); otpTick = null;
-        btn.disabled = false; btn.textContent = "重新发送验证码"; }
-      else btn.textContent = "重新发送（" + left + " 秒）";
-    }, 500);
-  }
+  /* Login interface deleted (boss 2026-12-24): no form, no route. */
+  view = { name: "mine" }; renderMine();
 }
-function privacyCard(user) {
-  /* pass 70: grouped iOS lists — visibility first (the one choice),
-     records, account security, destructive delete last in red rows.
-     Actions, ids and copy meaning unchanged. */
-  const pr = profile();
-  const pub = pr.visibility === "public";
-  /* Guest has no homepage to show anyone: visibility is an account
-     setting, so guide to login instead of letting a guest flip a
-     meaningless local switch (boss 2026-12-24). */
-  if (!user) return `<h2 class="group-title">主页可见范围</h2>
+function privacyCard() {
+  return `<h2 class="group-title">学习记录</h2>
     <section class="group-card privacy-group">
-      <div class="privacy-status">${uiIcon("lock")}<span><b>还没登录，没有主页</b><small>头像、昵称、简介和主页可见范围都是账号功能，登录后才能设置。游客模式学习不受影响，进度只存在这台手机里。</small></span></div>
-      <button class="privacy-action acct-nav" data-act="nav" data-view="account"><span>去登录 / 注册</span><span class="menu-arrow">›</span></button>
-    </section>
-    <h2 class="group-title">学习记录</h2>
-    <section class="group-card privacy-group">
-      <div class="privacy-row privacy-row-tall"><span>只有你自己能看<small>游客模式下进度、答题、错题、笔记只存在这台手机里，不上传。登录后才会存到你的账号里。</small></span></div>
-      <div class="privacy-row"><span>进度备份</span><small>在「记录」页导出和恢复</small></div>
+      <div class="privacy-row privacy-row-tall"><span>只存在这台手机里<small>进度、答题、错题、笔记和本机资料都不上传。没有广告追踪，也不会把记录分享给任何人。</small></span></div>
+      <div class="privacy-row"><span>进度备份</span><small>在「记录」页导出和恢复，换手机前先存一份</small></div>
     </section>
     <h2 class="group-title">删除数据</h2>
     <section class="group-card privacy-group">
       <button class="privacy-action privacy-danger" data-act="delete-local" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-local" ? "正在删除…" : "删除本机数据"}</button>
     </section>
-    <p class="privacy-foot">删本机数据会删掉这台手机上的学习记录，删了就找不回来了，建议先在「记录」页存一份备份。</p>`;
-  return `<h2 class="group-title">主页可见范围</h2>
-    <section class="group-card privacy-group">
-      <div class="privacy-status">${uiIcon(pub ? "globe" : "lock")}<span><b>${pub ? "公开主页摘要" : "私密（仅自己可见，默认）"}</b><small>${pub ? "别人能看到昵称、头像、简介和学了多少天" : "别人看不到你的主页"}</small></span></div>
-      <div class="choice-row bedtime-seg privacy-seg" role="group" aria-label="主页可见范围"><button data-act="profile-visibility" data-v="private" class="${pr.visibility === "private" ? "on" : ""}">私密（仅自己）</button><button data-act="profile-visibility" data-v="public" class="${pub ? "on" : ""}">公开主页摘要</button></div>
-      <div class="privacy-row"><span>公开时别人能看到</span><small>昵称、头像、简介、学习天数；也能被搜到、被加好友</small></div>
-      <div class="privacy-row"><span>私密时</span><small>按昵称搜不到你；知道你的起步说号的人能精确找到你申请（只看到头像和昵称）；已是好友的人仍能看主页摘要，删掉好友就看不到了</small></div>
-      <div class="privacy-row"><span>好友能看到</span><small>昵称、头像、简介、学习统计摘要</small></div>
-      <div class="privacy-row"><span>永远只有自己能看</span><small>邮箱、错题、笔记、答题记录</small></div>
-    </section>
-    <h2 class="group-title">学习记录</h2>
-    <section class="group-card privacy-group">
-      <div class="privacy-row privacy-row-tall"><span>只有你自己能看<small>进度、答题、错题、笔记都锁在你的账号里，别人登录他的账号也看不到你的。没有广告追踪，也不会把记录分享给任何人。</small></span></div>
-      <div class="privacy-row"><span>进度备份</span><small>在「记录」页导出和恢复</small></div>
-    </section>
-    ${user ? `<h2 class="group-title">账号安全</h2>
-    <section class="group-card privacy-group">
-      <label class="field privacy-field"><span>新密码</span>
-      <input type="password" id="new-password" autocomplete="new-password" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="至少 6 位" ${authBusy ? "disabled" : ""}></label>
-      <button class="privacy-action" data-act="auth-change-password" ${authBusy ? "disabled" : ""}>${authBusy ? "正在处理…" : "修改密码"}</button>
-      <button class="privacy-action" data-act="auth-logout-all" ${authBusy ? "disabled" : ""}>退出所有设备登录</button>
-    </section>` : ""}
-    <h2 class="group-title">删除数据</h2>
-    <section class="group-card privacy-group">
-      ${user ? `<button class="privacy-action privacy-danger" data-act="delete-cloud" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-cloud" ? "正在删除…" : "删除云端存的进度"}</button>` : ""}
-      <button class="privacy-action privacy-danger" data-act="delete-local" ${deleteBusy ? "disabled" : ""}>${deleteBusy === "delete-local" ? "正在删除…" : "删除本机数据"}</button>
-    </section>
-    <p class="privacy-foot">删云端进度不会删本机记录，删本机数据不会删云端副本；两处都删，学习数据就删干净了。删除登录账号本身请看「关于」里的联系方式。</p>`;
+    <p class="privacy-foot">删除本机数据会删掉这台手机上的学习记录，删了就找不回来了，建议先在「记录」页存一份备份。</p>`;
 }
 function renderProfile() {
-  /* pass 127 teardown: profile was pass-89 bare 34px title on grey
-     + 4 stats squeezed into a 3-column grid (wraps lopsided) while
-     every tab/subpage is a white summary card (116-126). Now title
-     lives inside the identity card, stats are a clean 2x2 hairline
-     grid, edit/save/groups radius 24. Actions/ids/copy unchanged.
-     pass 89 teardown: profile was pass-65 skeleton — three equal stat
-     columns, indigo focus ring, identity text competing with stats.
-     Now iOS Contacts/Settings: back row + 34 title, one white identity
-     card (avatar + name own the top, visibility pill, quiet account
-     line, hairline stats with dividers), inset edit group, solid blue
-     save pill, privacy grouped row. Actions/ids/copy unchanged. */
-  const pr = profile(), st = statsSummary(), user = account.currentUser();
-  if (user) loadFriends(false);
-  if (!user) {
-    /* Guest gate (boss 2026-12-24): avatar/nickname/bio are account
-       profile, not local decoration. No edit fields, no avatar
-       picker; guide to login. Learning stays fully available. */
-    $app.innerHTML = backHeader("") + `<div class="profile-v3">
-    ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
-    <section class="profile-id">
-      <div class="sub-head-row"><span class="sub-tile">${bareIcon("people",18)}</span><h1 class="page-title">个人主页</h1></div>
-      <div class="profile-head">${avatarHtml(84)}<div class="profile-id-text">
-        <b>还没登录</b>
-        <p>头像、昵称、简介是登录后才有的主页，游客模式改不了。</p>
-        <p class="profile-id-meta">游客模式可以完整学习，进度只存在这台手机里。</p>
-      </div></div>
-    </section>
-    <button class="big-start primary profile-save" data-act="nav" data-view="account">去登录 / 注册</button>
-    <div class="menu-list profile-privacy">
-      <button class="menu-item" data-act="nav" data-view="friends">${uiIcon("people")}<span>好友</span><span class="menu-value">登录后可用</span><span class="menu-arrow">›</span></button>
-      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置</span><span class="menu-value">登录后设置</span><span class="menu-arrow">›</span></button>
-    </div></div>`;
-    bind(); return;
-  }
+  const pr = profile(), st = statsSummary();
   $app.innerHTML = backHeader("") + `<div class="profile-v3">
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
     <section class="profile-id">
-      <div class="sub-head-row"><span class="sub-tile">${bareIcon("people",18)}</span><h1 class="page-title">个人主页</h1></div>
+      <div class="sub-head-row"><span class="sub-tile">${bareIcon("people",18)}</span><h1 class="page-title">本机资料</h1></div>
       <div class="profile-head"><label class="avatar-pick" for="avatar-input"
         aria-label="点头像换照片">${avatarHtml(84)}<span class="avatar-hint">点头像换照片</span></label><div class="profile-id-text">
-        <b>${esc(pr.nickname || "未设置昵称")}</b>
+        <b>${esc(pr.nickname || "本机学习者")}</b>
         <p>${esc(pr.bio || "还没有简介。")}</p>
-        <p class="profile-vis">${pr.visibility === "public" ? inlineIcon("globe") + "主页摘要公开" : inlineIcon("lock") + "私密，仅自己可见"}</p>
-        <p class="profile-id-meta">${user ? "账号 " + esc(user.email) + "（仅自己可见）" : "本机模式，未登录"}</p>
+        <p class="profile-id-meta">头像、昵称只存在这台手机里</p>
       </div></div>
       <div class="profile-stats">
         <div><b>${st.days}</b><span>累计学习天数</span></div>
         <div><b>${st.ledger}</b><span>学过的内容</span></div>
         <div><b>${st.conquered}</b><span>已经记住的难词</span></div>
-        <div><b>${user && acceptedFriendCount() != null ? acceptedFriendCount() : "—"}</b><span>好友</span></div>
       </div>
     </section>
-    ${user ? myFriendCodeHtml() : ""}
-    <div class="menu-list profile-privacy">
-      <button class="menu-item" data-act="nav" data-view="friends">${uiIcon("people")}<span>好友</span><span class="menu-value">${user ? (pendingIncomingCount() ? pendingIncomingCount() + " 条申请待处理" : acceptedFriendCount() != null ? acceptedFriendCount() + " 位" : "") : "登录后可用"}</span>${pendingIncomingCount() ? `<span class="friend-badge">${pendingIncomingCount()}</span>` : ""}<span class="menu-arrow">›</span></button>
-    </div>
-    <h2 class="group-title">编辑主页</h2>
+    <h2 class="group-title">编辑本机资料</h2>
     <section class="profile-edit">
       <label class="field"><span>昵称</span><input type="text" id="profile-nickname" maxlength="30" enterkeyhint="next" value="${esc(pr.nickname)}" placeholder="给自己起个昵称"></label>
       <label class="field"><span>简介</span><input type="text" id="profile-bio" maxlength="120" enterkeyhint="done" value="${esc(pr.bio)}" placeholder="一句话介绍自己"></label>
@@ -3558,9 +3272,9 @@ function renderProfile() {
       ${pr.avatar ? `<button class="profile-row profile-remove" data-act="avatar-remove"><span>移除头像</span></button>` : ""}
       <input type="file" id="avatar-input" class="visually-hidden-input" accept="image/*">
     </section>
-    <button class="big-start primary profile-save" data-act="profile-save">保存主页</button>
+    <button class="big-start primary profile-save" data-act="profile-save">保存本机资料</button>
     <div class="menu-list profile-privacy">
-      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置</span><span class="menu-value">${pr.visibility === "public" ? "摘要公开" : "仅自己可见"}</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>数据与隐私</span><span class="menu-value">仅本机</span><span class="menu-arrow">›</span></button>
     </div></div>`;
   bind();
   const fi = document.getElementById("avatar-input");
@@ -3569,11 +3283,7 @@ function renderProfile() {
     if (f) processAvatar(f);
   });
 }
-/* ---------- 好友 (friends) ----------
-   Search only finds PUBLIC profiles; requests, accept/reject/withdraw
-   and the friend list are real friendships rows (RLS: parties only).
-   Friends see each other's profile summary (avatar/nickname/bio/stats)
-   — never email, wrong questions, notes or answers. */
+/* Friends/cloud code below is retained dormant: no entry, never triggered. */
 let friendsState = { loadedFor: "", loading: false, error: "", rows: [],
   profiles: {}, profileTried: {}, searchTerm: "", searchResults: null,
   searching: false, searchMsg: "", busyId: "", fetchedAt: 0 };
@@ -3590,17 +3300,6 @@ function ensureFriendCode() {
     }
   }).catch(() => { /* offline / migration pending: retry later, no fake code */ })
     .finally(() => { friendCodeEnsuring = false; });
-}
-function myFriendCodeHtml() {
-  const code = account.formatFriendCode(profile().friendCode);
-  if (!account.currentUser()) return "";
-  ensureFriendCode();
-  return `<section class="group-card privacy-group friend-code-card">
-    <div class="friend-code-row"><span><b>我的起步说号</b>
-    <small>朋友输入这个编号就能精确找到你，不用公开主页。</small></span>
-    <span class="friend-code-value">${code || "生成中…"}</span></div>
-    ${code ? `<button class="privacy-action acct-nav" data-act="friend-copy-code" data-code="${code}"><span>复制起步说号</span><span class="menu-arrow">›</span></button>` : ""}
-  </section>`;
 }
 function friendOtherId(row, me) {
   return row.requester === me ? row.addressee : row.requester;
@@ -3657,226 +3356,10 @@ async function loadFriends(force) {
       render();
   }
 }
-function friendAvatarHtml(p, size) {
-  if (p && p.avatar_data)
-    return `<img class="avatar" src="${esc(p.avatar_data)}" alt="头像" style="width:${size}px;height:${size}px">`;
-  const initial = [...((p && p.nickname) || "学")][0] || "学";
-  return `<div class="avatar-fallback" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.42)}px">${esc(initial)}</div>`;
-}
-function friendStatsLine(p) {
-  const st = (p && p.stats_summary) || {};
-  const days = Number(st.days) || 0, ledger = Number(st.ledger) || 0;
-  return `累计学习 ${days} 天 · 学过 ${ledger} 条`;
-}
-function friendRowHtml(p, actionHtml) {
-  const name = (p && p.nickname) || "未设置昵称";
-  const minimal = p && p._minimal;
-  const bio = minimal ? "主页私密，确认是朋友再申请" : (p && p.bio) || "还没有简介";
-  return `<div class="friend-row">
-    <button class="friend-main" data-act="friend-open" data-id="${esc(p.user_id)}"
-      aria-label="查看${esc(name)}的主页">${friendAvatarHtml(p, 52)}
-      <span class="friend-text"><b>${esc(name)}</b><small>${esc(bio)}</small>
-      ${minimal ? "" : `<small class="friend-stats">${esc(friendStatsLine(p))}</small>`}</span></button>
-    ${actionHtml || ""}</div>`;
-}
-function relationActionHtml(p) {
-  const rel = friendRelation(p.user_id);
-  const me = account.currentUser();
-  const busy = friendsState.busyId === p.user_id ? " disabled" : "";
-  if (!rel)
-    return `<button class="friend-btn primary" data-act="friend-add" data-id="${esc(p.user_id)}"${p._code ? ` data-code="${esc(p._code)}"` : ""}${busy}>加好友</button>`;
-  if (rel.status === "accepted")
-    return `<span class="friend-tag">已是好友</span>`;
-  if (rel.requester === me.id)
-    return `<span class="friend-tag">已申请</span>`;
-  return `<button class="friend-btn primary" data-act="friend-accept" data-id="${esc(rel.id)}" data-uid="${esc(p.user_id)}"${busy}>同意</button>`;
-}
-function friendFeatureRowsHtml() {
-  const row = (icon, title, sub) => `<div class="friend-feature-row">
-    <span class="friend-tile">${bareIcon(icon, 20)}</span>
-    <span class="friend-feature-text"><b>${title}</b><small>${sub}</small></span></div>`;
-  return `<section class="group-card friend-feature-card">
-    ${row("chart", "看好友学了多少天", "累计天数、学过的内容，一眼看清谁在坚持")}
-    ${row("people", "互相督促，不一个人学", "好友主页互相可见，断学了也有人提醒你")}
-    ${row("tag", "起步说号精确加人", "每人一个固定编号，输入就能找到，不怕重名")}
-    ${row("lock", "隐私自己做主", "主页默认私密；邮箱、错题、笔记永远只有你自己能看")}
-  </section>`;
-}
-function renderFriends() {
-  const me = account.currentUser();
-  let html = backHeader("") + `<div class="four-v3 friends-v2 friends-v3"><h1 class="page-title">好友</h1>`;
-  if (!me) {
-    html += `<section class="friend-band">
-        <div class="friend-band-top"><span class="friend-band-kicker">一起学，不孤单</span>
-        <span class="friend-band-pill">登录后可用</span></div>
-        <h2 class="friend-band-title">和朋友互相督促</h2>
-        <p class="friend-band-sub">加好友后能看对方的学习天数和主页摘要，两个人一起坚持，比一个人硬撑容易。</p>
-        <button class="big-start primary friend-band-btn" data-act="nav" data-view="account">去登录 / 注册</button>
-        <p class="friend-band-foot">游客模式可以完整学习，只是不能加好友。</p>
-      </section>
-      <h2 class="mine-quiet-head">好友能做什么</h2>
-      ${friendFeatureRowsHtml()}
-      <h2 class="mine-quiet-head">隐私怎么算</h2>
-      <section class="group-card friend-feature-card">
-        <div class="friend-feature-row"><span class="friend-tile">${bareIcon("globe", 20)}</span>
-          <span class="friend-feature-text"><b>好友只看得到主页摘要</b>
-          <small>昵称、头像、简介和学习统计，仅此而已</small></span></div>
-        <div class="friend-feature-row"><span class="friend-tile">${bareIcon("lock", 20)}</span>
-          <span class="friend-feature-text"><b>错题和笔记永远私密</b>
-          <small>账号邮箱、错题、笔记、答题记录，好友也看不到</small></span></div>
-        <div class="friend-feature-row"><span class="friend-tile">${bareIcon("check", 20)}</span>
-          <span class="friend-feature-text"><b>删掉好友就看不到了</b>
-          <small>随时能删，对方立刻失去看你主页的权限</small></span></div>
-      </section></div>`;
-    $app.innerHTML = html; bind(); return;
-  }
-  loadFriends(false);
-  const pr = profile();
-  const incoming0 = friendsState.rows.filter(r =>
-    r.status === "pending" && r.addressee === me.id);
-  const accepted0 = friendsState.rows.filter(r => r.status === "accepted");
-  ensureFriendCode();
-  const myCode = account.formatFriendCode(pr.friendCode);
-  html += `<section class="friend-band">
-      <div class="friend-band-top"><span class="friend-band-kicker">我的起步说号</span>
-      <span class="friend-band-pill">${incoming0.length ? incoming0.length + " 条申请待处理" : accepted0.length + " 位好友"}</span></div>
-      <p class="friend-band-code">${myCode || "生成中…"}</p>
-      <p class="friend-band-sub">朋友输入这个编号就能精确找到你，不用把主页设为公开。</p>
-      ${myCode ? `<button class="big-start primary friend-band-btn" data-act="friend-copy-code" data-code="${myCode}">复制起步说号</button>` : ""}
-    </section>
-    ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
-    ${friendsState.error ? `<div class="feedback bad">${esc(friendsState.error)}
-      <div class="mine-conflict-actions"><button data-act="friend-reload">重新加载</button></div></div>` : ""}
-    <h2 class="mine-quiet-head">找好友</h2>
-    <section class="group-card privacy-group friend-search-card">
-      <label class="field"><span>起步说号或昵称</span>
-      <input type="search" id="friend-search" enterkeyhint="search"
-        autocapitalize="off" autocorrect="off" spellcheck="false"
-        placeholder="比如 QS-7K3M-9QX2，或朋友的昵称" value="${esc(friendsState.searchTerm)}"></label>
-      <button class="big-start primary friend-search-btn" data-act="friend-search"
-        ${friendsState.searching ? "disabled" : ""}>${friendsState.searching ? "正在搜…" : "搜索"}</button>
-      <p class="friend-note">起步说号精确匹配才出结果，对方私密也能申请（只显示头像和昵称确认）。昵称搜索只能搜到主页公开的人。</p>
-    </section>`;
-  html += `${pr.visibility !== "public" ? `<section class="group-card privacy-group friend-hint">
-      <div class="privacy-status">${uiIcon("lock")}<span><b>你的主页现在是私密的</b>
-      <small>别人按昵称搜不到你，但输入你的起步说号可以精确找到你并申请。想被按昵称搜到，去隐私设置把主页设为公开。</small></span></div>
-      <button class="privacy-action acct-nav" data-act="nav" data-view="privacy"><span>去隐私设置</span><span class="menu-arrow">›</span></button>
-    </section>` : ""}`;
-  if (friendsState.searchMsg)
-    html += `<div class="feedback">${esc(friendsState.searchMsg)}</div>`;
-  if (friendsState.searchResults) {
-    html += `<h2 class="mine-quiet-head">搜索结果</h2>`;
-    html += friendsState.searchResults.length
-      ? `<div class="friend-list">${friendsState.searchResults.map(p =>
-          friendRowHtml(p, relationActionHtml(p))).join("")}</div>`
-      : `<section class="group-card privacy-group"><div class="privacy-row privacy-row-tall">
-          <span>没搜到这个昵称<small>检查一下昵称有没有打错；对方主页如果是私密的，这里也搜不到，可以请对方先把主页设为公开。</small></span></div></section>`;
-  }
-  const incoming = friendsState.rows.filter(r =>
-    r.status === "pending" && r.addressee === me.id);
-  const outgoing = friendsState.rows.filter(r =>
-    r.status === "pending" && r.requester === me.id);
-  const accepted = friendsState.rows.filter(r => r.status === "accepted");
-  const profOf = r => friendsState.profiles[friendOtherId(r, me.id)] ||
-    { user_id: friendOtherId(r, me.id), nickname: "", bio: "", stats_summary: {} };
-  if (incoming.length) {
-    html += `<h2 class="mine-quiet-head">好友申请（${incoming.length}）</h2>
-      <div class="friend-list">${incoming.map(r => friendRowHtml(profOf(r),
-        `<span class="friend-actions">
-          <button class="friend-btn primary" data-act="friend-accept" data-id="${esc(r.id)}" data-uid="${esc(friendOtherId(r, me.id))}">同意</button>
-          <button class="friend-btn" data-act="friend-delete" data-id="${esc(r.id)}" data-kind="reject">拒绝</button>
-        </span>`)).join("")}</div>`;
-  }
-  html += `<h2 class="mine-quiet-head">我的好友${accepted.length ? "（" + accepted.length + "）" : ""}</h2>`;
-  html += accepted.length
-    ? `<div class="friend-list">${accepted.map(r => friendRowHtml(profOf(r),
-        `<button class="friend-btn danger" data-act="friend-delete" data-id="${esc(r.id)}" data-kind="remove">删除</button>`)).join("")}</div>`
-    : `<section class="group-card privacy-group"><div class="privacy-row privacy-row-tall">
-        <span>${friendsState.loading ? "正在加载好友…" : "还没有好友"}<small>在上面搜朋友的昵称，点「加好友」，对方同意后就会出现在这里。</small></span></div></section>`;
-  if (outgoing.length) {
-    html += `<h2 class="mine-quiet-head">我发出的申请</h2>
-      <div class="friend-list">${outgoing.map(r => friendRowHtml(profOf(r),
-        `<span class="friend-actions"><span class="friend-tag">等对方同意</span>
-          <button class="friend-btn" data-act="friend-delete" data-id="${esc(r.id)}" data-kind="withdraw">撤回</button></span>`)).join("")}</div>`;
-  }
-  html += `</div>`;
-  $app.innerHTML = html; bind();
-}
-function renderFriendProfile(userId) {
-  const me = account.currentUser();
-  let html = backHeader("") + `<div class="four-v3 friends-v2 friends-v3 friends-v4">
-    <section class="sub-head"><div class="sub-head-row">
-      <span class="sub-tile">${bareIcon("people", 18)}</span>
-      <h1 class="page-title">好友主页</h1></div>
-      <p class="sub-lede">这里只显示主页摘要，邮箱、错题和笔记永远只有对方自己能看。</p>
-    </section>`;
-  if (!me) {
-    html += `<section class="friend-band">
-        <div class="friend-band-top"><span class="friend-band-kicker">一起学，不孤单</span>
-        <span class="friend-band-pill">登录后可用</span></div>
-        <h2 class="friend-band-title">登录后看好友主页</h2>
-        <p class="friend-band-sub">好友的学习天数和主页摘要，登录后就能看。</p>
-        <button class="big-start primary friend-band-btn" data-act="nav" data-view="account">去登录 / 注册</button>
-      </section>
-      <h2 class="mine-quiet-head">好友能做什么</h2>
-      ${friendFeatureRowsHtml()}</div>`;
-    $app.innerHTML = html; bind(); return;
-  }
-  loadFriends(false);
-  const p = friendsState.profiles[userId];
-  if (!p) {
-    html += `<section class="group-card privacy-group"><div class="privacy-row privacy-row-tall">
-      <span>${friendsState.loading ? "正在加载…" : "看不到这个主页"}<small>对方主页可能是私密的，或者你们还不是好友。</small></span></div></section></div>`;
-    $app.innerHTML = html; bind();
-    /* A pending/private friend's profile returns no row (RLS), so
-       refetching on every render looped forever (render -> fetch ->
-       empty -> render) hammering the backend. Fetch at most once a
-       minute per profile, and only re-render when a row arrived;
-       accepting the request reloads friends and fills the profile. */
-    const triedKey = me.id + ":" + userId;
-    if (!friendsState.loading && !friendsState.error &&
-        Date.now() - (friendsState.profileTried[triedKey] || 0) >= 60000) {
-      friendsState.profileTried[triedKey] = Date.now();
-      account.profilesByIds([userId]).then(rows => {
-        if (!rows.length) return;
-        friendsState.profiles[userId] = rows[0];
-        if (view.name === "friend-profile" && view.id === userId) render();
-      }).catch(() => {});
-    }
-    return;
-  }
-  const st = p.stats_summary || {};
-  const rel = friendRelation(userId);
-  html += `${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
-    <section class="profile-id friend-id">
-      <div class="profile-head">${friendAvatarHtml(p, 84)}
-        <div class="profile-id-text"><b>${esc(p.nickname || "未设置昵称")}</b>
-        <p>${esc(p.bio || "还没有简介。")}</p>
-        <p class="profile-vis">${rel && rel.status === "accepted"
-          ? inlineIcon("people") + "你的好友"
-          : p.visibility === "public" ? inlineIcon("globe") + "主页公开"
-          : inlineIcon("lock") + "主页私密"}</p></div></div>
-      <div class="profile-stats">
-        <div><b>${Number(st.days) || 0}</b><span>累计学习天数</span></div>
-        <div><b>${Number(st.ledger) || 0}</b><span>学过的内容</span></div>
-        <div><b>${Number(st.conquered) || 0}</b><span>已经记住的难词</span></div>
-      </div>
-    </section>
-    <div class="friend-profile-actions">${relationActionHtml(p)}
-    ${rel && rel.status === "accepted"
-      ? `<button class="friend-btn danger" data-act="friend-delete" data-id="${esc(rel.id)}" data-kind="remove">删除好友</button>` : ""}
-    ${rel && rel.status === "pending" && rel.requester === me.id
-      ? `<button class="friend-btn" data-act="friend-delete" data-id="${esc(rel.id)}" data-kind="withdraw">撤回申请</button>` : ""}
-    ${rel && rel.status === "pending" && rel.addressee === me.id
-      ? `<button class="friend-btn" data-act="friend-delete" data-id="${esc(rel.id)}" data-kind="reject">拒绝申请</button>` : ""}
-    </div>
-    <p class="acct-footnote">这里只显示主页摘要。对方的邮箱、错题、笔记和答题记录永远只有对方自己能看。</p></div>`;
-  $app.innerHTML = html; bind();
-}
+function renderFriends() { view = { name: "mine" }; renderMine(); }
+function renderFriendProfile() { view = { name: "mine" }; renderMine(); }
 async function friendAction(kind, b) {
-  if (!account.currentUser()) {
-    authMsg = "登录后才能用好友功能。"; navigate({ name: "account" }); return;
-  }
+  if (!account.currentUser()) { navigate({ name: "mine" }, { tab: true }); return; }
   if (friendsState.busyId) return;
   const id = b.dataset.id, uid = b.dataset.uid || id;
   friendsState.busyId = uid;
@@ -3910,7 +3393,6 @@ async function friendAction(kind, b) {
 /* Typed-but-unsaved nickname/bio must survive the re-render that changing
    or removing the avatar triggers; read them back before rendering. */
 function captureProfileInputs() {
-  if (!account.currentUser()) return; /* guest: nothing to capture */
   const nick = document.getElementById("profile-nickname");
   const bio = document.getElementById("profile-bio");
   /* No slice here: normalizeProfile truncates by character on the next
@@ -3926,9 +3408,6 @@ function captureProfileInputs() {
    avatar, overwrite the newer pick, or land on the wrong profile. */
 let avatarSeq = 0;
 function processAvatar(file) {
-  if (!account.currentUser()) {
-    authMsg = "登录后才能换头像。"; navigate({ name: "account" }); return;
-  }
   const seq = ++avatarSeq;
   const stateAtPick = S;
   const userAtPick = account.currentUser();
@@ -3988,10 +3467,8 @@ let syncTimer = null, syncing = false, syncQueued = false,
   syncQueuedMode = null, syncWaiters = [], stateGen = 0,
   queuedPullStamp = null, queuedSyncUserId = null;
 function scheduleSync() {
-  if (!account.configured || !account.currentUser()) return;
-  const meta = syncMeta(); meta.pending = true; setSyncMeta(meta);
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => { syncNow("auto").catch(() => {}); }, 3000);
+  /* No-login local mode: cloud sync code retained, never triggered. */
+  return;
 }
 async function pushAll() {
   const stampAtStart = S._meta && S._meta.updatedAt;
@@ -4143,7 +3620,7 @@ function deleteLocalNow() {
   if (deleteLocalStamp !== null &&
       ((S._meta && S._meta.updatedAt) || "") !== deleteLocalStamp) {
     deleteLocalStamp = null; deleteLocalAborted = true;
-    authMsg = "删除已暂停：等待删除时这台手机上又有了新学习记录，为免把刚学的一起删掉，这次没有删。想删的话回「隐私设置」再点一次。";
+    authMsg = "删除已暂停：等待删除时这台手机上又有了新学习记录，为免把刚学的一起删掉，这次没有删。想删的话回「数据与隐私」再点一次。";
     syncStatus = authMsg;
     return false;
   }
@@ -4160,9 +3637,7 @@ function deleteLocalNow() {
    "ielts7-update-dismissed"].forEach(lsRemove);
   syncConflict = null; syncStatus = "";
   save(false);
-  authMsg = user
-    ? "本机记录已删除，云端进度还在、不会自动拉回来。想恢复去账号页点「从云端恢复」；这台手机不想留登录状态，记得退出登录。"
-    : "本机记录已删除。";
+  authMsg = "本机记录已删除。";
   return true;
 }
 function syncNow(mode, pullStamp, expectedUserId) {
@@ -4969,6 +4444,11 @@ function act(name, b, e) {
   if (["phoneme-next", "vocab-next", "vocab-word-done"].includes(name))
     stopRecording();
   const lesson = view.day ? CONTENT.lessons.find(l => l.day === view.day) : null;
+  /* No-login local mode: stale login/sync/friends actions never fire.
+     Their code is retained dormant below; there is no entry to them. */
+  if (/^(auth-|sync-|friend-)/.test(name) || name === "delete-cloud") {
+    navigate({ name: "mine" }, { tab: true }); return;
+  }
   switch (name) {
     case "nav": {
       const target = b.dataset.view;
@@ -4976,7 +4456,7 @@ function act(name, b, e) {
       else navigate({ name: target });
     } break;
     case "back": goBack(); break;
-    case "welcome-login": navigate({ name: "account" }); break;
+    case "welcome-login": navigate({ name: "home" }, { tab: true }); break;
     case "welcome-guest":
       try { localStorage.setItem(LS_GUEST, "1"); } catch (e) {}
       authMsg = ""; navigate({ name: "home" }, { tab: true }); break;
@@ -5153,16 +4633,14 @@ function act(name, b, e) {
           authMsg = ok ? "已用本机进度覆盖云端。" : syncStatus; }
         catch (e) { authMsg = "上传没成功：" + e.message; } render(); })(); break;
     case "delete-cloud": case "delete-local": {
-      if (name === "delete-cloud" && !account.currentUser()) {
-        authMsg = "还没登录，云端没有你的数据。"; navigate({ name: "account" }); break;
-      }
+      if (name === "delete-cloud") { navigate({ name: "mine" }, { tab: true }); break; }
       /* Single-flight + through the sync queue (see deleteCloudNow):
          a double tap used to fire two deletions, and a deletion
          racing an in-flight upload could be silently undone by it. */
       if (deleteBusy) break;
       if (!confirm(name === "delete-cloud"
         ? "确定删除账号里云端存的全部进度和主页吗？这台手机上的记录不受影响。删了就找不回来了。"
-        : "确定删除这台手机上的全部学习记录吗？账号里云端存的进度不受影响，也不会自动拉回来。建议先存一份备份。"))
+        : "确定删除这台手机上的全部学习记录吗？删了就找不回来了，建议先存一份备份。"))
         break;
       deleteBusy = name;
       if (name === "delete-local") {
@@ -5172,13 +4650,11 @@ function act(name, b, e) {
       if (b) { b.disabled = true; b.textContent = "正在删除…"; }
       (async () => {
         try {
-          if (account.currentUser()) await syncNow(name);
-          else if (name === "delete-local") { lastRunSyncMode = name; deleteLocalNow(); }
+          if (name === "delete-local") { lastRunSyncMode = name; deleteLocalNow(); }
           /* Queued deletion replaced by a later explicit tap, or the
              user logged out while it waited: never claim it deleted.
              A local deletion still goes ahead once logged out. */
-          if (name === "delete-local" && lastRunSyncMode !== name &&
-              !account.currentUser()) { lastRunSyncMode = name; deleteLocalNow(); }
+          if (name === "delete-local" && lastRunSyncMode !== name) { lastRunSyncMode = name; deleteLocalNow(); }
         } catch (e) { authMsg = "删除没成功：" + e.message; }
         deleteBusy = "";
         if (name === "delete-local" && lastRunSyncMode === name &&
@@ -5186,29 +4662,15 @@ function act(name, b, e) {
           navigate({ name: shouldWelcome() ? "welcome" : "mine" }, { tab: true });
         else render();
       })(); } break;
-    case "profile-save":
-      if (!account.currentUser()) {
-        authMsg = "登录后才能编辑主页。"; navigate({ name: "account" }); break;
-      }
+    case "profile-save": {
       profile().nickname = document.getElementById("profile-nickname").value.trim();
       profile().bio = document.getElementById("profile-bio").value.trim();
       profile(); /* normalize (character truncation) before persisting */
-      save(); authMsg = "主页已保存，正在同步…";
-      render(); break;
+      save(); authMsg = "本机资料已保存。";
+      render(); } break;
     case "profile-visibility":
-      if (!account.currentUser()) {
-        authMsg = "登录后才能设置主页可见范围。";
-        navigate({ name: "account" }); break;
-      }
-      profile().visibility = b.dataset.v; save();
-      authMsg = b.dataset.v === "public"
-        ? "主页已设为公开，别人能搜到你、加你好友（只露昵称/头像/简介/统计，邮箱错题笔记永不公开）。"
-        : "主页已设为私密，别人搜不到你；已是好友的人仍能看主页摘要，删掉好友就看不到了。";
-      render(); break;
+      navigate({ name: "mine" }, { tab: true }); break;
     case "avatar-remove":
-      if (!account.currentUser()) {
-        authMsg = "登录后才能换头像。"; navigate({ name: "account" }); break;
-      }
       avatarSeq++; /* a decode still in flight must not resurrect it */
       captureProfileInputs();
       profile().avatar = ""; save(); authMsg = "头像已移除。"; render(); break;
@@ -5228,9 +4690,7 @@ function act(name, b, e) {
         ta.remove();
       } } break;
     case "friend-search": {
-      if (!account.currentUser()) {
-        authMsg = "登录后才能找好友。"; navigate({ name: "account" }); break;
-      }
+      if (!account.currentUser()) { navigate({ name: "mine" }, { tab: true }); break; }
       const input = document.getElementById("friend-search");
       const term = input ? input.value.trim() : "";
       friendsState.searchTerm = term;
@@ -5784,9 +5244,7 @@ function render() {
   }
   if (storageFailed) {
     const banner = `<div class="feedback bad" role="alert">${inlineIcon("alert")}本机存储写不进去了` +
-      `（空间满或隐私模式），关掉页面进度就会丢。先别关：去「记录」把进度存成备份文件` +
-      (account.currentUser() ? `，或等云端同步完成再关。</div>`
-        : `，或登录账号同步到云端。</div>`);
+      `（空间满或隐私模式），关掉页面进度就会丢。先别关：去「记录」把进度存成备份文件。</div>`;
     /* insertAdjacentHTML keeps the just-bound handlers; innerHTML +=
        would reparse the page and strip every onclick. */
     if ($app.insertAdjacentHTML) $app.insertAdjacentHTML("afterbegin", banner);
@@ -6045,18 +5503,8 @@ async function checkUpdate() {
 
 /* ---------- boot ---------- */
 async function boot() {
-  /* Returning from a confirmation / password-reset email link. */
-  if (location.hash && /access_token=|error_description=/.test(location.hash)) {
-    try {
-      const cb = await account.handleAuthCallback(location.hash);
-      if (cb) {
-        authMsg = cb.type === "recovery"
-          ? "已通过邮件链接登录，请在下面设置新密码。"
-          : "邮箱确认成功，已登录，正在同步进度…";
-        view = { name: cb.type === "recovery" ? "privacy" : "mine" };
-        if (cb.type === "recovery") navStack = [{ name: "mine" }];
-      }
-    } catch (e) { authMsg = e.message; view = { name: "account" }; navStack = [{ name: "mine" }]; }
+  /* No-login local mode: ignore any old email-link hash, never sync. */
+  if (location.hash) {
     try { history.replaceState(null, "", location.pathname + location.search); }
     catch (e) { location.hash = ""; }
   }
@@ -6074,8 +5522,6 @@ async function boot() {
     /* Marker always tracks the version that actually loaded. */
     lsSet(LS_VER, JSON.stringify(version));
     render(); checkUpdate();
-    if (account.currentUser()) syncNow("auto").then(() => render()).catch(() => {});
-    window.addEventListener("online", () => { syncNow("auto").then(() => render()).catch(() => {}); });
     /* Another window/tab of the app saved newer progress: adopt it
        instead of later overwriting it with this window's stale copy. */
     window.addEventListener("storage", e => {

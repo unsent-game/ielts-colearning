@@ -785,6 +785,25 @@
           return map[verb] + " to " + obj +
             (obj2 ? " " + obj2 : "") + (obj3 ? " " + obj3 : "");
         })
+      /* "transform" (d135 转换, "transform an active sentence into a
+         passive one") and "convert" (d169 转换, "Convert the verb into
+         a noun"; d159 "was converted into flats") fill the same
+         into-slot, but typing one where the other is stored graded
+         wrong. Only the bare term and the into-complement fold:
+         "convert honestly" （换算， d180) and "converted to ..." stay
+         distinct. */
+      .replace(/^(convert|converts|converted|converting)$/g,
+        function (m, verb) {
+          var map = { convert: "transform", converts: "transforms",
+                      converted: "transformed", converting: "transforming" };
+          return map[verb];
+        })
+      .replace(/\b(convert|converts|converted|converting)\b(?=(?: [a-z]+){0,6} into\b)/g,
+        function (m, verb) {
+          var map = { convert: "transform", converts: "transforms",
+                      converted: "transformed", converting: "transforming" };
+          return map[verb];
+        })
       /* "for example" (d71/d171) and "for instance" (d147/d168) are
          both taught terms for 例如 and both appear in
          back-translations / quiz fill; typing one where the other
