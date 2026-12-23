@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.395";
+const SHELL_VERSION = "1.3.396";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -22,6 +22,19 @@ const SHELL_VERSION = "1.3.395";
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+/* 夜晚护眼 (boss 2026-12-23 11:57): default white; toggle in 我的
+   switches whole app to warm low-brightness dark. Persisted on
+   this device; applied before first render, kept across reloads. */
+const LS_NIGHT = "ielts7-night-v1";
+function nightOn() { return lsGet(LS_NIGHT) === "1"; }
+function applyNight() {
+  const on = nightOn();
+  if (document.documentElement) document.documentElement.dataset.night = on ? "1" : "0";
+  if (document.querySelectorAll) document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
+    m.setAttribute("content", on ? "#211D19" : "#F2F2F7");
+  });
+}
+applyNight();
 let CONTENT = null, QUIZ = null, VERSION = null;
 let syncConflict = null, syncStatus = "", authMsg = "";
 /* True while the last localStorage write failed (private mode / quota):
@@ -3146,6 +3159,10 @@ function renderMine() {
       <button class="menu-item" data-act="nav" data-view="account">${uiIcon("cloud")}<span>${user ? "账号" : "登录 / 注册账号"}</span><span class="menu-arrow">›</span></button>
       <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span>隐私设置</span><span class="menu-value">${pr.visibility === "public" ? "摘要公开" : "仅自己可见"}</span><span class="menu-arrow">›</span></button>
     </div>
+    <h2 class="mine-quiet-head">显示</h2>
+    <div class="menu-list">
+      <button class="menu-item night-row" data-act="night-toggle" role="switch" aria-checked="${nightOn()}" aria-label="夜晚护眼，现在${nightOn() ? "开" : "关"}，点一下切换">${uiIcon("moon")}<span>夜晚护眼</span><span class="ios-switch${nightOn() ? " on" : ""}" aria-hidden="true"><i></i></span></button>
+    </div>
     <h2 class="mine-quiet-head">声音</h2>
     <div class="menu-list">
       <button class="menu-item" data-act="voice" aria-label="发音，现在是${S.voice === "en-GB" ? "英音" : "美音"}，点一下切换">${uiIcon("globe")}<span>发音</span><span class="menu-value">${S.voice === "en-GB" ? "英音" : "美音"} · 点一下切换</span></button>
@@ -5047,6 +5064,7 @@ function act(name, b, e) {
     case "friend-delete": friendAction("delete", b); break;
     case "friend-reload":
       friendsState.error = ""; loadFriends(true); render(); break;
+    case "night-toggle": lsSet(LS_NIGHT, nightOn() ? "0" : "1"); applyNight(); render(); break;
     case "voice": S.voice = S.voice === "en-GB" ? "en-US" : "en-GB"; save(); render(); break;
     case "test-sound": speak("Hello. Good morning.", false, ok => { if (ok) { noSound = false; render(); } }); break;
     case "speak": speak(b.dataset.text, b.dataset.slow === "1", ok => { if (ok && noSound) { noSound = false; render(); } }); break;
