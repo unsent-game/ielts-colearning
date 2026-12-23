@@ -82,6 +82,10 @@
          common, and the raw English left zero-base users stuck. */
       if (/same_password|different from the old password/i.test(raw + code))
         return "新密码不能和旧密码一样，换一个没用过的。";
+      if (/otp.*expired|token has expired|expired.*token|otp_expired/i.test(raw + code))
+        return "验证码已过期，点「重新发送」再收一封新的。";
+      if (/invalid.*otp|otp.*invalid|token.*invalid|invalid.*token/i.test(raw + code))
+        return "验证码不对，请检查邮箱里最新一封的 6 位数字再输。";
       if (/password should be at least/i.test(raw))
         return "密码太短，至少 6 位。";
       if (/weak.password|known to be weak/i.test(raw + code))
@@ -297,6 +301,29 @@
       async login(email, password) {
         var data = await call("/auth/v1/token?grant_type=password", {
           method: "POST", body: { email: email, password: password } });
+        return setSession(data);
+      },
+      /* Email one-time code (Supabase Auth signInWithOtp equivalent):
+         POST /auth/v1/otp mails a 6-digit code IF the project's
+         "Magic Link" email template includes {{ .Token }}; with the
+         default template the mail contains only a sign-in link, so
+         the template must be edited in the Supabase dashboard
+         (Authentication -> Email Templates -> Magic Link) to show
+         the token. create_user:true so a first-time email registers
+         and logs in with the same code, no password to remember. */
+      async sendEmailOtp(email) {
+        var rt = redirectTo();
+        await call("/auth/v1/otp", { method: "POST", body: {
+          email: email, create_user: true,
+          options: rt ? { email_redirect_to: rt } : undefined } });
+      },
+      /* verifyOtp({ type: "email" }) equivalent: exchanges the
+         6-digit code for a session, stored like a password login. */
+      async verifyEmailOtp(email, token) {
+        var data = await call("/auth/v1/verify", { method: "POST",
+          body: { type: "email", email: email, token: token } });
+        if (!data || !data.access_token)
+          throw new Error("验证码不对或已过期，重新发送再试。");
         return setSession(data);
       },
       /* Local session is always cleared, even offline / expired token.
