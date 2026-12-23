@@ -12169,3 +12169,13 @@ console.log("pass 138 four-tab teardown ok");
   }
 }
 console.log("figure-evidence-verb regressions ok");
+
+// pass 138 fix: panel background specificity beats white-card rules.
+{
+  const tail = css.slice(css.indexOf("pass 138 fix"));
+  assert.ok(tail.includes(".home-v8 .home-hero-v2.focus-panel") &&
+            tail.includes(".records-v7 .rec-summary-v3.focus-panel") &&
+            tail.includes("background:#000"),
+    "pass 138 fix black panel specificity");
+}
+console.log("pass 138 fix ok");
