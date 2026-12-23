@@ -2325,6 +2325,22 @@
             : suf === "ed" ? "supported"
             : suf === "ing" ? "supporting" : "support";
         })
+      /* "precisely" (d106 正是；确切地 "That is precisely what I
+         meant", d169 精确地 "match precisely in meaning and
+         tone") and "exactly" (d140 "tells you exactly what to
+         improve", d154 "Copy the spelling exactly", d168
+         "predict exactly how work will change", d169 "names
+         exactly as they are") are the same adverb in parallel
+         stored examples, but typing one where the other is
+         stored graded wrong. Only the adverb inside a sentence
+         folds onto exactly; the bare terms (vocab recall) and
+         adjective "precise" stay distinct. */
+      .replace(/\bprecisely\b/g, function (m, offset, whole) {
+        var before = whole.slice(0, offset),
+            after = whole.slice(offset + m.length);
+        if (!before.trim() && !after.trim()) return m;
+        return "exactly";
+      })
       /* Verb "forecast" (d173, 预测， "Forecast the answer type
          before the recording starts") and verb "predict" (d89/d168,
          预测， "It is hard to predict the weather", plus the d173
