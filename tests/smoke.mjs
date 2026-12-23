@@ -14254,3 +14254,14 @@ console.log("precisely-exactly regressions ok");
   }
 }
 console.log("entirely-completely regressions ok");
+/* pass 157: privacy subpage overflow containment + liquid glass */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  assert.ok(css.includes("pass 157"), "pass157 present");
+  assert.ok(css.includes("overflow-x:clip"), "page cannot stretch wider than viewport");
+  assert.ok(css.includes("body .privacy-row{display:flex!important;flex-direction:column!important"),
+    "privacy rows stack, long text wraps full width");
+  assert.ok(css.includes("rgba(255,255,255,.52)"), "tab bar clearer glass");
+  assert.ok(css.includes("saturate(190%)"), "glass saturate");
+}
+console.log("pass157 glass/privacy regressions ok");
