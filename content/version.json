@@ -1,6 +1,6 @@
 {
- "appVersion": "1.3.437",
- "contentVersion": "2026.12.23-538",
- "notes": "判分修复：precisely 与 exactly 这类确切地说法互换不再判错。学习内容和你的进度不变。",
+ "appVersion": "1.3.438",
+ "contentVersion": "2026.12.23-539",
+ "notes": "判分修复：entirely 与 completely 这类完全的说法互换不再判错。学习内容和你的进度不变。",
  "updatedAt": "2026-12-23"
 }
