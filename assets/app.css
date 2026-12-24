@@ -11347,3 +11347,14 @@ body .pass156 .home-greeting{font-size:34px!important;line-height:41px!important
 body .pass156 .page-title{font-size:34px!important;line-height:41px!important;font-weight:700!important}
 html[data-night="1"] body .pass156 .hero-next b{color:#F0E7DA}
 html[data-night="1"] body .pass156 .home-step-row .ui-icon{background:rgba(10,132,255,.18)!important;color:#9CC3E8!important}
+
+/* drawer-touch-targets: 负一屏/入口小按钮视觉尺寸不变，
+   用不可见 ::after 把触控区扩到 44px（iOS 标准），减少误点。 */
+.widget-mini,.drawer-close,.widget-speak,.widget-cta,.more-entry,
+body .pass156 .library-play{position:relative}
+.widget-mini::after{content:"";position:absolute;inset:-7px}
+.drawer-close::after{content:"";position:absolute;inset:-4px}
+.widget-speak::after{content:"";position:absolute;inset:-3px 0}
+.widget-cta::after{content:"";position:absolute;inset:-2px 0}
+.more-entry::after{content:"";position:absolute;inset:-2px 0}
+body .pass156 .library-play::after{content:"";position:absolute;inset:-4px}
