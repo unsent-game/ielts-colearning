@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.467";
+const SHELL_VERSION = "1.3.468";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -1476,6 +1476,14 @@ function feedbackSheet(fb, nextAct, nextLabel) {
 }
 function renderReview() {
   const s = sub();
+  /* Normalize an impossible overshoot idx before the cross-day merge:
+     with idx=999 on a short queue, room below would be huge, a full
+     cap of fresh items would append, and only then would idx reset —
+     leaving more than the review cap to test at once. */
+  if (Array.isArray(s.queue) && Number.isInteger(s.idx) &&
+      s.idx > s.queue.length) {
+    s.idx = 0; s.feedback = null; s.current = null; save();
+  }
   if (!s.queue) {
     const { queue, deferred } = L.buildReviewQueue(dueItems());
     s.queue = queue.map(it => ({ kind: it.kind, id: it.id, data: it.data }));
