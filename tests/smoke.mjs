@@ -15333,3 +15333,33 @@ console.log("import-junk-fields regressions ok");
     "due constructor does not match unrelated text");
 }
 console.log("proto-word-mask regressions ok");
+
+/* interpret-explain-chart: "interpret" (d141 解释；理解, "Students
+   must interpret the chart, not merely copy it") and "explain"
+   (d65 解释) share the gloss 解释, but typing explain before a
+   chart/graph/table/data object graded wrong. Only that object
+   frame folds; "explain why/how", "interpret why" and the bare
+   terms stay distinct. */
+{
+  const pairs = [
+    ["Students must interpret the chart, not merely copy it.",
+     "Students must explain the chart, not merely copy it."],
+    ["Interpret the graph before you write.",
+     "Explain the graph before you write."],
+    ["She interpreted the data carefully.",
+     "She explained the data carefully."],
+    ["He interprets the table for the class.",
+     "He explains the table for the class."],
+    ["Interpreting the results takes practice.",
+     "Explaining the results takes practice."]];
+  for (const [a, b] of pairs) {
+    assert.ok(L.sameAnswer(a, b), `interpret = explain: ${b}`);
+    assert.ok(L.sameAnswer(b, a), `explain = interpret: ${a}`);
+  }
+  assert.ok(!L.sameAnswer("He explained why he was late.",
+    "He interpreted why he was late."), "explain why is not interpret why");
+  assert.ok(!L.sameAnswer("Explain how the process works.",
+    "Interpret how the process works."), "explain how stays distinct");
+  assert.ok(!L.sameAnswer("interpret", "explain"), "bare terms stay distinct");
+}
+console.log("interpret-explain-chart regressions ok");
