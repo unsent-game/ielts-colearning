@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.456";
+const SHELL_VERSION = "1.3.457";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -121,6 +121,7 @@ function navigate(next, opts) {
   if (["account", "friends", "friend-profile"].includes(next.name))
     next = { name: "mine" };
   stopRecording(); /* leaving the page must never leave the mic running */
+  stopSpeech(); /* nor leave the old page's voice reading over the new one */
   if (view.name === "bedtime" && next.name !== "bedtime") stopBedtime();
   rememberScroll();
   if (opts.tab || (isTab(next.name) && !opts.push)) {
@@ -136,6 +137,7 @@ function navigate(next, opts) {
 }
 function goBack() {
   stopRecording();
+  stopSpeech();
   if (view.name === "bedtime") stopBedtime();
   rememberScroll();
   if (navStack.length) {
@@ -336,6 +338,14 @@ function pickVoice() {
    button cancels the previous utterance, and its "interrupted" error used
    to raise a false 没听到声音 banner that stayed up while the new one played. */
 let speakSeq = 0;
+/* Leaving a page/step stops its narration: a long listening text kept
+   reading over the next step/tab after 下一步/返回/切页签, with no stop
+   button anywhere to silence it. speakSeq++ so the cancelled utterance
+   cannot raise a false 没听到声音 banner on the new page. */
+function stopSpeech() {
+  speakSeq++;
+  if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
+}
 function speak(text, slow, onDone) {
   /* Tapping listen while the mic is still recording fed the TTS voice
      straight into the clip, so the playback comparison compared
@@ -1127,6 +1137,7 @@ function guardStepContent(s, parts, reset) {
 }
 function completeStep() {
   stopRecording();
+  stopSpeech(); /* next step must not inherit this step's narration */
   const lesson = CONTENT.lessons.find(l => l.day === view.day);
   const key = STEPS[view.stepIdx][0];
   const done = lessonProgress(lesson.day).doneSteps;
