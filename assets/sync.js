@@ -767,25 +767,39 @@
          lowest stage win, active beats conquered/retired). */
       var weakByTerm = {};
       Object.keys(out.weak).forEach(function (t) {
-        var w = out.weak[t];
-        /* Whitespace-only term/meaning are truthy strings: a blank term
+        var raw = out.weak[t];
+        /* Rebuild, not patch (like lessonsProgress above): unknown
+           fields in an imported/cloud entry rode along verbatim and
+           then persisted in localStorage, every backup export and
+           every sync upload — a huge junk field could fill storage
+           until saves started failing. Only app-written fields stay.
+           Whitespace-only term/meaning are truthy strings: a blank term
            came due with a blank answer nobody could ever type, and a
            blank meaning slipped past the dueItems no-meaning guard as
            an unanswerable 「 」 prompt — both rescheduled forever.
            Trim, drop blank terms, blank meaning stays "" (never due). */
-        w.term = (typeof w.term === "string" && w.term.trim() ? w.term : t).trim();
-        if (!w.term || w.term === "__proto__") return;
-        w.meaning = typeof w.meaning === "string" ? w.meaning.trim() : "";
-        w.phonetic = typeof w.phonetic === "string" ? w.phonetic.trim() : "";
-        if (["active", "conquered", "retired"].indexOf(w.status) < 0) w.status = "active";
-        ["streak", "wrongCount", "correctCount"].forEach(function (k) {
-          var n = numValue(w[k]); w[k] = isFinite(n) && n >= 0 ? Math.floor(n) : 0;
-        });
-        w.stage = clampStage(w.stage);
-        /* Retired stays retired (no date, never due again); anything else
-           with a broken date is due today rather than never. */
-        w.nextDate = w.status === "retired" ? null
-          : (validDate(w.nextDate) || todayOnce);
+        var term = (typeof raw.term === "string" && raw.term.trim()
+          ? raw.term : t).trim();
+        if (!term || term === "__proto__") return;
+        var status = ["active", "conquered", "retired"].indexOf(raw.status) >= 0
+          ? raw.status : "active";
+        var count = function (v) {
+          var n = numValue(v); return isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+        };
+        var w = {
+          term: term,
+          meaning: typeof raw.meaning === "string" ? raw.meaning.trim() : "",
+          phonetic: typeof raw.phonetic === "string" ? raw.phonetic.trim() : "",
+          status: status,
+          streak: count(raw.streak),
+          stage: clampStage(raw.stage),
+          /* Retired stays retired (no date, never due again); anything
+             else with a broken date is due today rather than never. */
+          nextDate: status === "retired" ? null
+            : (validDate(raw.nextDate) || todayOnce),
+          wrongCount: count(raw.wrongCount),
+          correctCount: count(raw.correctCount)
+        };
         /* Own-property lookup: a term like "toString"/"constructor"
            otherwise "merges" into the inherited function and the
            entry vanishes (and mutates that function). */
@@ -868,7 +882,14 @@
       out.lastReviewDate = state.lastReviewDate;
     else delete out.lastReviewDate;
     out.profile = normalizeProfile(isPlainObject(state.profile) ? state.profile : out.profile);
-    out._meta = isPlainObject(state._meta) ? state._meta : (out._meta || { updatedAt: null });
+    /* _meta is app-written sync bookkeeping (updatedAt only); an
+       imported/cloud copy carrying extra fields kept them verbatim in
+       storage/exports/uploads forever, same trap as weak above. Keep
+       only a parseable updatedAt stamp. */
+    out._meta = { updatedAt: isPlainObject(state._meta) &&
+      typeof state._meta.updatedAt === "string" &&
+      !isNaN(Date.parse(state._meta.updatedAt))
+      ? state._meta.updatedAt : null };
     return out;
   }
   /* Plausible type per state field, for recognizing a real backup.
