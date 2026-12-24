@@ -2739,6 +2739,17 @@
       .replace(/\ba (big|great|huge|significant|real) improvement\b/g,
         "$1 progress")
       .replace(/^improvement (?=is easier to see\b)/, "progress ")
+      /* "accountability" (d122 问责；责任, "Accountability means
+         someone must answer for harmful decisions") and
+         "responsibility" (d165 责任, "Responsibility should be
+         shared by families and the state") are the same shared-duty
+         noun in those frames, but swapping them graded wrong. Only
+         the sentence-initial definition/shared-duty frames and
+         "shared responsibility" fold; "take responsibility", "a
+         sense of responsibility" and the bare terms stay distinct. */
+      .replace(/^responsibility (?=means\b|(?:should|must|needs to|has to) be shared\b|is shared\b)/,
+        "accountability ")
+      .replace(/\bshared responsibility\b/g, "shared accountability")
       /* "put off" (d98, 推迟） and "postpone" (d103, same gloss)
          are the same transitive verb in parallel stored examples
          ("Do not put off your homework" / "The meeting had to be
