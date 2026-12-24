@@ -14823,3 +14823,23 @@ console.log("check-review regressions ok");
   assert.equal(cleaned.wrong[1].id, "q1-2");
 }
 console.log("import-duplicate-wrong-scale regressions ok");
+
+/* speech-stop-on-leave: a long listening text kept reading over the
+   next step/tab after 下一步/返回/切页签 (recording and bedtime already
+   stopped on leave, TTS did not) and no stop button could silence it.
+   navigate/goBack/completeStep must stopSpeech(), and stopSpeech must
+   bump speakSeq so the cancelled utterance raises no false banner. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = (from, to) => app.slice(app.indexOf(from), app.indexOf(to, app.indexOf(from)));
+  const helper = seg("function stopSpeech()", "function speak(text, slow, onDone)");
+  assert.ok(helper.includes("speakSeq++") && helper.includes("speechSynthesis.cancel()"),
+    "stopSpeech invalidates the utterance and cancels TTS");
+  assert.ok(seg("function navigate(next, opts)", "function goBack()").includes("stopSpeech();"),
+    "navigate (tab switch / open page) stops narration");
+  assert.ok(seg("function goBack()", "function backHeader(title)").includes("stopSpeech();"),
+    "goBack stops narration");
+  assert.ok(seg("function completeStep()", "function renderRestPoint(lesson)").includes("stopSpeech();"),
+    "completeStep (下一步) stops this step's narration");
+}
+console.log("speech-stop-on-leave regressions ok");
