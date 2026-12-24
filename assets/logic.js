@@ -3896,7 +3896,7 @@
     var gloss = strip(meaning);
     if (!gloss) return [];
     var promptContrast = CONTRAST_NOTE.test(notes(meaning));
-    var seen = {}, out = [];
+    var seen = Object.create(null), out = [];
     (vocab || []).forEach(function (w) {
       if (!w || strip(w.meaning) !== gloss) return;
       if ((promptContrast || CONTRAST_NOTE.test(notes(w.meaning))) &&
@@ -4138,11 +4138,12 @@
   }
   /* Plan one lesson's words: carried-over words first, then this lesson's,
      capped at count; everything past the cap stays queued for next time.
-     Deduped, and the returned carry is ALWAYS the new queue (possibly
+     Deduped with a null-prototype map (a plain {} dropped valid
+     words named "constructor"/"toString" as if already seen), and the returned carry is ALWAYS the new queue (possibly
      empty) so learned carry words never repeat in later lessons. */
   function planVocab(lessonTerms, carryTerms, count) {
     var cap = Math.max(0, Math.floor(count) || 0);
-    var seen = {}, queue = [];
+    var seen = Object.create(null), queue = [];
     (carryTerms || []).concat(lessonTerms || []).forEach(function (t) {
       t = String(t || "");
       if (t && !seen[t]) { seen[t] = 1; queue.push(t); }
@@ -4377,7 +4378,7 @@
      letters ("a", "r" spelling answers) are skipped: masking every
      line containing the word "a" would hide the whole resource. */
   function maskTermsForDue(items) {
-    var out = [], seen = {};
+    var out = [], seen = Object.create(null);
     function add(t) {
       t = String(t == null ? "" : t).trim().toLowerCase();
       if (t && !seen[t]) { seen[t] = 1; out.push(t); }
