@@ -15023,3 +15023,21 @@ console.log("widget-word-due-example regressions ok");
     "fixture: English-only check really missed it");
 }
 console.log("due-zh-answer-leak regressions ok");
+
+/* bedtime-end-drawer-refresh: bedtime started from the 负一屏 widget
+   ends (timer up or no-sound failure) while the drawer is still open.
+   bedtimeLoop only called render(), which rebuilds the page under the
+   drawer — the widget button kept showing 停止播放 after playback had
+   already stopped, and tapping it restarted instead of stopping. The
+   end/failure paths must refresh the drawer when it is open. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("function bedtimeLoop"),
+    app.indexOf("/* ---------- records", app.indexOf("function bedtimeLoop")));
+  assert.ok(seg.includes("drawerOpen") && seg.includes("refreshDrawer"),
+    "bedtime end/failure refreshes the open 负一屏 drawer");
+  assert.ok(!/bedtimeState\.playing = false; render\(\); return;/.test(seg) &&
+            !/noSound = true; render\(\); return;/.test(seg),
+    "bedtime end/failure no longer renders only the page under the drawer");
+}
+console.log("bedtime-end-drawer-refresh regressions ok");
