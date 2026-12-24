@@ -11231,3 +11231,119 @@ body .more-page .more-due-list{padding:4px 16px}
 html[data-night="1"] body .more-page .more-lede,html[data-night="1"] body .more-page .more-hint{color:#CFC2AE}
 @media (prefers-reduced-motion:reduce){
   main#app.swipe-in-left,main#app.swipe-in-right{animation:none}}
+
+/* pass 159: 负一屏 half-screen widget drawer (boss 2026-12-24).
+   84vw glass panel from the left, dimmed/blurred page on the right,
+   iOS widget cards, obvious ☰ entry + one-time hint bubble. */
+.home-head-row{display:flex;align-items:center;gap:10px}
+.more-entry{display:inline-flex;align-items:center;gap:6px;min-height:40px;
+  padding:0 14px;border-radius:999px;border:.5px solid rgba(255,255,255,.8);
+  background:rgba(255,255,255,.72);color:#007AFF;font-size:15px;font-weight:600;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 4px 16px rgba(0,0,0,.08);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  cursor:pointer;flex:none}
+.more-entry:active{transform:scale(.96)}
+.more-hint-bubble{display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+  margin-top:12px;padding:12px 14px;border-radius:16px;border:none;cursor:pointer;
+  background:#007AFF;color:#fff;font-size:14px;line-height:1.45;font-weight:600;
+  box-shadow:0 8px 24px rgba(0,122,255,.30);animation:hint-nudge 1.6s ease-in-out 3}
+.more-hint-arrow{display:inline-block;font-size:17px;animation:hint-arrow 1.6s ease-in-out 3}
+@keyframes hint-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+@keyframes hint-arrow{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+.more-overlay{position:fixed;inset:0;z-index:58;background:rgba(20,22,28,.38);
+  -webkit-backdrop-filter:blur(7px) saturate(130%);backdrop-filter:blur(7px) saturate(130%);
+  opacity:0;pointer-events:none;touch-action:pan-y}
+.more-drawer{position:fixed;top:0;left:0;bottom:0;z-index:60;width:min(84vw,430px);
+  transform:translateX(-100%);visibility:hidden;touch-action:pan-y;
+  background:linear-gradient(180deg,rgba(248,248,252,.94),rgba(242,242,247,.96));
+  -webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);
+  border-right:.5px solid rgba(255,255,255,.8);
+  box-shadow:24px 0 60px rgba(0,0,0,.22);border-radius:0 28px 28px 0}
+.more-drawer-inner{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;padding:calc(14px + env(safe-area-inset-top)) 16px
+  calc(28px + env(safe-area-inset-bottom));box-sizing:border-box}
+body.drawer-open{overflow:hidden}
+.drawer-head{display:flex;align-items:flex-start;justify-content:space-between;margin:2px 2px 14px}
+.drawer-head h2{font-size:28px;line-height:34px;font-weight:700;margin:0;color:#000}
+.drawer-head p{font-size:13px;color:rgba(60,60,67,.6);margin:3px 0 0}
+.drawer-close{width:36px;height:36px;border-radius:999px;border:none;cursor:pointer;flex:none;
+  background:rgba(120,120,128,.16);color:rgba(60,60,67,.8);display:flex;align-items:center;justify-content:center}
+.widget{background:rgba(255,255,255,.88);border:.5px solid rgba(255,255,255,.9);
+  border-radius:24px;padding:16px;margin:0 0 12px;box-shadow:0 6px 22px rgba(0,0,0,.06);
+  box-sizing:border-box;width:100%;text-align:left}
+.widget-head{display:flex;align-items:center;justify-content:space-between;
+  font-size:13px;font-weight:600;color:rgba(60,60,67,.65);margin-bottom:8px}
+.widget-mini{width:30px;height:30px;border-radius:999px;border:none;cursor:pointer;
+  background:rgba(0,122,255,.10);color:#007AFF;display:flex;align-items:center;justify-content:center}
+.widget-word{background:linear-gradient(145deg,#fff,rgba(0,122,255,.08))}
+.widget-flip{display:block;width:100%;border:none;background:none;cursor:pointer;
+  text-align:left;padding:2px 0 8px;color:#000}
+.widget-flip b{display:block;font-size:34px;line-height:40px;font-weight:700;letter-spacing:-.01em}
+.widget-flip small{display:block;font-size:15px;color:rgba(60,60,67,.6);margin-top:2px}
+.widget-tap{display:block;margin-top:10px;font-size:14px;color:#007AFF;font-weight:600}
+.widget-meaning{display:block;margin-top:10px;font-size:19px;font-weight:600}
+.widget-example{display:block;margin-top:5px;font-size:14px;line-height:1.5;color:rgba(60,60,67,.75)}
+.widget-speak{display:inline-flex;align-items:center;gap:6px;border:none;cursor:pointer;
+  min-height:38px;padding:0 14px;border-radius:999px;background:rgba(0,122,255,.12);
+  color:#007AFF;font-size:14px;font-weight:600}
+.widget-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.widget-grid .widget{margin:0;min-height:158px;display:flex;flex-direction:column}
+button.widget{cursor:pointer;font:inherit;color:#000}
+.widget-big{display:block;font-size:44px;line-height:48px;font-weight:700;color:#007AFF}
+.widget-big-sm{display:block;font-size:26px;line-height:32px;font-weight:700;color:#000}
+.widget-sub{display:block;font-size:13px;line-height:1.45;color:rgba(60,60,67,.65);margin:4px 0 10px}
+.widget-cta{margin-top:auto;border:none;cursor:pointer;min-height:40px;border-radius:999px;
+  background:#007AFF;color:#fff;font-size:14px;font-weight:600;padding:0 14px}
+.widget-cta.ghost{background:rgba(120,120,128,.16);color:#007AFF}
+.widget-ring{display:flex;justify-content:center}
+.widget-ring .big-ring,.widget-ring .big-ring svg{width:82px;height:82px}
+.widget-sentence{font-size:20px;line-height:1.4;font-weight:600;margin:2px 0 4px;color:#000}
+.widget-empty{font-size:14px;line-height:1.55;color:rgba(60,60,67,.7);margin:2px 0 12px}
+.drawer-groups .menu-list{background:rgba(255,255,255,.88)}
+.mine-more-entry{margin-top:18px}
+html[data-night="1"] .more-drawer{background:linear-gradient(180deg,rgba(44,39,33,.96),rgba(33,29,25,.97));
+  border-right-color:rgba(240,231,218,.25)}
+html[data-night="1"] .drawer-head h2,html[data-night="1"] .widget-flip,
+html[data-night="1"] .widget-sentence,html[data-night="1"] .widget-big-sm,
+html[data-night="1"] button.widget{color:#F0E7DA}
+html[data-night="1"] .widget,html[data-night="1"] .drawer-groups .menu-list{background:rgba(52,45,38,.92);
+  border-color:rgba(240,231,218,.18)}
+html[data-night="1"] .more-entry{background:rgba(52,45,38,.8);color:#9CC3E8;
+  border-color:rgba(240,231,218,.3)}
+html[data-night="1"] .widget-head,html[data-night="1"] .widget-sub,
+html[data-night="1"] .drawer-head p,html[data-night="1"] .widget-empty{color:#CFC2AE}
+@media (prefers-reduced-motion:reduce){
+  .more-hint-bubble,.more-hint-arrow{animation:none}
+  .more-drawer,.more-overlay{transition:none!important}}
+@media (prefers-reduced-transparency:reduce){
+  .more-overlay{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,22,28,.55)}
+  .more-drawer{backdrop-filter:none;-webkit-backdrop-filter:none;background:#F2F2F7}}
+
+/* pass 160: restore the skeleton boss liked 2026-12-22 16:26
+   (v1.3.266 era): grey ground, white grouped cards, system blue,
+   今天 34 + ring-left/title-right hero, hairline next-step row,
+   nine-step icon-tile rows — with later mono icons (淡蓝底蓝字形,
+   no colour blocks), no login, drawer/widgets kept. */
+body .pass156 .pass160-hero{padding:18px 16px 16px!important}
+body .pass156 .pass160-hero .hero-split{gap:16px!important;align-items:center}
+body .pass156 .pass160-hero .big-ring,
+body .pass156 .pass160-hero .big-ring svg{width:96px;height:96px}
+body .pass156 .pass160-hero .ring-center b{font-size:28px;line-height:32px}
+body .pass156 .hero-main{flex:1;min-width:0}
+body .pass156 .pass160-hero .home-title{font-size:24px!important;line-height:30px!important;
+  font-weight:700!important;margin:4px 0 6px!important}
+body .pass156 .hero-meta{font-size:15px;color:rgba(60,60,67,.6);margin:0}
+body .pass156 .hero-next{display:flex;justify-content:space-between;align-items:center;
+  border-top:.5px solid rgba(60,60,67,.29);margin:16px 0 14px;padding-top:12px;
+  font-size:15px;color:rgba(60,60,67,.6)}
+body .pass156 .hero-next b{font-size:17px;color:#000;font-weight:600}
+body .pass156 .home-step-row{min-height:56px!important}
+body .pass156 .home-step-row .ui-icon{background:#E8F1FE!important;color:#007AFF!important;
+  width:30px!important;height:30px!important;border-radius:8px!important}
+body .pass156 .home-step-row.now .ui-icon,
+body .pass156 .home-step-row.done .ui-icon{background:#007AFF!important;color:#fff!important}
+body .pass156 .step-done-check{margin-left:auto;color:#007AFF;font-size:17px;font-weight:600}
+body .pass156 .home-greeting{font-size:34px!important;line-height:41px!important;font-weight:700!important}
+body .pass156 .page-title{font-size:34px!important;line-height:41px!important;font-weight:700!important}
+html[data-night="1"] body .pass156 .hero-next b{color:#F0E7DA}
+html[data-night="1"] body .pass156 .home-step-row .ui-icon{background:rgba(10,132,255,.18)!important;color:#9CC3E8!important}

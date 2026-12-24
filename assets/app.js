@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.460";
+const SHELL_VERSION = "1.3.461";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -47,11 +47,12 @@ let view = { name: "home" };
    browser history, so the on-screen ← 返回 and the phone/browser back
    gesture both return to the previous page. */
 const TAB_VIEWS = ["home", "courses", "records", "mine"];
-/* Boss 2026-12-24: swipe left/right across the main pages, with a
-   副页面「更多功能」 one more swipe past 我的 (right swipe returns).
-   More is a root page like the tabs (replaces, never stacks) but has
-   no tab of its own — the lens stays on 我的. */
-const SWIPE_PAGES = ["home", "courses", "records", "mine", "more"];
+/* Boss 2026-12-24: swipe left/right across the four main pages.
+   更多功能 is a 负一屏 half-screen drawer pulled from the left
+   (right-swipe on 学习, ☰ entry, or the 我的 row) — not a page. */
+const SWIPE_PAGES = ["home", "courses", "records", "mine"];
+let drawerOpen = false, drawerP = 0, widgetWord = null, widgetFlipped = false,
+  widgetPattern = null;
 const LS_GUEST = "ielts7-guest-v1";
 let navStack = [], historyDepth = 0, suppressPop = false, authBusy = false,
   authMode = "otp", otpEmail = "", otpCooldownUntil = 0, otpTick = null,
@@ -73,7 +74,7 @@ function activeTab() {
   if (view.name === "bedtime") return "home";
   if (["resource", "lesson"].includes(view.name)) return "courses";
   if (["account", "profile", "privacy", "privacy-policy", "terms", "about", "friends", "friend-profile",
-       "more", "spotcheck", "reviewlist"].includes(view.name)) return "mine";
+       "spotcheck", "reviewlist"].includes(view.name)) return "mine";
   return null;
 }
 function guestChosen() { try { return localStorage.getItem(LS_GUEST) === "1"; } catch (e) { return false; } }
@@ -125,11 +126,12 @@ function navigate(next, opts) {
   if (next.name === "welcome") next = { name: "home" };
   if (["account", "friends", "friend-profile"].includes(next.name))
     next = { name: "mine" };
+  if (next.name === "more") { openDrawer(); return; }
   stopRecording(); /* leaving the page must never leave the mic running */
   stopSpeech(); /* nor leave the old page's voice reading over the new one */
   if (view.name === "bedtime" && next.name !== "bedtime") stopBedtime();
   rememberScroll();
-  if (opts.tab || ((isTab(next.name) || next.name === "more") && !opts.push)) {
+  if (opts.tab || (isTab(next.name) && !opts.push)) {
     navStack = []; view = next; writeHistory(false);
   } else {
     /* Stamp the outgoing page's scroll into its history entry first, so
@@ -590,6 +592,10 @@ const UI_ICONS = {
   image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m5 19 5-5 3 3 3-3 3 3"/>',
   camera: '<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/>',
   tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>',
+  shuffle: '<path d="M4 6h4l8 12h4M20 6h-4l-2.5 3.8M4 18h4l2.5-3.8M18 4l2 2-2 2M18 16l2 2-2 2"/>',
   people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 15.2c2.4.3 4.2 1.9 4.9 4.8"/>' };
 function uiIcon(name, size) {
   const px = size || 20;
@@ -772,8 +778,10 @@ function renderHome() {
     { timeZone: "Asia/Shanghai", month: "long", day: "numeric", weekday: "long" })
     .format(new Date());
   let html = soundBanner() + `<section class="home-v2 four-v3 home-v3 home-v4 home-v5 home-v6 home-v7 home-v8 home-v9 home-v10 home-v11 home-v12 home-v13 home-v14 home-v15 home-v16 home-v17 home-v18 pass156">
-    <div class="home-head"><p class="home-date">${dateLine} · ${greetingWord()}</p>
-    <p class="home-greeting">今天</p></div>`;
+    <div class="home-head"><div class="home-head-row">
+    <button class="more-entry" data-act="open-more" aria-label="打开更多功能">${bareIcon("menu",20)}<span>更多</span></button>
+    <p class="home-date">${dateLine} · ${greetingWord()}</p></div>
+    <p class="home-greeting">今天</p>${moreHintHtml()}</div>`;
   if (!lesson) {
     /* pass 101: completed state runs the same skeleton as the
        normal hero instead of the old bare card. */
@@ -788,8 +796,6 @@ function renderHome() {
   } else {
     const idx = nextStepIdx(lesson);
     const done = lessonProgress(lesson.day).doneSteps.length;
-    const dots = STEPS.map(([k], i) =>
-      `<i class="${lessonProgress(lesson.day).doneSteps.includes(k) ? "done" : i === idx ? "now" : ""}"></i>`).join("");
     const next = CONTENT.lessons.find(l => l.day === lesson.day + 1);
     /* pass 97 teardown: ring + nine segments reported the same
        progress twice and squeezed the title; one summary card
@@ -816,23 +822,20 @@ function renderHome() {
        inside the band under the button, and tonight/tomorrow is
        a quiet 13px head over grouped rows with solid-blue tiles
        like records/mine/courses. */
-    html += `<div class="home-hero home-hero-v2 focus-panel">
-      <div class="home-hero-top"><p class="home-kicker">第 ${lesson.day} 课 · ${done ? "正在学" : "今天开始"}</p><span class="home-step-pill">${done}/${STEPS.length} 步</span></div>
-      <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
+    html += `<div class="home-hero home-hero-v2 focus-panel pass160-hero">
       <div class="hero-split">${progressRing(done,STEPS.length,"步")}
-      <div class="hero-metrics">
-        <div><b>${(lesson.vocab || []).length}<small> 个</small></b><span>新词</span></div>
-        <div><b>${(lesson.patterns || []).length}<small> 个</small></b><span>句型</span></div>
-        <div><b>${STEPS[idx][1].replace(/^第\d+步 /,"")}</b><span>下一步</span></div>
+      <div class="hero-main">
+        <p class="home-kicker">第 ${lesson.day} 课 · ${done ? "正在学" : "今天开始"}</p>
+        <h1 class="home-title">${esc(lessonTitle(lesson, dueMaskTerms()))}</h1>
+        <p class="hero-meta">${(lesson.vocab || []).length} 个新词 · ${(lesson.patterns || []).length} 个句型</p>
       </div></div>
-      <div class="home-segs" role="img" aria-label="已完成 ${done} / ${STEPS.length} 步">${dots}</div>
+      <div class="hero-next"><span>下一步</span><b>${STEPS[idx][1].replace(/^第\d+步 /,"")}</b></div>
       <button class="big-start primary" data-act="start">${idx ? "继续学习" : "开始学习"}</button>
-      <p class="home-footnote">大概一到两个小时，累了关掉下次接着学</p>
     </div>
     <h2 class="home-quiet-head home-group-title">这一课的九步</h2>
     <div class="home-rows home-steps">${STEPS.map(([k,label],i)=>{
       const st=lessonProgress(lesson.day).doneSteps.includes(k)?"done":i===idx?"now":"todo";
-      return `<div class="home-row home-step-row ${st}"><span class="step-circle" aria-hidden="true">${st==="done"?"✓":""}</span><span class="home-row-text"><span class="home-row-label">${label.replace(/^第\d步 /,"")}</span></span>${st==="now"?'<span class="menu-value step-continue">继续</span>':""}</div>`;}).join("")}</div>
+      return `<div class="home-row home-step-row ${st}">${uiIcon(["refresh","volume","book","type","headphones","note","check","grid","doc"][i] || "book")}<span class="home-row-text"><span class="home-row-label">${label.replace(/^第\d步 /,"")}</span></span>${st==="done"?'<span class="step-done-check" aria-hidden="true">✓</span>':st==="now"?'<span class="menu-value step-continue">继续</span>':""}</div>`;}).join("")}</div>
     <h2 class="home-quiet-head home-group-title">今晚和明天</h2>
     <div class="home-rows">
       <button class="home-row" data-act="nav" data-view="bedtime">${uiIcon("moon")}
@@ -3143,6 +3146,9 @@ function renderMine() {
       <span class="mine-band-chev" aria-hidden="true">›</span>
     </button>
     ${authMsg ? `<div class="feedback">${esc(authMsg)}</div>` : ""}
+    <div class="menu-list mine-more-entry">
+      <button class="menu-item" data-act="open-more">${uiIcon("grid")}<span class="menu-text">更多功能<small>今日单词、复习、睡前听力都在负一屏</small></span><span class="menu-arrow">›</span></button>
+    </div>
     <h2 class="mine-quiet-head">数据与隐私</h2>
     <div class="menu-list">
       <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span class="menu-text">数据与隐私<small>本机数据、备份和删除</small></span><span class="menu-value">仅本机</span><span class="menu-arrow">›</span></button>
@@ -3199,12 +3205,97 @@ function cumStudyMinutes() {
     return sum + (fm ? fm * doneN / STEPS.length : 0);
   }, 0));
 }
-function renderMore() {
+function moreHintHtml() {
+  try { if (localStorage.getItem("ielts7-more-hint-v1") === "1") return ""; }
+  catch (e) { return ""; }
+  return `<button class="more-hint-bubble" data-act="open-more">
+    <span class="more-hint-arrow" aria-hidden="true">→</span>
+    右滑或点左上角「更多」，有今日单词、复习和睡前听力</button>`;
+}
+function markMoreHintSeen() {
+  try { localStorage.setItem("ielts7-more-hint-v1", "1"); } catch (e) {}
+}
+function widgetWordPick(next) {
+  const pool = spotPool();
+  if (!pool.length) { widgetWord = null; return null; }
+  if (!next && widgetWord && pool.some(w => w.term === widgetWord.term))
+    return widgetWord;
+  const dayN = Math.floor(Date.parse(L.todayStr()) / 86400000) || 0;
+  widgetWord = next
+    ? pool[Math.floor(Math.random() * pool.length)]
+    : pool[Math.abs(dayN) % pool.length];
+  widgetFlipped = false;
+  return widgetWord;
+}
+function widgetPatternPick(next) {
+  const due = dueMaskTerms();
+  const pool = learnedLedgerItems().filter(x => x.kind === "grammar" &&
+    x.example && !due.some(t => L.containsTerm(x.example, t)));
+  if (!pool.length) { widgetPattern = null; return null; }
+  if (!next && widgetPattern && pool.some(p => p.id === widgetPattern.id))
+    return widgetPattern;
+  widgetPattern = pool[Math.floor(Math.random() * pool.length)];
+  return widgetPattern;
+}
+function moreDrawerHtml() {
   const due = dueItems();
   const wrongN = S.wrong.filter(w => w.status === "active").length;
   const mins = cumStudyMinutes();
   const timeText = mins >= 60 ? Math.floor(mins / 60) + " 小时 " + (mins % 60) + " 分" : mins + " 分钟";
-  $app.innerHTML = `<div class="four-v3 mine-v3 pass156 more-page"><div class="tab-head"><h1 class="page-title">更多功能</h1></div>
+  const w = widgetWordPick(false);
+  const p = widgetPatternPick(false);
+  const lesson = currentLesson();
+  const done = lesson ? lessonProgress(lesson.day).doneSteps.length : STEPS.length;
+  const bedN = bedtimeList().items.length;
+  const wordCard = w ? `<section class="widget widget-word${widgetFlipped ? " flipped" : ""}">
+      <div class="widget-head"><span>今日单词</span>
+        <button class="widget-mini" data-act="widget-word-next" aria-label="换一个词">${bareIcon("shuffle",16)}</button></div>
+      <button class="widget-flip" data-act="widget-flip" aria-label="翻卡看意思">
+        <b>${esc(w.term)}</b>${w.phonetic ? `<small>${esc(w.phonetic)}</small>` : ""}
+        ${widgetFlipped ? `<span class="widget-meaning">${esc(w.meaning)}</span>
+          ${w.example ? `<span class="widget-example">${esc(w.example)}</span>` : ""}`
+        : `<span class="widget-tap">点一下翻卡，想想什么意思</span>`}
+      </button>
+      <button class="widget-speak" data-act="widget-speak" data-text="${esc(w.term)}">${bareIcon("volume",18)}听发音</button>
+    </section>`
+    : `<section class="widget widget-word"><div class="widget-head"><span>今日单词</span></div>
+      <p class="widget-empty">先学一课，这里每天给你一个学过的词翻卡自测。</p>
+      <button class="widget-cta" data-act="nav" data-view="home">去学习</button></section>`;
+  const patternCard = p ? `<section class="widget widget-pattern">
+      <div class="widget-head"><span>随机句型</span>
+        <button class="widget-mini" data-act="widget-pattern-next" aria-label="换一句">${bareIcon("shuffle",16)}</button></div>
+      <p class="widget-sentence">${esc(p.example)}</p>
+      <p class="widget-sub">${esc(p.exampleZh || p.meaning || "")}</p>
+      <button class="widget-speak" data-act="widget-speak" data-text="${esc(p.example)}">${bareIcon("volume",18)}朗读跟读</button>
+    </section>`
+    : `<section class="widget widget-pattern"><div class="widget-head"><span>随机句型</span></div>
+      <p class="widget-empty">学完句型步，这里随机抽一句已学的朗读跟读。</p></section>`;
+  return `<div class="drawer-head"><div><h2>更多功能</h2>
+      <p>负一屏 · 右滑或点右边空白收回</p></div>
+      <button class="drawer-close" data-act="close-more" aria-label="收回负一屏">${bareIcon("x",20)}</button></div>
+    ${wordCard}
+    <div class="widget-grid">
+      <section class="widget widget-due"><div class="widget-head"><span>今日复习</span></div>
+        <b class="widget-big">${due.length}</b><p class="widget-sub">${due.length ? "项到期，闭卷测" : "今天没有到期"}</p>
+        ${due.length ? `<button class="widget-cta" data-act="start">一键开始</button>`
+          : `<button class="widget-cta ghost" data-act="nav" data-view="reviewlist">看清单</button>`}
+      </section>
+      <section class="widget widget-streak"><div class="widget-head"><span>连续学习</span></div>
+        <div class="widget-ring">${progressRing(done, STEPS.length, "今日步")}</div>
+        <p class="widget-sub">连续 ${streakDays()} 天 · 累计 ${timeText}</p>
+      </section>
+      <section class="widget widget-bed"><div class="widget-head"><span>睡前听力</span></div>
+        <b class="widget-big-sm">${bedN} 条</b><p class="widget-sub">只听学过的词句</p>
+        <button class="widget-cta" data-act="widget-bedtime">${bedtimeState.playing ? "停止播放" : "一键播放"}</button>
+      </section>
+      <button class="widget widget-wrong" data-act="nav" data-view="records">
+        <span class="widget-head"><span>错题提醒</span></span>
+        <b class="widget-big">${wrongN}</b>
+        <span class="widget-sub">${wrongN ? "道错题等着再测 ›" : "暂无错题，很稳 ›"}</span>
+      </button>
+    </div>
+    ${patternCard}
+    <div class="drawer-groups">
     <h2 class="mine-quiet-head">练一练</h2>
     <div class="menu-list">
       <button class="menu-item" data-act="nav" data-view="reviewlist">${uiIcon("refresh")}<span class="menu-text">今日复习清单<small>今天到期要测的都在这</small></span><span class="menu-value">${due.length ? due.length + " 项到期" : "今天没有到期"}</span><span class="menu-arrow">›</span></button>
@@ -3235,9 +3326,43 @@ function renderMore() {
       <button class="legal-link" data-act="nav" data-view="terms"><span>用户协议</span><span class="menu-arrow">›</span></button>
       <button class="legal-link" data-act="nav" data-view="about"><span>关于「起步说」</span><span class="menu-arrow">›</span></button>
     </div>
-    <p class="more-hint">在主页面左右滑动就能换页，滑到最右边就是这里；往右滑回去。</p></div>`;
+    </div>`;
+}
+function refreshDrawer() {
+  const inner = document.getElementById("more-drawer-inner");
+  if (!inner || !CONTENT) return;
+  inner.innerHTML = moreDrawerHtml();
   bind();
 }
+function setDrawer(p, animate) {
+  drawerP = Math.max(0, Math.min(1, p));
+  const d = document.getElementById("more-drawer");
+  const o = document.getElementById("more-overlay");
+  if (!d || !o) return;
+  const tr = animate ? "transform .34s cubic-bezier(.32,.72,.24,1)" : "none";
+  d.style.transition = tr;
+  o.style.transition = animate ? "opacity .34s ease" : "none";
+  d.style.transform = "translateX(" + ((drawerP - 1) * 100).toFixed(2) + "%)";
+  o.style.opacity = String(drawerP);
+  o.style.pointerEvents = drawerP > 0.02 ? "auto" : "none";
+  d.style.visibility = drawerP > 0.001 ? "visible" : "hidden";
+  d.setAttribute("aria-hidden", drawerP > 0.5 ? "false" : "true");
+  if (document.body && document.body.classList)
+    document.body.classList.toggle("drawer-open", drawerP > 0.5);
+}
+function openDrawer() {
+  markMoreHintSeen();
+  const hint = document.querySelector(".more-hint-bubble");
+  if (hint) hint.remove();
+  refreshDrawer();
+  drawerOpen = true;
+  setDrawer(1, true);
+}
+function closeDrawer() {
+  drawerOpen = false;
+  setDrawer(0, true);
+}
+function renderMore() { openDrawer(); }
 function renderReviewList() {
   const due = dueItems();
   const kindName = { wrong: "错题再测", weak: "还没记住的词", ledger: "间隔复习" };
@@ -3275,7 +3400,9 @@ function spotNext() {
   spot.picked = null;
 }
 function renderSpotcheck() {
-  if (!spot || spot.done) spotNext();
+  /* Only start a round when there is none: resetting on spot.done
+     wiped the finished score before the result page could render. */
+  if (!spot) spotNext();
   let inner;
   if (spot.empty) {
     inner = `<p class="more-lede">学过的词还太少，抽不出题。先去学一课，学过的词多了这里就能自测了。</p>
@@ -4589,7 +4716,23 @@ function act(name, b, e) {
   if (/^(auth-|sync-|friend-)/.test(name) || name === "delete-cloud") {
     navigate({ name: "mine" }, { tab: true }); return;
   }
+  if (b && b.closest && b.closest("#more-drawer") &&
+      ["nav", "start"].includes(name)) closeDrawer();
   switch (name) {
+    case "open-more": openDrawer(); break;
+    case "close-more": closeDrawer(); break;
+    case "widget-flip": widgetFlipped = !widgetFlipped; refreshDrawer(); break;
+    case "widget-word-next": widgetWordPick(true); refreshDrawer(); break;
+    case "widget-pattern-next": widgetPatternPick(true); refreshDrawer(); break;
+    case "widget-speak": speak(b.dataset.text || "", false); break;
+    case "widget-bedtime": {
+      const items = bedtimeList().items;
+      if (bedtimeState.playing) stopBedtime();
+      else if (items.length) { bedtimeState.playing = true; bedtimeState.idx = 0;
+        bedtimeState.endsAt = Date.now() + bedtimeState.minutes * 60000;
+        bedtimeLoop(items); }
+      refreshDrawer();
+    } break;
     case "nav": {
       const target = b.dataset.view;
       if (isTab(target)) { authMsg = ""; navigate({ name: target }, { tab: true }); }
@@ -4893,8 +5036,8 @@ function act(name, b, e) {
     case "friend-delete": friendAction("delete", b); break;
     case "friend-reload":
       friendsState.error = ""; loadFriends(true); render(); break;
-    case "night-toggle": lsSet(LS_NIGHT, nightOn() ? "0" : "1"); applyNight(); render(); break;
-    case "voice": S.voice = S.voice === "en-GB" ? "en-US" : "en-GB"; save(); render(); break;
+    case "night-toggle": lsSet(LS_NIGHT, nightOn() ? "0" : "1"); applyNight(); render(); if (drawerOpen) refreshDrawer(); break;
+    case "voice": S.voice = S.voice === "en-GB" ? "en-US" : "en-GB"; save(); render(); if (drawerOpen) refreshDrawer(); break;
     case "test-sound": speak("Hello. Good morning.", false, ok => { if (ok) { noSound = false; render(); } }); break;
     case "speak": speak(b.dataset.text, b.dataset.slow === "1", ok => { if (ok && noSound) { noSound = false; render(); } }); break;
     case "record": toggleRecord(b); break;
@@ -5387,7 +5530,7 @@ function render() {
   else if (view.name === "gallery" || view.name === "photo") renderHome();
   else if (view.name === "records") renderRecords();
   else if (view.name === "mine") renderMine();
-  else if (view.name === "more") renderMore();
+  else if (view.name === "more") { view = { name: "home" }; renderHome(); openDrawer(); }
   else if (view.name === "spotcheck") renderSpotcheck();
   else if (view.name === "reviewlist") renderReviewList();
   else if (view.name === "account") renderAccount();
@@ -6141,8 +6284,9 @@ async function boot() {
 })();
 
 /* Page swipe (boss 2026-12-24): left/right swipe across the main
-   pages 学习→课程→记录→我的→更多功能, page follows the finger,
-   lens slides in sync, release snaps by distance or flick velocity.
+   pages 学习→课程→记录→我的, page follows the finger, lens slides
+   in sync, release snaps by distance or flick velocity. Right-swipe
+   on 学习 pulls the 负一屏 drawer instead of rubber-banding.
    Only on SWIPE_PAGES root pages — flow/sub-pages keep their own
    gestures and ← 返回. Vertical scroll wins: touch-action:pan-y
    (CSS) plus an angle check that aborts to scrolling; the tab bar
@@ -6154,7 +6298,8 @@ async function boot() {
     if (!app || !app.addEventListener) return;
     const reduced = typeof window !== "undefined" && window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let pid = null, sx = 0, sy = 0, dx = 0, active = false, dead = false;
+    let pid = null, sx = 0, sy = 0, dx = 0, active = false, dead = false,
+      drawerDrag = false;
     let lastT = 0, lastX = 0, vel = 0, suppressClick = false;
     function clearTransform(animate) {
       if (!app.style) return;
@@ -6178,7 +6323,8 @@ async function boot() {
         el = el.parentElement;
       }
       pid = e.pointerId; sx = lastX = e.clientX; sy = e.clientY;
-      dx = 0; active = false; dead = false; vel = 0; lastT = performance.now();
+      dx = 0; active = false; dead = false; drawerDrag = false;
+      vel = 0; lastT = performance.now();
     });
     app.addEventListener("pointermove", e => {
       if (e.pointerId !== pid || dead) return;
@@ -6187,18 +6333,24 @@ async function boot() {
         if (Math.abs(my) > 12 && Math.abs(my) >= Math.abs(mx)) { dead = true; return; }
         if (Math.abs(mx) < 12 || Math.abs(mx) < Math.abs(my) * 1.4) return;
         active = true;
+        drawerDrag = view.name === "home" && mx > 0 && !drawerOpen;
+        if (drawerDrag) refreshDrawer();
         if (app.style) app.style.transition = "";
         try { app.setPointerCapture(pid); } catch (err) {}
       }
       const idx = SWIPE_PAGES.indexOf(view.name);
       const edge = (idx === 0 && mx > 0) ||
         (idx === SWIPE_PAGES.length - 1 && mx < 0);
-      dx = edge ? mx * 0.35 : mx;
+      dx = drawerDrag ? mx : edge ? mx * 0.35 : mx;
+      if (drawerDrag) {
+        const dw = Math.min(window.innerWidth * 0.84, 430) || 320;
+        setDrawer(Math.max(0, mx) / dw, false);
+      }
       const now = performance.now();
       const dt = Math.max(1, now - lastT) / 1000;
       vel = vel * 0.6 + ((e.clientX - lastX) / dt) * 0.4;
       lastT = now; lastX = e.clientX;
-      if (app.style && !reduced)
+      if (app.style && !reduced && !drawerDrag)
         app.style.transform = "translateX(" + dx.toFixed(1) + "px)";
       if (typeof window !== "undefined" && window.__lensFrac) {
         const W = (window.innerWidth || 390);
@@ -6215,6 +6367,13 @@ async function boot() {
       setTimeout(() => { suppressClick = false; }, 350);
       const idx = SWIPE_PAGES.indexOf(view.name);
       if (performance.now() - lastT > 90) vel = 0;
+      if (drawerDrag) {
+        drawerDrag = false;
+        const dw = Math.min(window.innerWidth * 0.84, 430) || 320;
+        if (!cancelled && (dx > dw * 0.32 || (dx > 40 && vel > 520))) openDrawer();
+        else closeDrawer();
+        dx = 0; return;
+      }
       let next = idx;
       if (!cancelled) {
         if (dx < -64 || (dx < -40 && vel < -520)) next = idx + 1;
@@ -6242,5 +6401,57 @@ async function boot() {
       if (suppressClick) { e.preventDefault(); e.stopPropagation(); suppressClick = false; }
     }, true);
   } catch (e) { /* swipe must never break learning */ }
+})();
+
+/* 负一屏 drawer gestures: tap the dimmed right side or swipe left
+   on the drawer/overlay to close; vertical scroll inside stays. */
+(function initDrawer() {
+  try {
+    if (typeof document === "undefined" || !document.getElementById) return;
+    const d = document.getElementById("more-drawer");
+    const o = document.getElementById("more-overlay");
+    if (!d || !o) return;
+    setDrawer(0, false);
+    let pid = null, sx = 0, sy = 0, dx = 0, active = false, dead = false,
+      lastT = 0, lastX = 0, vel = 0, fromOverlay = false;
+    const down = (e, overlay) => {
+      if (pid !== null || !drawerOpen) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      pid = e.pointerId; sx = lastX = e.clientX; sy = e.clientY;
+      dx = 0; active = false; dead = false; vel = 0;
+      fromOverlay = overlay; lastT = performance.now();
+    };
+    const move = e => {
+      if (e.pointerId !== pid || dead) return;
+      const mx = e.clientX - sx, my = e.clientY - sy;
+      if (!active) {
+        if (Math.abs(my) > 12 && Math.abs(my) >= Math.abs(mx)) { dead = true; return; }
+        if (Math.abs(mx) < 12 || Math.abs(mx) < Math.abs(my) * 1.4) return;
+        active = true;
+      }
+      dx = Math.min(0, mx);
+      const now = performance.now();
+      vel = vel * 0.6 + ((e.clientX - lastX) / Math.max(1, now - lastT) * 1000) * 0.4;
+      lastT = now; lastX = e.clientX;
+      const dw = d.clientWidth || 320;
+      setDrawer(1 + dx / dw, false);
+      if (e.cancelable) e.preventDefault();
+    };
+    const up = (e, cancelled) => {
+      if (e.pointerId !== pid) return;
+      const wasActive = active, wasOverlay = fromOverlay;
+      pid = null; active = false;
+      if (!wasActive) { if (wasOverlay && !cancelled) closeDrawer(); return; }
+      const dw = d.clientWidth || 320;
+      if (!cancelled && (dx < -dw * 0.28 || (dx < -40 && vel < -520))) closeDrawer();
+      else { drawerOpen = true; setDrawer(1, true); }
+      dx = 0;
+    };
+    d.addEventListener("pointerdown", e => down(e, false));
+    o.addEventListener("pointerdown", e => down(e, true));
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", e => up(e, false));
+    document.addEventListener("pointercancel", e => up(e, true));
+  } catch (e) { /* drawer must never break learning */ }
 })();
 boot();
