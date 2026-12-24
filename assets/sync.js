@@ -646,10 +646,21 @@
         return validDate(d) && d <= today && !seenDay[d] && (seenDay[d] = 1);
       }).sort();
     }
-    var carry = strArray(state.carryVocab); if (carry) out.carryVocab = carry;
-    var carryDays = dayArray(state.carryVocabDays,
-      (out.carryVocab || []).length);
-    if (carryDays) out.carryVocabDays = carryDays;
+    /* Blank/padded/duplicate carry terms are not queued words: a
+       blank-only queue counted as progress and, after the last lesson,
+       made home claim words remained and start an empty catch-up.
+       Trim, drop blanks, dedupe, and keep source days aligned. */
+    if (Array.isArray(state.carryVocab)) {
+      var rawDays = dayArray(state.carryVocabDays, state.carryVocab.length) || [];
+      var seenCarry = Object.create(null), cleanCarry = [], cleanDays = [];
+      state.carryVocab.forEach(function (t, i) {
+        if (typeof t !== "string") return;
+        t = t.trim();
+        if (!t || seenCarry[t]) return;
+        seenCarry[t] = 1; cleanCarry.push(t); cleanDays.push(rawDays[i] || 0);
+      });
+      out.carryVocab = cleanCarry; out.carryVocabDays = cleanDays;
+    }
     /* A malformed breakpoint (sub:"x", stepIdx:99) used to crash every
        later open; only a well-shaped resume survives sanitizing, and its
        sub-state is field-cleaned by sanitizeSub (words:"hello" crashed
