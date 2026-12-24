@@ -15095,3 +15095,19 @@ console.log("accountability-responsibility regressions ok");
     "popstate no-state branch stops speech and bedtime");
 }
 console.log("popstate-stop-speech regressions ok");
+
+/* cross-day-overshoot-cap: an imported/cloud review breakpoint can carry
+   idx=999 with a short queue stamped yesterday. The cross-day merge ran
+   before the overshoot guard, so room = cap - (queue.length - 999) was
+   huge and it appended a full 15 fresh items; only then did idx reset
+   to 0, leaving more than the 15-item review cap to test at once.
+   Normalize the overshoot before merging so the cap still holds. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const start = app.indexOf("function renderReview()");
+  const merge = app.indexOf("Queue built on an earlier day", start);
+  const beforeMerge = app.slice(start, merge);
+  assert.ok(beforeMerge.includes("s.idx > s.queue.length"),
+    "review overshoot idx normalized before cross-day merge");
+}
+console.log("cross-day-overshoot-cap regressions ok");
