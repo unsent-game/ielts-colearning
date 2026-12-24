@@ -15041,3 +15041,36 @@ console.log("due-zh-answer-leak regressions ok");
     "bedtime end/failure no longer renders only the page under the drawer");
 }
 console.log("bedtime-end-drawer-refresh regressions ok");
+
+/* accountability-responsibility: "accountability" (d122 问责；责任,
+   "Accountability means someone must answer for harmful decisions")
+   and "responsibility" (d165 责任, "Responsibility should be shared
+   by families and the state") are the same shared-duty noun in those
+   frames, but swapping them graded wrong. Only the definition and
+   shared-duty frames fold; "take responsibility", "a sense of
+   responsibility" and the bare terms stay distinct. */
+{
+  const pairs = [
+    ["Accountability means someone must answer for harmful decisions.",
+     "Responsibility means someone must answer for harmful decisions."],
+    ["Responsibility should be shared by families and the state.",
+     "Accountability should be shared by families and the state."],
+    ["Shared responsibility works better than blame.",
+     "Shared accountability works better than blame."]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  for (const [a, b] of [
+    ["Parents take responsibility for their children.",
+     "Parents take accountability for their children."],
+    ["She has a strong sense of responsibility.",
+     "She has a strong sense of accountability."],
+    ["responsibility", "accountability"]
+  ]) {
+    assert.ok(!L.gradeAnswer({ answer: a }, b), `${b} rejected for ${a}`);
+    assert.ok(!L.gradeAnswer({ answer: b }, a), `${a} rejected for ${b}`);
+  }
+}
+console.log("accountability-responsibility regressions ok");
