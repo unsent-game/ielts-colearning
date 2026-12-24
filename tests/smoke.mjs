@@ -15111,3 +15111,30 @@ console.log("popstate-stop-speech regressions ok");
     "review overshoot idx normalized before cross-day merge");
 }
 console.log("cross-day-overshoot-cap regressions ok");
+
+/* carry-blank-duplicate: an imported/cloud carry queue can carry blank
+   or padded duplicate terms (["  ", "hi", "hi", " hello "]). Blanks
+   counted as real progress and, after the last lesson, made home claim
+   queued words remained and start an empty vocab catch-up; duplicates
+   inflated the queue. Sanitize trims, drops blanks, dedupes, and keeps
+   each surviving term's source day aligned. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {}, stats: {}, quizDone: {},
+    notes: {}, activityDates: [], carryVocab: [], carryVocabDays: [],
+    resume: null, seeded: false, started: false, profile: {},
+    phonemeOffset: null, hidePhonetic: false };
+  const cleaned = Sync.sanitizeState({ ...defaults,
+    carryVocab: ["  ", "hi", "hi", " hello "],
+    carryVocabDays: [9, 1, 2, 3] }, defaults);
+  assert.deepEqual(cleaned.carryVocab, ["hi", "hello"],
+    "carry queue drops blanks/padding and dedupes");
+  assert.deepEqual(cleaned.carryVocabDays, [1, 3],
+    "carry source days stay aligned with surviving terms");
+  const blankOnly = Sync.sanitizeState({ ...defaults,
+    carryVocab: ["  "], carryVocabDays: [9] }, defaults);
+  assert.deepEqual(blankOnly.carryVocab, [], "blank-only carry queue is empty");
+  assert.equal(Sync.hasProgress(blankOnly), false,
+    "blank-only carry queue is not progress");
+}
+console.log("carry-blank-duplicate regressions ok");
