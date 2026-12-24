@@ -3412,6 +3412,16 @@
       .replace(/^themes?\b(?= (?:is|are|of)\b)/g, function (m) {
         return m === "themes" ? "topics" : "topic";
       })
+      /* "interpret" (d141 解释；理解, "Students must interpret the
+         chart, not merely copy it") and "explain" (d65 解释) share
+         the gloss 解释, but typing explain before a chart/graph/
+         table/data object graded wrong. Only that object frame
+         folds (tense preserved); "explain why/how", "interpret
+         why" and the bare terms stay distinct. */
+      .replace(/\bexplain(s|ed|ing)?\b(?= (?:the|a|an|this|that|these|those) (?:[a-z]+ )?(?:chart|graph|table|data|figures?|results?|trend|diagram|map)s?\b)/g,
+        function (m, suf) {
+          return "interpret" + (suf || "");
+        })
       /* "dramatic" (d109 显著的；剧烈的, "There was a dramatic
          increase in costs", "a dramatic decline") and "significant"
          (d117/d134/d164 显著的；重要的, "There was a significant
