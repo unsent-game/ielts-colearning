@@ -419,6 +419,33 @@
     }
     return out;
   }
+  /* Term lists inside a breakpoint (vocab words / game queue / missed):
+     blank, padded or duplicate terms are not real entries — padded
+     terms were pruned as unknown on render, duplicates were taught
+     and retested twice, and a blank-only final-lesson breakpoint made
+     home claim queued words remained. Trim, drop blanks, dedupe;
+     keptIndices aligns a parallel day list, and uniqueBefore(pos)
+     remaps a saved position past dropped entries onto the same
+     surviving term (a duplicate current term is already done, so it
+     lands on the next one). */
+  function cleanTermList(v) {
+    var seen = Object.create(null), list = [], kept = [];
+    v.forEach(function (t, i) {
+      if (typeof t !== "string") return;
+      t = t.trim();
+      if (!t || seen[t]) return;
+      seen[t] = 1; list.push(t); kept.push(i);
+    });
+    return { list: list, keptIndices: kept,
+      uniqueBefore: function (pos) {
+        var s2 = Object.create(null), n = 0;
+        for (var i = 0; i < Math.min(pos, v.length); i++) {
+          var t = typeof v[i] === "string" ? v[i].trim() : "";
+          if (t && !s2[t]) { s2[t] = 1; n++; }
+        }
+        return n;
+      } };
+  }
   function sanitizeSub(sub) {
     if (!isPlainObject(sub)) return {};
     var out = {};
@@ -456,17 +483,47 @@
     if (["listen", "spell", "recall"].indexOf(sub.mode) >= 0) out.mode = sub.mode;
     if (isFinite(numValue(sub.currentQ)))
       out.currentQ = numValue(sub.currentQ);
-    ["words", "opts", "quizOpts", "missed"].forEach(function (k) {
+    ["opts", "quizOpts"].forEach(function (k) {
       var arr = strArray(sub[k]); if (arr) out[k] = arr;
     });
-    var wordDays = dayArray(sub.wordDays,
-      out.words ? out.words.length : undefined);
-    if (wordDays) out.wordDays = wordDays;
+    var wordsDropped = false, wordsAtRetest = false;
+    if (Array.isArray(sub.words)) {
+      var cleanedWords = cleanTermList(sub.words);
+      out.words = cleanedWords.list;
+      wordsDropped = cleanedWords.list.length !==
+        sub.words.filter(function (x) { return typeof x === "string"; }).length;
+      /* Keep wordDays absent when it was absent: the app rebuilds
+         lesson-day senses from that, zeros would pin the first sense. */
+      if (Array.isArray(sub.wordDays)) {
+        var rawWordDays = dayArray(sub.wordDays, sub.words.length) || [];
+        out.wordDays = cleanedWords.keptIndices.map(function (i) {
+          return rawWordDays[i] || 0;
+        });
+      }
+      if (typeof out.idx === "number") {
+        wordsAtRetest = out.idx >= sub.words.length;
+        out.idx = wordsAtRetest ? cleanedWords.list.length
+          : cleanedWords.uniqueBefore(out.idx);
+      }
+    } else {
+      var wordDays = dayArray(sub.wordDays, undefined);
+      if (wordDays) out.wordDays = wordDays;
+    }
+    if (Array.isArray(sub.missed))
+      out.missed = cleanTermList(sub.missed).list;
     /* queue is overloaded: review items (objects) in step 1, game terms
        (strings) in step 8. Keep it homogeneous or the other step crashes. */
     if (Array.isArray(sub.queue)) {
-      out.queue = sub.queue.some(isPlainObject)
-        ? reviewQueueItems(sub.queue) : (strArray(sub.queue) || []);
+      if (sub.queue.some(isPlainObject)) {
+        out.queue = reviewQueueItems(sub.queue);
+      } else {
+        var cleanedQueue = cleanTermList(sub.queue);
+        out.queue = cleanedQueue.list;
+        if (typeof out.pos === "number")
+          out.pos = out.pos >= sub.queue.length
+            ? cleanedQueue.list.length
+            : cleanedQueue.uniqueBefore(out.pos);
+      }
     }
     var again = reviewQueueItems(sub.again); if (again) out.again = again;
     var ids = intArray(sub.ids); if (ids) out.ids = ids;
@@ -479,7 +536,12 @@
     ["percept", "played", "shadowed"].forEach(function (k) {
       var m = boolMap(sub[k]); if (m) out[k] = m;
     });
-    if (isPlainObject(sub.retest)) {
+    /* A retest order indexes the old word list; if cleaning dropped
+       entries those indices point at other words. Drop it — at the
+       retest point idx is the cleaned count, so a fresh retest is
+       built over the survivors; mid-teaching it was stale anyway. */
+    if (wordsDropped && isPlainObject(sub.retest)) out.retest = null;
+    else if (isPlainObject(sub.retest)) {
       var r = {}, order = intArray(sub.retest.order),
           wrong = intArray(sub.retest.wrong), ropts = strArray(sub.retest.opts);
       if (order) r.order = order;
