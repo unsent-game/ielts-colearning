@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.461";
+const SHELL_VERSION = "1.3.462";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -127,9 +127,13 @@ function navigate(next, opts) {
   if (["account", "friends", "friend-profile"].includes(next.name))
     next = { name: "mine" };
   if (next.name === "more") { openDrawer(); return; }
+  if (drawerOpen) closeDrawer();
   stopRecording(); /* leaving the page must never leave the mic running */
   stopSpeech(); /* nor leave the old page's voice reading over the new one */
-  if (view.name === "bedtime" && next.name !== "bedtime") stopBedtime();
+  /* Bedtime started from the 负一屏 widget plays while view is still
+     home/mine: leaving for any non-bedtime page must stop it too,
+     or it reads over the flow/other tabs with no stop button. */
+  if (next.name !== "bedtime") stopBedtime();
   rememberScroll();
   if (opts.tab || (isTab(next.name) && !opts.push)) {
     navStack = []; view = next; writeHistory(false);
@@ -143,9 +147,12 @@ function navigate(next, opts) {
   scrollPageTo(0);
 }
 function goBack() {
+  /* Back with the 负一屏 open closes the drawer, it must not also
+     navigate the page hiding underneath it. */
+  if (drawerOpen) { closeDrawer(); return; }
   stopRecording();
   stopSpeech();
-  if (view.name === "bedtime") stopBedtime();
+  stopBedtime();
   rememberScroll();
   if (navStack.length) {
     view = navStack.pop();
@@ -2943,7 +2950,7 @@ function applyImportedBackup(restored) {
     queuedPullStamp = null; queuedSyncUserId = null;
     waiters.forEach(w => w.resolve(false));
   }
-  save(); render(); alert("进度恢复好了，接着学吧。");
+  save(); if (drawerOpen) closeDrawer(); render(); alert("进度恢复好了，接着学吧。");
 }
 /* Reading a picked backup is async (a file still downloading from
    iCloud/Files can take a while): a slow older pick landing after a
@@ -2954,8 +2961,12 @@ function applyImportedBackup(restored) {
    picked under, may apply — same guard as the avatar decode. */
 let importSeq = 0;
 function bindImportInput() {
-  const fi = document.getElementById("import-input");
-  if (!fi || fi.dataset.bound) return;
+  /* Records page and 负一屏 each carry an import input (unique ids:
+     sharing "import-input" made the drawer label activate the
+     records-page input hiding under the overlay). Bind both. */
+  for (const id of ["import-input", "import-input-more"]) {
+  const fi = document.getElementById(id);
+  if (!fi || fi.dataset.bound) continue;
   fi.dataset.bound = "1";
   fi.addEventListener("change", async () => {
     const file = fi.files && fi.files[0];
@@ -3016,6 +3027,7 @@ function bindImportInput() {
       alert("这个文件不是「起步说」的备份，你现在的进度没有动。请选择之前从这个软件里导出的备份文件（文件名以 shuo-yingyu-backup 开头）。");
     }
   });
+  }
 }
 function renderResource(id) {
   const r = CONTENT.resources.find(x => x.id === id);
@@ -3221,8 +3233,12 @@ function widgetWordPick(next) {
   if (!next && widgetWord && pool.some(w => w.term === widgetWord.term))
     return widgetWord;
   const dayN = Math.floor(Date.parse(L.todayStr()) / 86400000) || 0;
+  /* 换一个 must actually change: random re-pick landed on the same
+     word often enough to look like a dead button. */
+  const others = next && widgetWord
+    ? pool.filter(w => w.term !== widgetWord.term) : pool;
   widgetWord = next
-    ? pool[Math.floor(Math.random() * pool.length)]
+    ? (others.length ? others : pool)[Math.floor(Math.random() * (others.length || pool.length))]
     : pool[Math.abs(dayN) % pool.length];
   widgetFlipped = false;
   return widgetWord;
@@ -3234,7 +3250,10 @@ function widgetPatternPick(next) {
   if (!pool.length) { widgetPattern = null; return null; }
   if (!next && widgetPattern && pool.some(p => p.id === widgetPattern.id))
     return widgetPattern;
-  widgetPattern = pool[Math.floor(Math.random() * pool.length)];
+  const others = next && widgetPattern
+    ? pool.filter(p => p.id !== widgetPattern.id) : pool;
+  widgetPattern = (others.length ? others : pool)[
+    Math.floor(Math.random() * (others.length || pool.length))];
   return widgetPattern;
 }
 function moreDrawerHtml() {
@@ -3285,8 +3304,10 @@ function moreDrawerHtml() {
         <p class="widget-sub">连续 ${streakDays()} 天 · 累计 ${timeText}</p>
       </section>
       <section class="widget widget-bed"><div class="widget-head"><span>睡前听力</span></div>
-        <b class="widget-big-sm">${bedN} 条</b><p class="widget-sub">只听学过的词句</p>
-        <button class="widget-cta" data-act="widget-bedtime">${bedtimeState.playing ? "停止播放" : "一键播放"}</button>
+        <b class="widget-big-sm">${bedN} 条</b><p class="widget-sub">${bedN ? "只听学过的词句" : "先学一课就有得听"}</p>
+        ${bedtimeState.playing || bedN
+          ? `<button class="widget-cta" data-act="widget-bedtime">${bedtimeState.playing ? "停止播放" : "一键播放"}</button>`
+          : `<button class="widget-cta ghost" data-act="nav" data-view="home">去学习</button>`}
       </section>
       <button class="widget widget-wrong" data-act="nav" data-view="records">
         <span class="widget-head"><span>错题提醒</span></span>
@@ -3310,8 +3331,8 @@ function moreDrawerHtml() {
     <h2 class="mine-quiet-head">数据</h2>
     <div class="menu-list">
       <button class="menu-item" data-act="export">${uiIcon("save")}<span class="menu-text">把进度存成备份文件<small>换手机或清缓存前先存一份</small></span><span class="menu-arrow">›</span></button>
-      <label class="menu-item more-import" for="import-input">${uiIcon("doc")}<span class="menu-text">从备份文件恢复进度<small>选之前导出的备份文件</small></span><span class="menu-arrow">›</span></label>
-      <input type="file" id="import-input" class="visually-hidden-input" accept=".json,.txt,application/json,text/plain">
+      <label class="menu-item more-import" for="import-input-more">${uiIcon("doc")}<span class="menu-text">从备份文件恢复进度<small>选之前导出的备份文件</small></span><span class="menu-arrow">›</span></label>
+      <input type="file" id="import-input-more" class="visually-hidden-input" accept=".json,.txt,application/json,text/plain">
     </div>
     <h2 class="mine-quiet-head">显示与声音</h2>
     <div class="menu-list">
@@ -3331,7 +3352,12 @@ function moreDrawerHtml() {
 function refreshDrawer() {
   const inner = document.getElementById("more-drawer-inner");
   if (!inner || !CONTENT) return;
+  /* Rebuilding the drawer reset its scroll to the top: tapping
+     夜晚护眼/发音/试声音 far down the panel threw the user back to
+     今日单词. Keep the scroll position across refreshes. */
+  const keepScroll = inner.scrollTop || 0;
   inner.innerHTML = moreDrawerHtml();
+  inner.scrollTop = keepScroll;
   bind();
 }
 function setDrawer(p, animate) {
@@ -4592,7 +4618,7 @@ function bind() {
      same spot, within the lock window of the previous tap. A deliberate
      tap elsewhere (or later) still opens the picker. */
   document.querySelectorAll(
-    'label[for="avatar-input"], label[for="import-input"], label[for="gallery-camera"], label[for="gallery-pick"]')
+    'label[for="avatar-input"], label[for="import-input"], label[for="import-input-more"], label[for="gallery-camera"], label[for="gallery-pick"]')
     .forEach(lb => lb.onclick = e => {
       if (e && Date.now() - lastTap.at < 450 &&
           (e.detail === 0 || (lastTap.x != null &&
@@ -4691,7 +4717,8 @@ function act(name, b, e) {
     "pattern-back", "pattern-sub", "notes-save", "bedtime-toggle",
     "voice", "phonetic-toggle", "vocab-how", "auth-toggle-password",
     "game-undo", "record", "profile-visibility", "bedtime-min",
-    "avatar-remove", "profile-save", "listen-replay", "spot-opt", "spot-next", "gallery-open", "gallery-photo-del", "gallery-detect", "gallery-detect-go"];
+    "avatar-remove", "profile-save", "listen-replay", "spot-opt", "spot-next", "gallery-open", "gallery-photo-del", "gallery-detect", "gallery-detect-go",
+    "widget-bedtime", "open-more", "close-more"];
   if (e && TAP_LOCKED.includes(name)) {
     const sameSpot = e.detail === 0 || (lastTap.x != null &&
       Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 60);
@@ -4724,7 +4751,12 @@ function act(name, b, e) {
     case "widget-flip": widgetFlipped = !widgetFlipped; refreshDrawer(); break;
     case "widget-word-next": widgetWordPick(true); refreshDrawer(); break;
     case "widget-pattern-next": widgetPatternPick(true); refreshDrawer(); break;
-    case "widget-speak": speak(b.dataset.text || "", false); break;
+    case "widget-speak":
+      /* speak() supersedes the bedtime utterance and its onDone
+         never fires: the loop stalled with 停止播放 still showing.
+         Stop bedtime cleanly first. */
+      if (bedtimeState.playing) { stopBedtime(); refreshDrawer(); }
+      speak(b.dataset.text || "", false); break;
     case "widget-bedtime": {
       const items = bedtimeList().items;
       if (bedtimeState.playing) stopBedtime();
@@ -5038,8 +5070,12 @@ function act(name, b, e) {
       friendsState.error = ""; loadFriends(true); render(); break;
     case "night-toggle": lsSet(LS_NIGHT, nightOn() ? "0" : "1"); applyNight(); render(); if (drawerOpen) refreshDrawer(); break;
     case "voice": S.voice = S.voice === "en-GB" ? "en-US" : "en-GB"; save(); render(); if (drawerOpen) refreshDrawer(); break;
-    case "test-sound": speak("Hello. Good morning.", false, ok => { if (ok) { noSound = false; render(); } }); break;
-    case "speak": speak(b.dataset.text, b.dataset.slow === "1", ok => { if (ok && noSound) { noSound = false; render(); } }); break;
+    case "test-sound":
+      if (bedtimeState.playing) { stopBedtime(); if (drawerOpen) refreshDrawer(); }
+      speak("Hello. Good morning.", false, ok => { if (ok) { noSound = false; render(); } }); break;
+    case "speak":
+      if (bedtimeState.playing && view.name !== "bedtime") stopBedtime();
+      speak(b.dataset.text, b.dataset.slow === "1", ok => { if (ok && noSound) { noSound = false; render(); } }); break;
     case "record": toggleRecord(b); break;
     case "complete-step": completeStep(); break;
     case "rest-continue": render(); break;
@@ -5574,6 +5610,10 @@ function render() {
     }
   }
   lastInputContext = context;
+  /* An open 负一屏 must not keep stale widgets: bedtime ending or
+     failing, an import, a night/voice toggle and background renders
+     all land here — refresh it (scroll position is preserved). */
+  if (drawerOpen) refreshDrawer();
 }
 /* One re-render when the Shanghai date has rolled over since the DOM
    was built (foreground resume next morning, or sitting open past
@@ -5839,6 +5879,9 @@ async function boot() {
     /* Phone/browser back gesture walks the same stack as ← 返回. */
     window.addEventListener("popstate", e => {
       if (suppressPop) { suppressPop = false; return; }
+      /* Back gesture with the 负一屏 open closes the drawer only;
+         re-push the current entry so the page underneath stays. */
+      if (drawerOpen) { closeDrawer(); writeHistory(true); return; }
       stopRecording();
       const st = e && e.state;
       if (st && st.ielts && st.view) {
@@ -6413,7 +6456,7 @@ async function boot() {
     if (!d || !o) return;
     setDrawer(0, false);
     let pid = null, sx = 0, sy = 0, dx = 0, active = false, dead = false,
-      lastT = 0, lastX = 0, vel = 0, fromOverlay = false;
+      lastT = 0, lastX = 0, vel = 0, fromOverlay = false, suppressClick = false;
     const down = (e, overlay) => {
       if (pid !== null || !drawerOpen) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -6442,6 +6485,10 @@ async function boot() {
       const wasActive = active, wasOverlay = fromOverlay;
       pid = null; active = false;
       if (!wasActive) { if (wasOverlay && !cancelled) closeDrawer(); return; }
+      /* The drag started on a button: without this the release
+         click fired it — swipe-to-close also navigated/flipped. */
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 350);
       const dw = d.clientWidth || 320;
       if (!cancelled && (dx < -dw * 0.28 || (dx < -40 && vel < -520))) closeDrawer();
       else { drawerOpen = true; setDrawer(1, true); }
@@ -6449,6 +6496,9 @@ async function boot() {
     };
     d.addEventListener("pointerdown", e => down(e, false));
     o.addEventListener("pointerdown", e => down(e, true));
+    d.addEventListener("click", e => {
+      if (suppressClick) { e.preventDefault(); e.stopPropagation(); suppressClick = false; }
+    }, true);
     document.addEventListener("pointermove", move);
     document.addEventListener("pointerup", e => up(e, false));
     document.addEventListener("pointercancel", e => up(e, true));
