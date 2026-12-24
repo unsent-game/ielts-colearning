@@ -1797,8 +1797,8 @@ console.log("stale-options 1.2.29 regressions ok");
   assert.equal(lines[5], "普通一行", "unrelated line stays readable");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes("function dueMaskTerms()"), "app mask helper exists");
-  assert.equal(app.split("dueMaskTerms()").length - 1, 10,
-    "bedtime + records + courses + resource + quiz-review + home title + tomorrow preview + spotcheck + widget pattern masking all use dueMaskTerms");
+  assert.equal(app.split("dueMaskTerms()").length - 1, 11,
+    "bedtime + records + courses + resource + quiz-review + home title + tomorrow preview + spotcheck + widget pattern + widget word masking all use dueMaskTerms");
   assert.ok(!app.includes("function dueTerms()"), "vocab-only masking removed");
 }
 console.log("due-masking 1.2.30 regressions ok");
@@ -14978,3 +14978,26 @@ console.log("page-swipe-minus1-widgets regressions ok");
     "both import inputs are bound");
 }
 console.log("drawer-bugfix-user regressions ok");
+
+/* widget-word-due-example: 今日单词翻卡 shows meaning + example, but
+   the pool only excluded the due term itself — hello's example
+   "Hello! Good morning." leaked a due good morning, good night's
+   leaked goodbye, student's "I am a student." leaked the due
+   grammar. The pattern widget already guards its example; the word
+   widget must too. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = (from, to) => app.slice(app.indexOf(from), app.indexOf(to, app.indexOf(from)));
+  const wordPick = seg("function widgetWordPick(next)", "function widgetPatternPick(next)");
+  assert.ok(wordPick.includes("dueMaskTerms()") &&
+    wordPick.includes("containsTerm") && wordPick.includes("example"),
+    "widget word pool excludes cards whose example leaks a due term");
+  const lessons = JSON.parse(fs.readFileSync(
+    path.join(root, "content/lessons.json"), "utf8"));
+  const byTerm = Object.fromEntries(lessons.ledger.map(x => [x.term, x]));
+  assert.ok(L.containsTerm(byTerm.hello.example, "good morning"),
+    "fixture: hello example really contains good morning");
+  assert.ok(L.containsTerm(byTerm.student.example, "i am"),
+    "fixture: student example really contains the i am pattern");
+}
+console.log("widget-word-due-example regressions ok");
