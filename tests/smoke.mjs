@@ -14890,7 +14890,7 @@ console.log("vocab-example-term regressions ok");
     assert.ok(moreFn.includes('data-act="' + a + '"'), "drawer action: " + a);
   for (const w of ["今日单词", "今日复习", "连续学习", "睡前听力", "随机句型", "错题提醒"])
     assert.ok(moreFn.includes(w), "widget: " + w);
-  assert.ok(moreFn.includes('id="import-input"'), "drawer: backup import input");
+  assert.ok(moreFn.includes('id="import-input-more"'), "drawer: backup import input");
   assert.ok(!/friends|登录|gallery|图库/.test(moreFn),
     "drawer: no login/friends/gallery revival");
   assert.ok(app.includes('class="more-entry" data-act="open-more"'),
@@ -14904,5 +14904,77 @@ console.log("vocab-example-term regressions ok");
     "spotcheck/widget pool is learned-only and excludes due words");
   assert.ok(app.includes('case "spot-opt"') && app.includes("S.weak[w.term]"),
     "spotcheck misses join weak queue");
+  /* spotcheck-result: renderSpotcheck must not reset a finished round —
+     `if (!spot || spot.done) spotNext()` wiped the score and silently
+     started a new round, so the 自测结果 page was unreachable. */
+  const spotFn = app.slice(app.indexOf("function renderSpotcheck()"),
+    app.indexOf("function renderLegal("));
+  assert.ok(spotFn.includes("if (!spot) spotNext();") &&
+    !spotFn.includes("spot.done) spotNext"),
+    "finished spotcheck shows its result instead of restarting");
 }
 console.log("page-swipe-minus1-widgets regressions ok");
+
+/* drawer-bugfix-user (boss 2026-12-24 "有一些bug"): full walk of the
+   负一屏 found — drag-close click-through onto the button under the
+   finger, drawer scroll jumping to top on every widget/night/voice
+   tap, 一键播放 doing nothing with an empty bedtime list, 换一个
+   re-picking the same word/pattern, widget-started bedtime keeping
+   playing over the flow/other tabs and stalling when 听发音 was
+   tapped, duplicate import-input id (drawer label activated the
+   records-page input), stale drawer widgets after import/bedtime
+   end, and back-gesture navigating under an open drawer. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = (from, to) => app.slice(app.indexOf(from), app.indexOf(to, app.indexOf(from)));
+  const drawerInit = seg("function initDrawer()", "boot();");
+  assert.ok(drawerInit.includes("suppressClick") &&
+    drawerInit.includes('addEventListener("click"'),
+    "drawer drag suppresses the click-through on release");
+  const refresh = seg("function refreshDrawer()", "function setDrawer(");
+  assert.ok(refresh.includes("scrollTop"),
+    "refreshDrawer preserves drawer scroll position");
+  const moreFn = seg("function moreDrawerHtml()", "function renderReviewList()");
+  assert.ok(moreFn.includes('id="import-input-more"') &&
+    moreFn.includes('for="import-input-more"'),
+    "drawer import input has its own id");
+  assert.ok(!moreFn.includes('id="import-input"'),
+    "no duplicate import-input id in drawer");
+  assert.ok(moreFn.includes("bedN ?") || moreFn.includes("bedN === 0") ||
+    moreFn.includes("!bedN"),
+    "empty bedtime widget gives feedback instead of dead 一键播放");
+  const wordPick = seg("function widgetWordPick(next)", "function widgetPatternPick(next)");
+  assert.ok(wordPick.includes("w.term !== widgetWord.term") ||
+    wordPick.includes("x.term !== widgetWord.term"),
+    "widget 换一个 never re-picks the same word");
+  const patPick = seg("function widgetPatternPick(next)", "function moreDrawerHtml()");
+  assert.ok(patPick.includes("p.id !== widgetPattern.id") ||
+    patPick.includes("x.id !== widgetPattern.id"),
+    "widget 换一句 never re-picks the same pattern");
+  const nav = seg("function navigate(next, opts)", "function goBack()");
+  assert.ok(nav.includes('next.name !== "bedtime") stopBedtime()') &&
+    !nav.includes('view.name === "bedtime" && next.name !== "bedtime"'),
+    "navigate stops widget-started bedtime too");
+  assert.ok(nav.includes("closeDrawer()"), "navigate closes an open drawer");
+  const back = seg("function goBack()", "function backHeader(title)");
+  assert.ok(back.includes("drawerOpen") && back.includes("closeDrawer()"),
+    "goBack closes the drawer first");
+  const actFn = seg("function act(name, b, e)", "const PRESERVE_INPUTS");
+  assert.ok(actFn.slice(actFn.indexOf("TAP_LOCKED"),
+    actFn.indexOf("if (e && TAP_LOCKED")).includes("widget-bedtime"),
+    "widget-bedtime double-tap locked (start+stop in one tap)");
+  const speakCase = actFn.slice(actFn.indexOf('case "widget-speak"'),
+    actFn.indexOf('case "widget-bedtime"'));
+  assert.ok(speakCase.includes("stopBedtime()"),
+    "听发音 stops bedtime instead of stalling its loop");
+  const applyImp = seg("function applyImportedBackup(restored)", "let importSeq");
+  assert.ok(applyImp.includes("closeDrawer()"),
+    "import closes drawer so restored page + fresh widgets show");
+  const renderFn = seg("function render() {", "function insertCrossDayReview()");
+  assert.ok(renderFn.includes("drawerOpen") && renderFn.includes("refreshDrawer()"),
+    "render refreshes open drawer widgets (bedtime end/fail, import)");
+  const bindImp = seg("function bindImportInput()", "function renderResource(id)");
+  assert.ok(bindImp.includes("import-input-more"),
+    "both import inputs are bound");
+}
+console.log("drawer-bugfix-user regressions ok");
