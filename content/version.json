@@ -1,6 +1,6 @@
 {
- "appVersion": "1.3.472",
- "contentVersion": "2026.12.24-573",
- "notes": "小修：instead of doing 和 rather than doing 意思一样时，两种说法都算对。学习内容和你的进度不变。",
- "updatedAt": "2026-12-24"
+ "appVersion": "1.3.473",
+ "contentVersion": "2026.12.25-574",
+ "notes": "小修：睡前听力页放过午夜、清单变空时点播放不再卡住。学习内容和你的进度不变。",
+ "updatedAt": "2026-12-25"
 }
