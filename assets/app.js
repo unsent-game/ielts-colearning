@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.470";
+const SHELL_VERSION = "1.3.471";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -2597,6 +2597,7 @@ function renderGame() {
        crashed the render on every open. Rebuild unless the tiles are
        exactly this word's letters and every pick points at a real tile. */
     const lettersOk = Array.isArray(s.letters) && s.lettersFor === s.pos &&
+      new Set(s.letters.map(x => x.i)).size === s.letters.length &&
       s.letters.map(x => x.c).sort().join("") === letters.slice().sort().join("") &&
       Array.isArray(s.picked) && new Set(s.picked).size === s.picked.length &&
       s.picked.every(i => s.letters.some(x => x.i === i));
