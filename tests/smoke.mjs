@@ -15249,3 +15249,64 @@ console.log("instead-of-rather-than regressions ok");
     "bedtime toggle does not start playback on an empty list");
 }
 console.log("bedtime-empty-toggle regressions ok");
+
+/* proto-word-dedupe: dedupe maps were plain {}, so a valid word named
+   "constructor"/"toString" looked already-seen and was silently
+   dropped from the new-word queue, the closed-book mask list and
+   synonym accepts (reachable via an imported weak term / future
+   lesson vocab). Null-prototype maps keep them. */
+{
+  assert.deepEqual(L.planVocab(["constructor", "apple"], ["toString"], 5),
+    { words: ["toString", "constructor", "apple"], carry: [] },
+    "planVocab keeps prototype-named words");
+  const masked = L.maskTermsForDue([
+    { kind: "weak", data: { term: "constructor" } },
+    { kind: "weak", data: { term: "toString" } }]);
+  assert.ok(masked.includes("constructor") && masked.includes("tostring"),
+    "maskTermsForDue keeps prototype-named due terms");
+  assert.ok(L.synonymAccepts(
+    [{ term: "constructor", meaning: "建造者" }, { term: "builder", meaning: "建造者" }],
+    "建造者", "builder").includes("constructor"),
+    "synonymAccepts keeps prototype-named synonym");
+}
+console.log("proto-word-dedupe regressions ok");
+
+/* import-junk-fields: sanitizeState rebuilt every map from a field
+   whitelist except weak entries and _meta, which rode along verbatim.
+   Unknown (possibly huge) fields in an imported/cloud weak entry or
+   _meta then persisted forever in localStorage, every backup export
+   and every sync upload, until saves started failing. Only the fields
+   the app itself writes may survive. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {},
+    stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0,
+      gameCorrect: 0, byCategory: [] }, quizDone: {}, notes: {},
+    activityDates: [], carryVocab: [], carryVocabDays: [], resume: null,
+    seeded: false, started: false, phonemeOffset: null,
+    hidePhonetic: false, profile: Sync.defaultProfile(),
+    _meta: { updatedAt: null } };
+  const restored = Sync.parseBackup({ state: { ...defaults, started: true,
+    weak: { hello: { term: "hello", meaning: "你好", phonetic: "/həˈləʊ/",
+      status: "active", streak: 1, stage: 2, nextDate: "2026-12-28",
+      wrongCount: 3, correctCount: 4, junk: "x".repeat(100000),
+      nested: { deep: [1, 2, 3] } } },
+    _meta: { updatedAt: "2026-12-25T00:00:00.000Z",
+      junk: "y".repeat(100000) } } }, defaults);
+  assert.deepEqual(Object.keys(restored.weak.hello).sort(),
+    ["correctCount", "meaning", "nextDate", "phonetic", "stage",
+     "status", "streak", "term", "wrongCount"],
+    "weak entry keeps only app-written fields");
+  assert.equal(restored.weak.hello.meaning, "你好",
+    "weak entry real fields survive");
+  assert.equal(restored.weak.hello.wrongCount, 3,
+    "weak entry counts survive");
+  assert.deepEqual(restored._meta,
+    { updatedAt: "2026-12-25T00:00:00.000Z" },
+    "_meta keeps only updatedAt");
+  const badStamp = Sync.sanitizeState(
+    { ...defaults, _meta: { updatedAt: "not-a-date", junk: 1 } }, defaults);
+  assert.deepEqual(badStamp._meta, { updatedAt: null },
+    "unparseable _meta.updatedAt becomes null");
+}
+console.log("import-junk-fields regressions ok");
