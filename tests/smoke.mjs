@@ -15074,3 +15074,24 @@ console.log("bedtime-end-drawer-refresh regressions ok");
   }
 }
 console.log("accountability-responsibility regressions ok");
+
+/* popstate-stop-speech: the phone/browser back gesture only stopped
+   recording (and bedtime, which cancels speech only while bedtime is
+   playing), so a plain listening-line/word narration kept reading over
+   the page the gesture landed on, with no stop button there. navigate
+   and goBack both stopSpeech; popstate must too — except landing back
+   on the bedtime page while bedtime is playing, where cancelling
+   would wedge the loop silent with playing still true. The no-state
+   branch must stop speech and bedtime as well. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf('addEventListener("popstate"'),
+    app.indexOf('addEventListener("visibilitychange"'));
+  assert.ok(seg.includes("stopRecording()"), "popstate still stops recording");
+  assert.ok(seg.includes(
+    'if (view.name !== "bedtime" || !bedtimeState.playing) stopSpeech();'),
+    "popstate stops plain narration, keeps playing bedtime on its page");
+  assert.ok(seg.includes("stopSpeech(); stopBedtime();"),
+    "popstate no-state branch stops speech and bedtime");
+}
+console.log("popstate-stop-speech regressions ok");
