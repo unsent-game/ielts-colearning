@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.463";
+const SHELL_VERSION = "1.3.464";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -3252,8 +3252,13 @@ function widgetWordPick(next) {
 }
 function widgetPatternPick(next) {
   const due = dueMaskTerms();
+  /* Check the Chinese side too: a due wrong answer can be Chinese
+     (学生), and "I am a student. / 我是学生。" would pair it with
+     the English before its retest. */
   const pool = learnedLedgerItems().filter(x => x.kind === "grammar" &&
-    x.example && !due.some(t => L.containsTerm(x.example, t)));
+    x.example && !due.some(t => L.containsTerm(x.example, t) ||
+      L.containsTerm(x.exampleZh || "", t) ||
+      L.containsTerm(x.meaning || "", t)));
   if (!pool.length) { widgetPattern = null; return null; }
   if (!next && widgetPattern && pool.some(p => p.id === widgetPattern.id))
     return widgetPattern;
@@ -3415,10 +3420,15 @@ function renderReviewList() {
    in tomorrow's review queue for real. */
 let spot = null;
 function spotPool() {
-  const due = new Set(dueMaskTerms());
+  const due = dueMaskTerms();
   const seen = new Set();
+  /* Exact-term exclusion missed a due Chinese answer (学生): the
+     spot-check could ask student with 学生 as the correct option,
+     and the word widget would flip to it. Check term + meaning. */
   return learnedLedgerItems().filter(x => x.kind === "vocab" && x.term && x.meaning &&
-    !due.has(x.term) && !seen.has(x.term) && seen.add(x.term));
+    !due.some(t => L.containsTerm(x.term, t) ||
+      L.containsTerm(x.meaning, t)) &&
+    !seen.has(x.term) && seen.add(x.term));
 }
 function spotNext() {
   const pool = spotPool();
