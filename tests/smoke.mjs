@@ -14843,3 +14843,24 @@ console.log("import-duplicate-wrong-scale regressions ok");
     "completeStep (下一步) stops this step's narration");
 }
 console.log("speech-stop-on-leave regressions ok");
+
+/* vocab-example-term: day161 concede shipped with an example about
+   "consolidate" that never uses concede, so the word card taught the
+   wrong sentence. Every vocab example must contain the term (or its
+   root); irregular inflections are allowlisted explicitly. */
+{
+  const stop = new Set(["be", "doing", "someone", "something", "an", "a",
+    "the", "to", "of", "in", "on", "for", "with", "at", "or", "and"]);
+  const irregular = new Set(["25:cry", "33:ring", "33:fall", "52:lend",
+    "62:leave", "65:tell someone", "104:deny", "115:fall"]);
+  for (const l of lessons.lessons) for (const w of l.vocab) {
+    if (irregular.has(l.day + ":" + w.term)) continue;
+    const words = w.term.toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/)
+      .filter(x => x && !stop.has(x));
+    if (!words.length) continue;
+    const ex = (w.example || "").toLowerCase();
+    assert.ok(words.some(x => ex.includes(x.slice(0, Math.min(4, x.length)))),
+      `day${l.day} ${w.term} example must use the term: ${w.example}`);
+  }
+}
+console.log("vocab-example-term regressions ok");
