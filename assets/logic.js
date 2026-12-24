@@ -4231,9 +4231,14 @@
   };
   function tokenForms(w) {
     w = String(w || "").toLowerCase().replace(/'/g, "");
-    var out = {}, add = function (x) { if (x) out[x] = 1; };
+    /* Null-prototype map + own-property lookup: a plain {} made the
+       word "constructor" match every due term via the inherited
+       Object.prototype.constructor, locking/masking any line that
+       contained it whenever anything was due. */
+    var out = Object.create(null), add = function (x) { if (x) out[x] = 1; };
     add(w);
-    if (IRREGULAR_BASE[w]) add(IRREGULAR_BASE[w]);
+    if (Object.prototype.hasOwnProperty.call(IRREGULAR_BASE, w))
+      add(IRREGULAR_BASE[w]);
     var undouble = function (x) {
       return /([bcdfghjklmnpqrstvwxz])\1$/.test(x) ? x.slice(0, -1) : x;
     };
