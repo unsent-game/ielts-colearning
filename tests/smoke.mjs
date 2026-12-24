@@ -15001,3 +15001,25 @@ console.log("drawer-bugfix-user regressions ok");
     "fixture: student example really contains the i am pattern");
 }
 console.log("widget-word-due-example regressions ok");
+
+/* due-zh-answer-leak: a due wrong item whose answer is Chinese
+   (学生) bypassed both guards — the pattern widget only checked its
+   English example, so "I am a student. / 我是学生。" paired the
+   answer before the retest, and spotPool only excluded the exact
+   English term, so 随机抽词自测 could ask student with 学生 as the
+   correct option. Both pools must check the Chinese side too. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = (from, to) => app.slice(app.indexOf(from), app.indexOf(to, app.indexOf(from)));
+  const patPick = seg("function widgetPatternPick(next)", "function moreDrawerHtml()");
+  assert.ok(patPick.includes("exampleZh") && patPick.includes("containsTerm"),
+    "widget pattern pool excludes cards whose Chinese side leaks a due term");
+  const poolFn = seg("function spotPool()", "function spotNext()");
+  assert.ok(poolFn.includes("containsTerm") && poolFn.includes("meaning"),
+    "spot pool excludes words whose meaning leaks a due term");
+  assert.ok(L.containsTerm("我是学生。", "学生"),
+    "fixture: pattern Chinese really contains the due answer");
+  assert.ok(!L.containsTerm("I am a student.", "学生"),
+    "fixture: English-only check really missed it");
+}
+console.log("due-zh-answer-leak regressions ok");
