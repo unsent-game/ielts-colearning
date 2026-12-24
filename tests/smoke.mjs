@@ -15363,3 +15363,36 @@ console.log("proto-word-mask regressions ok");
   assert.ok(!L.sameAnswer("interpret", "explain"), "bare terms stay distinct");
 }
 console.log("interpret-explain-chart regressions ok");
+
+/* substantiate-establish-link: "establish" (d141 确立；证实, "The
+   study established a link between diet and mood") and
+   "substantiate" (d161 证实；为…提供证据) share the gloss 证实,
+   but typing substantiate before a link/connection object graded
+   wrong. Only that object frame folds (tense preserved);
+   "substantiate claims", "establish a school" and the bare terms
+   stay distinct. */
+{
+  const pairs = [
+    ["The study established a link between diet and mood.",
+     "The study substantiated a link between diet and mood."],
+    ["Researchers establish a connection between sleep and memory.",
+     "Researchers substantiate a connection between sleep and memory."],
+    ["The report establishes a relationship between income and health.",
+     "The report substantiates a relationship between income and health."],
+    ["Establishing the association took years of data.",
+     "Substantiating the association took years of data."]];
+  for (const [a, b] of pairs) {
+    assert.ok(L.sameAnswer(a, b), `establish = substantiate: ${b}`);
+    assert.ok(L.sameAnswer(b, a), `substantiate = establish: ${a}`);
+  }
+  assert.ok(!L.sameAnswer(
+    "Writers must substantiate claims with specific examples.",
+    "Writers must establish claims with specific examples."),
+    "substantiate claims is not establish claims");
+  assert.ok(!L.sameAnswer("They established a school in 1990.",
+    "They substantiated a school in 1990."),
+    "establish a school stays distinct");
+  assert.ok(!L.sameAnswer("substantiate", "establish"),
+    "bare terms stay distinct");
+}
+console.log("substantiate-establish-link regressions ok");
