@@ -15138,3 +15138,49 @@ console.log("cross-day-overshoot-cap regressions ok");
     "blank-only carry queue is not progress");
 }
 console.log("carry-blank-duplicate regressions ok");
+
+/* resume-blank-duplicate: the same blank/padded/duplicate terms inside a
+   saved breakpoint (vocab words / game queue) survived sanitize: padded
+   terms were pruned as unknown on render, duplicates were taught and
+   retested twice, and a blank-only final-lesson breakpoint made home
+   claim queued words remained. Sanitize trims, drops blanks, dedupes,
+   keeps wordDays aligned, and remaps idx/pos past dropped entries. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {}, stats: {}, quizDone: {},
+    notes: {}, activityDates: [], carryVocab: [], carryVocabDays: [],
+    resume: null, seeded: false, started: false, profile: {},
+    phonemeOffset: null, hidePhonetic: false };
+  const vocab = Sync.sanitizeState({ ...defaults, resume: { day: 180,
+    stepIdx: 2, sub: { words: ["  ", " hi ", "hi", "hello"],
+      wordDays: [9, 1, 2, 3], idx: 3, missed: [" ", "hi", "hi"] } } },
+    defaults);
+  assert.deepEqual(vocab.resume.sub.words, ["hi", "hello"],
+    "vocab breakpoint drops blanks/padding and dedupes");
+  assert.deepEqual(vocab.resume.sub.wordDays, [1, 3],
+    "vocab source days stay aligned with surviving terms");
+  assert.equal(vocab.resume.sub.idx, 1,
+    "vocab idx remaps onto the same surviving word");
+  assert.deepEqual(vocab.resume.sub.missed, ["hi"],
+    "missed list drops blanks and dedupes");
+  const blankOnly = Sync.sanitizeState({ ...defaults, resume: { day: 180,
+    stepIdx: 2, sub: { words: ["  "], wordDays: [9], idx: 0 } } }, defaults);
+  assert.deepEqual(blankOnly.resume.sub.words, [],
+    "blank-only vocab breakpoint is empty");
+  const game = Sync.sanitizeState({ ...defaults, resume: { day: 1,
+    stepIdx: 7, sub: { queue: [" ", " hi ", "hi", "hello"], pos: 3,
+      mode: "listen" } } }, defaults);
+  assert.deepEqual(game.resume.sub.queue, ["hi", "hello"],
+    "game queue drops blanks/padding and dedupes");
+  assert.equal(game.resume.sub.pos, 1,
+    "game pos remaps onto the same surviving word");
+  const retest = Sync.sanitizeState({ ...defaults, resume: { day: 1,
+    stepIdx: 2, sub: { words: ["hi", "hi", "hello"], wordDays: [1, 1, 1],
+      idx: 3, retest: { order: [0, 1, 2], pos: 1, wrong: [] } } } },
+    defaults);
+  assert.equal(retest.resume.sub.retest, null,
+    "retest indexing a deduped word list is rebuilt, not kept");
+  assert.equal(retest.resume.sub.idx, 2,
+    "retest point moves to the cleaned word count");
+}
+console.log("resume-blank-duplicate regressions ok");
