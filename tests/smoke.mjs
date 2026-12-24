@@ -15396,3 +15396,18 @@ console.log("interpret-explain-chart regressions ok");
     "bare terms stay distinct");
 }
 console.log("substantiate-establish-link regressions ok");
+
+/* drawer-touch-targets: 负一屏 small buttons (widget-mini 30px,
+   drawer-close 36px, widget-speak 38px, widget-cta/more-entry 40px)
+   were below the 44px iOS touch target and easy to miss-tap.
+   Invisible ::after hit-area expansion keeps the visual size. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  assert.ok(css.includes("drawer-touch-targets"),
+    "drawer touch-target hit-area rules present");
+  for (const sel of [".widget-mini::after", ".drawer-close::after",
+                     ".widget-speak::after", ".widget-cta::after",
+                     ".more-entry::after"])
+    assert.ok(css.includes(sel), sel + " hit area expanded");
+}
+console.log("drawer-touch-targets regressions ok");
