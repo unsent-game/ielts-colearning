@@ -15207,3 +15207,31 @@ console.log("resume-blank-duplicate regressions ok");
     [{ c: "b", i: 1 }, { c: "a", i: 0 }], "unique tiles are kept as-is");
 }
 console.log("game-letters-duplicate-i regressions ok");
+
+/* instead-of-rather-than: both taught as the same alternative frame
+   before a gerund, swapping graded wrong; bare-verb frame stays. */
+{
+  const pairs = [
+    ["Instead of banning cars completely, the city charged for parking",
+     "Rather than banning cars completely, the city charged for parking"],
+    ["Rather than fearing change, workers need support to adapt",
+     "Instead of fearing change, workers need support to adapt"],
+    ["Paraphrase the question instead of copying it",
+     "Paraphrase the question rather than copying it"],
+    ["Many learners now combine the two rather than choosing one",
+     "Many learners now combine the two instead of choosing one"],
+    ["I prefer living in a small town rather than a big city",
+     "I prefer living in a small town instead of a big city"]
+  ];
+  for (const [a, b] of pairs) {
+    assert.ok(L.gradeAnswer({ answer: a }, b), `${b} accepted for ${a}`);
+    assert.ok(L.gradeAnswer({ answer: b }, a), `${a} accepted for ${b}`);
+  }
+  assert.ok(!L.gradeAnswer({ answer: "She walks rather than drives" },
+    "She walks instead of drives"), "instead of + bare verb stays wrong");
+  assert.ok(!L.gradeAnswer({ answer: "Guess rather than leave blanks" },
+    "Guess instead of leave blanks"), "instead of + bare verb stays wrong 2");
+  assert.ok(!L.gradeAnswer({ answer: "I will have tea instead" },
+    "I will have tea rather than"), "trailing instead stays distinct");
+}
+console.log("instead-of-rather-than regressions ok");
