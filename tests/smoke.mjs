@@ -15184,3 +15184,26 @@ console.log("carry-blank-duplicate regressions ok");
     "retest point moves to the cleaned word count");
 }
 console.log("resume-blank-duplicate regressions ok");
+
+/* game-letters-duplicate-i: two spell tiles sharing one i passed the
+   render multiset check, but picking either disabled both and the built
+   word could never reach full length — stuck forever. Sanitize keeps
+   one tile per i so the shortened list is rebuilt on render. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {}, stats: {}, quizDone: {},
+    notes: {}, activityDates: [], carryVocab: [], carryVocabDays: [],
+    resume: null, seeded: false, started: false, profile: {},
+    phonemeOffset: null, hidePhonetic: false };
+  const dup = Sync.sanitizeState({ ...defaults, resume: { day: 1,
+    stepIdx: 7, sub: { pos: 0, lettersFor: 0, picked: [0],
+      letters: [{ c: "a", i: 0 }, { c: "b", i: 0 }] } } }, defaults);
+  assert.deepEqual(dup.resume.sub.letters, [{ c: "a", i: 0 }],
+    "duplicate tile index drops the second tile");
+  const okTiles = Sync.sanitizeState({ ...defaults, resume: { day: 1,
+    stepIdx: 7, sub: { pos: 0, lettersFor: 0, picked: [1],
+      letters: [{ c: "b", i: 1 }, { c: "a", i: 0 }] } } }, defaults);
+  assert.deepEqual(okTiles.resume.sub.letters,
+    [{ c: "b", i: 1 }, { c: "a", i: 0 }], "unique tiles are kept as-is");
+}
+console.log("game-letters-duplicate-i regressions ok");
