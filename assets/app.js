@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.462";
+const SHELL_VERSION = "1.3.463";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -3228,7 +3228,14 @@ function markMoreHintSeen() {
   try { localStorage.setItem("ielts7-more-hint-v1", "1"); } catch (e) {}
 }
 function widgetWordPick(next) {
-  const pool = spotPool();
+  /* Flip card shows meaning + example: spotPool only excludes the
+     due term itself, so hello's example "Hello! Good morning."
+     leaked a due good morning (good night -> goodbye, student ->
+     the I am pattern). Same guard the pattern widget already has. */
+  const due = dueMaskTerms();
+  const pool = spotPool().filter(w => !due.some(t =>
+    L.containsTerm(w.example || "", t) ||
+    L.containsTerm(w.meaning || "", t)));
   if (!pool.length) { widgetWord = null; return null; }
   if (!next && widgetWord && pool.some(w => w.term === widgetWord.term))
     return widgetWord;
