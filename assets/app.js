@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.464";
+const SHELL_VERSION = "1.3.465";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -2760,14 +2760,22 @@ function renderBedtime() {
 }
 function bedtimeLoop(items) {
   if (!bedtimeState.playing) return;
-  if (Date.now() >= bedtimeState.endsAt) { bedtimeState.playing = false; render(); return; }
+  /* Playback can end (timer up / no sound) while the 负一屏 drawer it
+     was started from is still open: render() alone rebuilds the page
+     under the drawer, so the widget kept showing 停止播放 after it
+     had stopped and tapping it restarted. Refresh the drawer too. */
+  const ended = () => {
+    bedtimeState.playing = false; bedtimeState.label = "";
+    render(); if (drawerOpen) refreshDrawer();
+  };
+  if (Date.now() >= bedtimeState.endsAt) { ended(); return; }
   const item = items[bedtimeState.idx % items.length];
   bedtimeState.idx++;
   bedtimeState.label = item.label;
   updateBedtimeClock();
   speak(item.text, true, ok => {
     if (!bedtimeState.playing) return;
-    if (!ok) { bedtimeState.playing = false; noSound = true; render(); return; }
+    if (!ok) { noSound = true; ended(); return; }
     bedtimeTimer = setTimeout(() => bedtimeLoop(items), 1200);
   });
 }
