@@ -2176,6 +2176,20 @@
          "spare part/room" (extra) and "free ticket" (no cost)
          keep their form. */
       .replace(/\bspare time\b/g, "free time")
+      /* "instead of ...ing" and "rather than ...ing" are taught as
+         the same alternative frame ("Instead of banning cars
+         completely, the city charged for parking" / "Rather than
+         fearing change, workers need support to adapt", and
+         mid-sentence "paraphrase instead of copying it" /
+         "combine the two rather than choosing one"), but swapping
+         them graded wrong. Only the gerund frame (and a determiner
+         noun phrase, "instead of a big city") folds, so the bare-
+         verb frame "She walks rather than drives" / "Guess rather
+         than leave blanks" keeps its form and "instead of drives"
+         stays wrong. */
+      .replace(/\binstead of (?=[a-z]+ing\b)/g, "rather than ")
+      .replace(/\binstead of (?=(?:a|an|the|this|that|these|those|my|your|his|her|our|their) )/g,
+        "rather than ")
       /* "every day" (每天, "Reading every day builds your
          vocabulary"), "each day" (每天, "Listen, speak, read and
          write a little each day") and adverbial "daily" (每天,
@@ -3953,6 +3967,10 @@
           words[k] === "many") {
         i += 3; /* skeleton "a number of" (d134); in a sentence
                    it folds to "many ..." */
+      } else if (skeleton[i] === "instead" && skeleton[i + 1] === "of" &&
+          words[k] === "rather" && words[k + 1] === "than") {
+        i += 2; k++; /* bare skeleton "instead of" (d123); before a
+                gerund in a sentence it folds to "rather than" */
       } else if (/^(which|who|whom)$/.test(skeleton[i]) && words[k] === "that") {
         i++; /* skeleton "the book which" is a fragment; in a full
                 sentence the object relative folds to that (or is
