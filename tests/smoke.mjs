@@ -1984,8 +1984,8 @@ console.log("records-learned-ledger 1.2.38 regressions ok");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes("function importNeedsConfirm(current, restored)"),
     "import confirm guard exists");
-  assert.ok(app.includes("Sync.hasProgress(current) && !Sync.sameState(current, restored)"),
-    "confirm only when real progress would change");
+  assert.ok(app.includes("Sync.hasProgress(current) && !Sync.sameState(normalized, restoredNorm)"),
+    "confirm only when real progress would change (both sides sanitized first)");
   assert.ok(app.includes("已取消恢复，你现在的进度没有动。"),
     "cancelling import keeps progress and says so");
   assert.ok(app.includes("file.size > 20 * 1024 * 1024"),
