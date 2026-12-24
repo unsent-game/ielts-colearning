@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.472";
+const SHELL_VERSION = "1.3.473";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -2777,6 +2777,10 @@ function bedtimeLoop(items) {
     bedtimeState.playing = false; bedtimeState.label = "";
     render(); if (drawerOpen) refreshDrawer();
   };
+  /* Page left open past midnight: every learned item can become due
+     and tonight's list empty out under the stale 开始循环播放 button;
+     items[NaN].label crashed instead of showing the empty state. */
+  if (!items || !items.length) { ended(); return; }
   if (Date.now() >= bedtimeState.endsAt) { ended(); return; }
   const item = items[bedtimeState.idx % items.length];
   bedtimeState.idx++;
@@ -5370,7 +5374,7 @@ function act(name, b, e) {
     case "bedtime-toggle": {
       const { items } = bedtimeList();
       if (bedtimeState.playing) stopBedtime();
-      else { bedtimeState.playing = true; bedtimeState.idx = 0;
+      else if (items.length) { bedtimeState.playing = true; bedtimeState.idx = 0;
         bedtimeState.endsAt = Date.now() + bedtimeState.minutes * 60000; bedtimeLoop(items); }
       render(); } break;
     case "resource": navigate({ name: "resource", id: +b.dataset.id }); break;
