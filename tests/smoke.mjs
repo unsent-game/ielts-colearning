@@ -15235,3 +15235,17 @@ console.log("game-letters-duplicate-i regressions ok");
     "I will have tea rather than"), "trailing instead stays distinct");
 }
 console.log("instead-of-rather-than regressions ok");
+
+/* bedtime-empty-toggle: the bedtime page can sit open past midnight,
+   when every learned item becomes due and tonight's list empties;
+   tapping 开始循环播放 then crashed on items[NaN].label. The drawer
+   entry already guarded empty; the page toggle and loop must too. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("if (!items || !items.length) { ended(); return; }"),
+    "bedtimeLoop ends cleanly on an empty list");
+  const toggle = app.slice(app.indexOf('case "bedtime-toggle"'));
+  assert.ok(toggle.slice(0, 400).includes("else if (items.length)"),
+    "bedtime toggle does not start playback on an empty list");
+}
+console.log("bedtime-empty-toggle regressions ok");
