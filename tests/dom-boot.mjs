@@ -519,6 +519,16 @@ assert.equal(run("importNeedsConfirm({ started: false, activityDates: [] }," +
 assert.equal(run("(() => { const s = { started: true, activityDates: ['2026-12-18'] };" +
   " return importNeedsConfirm(s, JSON.parse(JSON.stringify(s))); })()"), false,
   "identical backup needs no confirm");
+// Re-importing the backup just exported in-session: restored is sanitized
+// (wrong items gain accept:[]) while current is not yet, which used to read
+// as different progress and raise the replace warning on identical data.
+assert.equal(run("(() => { const s = Object.assign(freshState(), { started: true," +
+  " activityDates: ['2026-12-18'], wrong: [{ id: 'w1', prompt: 'p', options: ['a','b']," +
+  " answer: 'a', audioText: 'a', myAnswer: 'b', category: '听力', explanation: 'h'," +
+  " stage: 0, nextDate: '2026-12-19', wrongCount: 1, status: 'active' }] });" +
+  " const restored = Sync.parseBackup(JSON.parse(JSON.stringify({ state: s })), freshState());" +
+  " return importNeedsConfirm(s, restored); })()"), false,
+  "just-exported identical backup needs no confirm");
 assert.equal(run("backupDateLabel({ exportedAt: '2026-12-18T16:30:00.000Z' })"),
   "2026-12-19 00:30", "backup date label in Asia/Shanghai");
 assert.equal(run("backupDateLabel({ exportedAt: 'junk' })"), "",
