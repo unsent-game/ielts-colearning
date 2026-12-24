@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.458";
+const SHELL_VERSION = "1.3.459";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -2901,7 +2901,14 @@ function renderRecords() {
    irreversibly wiped newer learning. Only ask when there is real local
    progress that would actually change; a fresh phone restores friction-free. */
 function importNeedsConfirm(current, restored) {
-  return Sync.hasProgress(current) && !Sync.sameState(current, restored);
+  /* Compare like with like: restored went through sanitizeState, which
+     fills fields the in-session state may not carry yet (a listening
+     wrong item has no accept until the next boot sanitizes it), so
+     re-importing the backup just exported from this phone read as
+     "different progress" and raised the replace warning. */
+  const normalized = Sync.sanitizeState(current, freshState()) || current;
+  const restoredNorm = Sync.sanitizeState(restored, freshState()) || restored;
+  return Sync.hasProgress(current) && !Sync.sameState(normalized, restoredNorm);
 }
 function backupDateLabel(data) {
   const at = data && data.exportedAt;
