@@ -528,11 +528,21 @@
     var again = reviewQueueItems(sub.again); if (again) out.again = again;
     var ids = intArray(sub.ids); if (ids) out.ids = ids;
     var picked = intArray(sub.picked); if (picked) out.picked = picked;
-    if (Array.isArray(sub.letters))
+    if (Array.isArray(sub.letters)) {
+      /* Two tiles sharing one i pass the render multiset check, but
+         picking either disables both and built can never reach the
+         word length — the spell game is stuck forever. Keep one tile
+         per i; the shortened list then fails the multiset check and
+         the tiles are rebuilt. */
+      var seenTile = Object.create(null);
       out.letters = sub.letters.filter(function (x) {
-        return isPlainObject(x) && typeof x.c === "string" && x.c.length === 1 &&
-          numField(x.i, 9999) !== null;
+        if (!(isPlainObject(x) && typeof x.c === "string" && x.c.length === 1 &&
+          numField(x.i, 9999) !== null)) return false;
+        var ti = Math.floor(Number(x.i));
+        if (seenTile[ti]) return false;
+        seenTile[ti] = 1; return true;
       }).map(function (x) { return { c: x.c, i: Math.floor(Number(x.i)) }; });
+    }
     ["percept", "played", "shadowed"].forEach(function (k) {
       var m = boolMap(sub[k]); if (m) out[k] = m;
     });
