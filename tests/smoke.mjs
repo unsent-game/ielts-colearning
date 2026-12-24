@@ -391,7 +391,7 @@ console.log("import-validation 1.2.1 regressions ok");
   assert.ok(homeFn2.includes("home-title") && homeFn2.includes("home-footnote"),
     "home is title + button + one small line");
   assert.ok(app.includes("第 ${lesson.day} 课") && !app.includes("还没到\""), "第X天 + no 还没到");
-  assert.ok(!app.includes("STEP_MINUTES") && app.includes("step-circle") && app.includes("继续"), "timeline shows state, no minutes");
+  assert.ok(!app.includes("STEP_MINUTES") && app.includes("step-done-check") && app.includes("继续"), "timeline shows state, no minutes");
   assert.ok(lessons.lessons[0].title.includes("打招呼的话"), "plain lesson title");
   assert.ok(lessons.lessons[0].goal.includes("今天学会：打招呼"), "plain lesson goal");
   // contrast + button colour rule
@@ -688,7 +688,7 @@ console.log("carry-vocab 1.2.4 regressions ok");
   assert.ok(css.includes("pass 77") && css.includes("--accent:#007AFF") && css.includes("--bg:#F2F2F7") && css.includes(".progress-ring") && css.includes(".tl-dot.c0{background:#007AFF}") && css.includes("blur(20px) saturate(180%)"), "pass 77 whole-app teardown system blue");
   assert.ok(css.includes("pass 76") && css.includes(".card.flow-card{background:transparent") && css.includes(".feedback-sheet::before"), "pass 76 flow shell second skeleton");
   assert.ok(css.includes("pass 75") && !app.includes("acct-identity") && !app.includes("acct-primary") && !app.includes('data-act="auth-logout"'), "pass 75 account second skeleton");
-  assert.ok(css.includes("pass 74") && app.includes("home-kicker") && app.includes("home-segs") && !app.includes("home-stats") && !app.includes("day-pill") && app.includes("今晚和明天"), "pass 74 home second skeleton");
+  assert.ok(css.includes("pass 74") && app.includes("home-kicker") && app.includes("hero-next") && !app.includes("home-stats") && !app.includes("day-pill") && app.includes("今晚和明天"), "pass 74 home second skeleton");
   assert.ok(css.includes("pass 59") && app.includes("course-all") && !app.includes("mine-privacy-pill"), "pass 59 duplicate teardown");
   assert.ok(css.includes("pass 57") && app.includes("courses-v5") && !app.includes("▶ 继续学习"), "pass 57 courses teardown + unified segments");
   assert.ok(css.includes("pass 54") && app.includes("step-symbol-card") && app.includes("复习 ${s.idx + 1}/${total} 项"), "pass 54 review+phoneme teardown");
@@ -1524,8 +1524,8 @@ console.log("phoneme-batch-guard 1.2.22 regressions ok");
   assert.ok(!/分钟|少学|多学|正常学/.test(homeFn), "home: no pace/minutes copy");
   const mineFn = app.slice(app.indexOf("function renderMine()"),
     app.indexOf("function renderPrivacy()"));
-  assert.equal((mineFn.match(/class="menu-item[ "]/g) || []).length, 4,
-    "mine: privacy/night/voice/test-sound rows, no friends/account/gallery");
+  assert.equal((mineFn.match(/class="menu-item[ "]/g) || []).length, 5,
+    "mine: more/privacy/night/voice/test-sound rows, no friends/account/gallery");
   assert.ok(mineFn.includes('class="mine-band focus-panel" data-act="nav" data-view="profile"') &&
     !mineFn.includes("friends") && !mineFn.includes("登录"),
     "mine: hero card is local profile entry, no login");
@@ -1797,8 +1797,8 @@ console.log("stale-options 1.2.29 regressions ok");
   assert.equal(lines[5], "普通一行", "unrelated line stays readable");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes("function dueMaskTerms()"), "app mask helper exists");
-  assert.equal(app.split("dueMaskTerms()").length - 1, 9,
-    "bedtime + records + courses + resource + quiz-review + home title + tomorrow preview + spotcheck masking all use dueMaskTerms");
+  assert.equal(app.split("dueMaskTerms()").length - 1, 10,
+    "bedtime + records + courses + resource + quiz-review + home title + tomorrow preview + spotcheck + widget pattern masking all use dueMaskTerms");
   assert.ok(!app.includes("function dueTerms()"), "vocab-only masking removed");
 }
 console.log("due-masking 1.2.30 regressions ok");
@@ -9296,10 +9296,10 @@ console.log("pass 85 courses catalog + tab tint ok");
 {
   const seg = app.slice(app.indexOf("function renderHome()"),
     app.indexOf("function renderCourses()"));
-  assert.ok(!seg.includes("今天的九步") && !seg.includes("steps-card") &&
-            !seg.includes("homeSteps"), "home has no nine-step task list");
-  assert.ok(seg.includes("home-segs") && seg.includes("step-circle") &&
-            seg.includes("big-start"), "hero ring+segs+next+one button");
+  assert.ok(seg.includes("这一课的九步") && seg.includes("step-done-check"),
+            "pass 160 home nine-step icon rows restored");
+  assert.ok(seg.includes("pass160-hero") && seg.includes("hero-next") &&
+            seg.includes("big-start"), "hero ring+title+next+one button");
   assert.ok(css.includes("pass 86") && css.includes(".home-segs i.done") &&
             css.includes(".tabbar button{transition:transform"),
     "pass 86 segs + instant tab colour");
@@ -14865,33 +14865,44 @@ console.log("speech-stop-on-leave regressions ok");
 }
 console.log("vocab-example-term regressions ok");
 
-/* page-swipe + more-page (boss 2026-12-24): swipe across the four
-   tabs into the 更多功能副页面; spotcheck only draws learned,
-   non-due words and writes misses into weak. No login/friends/
-   gallery entries may return via the new page. */
+/* page-swipe + 负一屏 drawer widgets (boss 2026-12-24): four tabs
+   swipe, 更多 is a half-screen drawer with real-data widgets, entry
+   button + one-time hint, no login/friends/gallery revival. */
 {
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
-  assert.ok(app.includes('const SWIPE_PAGES = ["home", "courses", "records", "mine", "more"]'),
-    "swipe order ends at more副页面");
-  assert.ok(app.includes("function initPageSwipe()") && app.includes("window.__lensFrac"),
-    "page swipe drives lens by fractional index");
+  const idxHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.ok(app.includes('const SWIPE_PAGES = ["home", "courses", "records", "mine"]'),
+    "swipe order is the four tabs, more is a drawer not a page");
+  assert.ok(app.includes("function initPageSwipe()") && app.includes("drawerDrag"),
+    "home right-swipe pulls the drawer");
   assert.ok(css.includes("main#app{touch-action:pan-y}"),
     "vertical scroll stays native under page swipe");
-  const moreFn = app.slice(app.indexOf("function renderMore()"),
+  assert.ok(idxHtml.includes('id="more-drawer"') && idxHtml.includes('id="more-overlay"'),
+    "drawer + overlay in shell");
+  assert.ok(css.includes("width:min(84vw,430px)"), "drawer is half-screen ~84vw");
+  const moreFn = app.slice(app.indexOf("function moreDrawerHtml()"),
     app.indexOf("function renderReviewList()"));
   for (const v of ["reviewlist", "spotcheck", "bedtime", "records", "privacy"])
-    assert.ok(moreFn.includes('data-view="' + v + '"'), "more entry: " + v);
-  for (const a of ["export", "night-toggle", "voice", "test-sound"])
-    assert.ok(moreFn.includes('data-act="' + a + '"'), "more action: " + a);
-  assert.ok(moreFn.includes('id="import-input"'), "more: backup import input");
+    assert.ok(moreFn.includes('data-view="' + v + '"'), "drawer entry: " + v);
+  for (const a of ["export", "night-toggle", "voice", "test-sound",
+                   "widget-flip", "widget-speak", "widget-bedtime", "start"])
+    assert.ok(moreFn.includes('data-act="' + a + '"'), "drawer action: " + a);
+  for (const w of ["今日单词", "今日复习", "连续学习", "睡前听力", "随机句型", "错题提醒"])
+    assert.ok(moreFn.includes(w), "widget: " + w);
+  assert.ok(moreFn.includes('id="import-input"'), "drawer: backup import input");
   assert.ok(!/friends|登录|gallery|图库/.test(moreFn),
-    "more: no login/friends/gallery revival");
+    "drawer: no login/friends/gallery revival");
+  assert.ok(app.includes('class="more-entry" data-act="open-more"'),
+    "home top-left more entry button");
+  assert.ok(app.includes("ielts7-more-hint-v1") && app.includes("右滑或点左上角"),
+    "one-time swipe hint bubble");
+  assert.ok(app.includes("pass160-hero"), "home hero restored to liked skeleton");
   const poolFn = app.slice(app.indexOf("function spotPool()"),
     app.indexOf("function spotNext()"));
   assert.ok(poolFn.includes("learnedLedgerItems()") && poolFn.includes("dueMaskTerms()"),
-    "spotcheck pool is learned-only and excludes due words");
+    "spotcheck/widget pool is learned-only and excludes due words");
   assert.ok(app.includes('case "spot-opt"') && app.includes("S.weak[w.term]"),
     "spotcheck misses join weak queue");
 }
-console.log("page-swipe-more regressions ok");
+console.log("page-swipe-minus1-widgets regressions ok");

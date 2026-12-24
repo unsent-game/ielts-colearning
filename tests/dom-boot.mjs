@@ -72,11 +72,21 @@ assert.ok(!html().includes("登录") && !html().includes("注册") && !html().in
   "home has no login copy");
 assert.equal(els["tabbar"].hidden, false, "tab bar visible immediately");
 assert.equal(run("shouldWelcome()"), false, "no welcome gate");
+// 负一屏 drawer: entry + one-time hint, open/close, widgets render.
+assert.ok(html().includes('class="more-entry"'), "home more entry visible");
+assert.ok(html().includes("more-hint-bubble"), "first-open swipe hint shows");
+run("openDrawer()");
+assert.equal(run("drawerOpen"), true, "drawer opens");
+assert.ok(els["more-drawer-inner"].innerHTML.includes("今日单词") &&
+  els["more-drawer-inner"].innerHTML.includes("错题提醒"), "drawer widgets render");
+run("closeDrawer()");
+assert.equal(run("drawerOpen"), false, "drawer closes");
+assert.ok(!run("moreHintHtml()"), "hint seen once, never again");
 assert.ok(html().includes('data-act="start"'), "home start button");
 assert.ok(html().includes("home-title") && html().includes("big-ring"), "today title only");
-assert.ok(html().includes("大概一到两个小时，累了关掉下次接着学") && html().includes("hero-metrics") && html().includes("新词") && html().includes("今晚和明天"), "pass 136 home summary + section");
+assert.ok(html().includes("pass160-hero") && html().includes("hero-meta") && html().includes("新词") && html().includes("今晚和明天"), "pass 160 restored home summary + section");
 assert.ok(html().includes("home-hero") && html().includes("睡前听一听") && html().includes("明日预览"), "glass hero + bedtime + tomorrow preview");
-assert.ok(html().includes("home-segs") && !html().includes("今天的九步"), "pass 86 home: segs in hero, no step list");
+assert.ok(html().includes("这一课的九步") && html().includes("hero-next"), "pass 160 home: nine-step rows + next-step hairline");
 for (const banned of ["登录 / 注册账号", "从文件导入", "第一次用",
                       "少学一点", "多学一点", "正常学", "分钟", "连续学了", "0/9步"])
   assert.ok(!html().includes(banned), "home decluttered: no " + banned);
