@@ -3422,6 +3422,18 @@
         function (m, suf) {
           return "interpret" + (suf || "");
         })
+      /* "establish" (d141 确立；证实, "The study established a link
+         between diet and mood") and "substantiate" (d161 证实；
+         为…提供证据) share the gloss 证实, but typing substantiate
+         before a link/connection object graded wrong. Only that
+         object frame folds (tense preserved); "substantiate
+         claims", "establish a school" and the bare terms stay
+         distinct. */
+      .replace(/\bsubstantiat(e|es|ed|ing)\b(?= (?:the|a|an|this|that|these|those) (?:[a-z]+ )?(?:link|connection|relationship|association)s?\b)/g,
+        function (m, suf) {
+          return { e: "establish", es: "establishes",
+            ed: "established", ing: "establishing" }[suf];
+        })
       /* "dramatic" (d109 显著的；剧烈的, "There was a dramatic
          increase in costs", "a dramatic decline") and "significant"
          (d117/d134/d164 显著的；重要的, "There was a significant
