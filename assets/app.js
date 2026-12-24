@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.459";
+const SHELL_VERSION = "1.3.460";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -47,6 +47,11 @@ let view = { name: "home" };
    browser history, so the on-screen ← 返回 and the phone/browser back
    gesture both return to the previous page. */
 const TAB_VIEWS = ["home", "courses", "records", "mine"];
+/* Boss 2026-12-24: swipe left/right across the main pages, with a
+   副页面「更多功能」 one more swipe past 我的 (right swipe returns).
+   More is a root page like the tabs (replaces, never stacks) but has
+   no tab of its own — the lens stays on 我的. */
+const SWIPE_PAGES = ["home", "courses", "records", "mine", "more"];
 const LS_GUEST = "ielts7-guest-v1";
 let navStack = [], historyDepth = 0, suppressPop = false, authBusy = false,
   authMode = "otp", otpEmail = "", otpCooldownUntil = 0, otpTick = null,
@@ -67,8 +72,8 @@ function activeTab() {
   }
   if (view.name === "bedtime") return "home";
   if (["resource", "lesson"].includes(view.name)) return "courses";
-  if (["account", "profile", "privacy", "privacy-policy", "terms", "about", "friends", "friend-profile"]
-      .includes(view.name)) return "mine";
+  if (["account", "profile", "privacy", "privacy-policy", "terms", "about", "friends", "friend-profile",
+       "more", "spotcheck", "reviewlist"].includes(view.name)) return "mine";
   return null;
 }
 function guestChosen() { try { return localStorage.getItem(LS_GUEST) === "1"; } catch (e) { return false; } }
@@ -124,7 +129,7 @@ function navigate(next, opts) {
   stopSpeech(); /* nor leave the old page's voice reading over the new one */
   if (view.name === "bedtime" && next.name !== "bedtime") stopBedtime();
   rememberScroll();
-  if (opts.tab || (isTab(next.name) && !opts.push)) {
+  if (opts.tab || ((isTab(next.name) || next.name === "more") && !opts.push)) {
     navStack = []; view = next; writeHistory(false);
   } else {
     /* Stamp the outgoing page's scroll into its history entry first, so
@@ -3162,6 +3167,7 @@ function renderMine() {
 `;
   bind();
 }
+
 function renderPrivacy() {
   /* pass 126 teardown: privacy was pass-70 bare grey title + lede
      while tabs/subpages are white summary cards (116-125). Now
@@ -3180,6 +3186,122 @@ function renderPrivacy() {
    删 user_state/profiles 两行) 和本机数据, 没有自助删除登录账号
    本身的功能 (Supabase Auth 用户仍在), 不要假装有。联系邮箱为项目专用邮箱, 老板已批准公开。 --- */
 const CONTACT_PLACEHOLDER = "3626746956@qq.com";
+/* ---------- 更多功能 (副页面, swipe past 我的) ----------
+   Aggregates existing entries (bedtime, wrong book via 记录, backup,
+   night, voice, legal) plus three working tools: 今日复习清单,
+   随机抽词自测 (learned words only, due words excluded so it can
+   never leak today's closed-book answers; misses join 还没记住的词),
+   and 学习时长 stats inline. Same pass156 skeleton as the four tabs. */
+function cumStudyMinutes() {
+  return Math.round(CONTENT.lessons.reduce((sum, l) => {
+    const doneN = ((S.lessonsProgress || {})[l.day] || {}).doneSteps?.length || 0;
+    const fm = l.focusedMinutes && (l.focusedMinutes["60"] || l.focusedMinutes[60]);
+    return sum + (fm ? fm * doneN / STEPS.length : 0);
+  }, 0));
+}
+function renderMore() {
+  const due = dueItems();
+  const wrongN = S.wrong.filter(w => w.status === "active").length;
+  const mins = cumStudyMinutes();
+  const timeText = mins >= 60 ? Math.floor(mins / 60) + " 小时 " + (mins % 60) + " 分" : mins + " 分钟";
+  $app.innerHTML = `<div class="four-v3 mine-v3 pass156 more-page"><div class="tab-head"><h1 class="page-title">更多功能</h1></div>
+    <h2 class="mine-quiet-head">练一练</h2>
+    <div class="menu-list">
+      <button class="menu-item" data-act="nav" data-view="reviewlist">${uiIcon("refresh")}<span class="menu-text">今日复习清单<small>今天到期要测的都在这</small></span><span class="menu-value">${due.length ? due.length + " 项到期" : "今天没有到期"}</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="spotcheck">${uiIcon("check")}<span class="menu-text">随机抽词自测<small>从学过的词里抽，凭记忆选意思</small></span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="bedtime">${uiIcon("moon")}<span class="menu-text">睡前听力<small>只听学过的，定时停</small></span><span class="menu-arrow">›</span></button>
+      <button class="menu-item" data-act="nav" data-view="records">${uiIcon("note")}<span class="menu-text">错题本<small>错题和还没记住的词</small></span><span class="menu-value">${wrongN ? wrongN + " 道错题" : "暂无错题"}</span><span class="menu-arrow">›</span></button>
+    </div>
+    <h2 class="mine-quiet-head">学习时长</h2>
+    <div class="menu-list">
+      <button class="menu-item" data-act="nav" data-view="records">${uiIcon("timer")}<span class="menu-text">累计专注学习<small>连续学习 ${streakDays()} 天 · 已学 ${learnedContentCount()} 项</small></span><span class="menu-value">${timeText}</span><span class="menu-arrow">›</span></button>
+    </div>
+    <h2 class="mine-quiet-head">数据</h2>
+    <div class="menu-list">
+      <button class="menu-item" data-act="export">${uiIcon("save")}<span class="menu-text">把进度存成备份文件<small>换手机或清缓存前先存一份</small></span><span class="menu-arrow">›</span></button>
+      <label class="menu-item more-import" for="import-input">${uiIcon("doc")}<span class="menu-text">从备份文件恢复进度<small>选之前导出的备份文件</small></span><span class="menu-arrow">›</span></label>
+      <input type="file" id="import-input" class="visually-hidden-input" accept=".json,.txt,application/json,text/plain">
+    </div>
+    <h2 class="mine-quiet-head">显示与声音</h2>
+    <div class="menu-list">
+      <button class="menu-item night-row" data-act="night-toggle" role="switch" aria-checked="${nightOn()}" aria-label="夜晚护眼，现在${nightOn() ? "开" : "关"}，点一下切换">${uiIcon("moon")}<span class="menu-text">夜晚护眼<small>暖灰低亮度，来回切换</small></span><span class="ios-switch${nightOn() ? " on" : ""}" aria-hidden="true"><i></i></span></button>
+      <button class="menu-item" data-act="voice" aria-label="发音，现在是${S.voice === "en-GB" ? "英音" : "美音"}，点一下切换">${uiIcon("globe")}<span class="menu-text">发音<small>点一下切换英音美音</small></span><span class="menu-value">${S.voice === "en-GB" ? "英音" : "美音"} <span class="voice-chev" aria-hidden="true">↕</span></span></button>
+      <button class="menu-item test-sound-row" data-act="test-sound">${uiIcon("volume")}<span class="menu-text">试声音</span></button>
+    </div>
+    <h2 class="mine-quiet-head">关于</h2>
+    <div class="menu-list">
+      <button class="menu-item" data-act="nav" data-view="privacy">${uiIcon("lock")}<span class="menu-text">数据与隐私<small>本机数据、备份和删除</small></span><span class="menu-value">仅本机</span><span class="menu-arrow">›</span></button>
+      <button class="legal-link" data-act="nav" data-view="privacy-policy"><span>隐私政策</span><span class="menu-arrow">›</span></button>
+      <button class="legal-link" data-act="nav" data-view="terms"><span>用户协议</span><span class="menu-arrow">›</span></button>
+      <button class="legal-link" data-act="nav" data-view="about"><span>关于「起步说」</span><span class="menu-arrow">›</span></button>
+    </div>
+    <p class="more-hint">在主页面左右滑动就能换页，滑到最右边就是这里；往右滑回去。</p></div>`;
+  bind();
+}
+function renderReviewList() {
+  const due = dueItems();
+  const kindName = { wrong: "错题再测", weak: "还没记住的词", ledger: "间隔复习" };
+  const rows = due.slice(0, 15).map(it =>
+    `<div class="rec-row"><span class="rec-main"><b>${inlineIcon("lock")}</b><small>${kindName[it.kind] || "复习"} · 今天先测，测完再看答案</small></span><span class="rec-meta">${esc(it.nextDate || "")}</span></div>`).join("");
+  $app.innerHTML = `<div class="four-v3 mine-v3 pass156 more-page">${backHeader("今日复习清单")}
+    ${due.length ? `<p class="more-lede">今天到期 ${due.length} 项${due.length > 15 ? "，这一轮先测 15 项，剩下的顺延，不会丢" : ""}。答案先锁着，闭卷测完再看。</p>
+    <div class="menu-list more-due-list">${rows}</div>
+    <button class="big-start primary more-cta" data-act="start">开始复习</button>`
+    : `<p class="more-lede">今天没有到期要测的。学新课，或者去随机抽词自测巩固一下。</p>
+    <button class="big-start primary more-cta" data-act="nav" data-view="spotcheck">随机抽词自测</button>`}
+    </div>`;
+  bind();
+}
+/* Spot-check session lives outside S: it is a quick self-test, not
+   lesson progress. Misses are written into S.weak so they come back
+   in tomorrow's review queue for real. */
+let spot = null;
+function spotPool() {
+  const due = new Set(dueMaskTerms());
+  const seen = new Set();
+  return learnedLedgerItems().filter(x => x.kind === "vocab" && x.term && x.meaning &&
+    !due.has(x.term) && !seen.has(x.term) && seen.add(x.term));
+}
+function spotNext() {
+  const pool = spotPool();
+  if (pool.length < 4) { spot = { empty: true }; return; }
+  if (!spot || spot.empty || spot.done) spot = { n: 0, right: 0, done: false };
+  const w = pool[Math.floor(Math.random() * pool.length)];
+  const seenM = new Set([w.meaning]);
+  const others = L.shuffle(pool.filter(x => x.term !== w.term &&
+    !L.meaningOverlap(x.meaning, w.meaning) &&
+    !seenM.has(x.meaning) && seenM.add(x.meaning))).slice(0, 3);
+  spot.cur = w; spot.opts = L.shuffle([w.meaning, ...others.map(x => x.meaning)]);
+  spot.picked = null;
+}
+function renderSpotcheck() {
+  if (!spot || spot.done) spotNext();
+  let inner;
+  if (spot.empty) {
+    inner = `<p class="more-lede">学过的词还太少，抽不出题。先去学一课，学过的词多了这里就能自测了。</p>
+      <button class="big-start primary more-cta" data-act="nav" data-view="home">去学习</button>`;
+  } else if (spot.done) {
+    inner = `<section class="vocab-card"><div class="vocab-kicker">自测结果</div>
+      <div class="vocab-prompt">${spot.right} / ${spot.n} 对</div>
+      <p class="vocab-hint">${spot.right === spot.n ? "全对，记得很牢。" : "没选对的已经记进「还没记住的词」，明天会再测。"}</p></section>
+      <button class="big-start primary more-cta" data-act="spot-restart">再来一轮</button>`;
+  } else {
+    const w = spot.cur;
+    inner = `<div class="vocab-head"><span class="vocab-count">第 ${spot.n + 1} / 10 题</span><span class="vocab-phase">对了 ${spot.right} 题</span></div>
+      <section class="vocab-card"><div class="vocab-term">${esc(w.term)}</div>
+      ${S.hidePhonetic || !w.phonetic ? "" : `<div class="vocab-phonetic">${esc(w.phonetic)}</div>`}
+      <button class="vocab-speak" data-act="speak" data-text="${esc(w.term)}">听发音</button></section>
+      <h3 class="vocab-q">什么意思？</h3>
+      <div class="vocab-opts">${spot.opts.map(o => {
+        const cls = spot.picked == null ? "" : o === w.meaning ? " right" : o === spot.picked ? " wrong" : "";
+        return `<button class="opt${cls}" data-act="spot-opt" data-val="${esc(o)}" ${spot.picked != null ? "disabled" : ""}>${esc(o)}</button>`;
+      }).join("")}</div>
+      ${spot.picked != null ? `<p class="more-lede">${spot.picked === w.meaning ? "对了。" : "不对，是「" + esc(w.meaning) + "」，已经帮你记下来明天再测。"}</p>
+      <button class="big-start primary more-cta" data-act="spot-next">${spot.n + 1 >= 10 ? "看结果" : "下一题"}</button>` : ""}`;
+  }
+  $app.innerHTML = `<div class="four-v3 mine-v3 pass156 more-page">${backHeader("随机抽词自测")}${inner}</div>`;
+  bind();
+}
 function renderLegal(kind) {
   const pages = {
     "privacy-policy": ["隐私政策", `
@@ -4442,7 +4564,7 @@ function act(name, b, e) {
     "pattern-back", "pattern-sub", "notes-save", "bedtime-toggle",
     "voice", "phonetic-toggle", "vocab-how", "auth-toggle-password",
     "game-undo", "record", "profile-visibility", "bedtime-min",
-    "avatar-remove", "profile-save", "listen-replay", "gallery-open", "gallery-photo-del", "gallery-detect", "gallery-detect-go"];
+    "avatar-remove", "profile-save", "listen-replay", "spot-opt", "spot-next", "gallery-open", "gallery-photo-del", "gallery-detect", "gallery-detect-go"];
   if (e && TAP_LOCKED.includes(name)) {
     const sameSpot = e.detail === 0 || (lastTap.x != null &&
       Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 60);
@@ -4485,6 +4607,26 @@ function act(name, b, e) {
     } break;
     case "rerender": render(); break;
     case "start": S.started = true; save(); startFlow(); break;
+    case "spot-opt": {
+      if (!spot || spot.picked != null || !spot.cur) break;
+      spot.picked = b.dataset.val; spot.n++;
+      if (spot.picked === spot.cur.meaning) spot.right++;
+      else {
+        const w = spot.cur;
+        S.weak[w.term] = Object.assign(S.weak[w.term] || {}, { term: w.term,
+          phonetic: w.phonetic, meaning: w.meaning, status: "active", streak: 0,
+          stage: 0, nextDate: L.addDays(L.todayStr(), 1),
+          wrongCount: ((S.weak[w.term] || {}).wrongCount || 0) + 1,
+          correctCount: (S.weak[w.term] || {}).correctCount || 0 });
+        save();
+      }
+      render();
+    } break;
+    case "spot-next":
+      if (spot && spot.n >= 10) { spot.done = true; render(); }
+      else { spotNext(); render(); }
+      break;
+    case "spot-restart": spot = null; render(); break;
     case "start-fresh": S.started = true; save(); render(); break;
     case "auth-mode-password": authMode = "password"; authMsg = ""; render(); break;
     case "auth-mode-otp": authMode = "otp"; authMsg = ""; render(); break;
@@ -5245,6 +5387,9 @@ function render() {
   else if (view.name === "gallery" || view.name === "photo") renderHome();
   else if (view.name === "records") renderRecords();
   else if (view.name === "mine") renderMine();
+  else if (view.name === "more") renderMore();
+  else if (view.name === "spotcheck") renderSpotcheck();
+  else if (view.name === "reviewlist") renderReviewList();
   else if (view.name === "account") renderAccount();
   else if (view.name === "profile") renderProfile();
   else if (view.name === "friends") renderFriends();
@@ -5865,6 +6010,22 @@ async function boot() {
       goTo(bar.querySelector("button.on") ||
         bar.querySelector("[data-nav]"), instant);
     }
+    /* Page-swipe drives the lens by fractional tab index so the
+       glass slides in sync with the finger across pages. */
+    if (typeof window !== "undefined") {
+      window.__lensFrac = f => {
+        const cs = centers(); if (!cs.length) return;
+        const i0 = clamp(Math.floor(f), 0, cs.length - 1);
+        const i1 = clamp(i0 + 1, 0, cs.length - 1);
+        const t = clamp(f - i0, 0, 1);
+        lens.style.width = (cs[0].w - 16) + "px";
+        x = target = cs[i0].left + (cs[i1].left - cs[i0].left) * t;
+        v = 0;
+        if (bar.classList) bar.classList.add("tinting");
+        paint();
+      };
+      window.__lensSync = () => sync(false);
+    }
     sync(true);
     if (typeof requestAnimationFrame === "function")
       requestAnimationFrame(() => {
@@ -5977,5 +6138,109 @@ async function boot() {
         cachedCenters = null; sync(true);
       }, { passive: true });
   } catch (e) { /* lens must never break learning */ }
+})();
+
+/* Page swipe (boss 2026-12-24): left/right swipe across the main
+   pages 学习→课程→记录→我的→更多功能, page follows the finger,
+   lens slides in sync, release snaps by distance or flick velocity.
+   Only on SWIPE_PAGES root pages — flow/sub-pages keep their own
+   gestures and ← 返回. Vertical scroll wins: touch-action:pan-y
+   (CSS) plus an angle check that aborts to scrolling; the tab bar
+   keeps its own drag (separate element, never reaches here). */
+(function initPageSwipe() {
+  try {
+    if (typeof document === "undefined" || !document.getElementById) return;
+    const app = document.getElementById("app");
+    if (!app || !app.addEventListener) return;
+    const reduced = typeof window !== "undefined" && window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let pid = null, sx = 0, sy = 0, dx = 0, active = false, dead = false;
+    let lastT = 0, lastX = 0, vel = 0, suppressClick = false;
+    function clearTransform(animate) {
+      if (!app.style) return;
+      app.style.transition = animate && !reduced ? "transform .28s cubic-bezier(.32,.72,.24,1)" : "";
+      app.style.transform = "";
+      if (animate) setTimeout(() => { if (app.style) app.style.transition = ""; }, 300);
+    }
+    app.addEventListener("pointerdown", e => {
+      if (pid !== null || !SWIPE_PAGES.includes(view.name)) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      const t = e.target;
+      if (t && t.closest && t.closest("input,textarea,select,label,[contenteditable]")) return;
+      /* Never steal a horizontal scroller's gesture. */
+      let el = t;
+      while (el && el !== app) {
+        if (el.scrollWidth > el.clientWidth + 4 && el.clientWidth > 0) {
+          const ox = typeof getComputedStyle === "function" ?
+            getComputedStyle(el).overflowX : "";
+          if (ox === "auto" || ox === "scroll") return;
+        }
+        el = el.parentElement;
+      }
+      pid = e.pointerId; sx = lastX = e.clientX; sy = e.clientY;
+      dx = 0; active = false; dead = false; vel = 0; lastT = performance.now();
+    });
+    app.addEventListener("pointermove", e => {
+      if (e.pointerId !== pid || dead) return;
+      const mx = e.clientX - sx, my = e.clientY - sy;
+      if (!active) {
+        if (Math.abs(my) > 12 && Math.abs(my) >= Math.abs(mx)) { dead = true; return; }
+        if (Math.abs(mx) < 12 || Math.abs(mx) < Math.abs(my) * 1.4) return;
+        active = true;
+        if (app.style) app.style.transition = "";
+        try { app.setPointerCapture(pid); } catch (err) {}
+      }
+      const idx = SWIPE_PAGES.indexOf(view.name);
+      const edge = (idx === 0 && mx > 0) ||
+        (idx === SWIPE_PAGES.length - 1 && mx < 0);
+      dx = edge ? mx * 0.35 : mx;
+      const now = performance.now();
+      const dt = Math.max(1, now - lastT) / 1000;
+      vel = vel * 0.6 + ((e.clientX - lastX) / dt) * 0.4;
+      lastT = now; lastX = e.clientX;
+      if (app.style && !reduced)
+        app.style.transform = "translateX(" + dx.toFixed(1) + "px)";
+      if (typeof window !== "undefined" && window.__lensFrac) {
+        const W = (window.innerWidth || 390);
+        window.__lensFrac(Math.min(3, Math.max(0, idx - mx / W)));
+      }
+      if (e.cancelable) e.preventDefault();
+    });
+    const release = (e, cancelled) => {
+      if (e.pointerId !== pid) return;
+      const wasActive = active;
+      pid = null; active = false;
+      if (!wasActive) return;
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 350);
+      const idx = SWIPE_PAGES.indexOf(view.name);
+      if (performance.now() - lastT > 90) vel = 0;
+      let next = idx;
+      if (!cancelled) {
+        if (dx < -64 || (dx < -40 && vel < -520)) next = idx + 1;
+        else if (dx > 64 || (dx > 40 && vel > 520)) next = idx - 1;
+      }
+      next = Math.min(SWIPE_PAGES.length - 1, Math.max(0, next));
+      clearTransform(next === idx);
+      if (next !== idx) {
+        const dir = next > idx ? "swipe-in-left" : "swipe-in-right";
+        navigate({ name: SWIPE_PAGES[next] }, { tab: true });
+        if (!reduced && app.classList) {
+          app.classList.remove("swipe-in-left", "swipe-in-right");
+          void app.offsetWidth;
+          app.classList.add(dir);
+          setTimeout(() => app.classList && app.classList.remove(dir), 340);
+        }
+      } else if (typeof window !== "undefined" && window.__lensSync) {
+        window.__lensSync();
+      }
+      dx = 0;
+    };
+    app.addEventListener("pointerup", e => release(e, false));
+    app.addEventListener("pointercancel", e => release(e, true));
+    app.addEventListener("click", e => {
+      if (suppressClick) { e.preventDefault(); e.stopPropagation(); suppressClick = false; }
+    }, true);
+  } catch (e) { /* swipe must never break learning */ }
 })();
 boot();
