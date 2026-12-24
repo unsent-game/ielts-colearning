@@ -15310,3 +15310,26 @@ console.log("proto-word-dedupe regressions ok");
     "unparseable _meta.updatedAt becomes null");
 }
 console.log("import-junk-fields regressions ok");
+
+/* proto-word-mask: tokenForms used a plain {} form map, so the word
+   "constructor" matched EVERY due term through the inherited
+   Object.prototype.constructor — any note/example/bedtime line
+   containing it was locked/masked whenever anything was due, and
+   IRREGULAR_BASE["constructor"] added the Object function itself as
+   a "form". Null-prototype map + own-property lookup keep it a
+   normal word (reachable via imported weak terms / user notes). */
+{
+  assert.equal(L.containsTerm("the constructor pattern", "hello"), false,
+    "constructor does not match an unrelated due term");
+  assert.equal(L.containsTerm("the constructor pattern", "constructor"), true,
+    "constructor still matches itself");
+  assert.equal(L.maskInline("the constructor pattern", ["hello"]),
+    "the constructor pattern",
+    "constructor is not masked for an unrelated due term");
+  assert.equal(L.maskInline("the constructor pattern", ["constructor"]),
+    "the 🔒 pattern",
+    "constructor is masked when it is the due term");
+  assert.equal(L.containsTerm("hello world", "constructor"), false,
+    "due constructor does not match unrelated text");
+}
+console.log("proto-word-mask regressions ok");
