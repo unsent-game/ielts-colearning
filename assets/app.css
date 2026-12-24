@@ -11214,3 +11214,20 @@ html[data-night="1"] .tab-lens{background:radial-gradient(120% 110% at var(--len
   border-color:rgba(240,231,218,.4)!important}
 @media (prefers-reduced-transparency:reduce){
   .tabbar{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+
+/* pass 158: page swipe + 更多功能副页面 (boss 2026-12-24).
+   pan-y keeps vertical scrolling native while horizontal moves
+   reach the swipe handler; slide-in mirrors the swipe direction. */
+main#app{touch-action:pan-y}
+@keyframes swipe-in-left{from{transform:translateX(56px);opacity:.35}to{transform:none;opacity:1}}
+@keyframes swipe-in-right{from{transform:translateX(-56px);opacity:.35}to{transform:none;opacity:1}}
+main#app.swipe-in-left{animation:swipe-in-left .32s cubic-bezier(.32,.72,.24,1)}
+main#app.swipe-in-right{animation:swipe-in-right .32s cubic-bezier(.32,.72,.24,1)}
+body .more-page .more-lede{font-size:15px;line-height:1.55;color:rgba(60,60,67,.75);margin:14px 16px 4px}
+body .more-page .more-cta{margin-top:20px}
+body .more-page .more-hint{font-size:13px;line-height:1.5;color:rgba(60,60,67,.6);text-align:center;margin:28px 24px 0}
+body .more-page .more-import{cursor:pointer}
+body .more-page .more-due-list{padding:4px 16px}
+html[data-night="1"] body .more-page .more-lede,html[data-night="1"] body .more-page .more-hint{color:#CFC2AE}
+@media (prefers-reduced-motion:reduce){
+  main#app.swipe-in-left,main#app.swipe-in-right{animation:none}}
