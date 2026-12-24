@@ -1797,8 +1797,8 @@ console.log("stale-options 1.2.29 regressions ok");
   assert.equal(lines[5], "普通一行", "unrelated line stays readable");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes("function dueMaskTerms()"), "app mask helper exists");
-  assert.equal(app.split("dueMaskTerms()").length - 1, 8,
-    "bedtime + records + courses + resource + quiz-review + home title + tomorrow preview masking all use dueMaskTerms");
+  assert.equal(app.split("dueMaskTerms()").length - 1, 9,
+    "bedtime + records + courses + resource + quiz-review + home title + tomorrow preview + spotcheck masking all use dueMaskTerms");
   assert.ok(!app.includes("function dueTerms()"), "vocab-only masking removed");
 }
 console.log("due-masking 1.2.30 regressions ok");
@@ -3791,8 +3791,8 @@ console.log("pattern-wrong-book 1.3.19 regressions ok");
   assert.ok(like && enjoy && L.meaningOverlap(like.meaning, enjoy.meaning),
     "Day 23 like/enjoy really collide");
   const appSrc = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
-  assert.equal((appSrc.match(/!L\.meaningOverlap\(x\.meaning, w\.meaning\)/g) || []).length, 2,
-    "vocab quiz + retest both exclude overlapping distractors");
+  assert.equal((appSrc.match(/!L\.meaningOverlap\(x\.meaning, w\.meaning\)/g) || []).length, 3,
+    "vocab quiz + retest + spotcheck all exclude overlapping distractors");
   assert.ok(appSrc.includes("L.meaningOverlap(x.meaning, w.meaning)"),
     "game ambiguity guard excludes overlapping meanings");
   assert.equal((appSrc.match(/meaningOptsStale\(/g) || []).length, 3,
@@ -14864,3 +14864,34 @@ console.log("speech-stop-on-leave regressions ok");
   }
 }
 console.log("vocab-example-term regressions ok");
+
+/* page-swipe + more-page (boss 2026-12-24): swipe across the four
+   tabs into the 更多功能副页面; spotcheck only draws learned,
+   non-due words and writes misses into weak. No login/friends/
+   gallery entries may return via the new page. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  assert.ok(app.includes('const SWIPE_PAGES = ["home", "courses", "records", "mine", "more"]'),
+    "swipe order ends at more副页面");
+  assert.ok(app.includes("function initPageSwipe()") && app.includes("window.__lensFrac"),
+    "page swipe drives lens by fractional index");
+  assert.ok(css.includes("main#app{touch-action:pan-y}"),
+    "vertical scroll stays native under page swipe");
+  const moreFn = app.slice(app.indexOf("function renderMore()"),
+    app.indexOf("function renderReviewList()"));
+  for (const v of ["reviewlist", "spotcheck", "bedtime", "records", "privacy"])
+    assert.ok(moreFn.includes('data-view="' + v + '"'), "more entry: " + v);
+  for (const a of ["export", "night-toggle", "voice", "test-sound"])
+    assert.ok(moreFn.includes('data-act="' + a + '"'), "more action: " + a);
+  assert.ok(moreFn.includes('id="import-input"'), "more: backup import input");
+  assert.ok(!/friends|登录|gallery|图库/.test(moreFn),
+    "more: no login/friends/gallery revival");
+  const poolFn = app.slice(app.indexOf("function spotPool()"),
+    app.indexOf("function spotNext()"));
+  assert.ok(poolFn.includes("learnedLedgerItems()") && poolFn.includes("dueMaskTerms()"),
+    "spotcheck pool is learned-only and excludes due words");
+  assert.ok(app.includes('case "spot-opt"') && app.includes("S.weak[w.term]"),
+    "spotcheck misses join weak queue");
+}
+console.log("page-swipe-more regressions ok");
