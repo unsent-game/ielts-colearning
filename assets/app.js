@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.466";
+const SHELL_VERSION = "1.3.467";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -5922,10 +5922,18 @@ async function boot() {
           else if (!r) view = { name: "home" };
         }
         if (view.name === "welcome" && !shouldWelcome()) view = { name: "home" };
+        /* The phone back gesture is a page leave like navigate/goBack:
+           plain narration (a listening line, a word) must not keep
+           reading over the page it lands on — only stopBedtime ran
+           here, and it cancels speech only while bedtime is playing.
+           Landing back on the bedtime page while bedtime is playing
+           keeps it playing (cancelling would wedge the loop silent). */
+        if (view.name !== "bedtime" || !bedtimeState.playing) stopSpeech();
         if (view.name !== "bedtime") stopBedtime();
         render();
         restoreScroll(view);
       } else {
+        stopSpeech(); stopBedtime();
         view = { name: shouldWelcome() ? "welcome" : "home" };
         navStack = []; historyDepth = 0; render(); restoreScroll(view);
       }
