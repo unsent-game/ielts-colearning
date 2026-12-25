@@ -11376,3 +11376,19 @@ body .pass156 .library-play{position:relative}
 .widget-cta::after{content:"";position:absolute;inset:-2px 0}
 .more-entry::after{content:"";position:absolute;inset:-2px 0}
 body .pass156 .library-play::after{content:"";position:absolute;inset:-4px}
+
+/* drawer-quiet-head + night-legal-title: the drawer is outside
+   .pass156/.four-v3, so its .mine-quiet-head group titles fell back
+   to default h2 (big bold black, seen live 2026-12-25); and the
+   night rules covered .privacy-v2 titles but not .legal-v2
+   （关于/隐私政策/用户协议）, leaving black title/lede on the dark
+   card. Mirror the quiet-head and night colours unscoped here. */
+.drawer-groups .mine-quiet-head{font-size:13px;line-height:18px;font-weight:400;
+  color:rgba(60,60,67,.75);margin:22px 0 8px 4px;letter-spacing:0}
+html[data-night="1"] .drawer-groups .mine-quiet-head{color:#CFC2AE}
+html[data-night="1"] body .legal-v2 .sub-head .page-title{color:#F0E7DA!important}
+html[data-night="1"] body .legal-v2 .legal-lede,
+html[data-night="1"] body .legal-v2 .legal-sec>h2{color:#CFC2AE!important}
+html[data-night="1"] body .legal-v2 .legal-lede b{color:#F0E7DA!important}
+html[data-night="1"] .widget-example,
+html[data-night="1"] .widget-flip small{color:#CFC2AE}
