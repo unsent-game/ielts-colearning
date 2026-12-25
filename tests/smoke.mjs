@@ -15638,3 +15638,72 @@ console.log("import-key-note-caps regressions ok");
   assert.equal(avatarInitial(""), "学", "empty nickname fallback");
 }
 console.log("avatar-grapheme regressions ok");
+
+/* import-sub-caps: resume sub collections (percept/played/shadowed maps,
+   ids/picked/retest int arrays, letters, wordDays) and activityDates /
+   merged byCategory totals were uncapped — a <20MB backup sanitized to
+   >12MB of state, over the localStorage quota, so every later save
+   failed and progress was lost on close. Caps sit far above anything
+   the app writes (a phoneme batch, one lesson's words/quiz ids). */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {},
+    stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0,
+      gameCorrect: 0, byCategory: [] }, quizDone: {}, notes: {},
+    activityDates: [], carryVocab: [], carryVocabDays: [], resume: null,
+    seeded: false, started: false, phonemeOffset: null,
+    hidePhonetic: false, profile: Sync.defaultProfile(),
+    _meta: { updatedAt: null } };
+  const percept = {};
+  for (let i = 0; i < 20000; i++) percept["k" + i] = true;
+  percept["x".repeat(5000)] = true;
+  const dates = [];
+  for (let y = 1990; y < 2026; y++)
+    for (let m = 1; m <= 12; m++)
+      for (let d = 1; d <= 28; d++)
+        dates.push(y + "-" + String(m).padStart(2, "0") + "-" +
+          String(d).padStart(2, "0"));
+  const r = Sync.parseBackup({ state: { ...defaults, started: true,
+    activityDates: dates,
+    stats: { quizAttempts: 5, quizCorrect: 3, gameAttempts: 0,
+      gameCorrect: 0,
+      byCategory: Array.from({ length: 50 }, () =>
+        ({ category: "听力", attempts: 1000000, correct: 1000000 })) },
+    resume: { day: 1, stepIdx: 1, sub: { percept,
+      ids: Array(50000).fill(1), picked: Array(50000).fill(2),
+      letters: Array.from({ length: 50000 }, (_, i) => ({ c: "a", i })),
+      wordDays: Array(50000).fill(3),
+      retest: { order: Array(50000).fill(0),
+        wrong: Array(50000).fill(1) } } } } }, defaults);
+  const sub = r.resume.sub;
+  assert.ok(Object.keys(sub.percept).length <= 10000, "percept map capped");
+  assert.ok(Object.keys(sub.percept).every(k => k.length <= 200),
+    "percept oversized key dropped");
+  assert.ok(sub.ids.length <= 10000, "ids capped");
+  assert.ok(sub.picked.length <= 10000, "picked capped");
+  assert.ok(sub.letters.length <= 10000, "letters capped");
+  assert.ok(sub.wordDays.length <= 10000, "wordDays capped");
+  assert.ok(sub.retest.order.length <= 10000, "retest order capped");
+  assert.ok(sub.retest.wrong.length <= 10000, "retest wrong capped");
+  assert.ok(r.activityDates.length <= 10000, "activityDates capped");
+  assert.equal(r.activityDates[r.activityDates.length - 1], "2025-12-28",
+    "most recent activity dates kept");
+  assert.ok(r.stats.byCategory[0].attempts <= 1000000,
+    "merged category attempts capped");
+  assert.ok(r.stats.byCategory[0].correct <=
+    r.stats.byCategory[0].attempts, "category correct <= attempts");
+  const real = Sync.parseBackup({ state: { ...defaults, started: true,
+    activityDates: ["2026-12-25"],
+    resume: { day: 3, stepIdx: 2, sub: { percept: { 0: true, 1: true },
+      ids: [11, 12], wordDays: [3, 3],
+      letters: [{ c: "h", i: 0 }, { c: "i", i: 1 }] } } } }, defaults);
+  assert.deepEqual(real.resume.sub.percept, { 0: true, 1: true },
+    "real percept untouched");
+  assert.deepEqual(real.resume.sub.ids, [11, 12], "real ids untouched");
+  assert.deepEqual(real.resume.sub.wordDays, [3, 3],
+    "real wordDays untouched");
+  assert.equal(real.resume.sub.letters.length, 2, "real letters untouched");
+  assert.deepEqual(real.activityDates, ["2026-12-25"],
+    "real activityDates untouched");
+}
+console.log("import-sub-caps regressions ok");
