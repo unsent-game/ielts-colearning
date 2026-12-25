@@ -15510,3 +15510,21 @@ console.log("drawer-widget-ring regressions ok");
     assert.ok(css.includes(sel), sel + " present");
 }
 console.log("drawer-quiet-head + night-legal-title regressions ok");
+
+/* rest-point-next-step: imported/cloud progress can hold non-prefix
+   doneSteps (e.g. notes done, quiz not); the rest page derived the
+   next step and segment states from the done COUNT, naming the game
+   step while 继续学下一步 actually opens the quiz. It must use the
+   real next step (view.stepIdx, set by completeStep) and per-key
+   done membership, like the lesson overview already does. */
+{
+  const seg = app.slice(app.indexOf("function renderRestPoint(lesson)"),
+    app.indexOf("function flowShell"));
+  assert.ok(seg.includes("STEPS[view.stepIdx][1]"),
+    "rest page names the actual next step");
+  assert.ok(seg.includes("doneSteps.includes(k)"),
+    "rest segments use per-key done membership");
+  assert.ok(!seg.includes("i < doneCount"),
+    "rest segments no longer assume prefix progress");
+}
+console.log("rest-point-next-step regressions ok");
