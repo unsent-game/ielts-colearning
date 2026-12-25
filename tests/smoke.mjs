@@ -15528,3 +15528,20 @@ console.log("drawer-quiet-head + night-legal-title regressions ok");
     "rest segments no longer assume prefix progress");
 }
 console.log("rest-point-next-step regressions ok");
+
+/* night-drawer-cta: the global night button rule
+   (html[data-night] body button{background:#2C2721!important})
+   flattened the drawer widget CTAs to nearly the card colour —
+   live check 2026-12-25: 一键开始/去学习 capsules differed from
+   the card by ~8/255 per channel, button outline barely visible.
+   Night drawer buttons must keep a distinct fill. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  for (const sel of ['html[data-night="1"] body .widget-cta{background:#2F6FAD!important;color:#fff!important}',
+                     'html[data-night="1"] body .widget-cta.ghost{background:#453D34!important;color:#9CC3E8!important}',
+                     'html[data-night="1"] body .widget-speak,html[data-night="1"] body .widget-mini,',
+                     'html[data-night="1"] body .more-entry{background:#3A332B!important;color:#9CC3E8!important',
+                     'html[data-night="1"] .widget-ring .ring-track{stroke:rgba(240,231,218,.34)}'])
+    assert.ok(css.includes(sel), sel + " present");
+}
+console.log("night-drawer-cta regressions ok");
