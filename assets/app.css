@@ -11392,3 +11392,15 @@ html[data-night="1"] body .legal-v2 .legal-sec>h2{color:#CFC2AE!important}
 html[data-night="1"] body .legal-v2 .legal-lede b{color:#F0E7DA!important}
 html[data-night="1"] .widget-example,
 html[data-night="1"] .widget-flip small{color:#CFC2AE}
+
+/* night-drawer-cta: the global night button rule flattened drawer
+   widget CTAs to ~card colour (live 2026-12-25, ~8/255 apart), so
+   一键开始/去学习 capsules lost their outline. Restore the night
+   primary blue for CTAs and a raised fill for the small pills. */
+html[data-night="1"] body .widget-cta{background:#2F6FAD!important;color:#fff!important}
+html[data-night="1"] body .widget-cta.ghost{background:#453D34!important;color:#9CC3E8!important}
+html[data-night="1"] body .widget-speak,html[data-night="1"] body .widget-mini,
+html[data-night="1"] body .drawer-close{background:#453D34!important;color:#9CC3E8!important}
+html[data-night="1"] body .more-entry{background:#3A332B!important;color:#9CC3E8!important;
+  border-color:rgba(240,231,218,.3)!important}
+html[data-night="1"] .widget-ring .ring-track{stroke:rgba(240,231,218,.34)}
