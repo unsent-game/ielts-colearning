@@ -15588,3 +15588,33 @@ console.log("night-drawer-cta regressions ok");
   assert.equal(real.notes[1].pattern, "My name is Tom", "real note untouched");
 }
 console.log("import-size-caps regressions ok");
+/* import-key-note-caps: quizDone.note and map keys missed the size caps —
+   a <20MB backup with a 5MB note / 5MB lessonsProgress key restored to a
+   15MB state that no localStorage save could hold. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {},
+    stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0,
+      gameCorrect: 0, byCategory: [] }, quizDone: {}, notes: {},
+    activityDates: [], carryVocab: [], carryVocabDays: [], resume: null,
+    seeded: false, started: false, phonemeOffset: null,
+    hidePhonetic: false, profile: Sync.defaultProfile(),
+    _meta: { updatedAt: null } };
+  const big = "x".repeat(5000000);
+  const r = Sync.parseBackup({ state: { ...defaults, started: true,
+    quizDone: { 1: { score: 1, total: 2, date: "2026-12-20", note: big },
+                2: { score: 2, total: 2, date: "2026-12-20",
+                     note: "没声音跳过 1 道听音题，已记补听" } },
+    lessonsProgress: { [big]: { doneSteps: ["review"] },
+                       1: { doneSteps: ["review"] } },
+    notes: { [big]: { hardWords: [], pattern: "", cause: "" } } } },
+    defaults);
+  assert.equal(r.quizDone[1].note.length, 200, "quizDone note capped");
+  assert.equal(r.quizDone[2].note, "没声音跳过 1 道听音题，已记补听",
+    "real quizDone note untouched");
+  assert.deepEqual(Object.keys(r.lessonsProgress), ["1"],
+    "oversized map key dropped, real day kept");
+  assert.deepEqual(Object.keys(r.notes), [], "oversized notes key dropped");
+  assert.ok(JSON.stringify(r).length < 10000, "restored state stays small");
+}
+console.log("import-key-note-caps regressions ok");
