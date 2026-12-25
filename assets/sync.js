@@ -416,13 +416,24 @@
        used to become a real 0: quiz ids [null] -> [0], retest order
        [null,1] -> [0,1] (a fake complete order). Only numbers and
        numeric strings are ids/positions. */
-    return v.map(function (x) { return numField(x, 9999); })
+    /* Cap the stored length too: ids/picked/retest arrays hold one
+       lesson's worth (tens), but an uncapped 500k-entry array in a
+       backup sanitized verbatim and pushed state over the
+       localStorage quota, failing every later save. */
+    return v.slice(0, 10000).map(function (x) { return numField(x, 9999); })
       .filter(function (x) { return x !== null; });
   }
   function boolMap(v) {
     if (!isPlainObject(v)) return null;
-    var out = {};
-    Object.keys(v).forEach(function (k) { if (k !== "__proto__" && v[k]) out[k] = true; });
+    var out = {}, kept = 0;
+    /* percept/played/shadowed keys are small step indices; cap count
+       and key length like objMap, or a backup's 200k-entry (or one
+       1MB-key) map rides through and breaks every later save. */
+    Object.keys(v).forEach(function (k) {
+      if (k !== "__proto__" && k.length <= 200 && v[k] && kept < 10000) {
+        out[k] = true; kept++;
+      }
+    });
     return out;
   }
   function reviewQueueItems(v) {
@@ -466,7 +477,7 @@
     if (typeof len === "number") {
       out = out.slice(0, len);
       while (out.length < len) out.push(0);
-    }
+    } else out = out.slice(0, 10000); /* standalone wordDays: same cap */
     return out;
   }
   /* Term lists inside a breakpoint (vocab words / game queue / missed):
@@ -593,7 +604,8 @@
         var ti = Math.floor(Number(x.i));
         if (seenTile[ti]) return false;
         seenTile[ti] = 1; return true;
-      }).map(function (x) { return { c: x.c, i: Math.floor(Number(x.i)) }; });
+      }).slice(0, 10000)
+        .map(function (x) { return { c: x.c, i: Math.floor(Number(x.i)) }; });
     }
     ["percept", "played", "shadowed"].forEach(function (k) {
       var m = boolMap(sub[k]); if (m) out[k] = m;
@@ -753,8 +765,11 @@
           var name = c.category.slice(0, 30);
           var row = byCat[name] || (byCat[name] =
             { category: name, attempts: 0, correct: 0 });
-          row.attempts += attempts;
-          row.correct += Math.min(correct || 0, attempts);
+          /* Merged duplicates cap like the totals above: 50 rows of
+             1e6 merged to 5e7, a count that never moves again. */
+          row.attempts = Math.min(1000000, row.attempts + attempts);
+          row.correct = Math.min(row.attempts,
+            row.correct + Math.min(correct || 0, attempts));
         });
         st.byCategory = Object.keys(byCat).slice(0, 1000)
           .map(function (k) { return byCat[k]; })
@@ -781,9 +796,11 @@
          activity counted a study day that has not happened yet (the
          progress itself is kept; studying that day for real re-adds it). */
       var seenDay = Object.create(null), today = todayOnce;
+      /* Keep the most recent 10000 days (~27 years): an uncapped
+         list of every calendar date bloated state past quota. */
       out.activityDates = dates.filter(function (d) {
         return validDate(d) && d <= today && !seenDay[d] && (seenDay[d] = 1);
-      }).sort();
+      }).sort().slice(-10000);
     }
     /* Blank/padded/duplicate carry terms are not queued words: a
        blank-only queue counted as progress and, after the last lesson,
