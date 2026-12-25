@@ -196,12 +196,22 @@
      characters (emoji included) still fit the table check. Lone
      surrogates already present (imported/cloud copy) are dropped. */
   function cleanText(v, max) {
-    var s = String(v || ""), out = "", count = 0;
+    var s = String(v || ""), out = "", count = 0, hasBase = false;
     for (var i = 0; i < s.length && count < max; i++) {
       var c = s.charCodeAt(i);
       if (c >= 0xD800 && c <= 0xDBFF) {
         var d = i + 1 < s.length ? s.charCodeAt(i + 1) : 0;
-        if (d >= 0xDC00 && d <= 0xDFFF) { out += s[i] + s[i + 1]; i++; count++; }
+        if (d >= 0xDC00 && d <= 0xDFFF) {
+          var cp = 0x10000 + ((c - 0xD800) << 10) + (d - 0xDC00);
+          /* Skin-tone modifiers, tag characters and supplementary
+             variation selectors only render attached to a preceding
+             base; alone (or after a space) they are an invisible /
+             broken avatar initial. */
+          if (!hasBase && ((cp >= 0x1F3FB && cp <= 0x1F3FF) ||
+              (cp >= 0xE0020 && cp <= 0xE007F) ||
+              (cp >= 0xE0100 && cp <= 0xE01EF))) { i++; continue; }
+          out += s[i] + s[i + 1]; i++; count++; hasBase = true;
+        }
         continue;
       }
       if (c >= 0xDC00 && c <= 0xDFFF) continue;
@@ -211,7 +221,9 @@
          direction on the public profile. Whitespace controls become a
          space; other C0/C1/bidi controls are dropped. ZWJ/ZWNJ stay
          (emoji sequences and some scripts need them). */
-      if (c === 0x09 || c === 0x0A || c === 0x0D) { out += " "; count++; continue; }
+      if (c === 0x09 || c === 0x0A || c === 0x0D) {
+        out += " "; count++; hasBase = false; continue;
+      }
       if (c < 0x20 || (c >= 0x7F && c <= 0x9F) ||
           (c >= 0x202A && c <= 0x202E) || (c >= 0x2066 && c <= 0x2069) ||
           c === 0x200E || c === 0x200F || c === 0xFEFF ||
@@ -219,8 +231,31 @@
              nothing: as a nickname's first character they made the
              fallback avatar initial invisible. */
           c === 0x200B || c === 0x2060 || c === 0x00AD) continue;
-      out += s[i]; count++;
+      /* Combining marks, variation selectors and ZWJ likewise only
+         render attached to a base: a nickname of nothing else (some
+         IMEs / an imported backup) showed a blank avatar initial and
+         a blank-looking name instead of the empty-profile fallback.
+         Attached ones stay (e + U+0301, keycaps, ZWJ emoji). */
+      if (!hasBase && (c === 0x200D ||
+          (c >= 0x0300 && c <= 0x036F) || (c >= 0x1AB0 && c <= 0x1AFF) ||
+          (c >= 0x1DC0 && c <= 0x1DFF) || (c >= 0x20D0 && c <= 0x20FF) ||
+          (c >= 0xFE00 && c <= 0xFE0F) || (c >= 0xFE20 && c <= 0xFE2F)))
+        continue;
+      out += s[i]; count++; hasBase = s[i] !== " ";
     }
+    /* Truncation can split a grapheme at the limit: a trailing ZWJ
+       (cut ZWJ emoji sequence) or a lone regional indicator (half a
+       flag) renders as a broken glyph, so drop the dangling piece. */
+    while (out.endsWith("\u200D")) out = out.slice(0, -1);
+    var ri = 0;
+    for (var j = out.length - 2; j >= 0; j -= 2) {
+      var hi = out.charCodeAt(j), lo = out.charCodeAt(j + 1);
+      if (hi < 0xD800 || hi > 0xDBFF || lo < 0xDC00 || lo > 0xDFFF) break;
+      var p = 0x10000 + ((hi - 0xD800) << 10) + (lo - 0xDC00);
+      if (p < 0x1F1E6 || p > 0x1F1FF) break;
+      ri++;
+    }
+    if (ri % 2 === 1) out = out.slice(0, -2);
     return out;
   }
   /* The small base64 raster the app itself produces, structurally
