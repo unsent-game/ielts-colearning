@@ -11297,6 +11297,19 @@ button.widget{cursor:pointer;font:inherit;color:#000}
 .widget-cta.ghost{background:rgba(120,120,128,.16);color:#007AFF}
 .widget-ring{display:flex;justify-content:center}
 .widget-ring .big-ring,.widget-ring .big-ring svg{width:82px;height:82px}
+/* drawer-widget-ring: the drawer lives outside the .pass156 tab
+   sections, so the scoped big-ring rules never reached it and the
+   SVG circles fell back to default black fill — a solid black disc
+   covering the 今日步 text. Mirror the ring rules unscoped here. */
+.widget-ring .big-ring{position:relative;flex:none}
+.widget-ring .big-ring svg{transform:rotate(-90deg);display:block}
+.widget-ring .ring-track{fill:none;stroke:rgba(120,120,128,.16);stroke-width:14}
+.widget-ring .ring-arc{fill:none;stroke:#007AFF;stroke-width:14;stroke-linecap:round}
+.widget-ring .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center}
+.widget-ring .ring-center b{font-size:22px;line-height:26px;font-weight:700;color:#000}
+.widget-ring .ring-center b small{font-size:13px;font-weight:600;color:rgba(60,60,67,.6)}
+.widget-ring .ring-center>small{font-size:11px;line-height:15px;color:rgba(60,60,67,.75)}
 .widget-sentence{font-size:20px;line-height:1.4;font-weight:600;margin:2px 0 4px;color:#000}
 .widget-empty{font-size:14px;line-height:1.55;color:rgba(60,60,67,.7);margin:2px 0 12px}
 .drawer-groups .menu-list{background:rgba(255,255,255,.88)}
@@ -11312,6 +11325,11 @@ html[data-night="1"] .more-entry{background:rgba(52,45,38,.8);color:#9CC3E8;
   border-color:rgba(240,231,218,.3)}
 html[data-night="1"] .widget-head,html[data-night="1"] .widget-sub,
 html[data-night="1"] .drawer-head p,html[data-night="1"] .widget-empty{color:#CFC2AE}
+html[data-night="1"] .widget-ring .ring-arc{stroke:#8FC1F2}
+html[data-night="1"] .widget-ring .ring-track{stroke:rgba(240,231,218,.18)}
+html[data-night="1"] .widget-ring .ring-center b{color:#F0E7DA}
+html[data-night="1"] .widget-ring .ring-center b small,
+html[data-night="1"] .widget-ring .ring-center>small{color:#CFC2AE}
 @media (prefers-reduced-motion:reduce){
   .more-hint-bubble,.more-hint-arrow{animation:none}
   .more-drawer,.more-overlay{transition:none!important}}
