@@ -15311,6 +15311,49 @@ console.log("proto-word-dedupe regressions ok");
 }
 console.log("import-junk-fields regressions ok");
 
+/* import-count-caps: byCategory attempts were capped at 1e6, but the
+   top-level stats / weak / wrong counts were not — a corrupt backup
+   with 1e308 showed 「做题答对 1e+308/1e+308」 on records, increments
+   stopped moving the number, and merging two same-term weak entries
+   overflowed to Infinity (JSON null on the next save). Cap every
+   count at the same 1e6, merge included; real counts survive. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {},
+    stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0,
+      gameCorrect: 0, byCategory: [] }, quizDone: {}, notes: {},
+    activityDates: [], carryVocab: [], carryVocabDays: [], resume: null,
+    seeded: false, started: false, phonemeOffset: null,
+    hidePhonetic: false, profile: Sync.defaultProfile(),
+    _meta: { updatedAt: null } };
+  const restored = Sync.parseBackup({ state: { ...defaults, started: true,
+    stats: { quizAttempts: 1e308, quizCorrect: 1e308,
+      gameAttempts: 42, gameCorrect: 7, byCategory: [] },
+    quizDone: { 1: { score: 1e308, total: 1e308, date: "2026-12-20" } },
+    weak: { a: { term: "hello", meaning: "你好", status: "active",
+        streak: 1e308, wrongCount: 1e308, correctCount: 1e308,
+        nextDate: "2026-12-28" },
+      b: { term: "hello", meaning: "你好", status: "active",
+        wrongCount: 1e308, correctCount: 1e308, nextDate: "2026-12-28" } },
+    wrong: [{ id: "w1", prompt: "p", answer: "a", wrongCount: 1e308 }] } },
+    defaults);
+  assert.equal(restored.stats.quizAttempts, 1000000, "quizAttempts capped");
+  assert.equal(restored.stats.quizCorrect, 1000000, "quizCorrect capped");
+  assert.equal(restored.stats.gameAttempts, 42, "real gameAttempts survive");
+  assert.equal(restored.stats.gameCorrect, 7, "real gameCorrect survive");
+  assert.equal(restored.quizDone[1].total, 1000000, "quiz total capped");
+  assert.equal(restored.quizDone[1].score, 1000000, "quiz score capped");
+  assert.equal(restored.weak.hello.streak, 1000000, "weak streak capped");
+  assert.equal(restored.weak.hello.wrongCount, 1000000,
+    "merged weak wrongCount capped, not Infinity");
+  assert.equal(restored.weak.hello.correctCount, 1000000,
+    "merged weak correctCount capped, not Infinity");
+  assert.equal(restored.wrong[0].wrongCount, 1000000, "wrong count capped");
+  assert.ok(!JSON.stringify(restored).includes("null,\"correctCount\""),
+    "no Infinity-to-null counts in saved state");
+}
+console.log("import-count-caps regressions ok");
+
 /* proto-word-mask: tokenForms used a plain {} form map, so the word
    "constructor" matched EVERY due term through the inherited
    Object.prototype.constructor — any note/example/bedtime line
