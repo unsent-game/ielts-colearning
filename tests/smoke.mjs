@@ -1256,7 +1256,7 @@ console.log("schedule-dates 1.2.16 regressions ok");
     "skipped audio questions excluded from quiz score denominator");
   // Listening review items: skip leaves them due (no reschedule/second round).
   assert.ok(app.includes('data-act="review-skip-audio"') &&
-            app.includes("noSound && q.audio && /听/.test(q.prompt)"),
+            app.includes("noSound && q.audio && !s.feedback"),
     "listening review items offer no-sound skip");
   const rskip = app.slice(app.indexOf('case "review-skip-audio"'),
                           app.indexOf('case "game-mode"'));
@@ -15763,3 +15763,15 @@ console.log("import-sub-caps regressions ok");
   assert.equal(real.notes[1].pattern, "I am", "real note untouched");
 }
 console.log("import-aggregate-budget regressions ok");
+
+// --- review no-sound skip covers listening-comprehension wrong items ---
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(!app.includes("/听/.test(q.prompt)"),
+    "review audio skip not gated on 听 in prompt");
+  const lessons = JSON.parse(fs.readFileSync(path.join(root,"content/lessons.json"),"utf8"));
+  const noTing = lessons.lessons.flatMap(l=>l.listening.questions||[])
+    .filter(q=>!/听/.test(q.prompt));
+  assert.ok(noTing.length > 0, "listening prompts without 听 exist and need the skip");
+}
+console.log("review-audio-skip-prompt regressions ok");
