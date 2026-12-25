@@ -977,6 +977,56 @@
       typeof state._meta.updatedAt === "string" &&
       !isNaN(Date.parse(state._meta.updatedAt))
       ? state._meta.updatedAt : null };
+    /* Aggregate budget: the per-field/per-collection caps above
+       multiply — 9000 wrong rows with 1900-char prompts are each
+       under their caps and the backup file is under the 20MB import
+       limit, yet sanitized state was ~18MB, far over the ~5MB
+       localStorage quota: import alerted 恢复好了, save() threw, and
+       closing the app silently reverted to the old progress. Real
+       app-written state (180 lessons, ~1.7k terms, 200k avatar) is
+       well under this budget, so only corrupt/crafted bulk is
+       trimmed: halve the largest bulk collection (newest kept;
+       carryVocab keeps its queue head with days aligned, a giant
+       resume breakpoint is dropped whole) until the whole state
+       fits. Core fields (lessonsProgress/quizDone/profile/stats)
+       are never trimmed — losing some bulk rows beats losing the
+       entire save on close. */
+    var BUDGET = 3800000;
+    var total = JSON.stringify(out).length;
+    while (total > BUDGET) {
+      var bulk = [
+        ["wrong", out.wrong], ["weak", out.weak], ["notes", out.notes],
+        ["reviewSchedule", out.reviewSchedule],
+        ["carryVocab", out.carryVocab],
+        ["activityDates", out.activityDates], ["resume", out.resume]
+      ];
+      var worst = null, worstSize = 0;
+      bulk.forEach(function (pair) {
+        if (!pair[1]) return;
+        var n = Array.isArray(pair[1]) ? pair[1].length
+          : Object.keys(pair[1]).length;
+        if (!n && pair[0] !== "resume") return;
+        var size = JSON.stringify(pair[1]).length;
+        if (size > worstSize) { worstSize = size; worst = pair[0]; }
+      });
+      if (!worst || worstSize <= 2) break;
+      if (worst === "resume") out.resume = null;
+      else if (worst === "carryVocab") {
+        var keepHead = Math.ceil(out.carryVocab.length / 2);
+        out.carryVocab = out.carryVocab.slice(0, keepHead);
+        out.carryVocabDays = (out.carryVocabDays || []).slice(0, keepHead);
+      } else if (Array.isArray(out[worst])) {
+        out[worst] = out[worst].slice(Math.ceil(out[worst].length / 2));
+      } else {
+        var keys = Object.keys(out[worst]);
+        var kept = {};
+        keys.slice(Math.ceil(keys.length / 2)).forEach(function (k) {
+          kept[k] = out[worst][k];
+        });
+        out[worst] = kept;
+      }
+      total = JSON.stringify(out).length;
+    }
     return out;
   }
   /* Plausible type per state field, for recognizing a real backup.
