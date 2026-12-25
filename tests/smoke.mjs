@@ -15441,3 +15441,29 @@ console.log("drawer-touch-targets regressions ok");
     "👨\u200D👩\u200D👧", "whole ZWJ family kept");
 }
 console.log("profile-invisible-initial regressions ok");
+
+/* drawer-widget-ring: the 负一屏 drawer is outside the .pass156 tab
+   sections; without unscoped ring rules its progress SVG rendered as
+   a solid black disc over the 今日步 text (seen live 2026-12-25). */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  for (const sel of [".widget-ring .big-ring{position:relative",
+                     ".widget-ring .ring-track{fill:none",
+                     ".widget-ring .ring-arc{fill:none",
+                     ".widget-ring .ring-center{position:absolute"])
+    assert.ok(css.includes(sel), sel + " unscoped drawer ring rule present");
+}
+console.log("drawer-widget-ring regressions ok");
+
+/* drawer-quiet-head + night-legal-title: drawer group titles must
+   stay small quiet heads (not default h2), and legal pages
+   （关于/隐私政策/用户协议） must not keep black title/lede at night. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  for (const sel of [".drawer-groups .mine-quiet-head{font-size:13px",
+                     'html[data-night="1"] .drawer-groups .mine-quiet-head{color:#CFC2AE}',
+                     'html[data-night="1"] body .legal-v2 .sub-head .page-title{color:#F0E7DA!important}',
+                     'html[data-night="1"] body .legal-v2 .legal-lede,'])
+    assert.ok(css.includes(sel), sel + " present");
+}
+console.log("drawer-quiet-head + night-legal-title regressions ok");
