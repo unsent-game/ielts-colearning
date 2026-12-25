@@ -689,7 +689,9 @@
         var q = out.quizDone[d];
         var total = numValue(q.total), score = numValue(q.score);
         if (!isFinite(total) || total <= 0) { delete out.quizDone[d]; return; }
-        total = Math.floor(total);
+        /* Counts cap at 1e6 like byCategory below: a corrupt 1e308
+           total/score rendered as-is and stopped incrementing. */
+        total = Math.min(1000000, Math.floor(total));
         out.quizDone[d] = {
           score: isFinite(score) ? Math.min(total, Math.max(0, Math.floor(score))) : 0,
           total: total,
@@ -707,7 +709,9 @@
       var st = out.stats || {};
       ["quizAttempts", "quizCorrect", "gameAttempts", "gameCorrect"].forEach(function (k) {
         var n = numValue(state.stats[k]);
-        if (isFinite(n) && n >= 0) st[k] = Math.floor(n);
+        /* Same 1e6 cap as byCategory: uncapped, a corrupt backup
+           showed 「做题答对 1e+308/1e+308」 and the count never moved. */
+        if (isFinite(n) && n >= 0) st[k] = Math.min(1000000, Math.floor(n));
       });
       /* Correct can never exceed attempts: a corrupt backup showed
          "做题 2 道对 99 道" and category rows at NaN% / over 100%. */
@@ -819,7 +823,10 @@
         var status = ["active", "conquered", "retired"].indexOf(raw.status) >= 0
           ? raw.status : "active";
         var count = function (v) {
-          var n = numValue(v); return isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+          /* Cap like stats: two uncapped 1e308 entries for one term
+             merged to Infinity, which JSON saves as null. */
+          var n = numValue(v);
+          return isFinite(n) && n >= 0 ? Math.min(1000000, Math.floor(n)) : 0;
         };
         var w = {
           term: term,
@@ -844,8 +851,8 @@
         prev.meaning = prev.meaning || w.meaning;
         prev.phonetic = prev.phonetic || w.phonetic;
         prev.streak = Math.max(prev.streak, w.streak);
-        prev.wrongCount += w.wrongCount;
-        prev.correctCount += w.correctCount;
+        prev.wrongCount = Math.min(1000000, prev.wrongCount + w.wrongCount);
+        prev.correctCount = Math.min(1000000, prev.correctCount + w.correctCount);
         prev.stage = Math.min(prev.stage, w.stage);
         if (prev.status !== "active" && w.status === "active") prev.status = "active";
         else if (prev.status === "retired" && w.status === "conquered")
@@ -904,7 +911,7 @@
         nextDate: w.status === "conquered"
           ? (validDate(w.nextDate) || null)
           : (validDate(w.nextDate) || todayOnce),
-        wrongCount: isFinite(numValue(w.wrongCount)) ? Math.max(0, Math.floor(numValue(w.wrongCount))) : 1,
+        wrongCount: isFinite(numValue(w.wrongCount)) ? Math.min(1000000, Math.max(0, Math.floor(numValue(w.wrongCount)))) : 1,
         status: w.status === "conquered" ? "conquered" : "active"
       };
     }).filter(function (w) { return w.prompt && w.answer; });
