@@ -15571,7 +15571,11 @@ console.log("night-drawer-cta regressions ok");
                      phonetic: "p".repeat(5000), status: "active",
                      nextDate: "2026-12-28" } },
     carryVocab: ["c".repeat(5000)] } }, defaults);
-  assert.equal(big.wrong.length, 10000, "wrong rows capped");
+  /* Aggregate budget (import-aggregate-budget) trims further than the
+     10000-row cap when every row carries max-size fields. */
+  assert.ok(big.wrong.length <= 10000, "wrong rows capped");
+  assert.ok(JSON.stringify(big).length <= 3800000,
+    "big backup fits aggregate budget");
   assert.equal(big.wrong[0].prompt.length, 2000, "wrong prompt capped");
   assert.equal(big.wrong[0].answer.length, 1000, "wrong answer capped");
   assert.equal(big.notes[1].hardWords.length, 10, "note hardWords capped");
@@ -15707,3 +15711,55 @@ console.log("avatar-grapheme regressions ok");
     "real activityDates untouched");
 }
 console.log("import-sub-caps regressions ok");
+
+/* import-aggregate-budget: per-field/per-collection caps multiply —
+   9000 wrong rows with 1900-char prompts are each under their caps and
+   the file is under the 20MB import limit, yet sanitized state was
+   ~18MB, far over the localStorage quota: import alerted 恢复好了,
+   save() threw, and closing the app silently reverted to the old
+   progress. Sanitized state must fit a total budget (halving the
+   largest bulk collection, newest kept) while real progress and core
+   fields (lessons/profile) survive untouched. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {},
+    stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0,
+      gameCorrect: 0, byCategory: [] }, quizDone: {}, notes: {},
+    activityDates: [], carryVocab: [], carryVocabDays: [], resume: null,
+    seeded: false, started: false, phonemeOffset: null,
+    hidePhonetic: false, profile: Sync.defaultProfile(),
+    _meta: { updatedAt: null } };
+  const big = Sync.parseBackup({ state: { ...defaults, started: true,
+    lessonsProgress: { 1: { doneSteps: ["review", "vocab"] } },
+    profile: { nickname: "小明", bio: "", avatar: "",
+      visibility: "private", friendCode: "" },
+    wrong: Array.from({ length: 9000 }, (_, i) =>
+      ({ id: "w" + i, prompt: "p".repeat(1900), answer: "a" })) } },
+    defaults);
+  assert.ok(JSON.stringify(big).length <= 3800000,
+    "sanitized state fits aggregate budget, got " +
+      JSON.stringify(big).length);
+  assert.ok(big.wrong.length > 0 && big.wrong.length < 9000,
+    "bulk wrong rows trimmed, not wiped");
+  assert.equal(big.wrong[big.wrong.length - 1].id, "w8999",
+    "newest wrong rows kept");
+  assert.deepEqual(big.lessonsProgress[1].doneSteps, ["review", "vocab"],
+    "core lesson progress untouched by budget trim");
+  assert.equal(big.profile.nickname, "小明", "profile untouched");
+  const notes = {};
+  for (let i = 0; i < 1000; i++)
+    notes[i] = { hardWords: Array(10).fill("x".repeat(200)),
+      pattern: "y".repeat(1000), cause: "z".repeat(2000) };
+  const bigNotes = Sync.parseBackup({ state: { ...defaults,
+    started: true, notes } }, defaults);
+  assert.ok(JSON.stringify(bigNotes).length <= 3800000,
+    "notes-only overflow also fits budget");
+  assert.ok(bigNotes.notes[999], "newest notes kept");
+  const real = Sync.parseBackup({ state: { ...defaults, started: true,
+    wrong: [{ id: "w1", prompt: "hi?", answer: "hi" }],
+    notes: { 1: { hardWords: ["hi"], pattern: "I am", cause: "x" } } } },
+    defaults);
+  assert.equal(real.wrong.length, 1, "real wrong row untouched");
+  assert.equal(real.notes[1].pattern, "I am", "real note untouched");
+}
+console.log("import-aggregate-budget regressions ok");
