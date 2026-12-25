@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.487";
+const SHELL_VERSION = "1.3.488";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -3164,13 +3164,37 @@ function learnedContentCount() {
 function statsSummary() {
   return Sync.computeStats(S, learnedContentCount());
 }
+/* First grapheme, not first code point: a flag nickname ("🇨🇳小明")
+   starts with a regional-indicator PAIR, and ZWJ/skin-tone/keycap/
+   combining sequences likewise render as one glyph — taking only the
+   first code point left half a flag (boxed letter) in the fallback
+   avatar. Manual joiner handling keeps old Safari working too. */
+function avatarInitial(name) {
+  const chars = [...(name || "学")];
+  if (!chars.length) return "学";
+  const cp = c => c.codePointAt(0);
+  const isRI = c => cp(c) >= 0x1F1E6 && cp(c) <= 0x1F1FF;
+  const isJoiner = c => { const n = cp(c); return (n >= 0x1F3FB && n <= 0x1F3FF) ||
+    (n >= 0xFE00 && n <= 0xFE0F) || (n >= 0xE0020 && n <= 0xE007F) ||
+    (n >= 0x0300 && n <= 0x036F) || (n >= 0x1AB0 && n <= 0x1AFF) ||
+    (n >= 0x1DC0 && n <= 0x1DFF) || (n >= 0x20D0 && n <= 0x20FF) ||
+    (n >= 0xFE20 && n <= 0xFE2F); };
+  let out = chars[0], i = 1;
+  if (isRI(chars[0]) && chars[1] && isRI(chars[1])) { out += chars[1]; i = 2; }
+  while (i < chars.length) {
+    if (isJoiner(chars[i])) { out += chars[i]; i++; continue; }
+    if (cp(chars[i]) === 0x200D && chars[i + 1]) {
+      out += chars[i] + chars[i + 1]; i += 2; continue;
+    }
+    break;
+  }
+  return out;
+}
 function avatarHtml(size) {
   const pr = profile();
   /* Local learner profile: avatar/nickname live on this device. */
   if (pr.avatar) return `<img class="avatar" src="${esc(pr.avatar)}" alt="头像" style="width:${size}px;height:${size}px">`;
-  /* First whole character: slice(0, 1) on an emoji-first nickname
-     ("😀小明") left half a surrogate pair and a broken glyph. */
-  const initial = [...(pr.nickname || "学")][0] || "学";
+  const initial = avatarInitial(pr.nickname);
   return `<div class="avatar-fallback" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.42)}px">${esc(initial)}</div>`;
 }
 /* ---------- 我的 (mine tab): three rows only — avatar/nickname, account,
