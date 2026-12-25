@@ -349,7 +349,10 @@
        assigning it would swap the map's prototype for the imported
        entry instead of storing a row. Drop that one key. */
     Object.keys(v).forEach(function (k) {
-      if (k !== "__proto__" && isPlainObject(v[k]) &&
+      /* Keys are day numbers / terms / ledger ids (all short); a
+         multi-MB key in a corrupt backup rode through verbatim and
+         bloated storage exactly like an uncapped value. */
+      if (k !== "__proto__" && k.length <= 200 && isPlainObject(v[k]) &&
           kept < (cap || 10000)) { out[k] = v[k]; kept++; }
     });
     return out;
@@ -718,7 +721,10 @@
           /* A quiz cannot have been finished in the future (fast-clock
              sync/import); blank it instead of showing a future date. */
           date: validDate(q.date) && q.date <= todayOnce ? q.date : "",
-          note: typeof q.note === "string" ? q.note : ""
+          /* App-written note is one short line; uncapped, a corrupt
+             backup's multi-MB note rendered as a huge DOM and broke
+             every later save. */
+          note: capStr(q.note, 200)
         };
         if (!out.quizDone[d].note) delete out.quizDone[d].note;
       });
