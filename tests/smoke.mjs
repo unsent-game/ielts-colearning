@@ -14816,8 +14816,10 @@ console.log("check-review regressions ok");
   const cleaned = Sync.sanitizeState({ wrong: many }, defaults);
   assert.ok(Date.now() - t0 < 5000,
     "30k duplicate wrong ids sanitize fast, took " + (Date.now() - t0) + "ms");
-  assert.equal(cleaned.wrong.length, 30001, "duplicate wrong items kept at scale");
-  assert.equal(new Set(cleaned.wrong.map(w => w.id)).size, 30001,
+  /* import-size-caps: rows beyond 10000 are dropped (far above any
+     real wrong book), the kept prefix still gets unique suffixes. */
+  assert.equal(cleaned.wrong.length, 10000, "duplicate wrong items capped");
+  assert.equal(new Set(cleaned.wrong.map(w => w.id)).size, 10000,
     "wrong ids unique at scale");
   assert.equal(cleaned.wrong[0].id, "q1");
   assert.equal(cleaned.wrong[1].id, "q1-2");
@@ -15545,3 +15547,44 @@ console.log("rest-point-next-step regressions ok");
     assert.ok(css.includes(sel), sel + " present");
 }
 console.log("night-drawer-cta regressions ok");
+
+/* import-size-caps: collections/strings in an imported backup were
+   unbounded — a <20MB file could carry 200k wrong rows or a 10MB
+   note, after which every localStorage save failed and the records
+   page rendered a huge DOM. Caps sit far above app-written data. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {},
+    stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0,
+      gameCorrect: 0, byCategory: [] }, quizDone: {}, notes: {},
+    activityDates: [], carryVocab: [], carryVocabDays: [], resume: null,
+    seeded: false, started: false, phonemeOffset: null,
+    hidePhonetic: false, profile: Sync.defaultProfile(),
+    _meta: { updatedAt: null } };
+  const big = Sync.parseBackup({ state: { ...defaults, started: true,
+    wrong: Array.from({ length: 20000 }, (_, i) =>
+      ({ id: "w" + i, prompt: "p".repeat(5000), answer: "a".repeat(5000),
+         explanation: "e".repeat(5000) })),
+    notes: { 1: { hardWords: Array(50).fill("x".repeat(500)),
+                  pattern: "y".repeat(5000), cause: "z".repeat(5000) } },
+    weak: { hello: { term: "hello", meaning: "m".repeat(5000),
+                     phonetic: "p".repeat(5000), status: "active",
+                     nextDate: "2026-12-28" } },
+    carryVocab: ["c".repeat(5000)] } }, defaults);
+  assert.equal(big.wrong.length, 10000, "wrong rows capped");
+  assert.equal(big.wrong[0].prompt.length, 2000, "wrong prompt capped");
+  assert.equal(big.wrong[0].answer.length, 1000, "wrong answer capped");
+  assert.equal(big.notes[1].hardWords.length, 10, "note hardWords capped");
+  assert.equal(big.notes[1].hardWords[0].length, 200, "note word capped");
+  assert.equal(big.notes[1].pattern.length, 1000, "note pattern capped");
+  assert.equal(big.notes[1].cause.length, 2000, "note cause capped");
+  assert.equal(big.weak.hello.meaning.length, 500, "weak meaning capped");
+  assert.equal(big.carryVocab[0].length, 200, "carry term capped");
+  const real = Sync.parseBackup({ state: { ...defaults, started: true,
+    wrong: [{ id: "w1", prompt: "姐妹？", answer: "sister" }],
+    notes: { 1: { hardWords: ["goodbye"], pattern: "My name is Tom",
+                  cause: "重音记错了" } } } }, defaults);
+  assert.equal(real.wrong[0].answer, "sister", "real wrong row untouched");
+  assert.equal(real.notes[1].pattern, "My name is Tom", "real note untouched");
+}
+console.log("import-size-caps regressions ok");
