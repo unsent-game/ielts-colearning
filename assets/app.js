@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.483";
+const SHELL_VERSION = "1.3.484";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -1204,8 +1204,14 @@ function completeStep() {
   render();
 }
 function renderRestPoint(lesson) {
-  const doneCount = lessonProgress(lesson.day).doneSteps.length;
-  const nextTitle = STEPS[Math.min(doneCount, STEPS.length - 1)][1];
+  const doneSteps = lessonProgress(lesson.day).doneSteps;
+  const doneCount = doneSteps.length;
+  /* Imported/cloud progress can hold non-prefix doneSteps (notes done,
+     quiz not): deriving the next step from the done count named the
+     game step while 继续学下一步 actually opens the quiz. completeStep
+     already put the real next step in view.stepIdx; segments use
+     per-key membership like the lesson overview. */
+  const nextTitle = STEPS[view.stepIdx][1];
   $app.innerHTML = `<div class="done-page done-v3">
     <section class="done-hero">
     <div class="done-head"><span class="done-tile">${uiIcon("check")}</span>
@@ -1214,7 +1220,7 @@ function renderRestPoint(lesson) {
     <p class="done-praise">${praiseFor(lesson.day + doneCount)}</p>
     <div class="done-summary">
       <div class="done-meta"><span class="done-state">进度已保存</span><span><b>${doneCount}/9</b> 步</span><span>下一步 · ${nextTitle}</span></div>
-      <div class="done-segs" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i < doneCount ? "done" : i === doneCount ? "now" : ""}"></i>`).join("")}</div>
+      <div class="done-segs" aria-hidden="true">${STEPS.map(([k], i) => `<i class="${doneSteps.includes(k) ? "done" : i === view.stepIdx ? "now" : ""}"></i>`).join("")}</div>
       <p class="done-note">可以歇一歇。进度存好了，关掉下次接着学，不会丢。</p>
     </div></section>
     <button class="big-start primary done-btn" data-act="rest-continue">继续学下一步</button>
