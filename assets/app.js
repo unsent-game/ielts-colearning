@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.490";
+const SHELL_VERSION = "1.3.491";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -1628,7 +1628,11 @@ function renderReview() {
      and the answer is revealed — the deferral loop never ends. Skipping
      leaves the item due (no reschedule, no second round) for a day with
      sound. */
-  if (noSound && q.audio && /听/.test(q.prompt) && !s.feedback)
+  /* Gate on audio alone, not /听/ in the prompt: listening-comprehension
+     wrong items carry the dialogue as audio but prompts like "Tom 来自哪里？"
+     (481 of them) contain no 听, so they got no skip and forced a blind
+     guess that reset the item's stage. */
+  if (noSound && q.audio && !s.feedback)
     inner += `<p class="vocab-note">现在没声音，这项先跳过不算错，明天有声音了再补听。</p>
       <button class="vocab-ghost" data-act="review-skip-audio">没声音，先跳过这一项</button>`;
   s.current = { kind: it.kind, id: it.id, answer: q.answer, prompt: q.prompt,
