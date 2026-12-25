@@ -2328,8 +2328,8 @@ console.log("logout-refresh 1.2.54 regressions ok");
   assert.equal(Sync.normalizeProfile({ nickname: "a\ud83db" }).nickname, "ab",
     "pre-existing lone surrogate dropped");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
-  assert.ok(app.includes('[...(pr.nickname || "学")][0]'),
-    "fallback avatar initial is a whole character");
+  assert.ok(app.includes("avatarInitial(pr.nickname)"),
+    "fallback avatar initial is a whole grapheme");
   assert.ok(!app.includes(".slice(0, 30)") && !app.includes(".slice(0, 120)"),
     "no code-unit truncation of nickname/bio left in app");
 }
@@ -15618,3 +15618,23 @@ console.log("import-size-caps regressions ok");
   assert.ok(JSON.stringify(r).length < 10000, "restored state stays small");
 }
 console.log("import-key-note-caps regressions ok");
+
+/* avatar-grapheme: flag/ZWJ/skin-tone/keycap/combining-first nicknames
+   showed half a glyph (single regional indicator = boxed letter) in
+   the fallback avatar, which took only the first code point. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("function avatarInitial"),
+    app.indexOf("function avatarHtml"));
+  const avatarInitial = new Function(seg + "; return avatarInitial;")();
+  assert.equal(avatarInitial("🇨🇳小明"), "🇨🇳", "flag pair kept whole");
+  assert.equal(avatarInitial("👨‍👩‍👧家"), "👨‍👩‍👧", "ZWJ family kept whole");
+  assert.equal(avatarInitial("👍🏽好"), "👍🏽", "skin tone kept with base");
+  assert.equal(avatarInitial("1️⃣号"), "1️⃣", "keycap kept whole");
+  assert.equal(avatarInitial("e\u0301clair"), "e\u0301", "combining mark kept");
+  assert.equal(avatarInitial("🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}x"),
+    "🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}", "tag flag kept whole");
+  assert.equal(avatarInitial("小明"), "小", "plain nickname unchanged");
+  assert.equal(avatarInitial(""), "学", "empty nickname fallback");
+}
+console.log("avatar-grapheme regressions ok");
