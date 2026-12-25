@@ -15411,3 +15411,33 @@ console.log("substantiate-establish-link regressions ok");
     assert.ok(css.includes(sel), sel + " hit area expanded");
 }
 console.log("drawer-touch-targets regressions ok");
+
+/* profile-invisible-initial: a nickname made only of combining marks,
+   variation selectors or ZWJ (typed via some IME, or imported) survived
+   normalizeProfile and rendered as an invisible fallback-avatar initial
+   and a blank-looking name; truncation at the 30-char limit could also
+   split a flag (lone regional indicator) or a ZWJ emoji sequence
+   (trailing ZWJ), leaving a broken glyph at the end. */
+{
+  assert.equal(Sync.normalizeProfile({ nickname: "\u0301\u0302" }).nickname, "",
+    "combining-only nickname becomes empty");
+  assert.equal(Sync.normalizeProfile({ nickname: "\uFE0F" }).nickname, "",
+    "variation-selector-only nickname becomes empty");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u200D" }).nickname, "",
+    "ZWJ-only nickname becomes empty");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u0301Alice" }).nickname,
+    "Alice", "leading combining mark dropped, name kept");
+  assert.equal(Sync.normalizeProfile({ nickname: "e\u0301tude" }).nickname,
+    "e\u0301tude", "combining mark after a base letter kept");
+  assert.equal(Sync.normalizeProfile({ nickname: "1\uFE0F\u20E3小明" }).nickname,
+    "1\uFE0F\u20E3小明", "keycap sequence kept");
+  assert.equal(
+    Sync.normalizeProfile({ nickname: "a".repeat(29) + "\u{1F1E8}\u{1F1F3}" }).nickname,
+    "a".repeat(29), "truncation does not leave half a flag");
+  assert.equal(
+    Sync.normalizeProfile({ nickname: "a".repeat(28) + "👨\u200D👩\u200D👧" }).nickname,
+    "a".repeat(28) + "👨", "truncation does not leave a trailing ZWJ");
+  assert.equal(Sync.normalizeProfile({ nickname: "👨\u200D👩\u200D👧" }).nickname,
+    "👨\u200D👩\u200D👧", "whole ZWJ family kept");
+}
+console.log("profile-invisible-initial regressions ok");
