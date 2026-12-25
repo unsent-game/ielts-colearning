@@ -333,14 +333,24 @@
   function strArray(v) {
     return Array.isArray(v) ? v.filter(function (x) { return typeof x === "string"; }) : null;
   }
-  function objMap(v) {
+  /* Imported/cloud strings and collections were unbounded: a backup
+     under the 20MB file limit could carry a 10MB note or 200k wrong
+     rows, after which every localStorage save failed (progress lost
+     on close) and the records page rendered a huge DOM. Caps below
+     sit far above anything the app itself writes (180 lessons,
+     ~1.7k vocab terms, short notes), so real progress is untouched. */
+  function capStr(v, max) {
+    return typeof v === "string" ? v.slice(0, max) : "";
+  }
+  function objMap(v, cap) {
     if (!isPlainObject(v)) return null;
-    var out = {};
+    var out = {}, kept = 0;
     /* "__proto__" is not a day/term/id this app ever writes, and
        assigning it would swap the map's prototype for the imported
        entry instead of storing a row. Drop that one key. */
     Object.keys(v).forEach(function (k) {
-      if (k !== "__proto__" && isPlainObject(v[k])) out[k] = v[k];
+      if (k !== "__proto__" && isPlainObject(v[k]) &&
+          kept < (cap || 10000)) { out[k] = v[k]; kept++; }
     });
     return out;
   }
@@ -417,7 +427,7 @@
     /* Same kind+id twice (stored queue built from duplicate-id wrong
        items) re-grades the same entry and never advances the other. */
     var seenQ = Object.create(null);
-    return v.filter(isPlainObject).map(function (it) {
+    return v.slice(0, 10000).filter(isPlainObject).map(function (it) {
       if (["wrong", "weak", "ledger"].indexOf(it.kind) < 0) return null;
       if (!(typeof it.id === "string" && it.id) &&
           !isFinite(numValue(it.id))) return null;
@@ -425,10 +435,12 @@
       if (isPlainObject(it.data)) {
         ["prompt", "audioText", "answer", "explanation", "category",
          "term", "meaning", "phonetic", "example", "kind"].forEach(function (k) {
-          if (typeof it.data[k] === "string") data[k] = it.data[k];
+          if (typeof it.data[k] === "string") data[k] = capStr(it.data[k], 2000);
         });
         ["options", "accept"].forEach(function (k) {
-          var arr = strArray(it.data[k]); if (arr) data[k] = arr;
+          var arr = strArray(it.data[k]);
+          if (arr) data[k] = arr.slice(0, 20).map(function (x) {
+            return capStr(x, 1000); });
         });
         if (isFinite(numValue(it.data.id))) data.id = numValue(it.data.id);
       }
@@ -467,8 +479,8 @@
     var seen = Object.create(null), list = [], kept = [];
     v.forEach(function (t, i) {
       if (typeof t !== "string") return;
-      t = t.trim();
-      if (!t || seen[t]) return;
+      t = t.trim().slice(0, 200);
+      if (!t || seen[t] || list.length >= 10000) return;
       seen[t] = 1; list.push(t); kept.push(i);
     });
     return { list: list, keptIndices: kept,
@@ -512,14 +524,16 @@
     });
     ["guess", "error", "backAnswer", "currentTerm", "skipGuard",
      "contentKey"].forEach(function (k) {
-      if (typeof sub[k] === "string") out[k] = sub[k];
+      if (typeof sub[k] === "string") out[k] = capStr(sub[k], 2000);
     });
     if (validDate(sub.queueDate)) out.queueDate = sub.queueDate;
     if (["listen", "spell", "recall"].indexOf(sub.mode) >= 0) out.mode = sub.mode;
     if (isFinite(numValue(sub.currentQ)))
       out.currentQ = numValue(sub.currentQ);
     ["opts", "quizOpts"].forEach(function (k) {
-      var arr = strArray(sub[k]); if (arr) out[k] = arr;
+      var arr = strArray(sub[k]);
+      if (arr) out[k] = arr.slice(0, 20).map(function (x) {
+        return capStr(x, 1000); });
     });
     var wordsDropped = false, wordsAtRetest = false;
     if (Array.isArray(sub.words)) {
@@ -591,7 +605,7 @@
           wrong = intArray(sub.retest.wrong), ropts = strArray(sub.retest.opts);
       if (order) r.order = order;
       if (wrong) r.wrong = wrong;
-      if (ropts) r.opts = ropts;
+      if (ropts) r.opts = ropts.slice(0, 20).map(function (x) { return capStr(x, 1000); });
       var rpos = numField(sub.retest.pos, 999);
       if (rpos !== null && sub.retest.pos != null) r.pos = rpos;
       var rof = numField(sub.retest.optsFor, 999);
@@ -599,23 +613,27 @@
       out.retest = r;
     } else if (sub.retest === null) out.retest = null;
     if (isPlainObject(sub.draft))
-      out.draft = { hardWords: strArray(sub.draft.hardWords) || [],
-        pattern: typeof sub.draft.pattern === "string" ? sub.draft.pattern : "",
-        cause: typeof sub.draft.cause === "string" ? sub.draft.cause : "" };
+      out.draft = { hardWords: (strArray(sub.draft.hardWords) || [])
+          .slice(0, 10).map(function (x) { return capStr(x, 200); }),
+        pattern: capStr(sub.draft.pattern, 1000),
+        cause: capStr(sub.draft.cause, 2000) };
     if (isPlainObject(sub.feedback))
       out.feedback = { ok: sub.feedback.ok === true,
-        answer: typeof sub.feedback.answer === "string" ? sub.feedback.answer : "",
-        prompt: typeof sub.feedback.prompt === "string" ? sub.feedback.prompt : "",
-        given: typeof sub.feedback.given === "string" ? sub.feedback.given : "" };
+        answer: capStr(sub.feedback.answer, 1000),
+        prompt: capStr(sub.feedback.prompt, 2000),
+        given: capStr(sub.feedback.given, 1000) };
     else if (sub.feedback === null) out.feedback = null;
     if (isPlainObject(sub.current) &&
         ["wrong", "weak", "ledger"].indexOf(sub.current.kind) >= 0 &&
         typeof sub.current.id === "string")
-      out.current = { kind: sub.current.kind, id: sub.current.id,
-        answer: typeof sub.current.answer === "string" ? sub.current.answer : "",
-        prompt: typeof sub.current.prompt === "string" ? sub.current.prompt : "",
-        accept: strArray(sub.current.accept) || [],
-        skeletonWords: strArray(sub.current.skeletonWords) || null };
+      out.current = { kind: sub.current.kind, id: capStr(sub.current.id, 200),
+        answer: capStr(sub.current.answer, 1000),
+        prompt: capStr(sub.current.prompt, 2000),
+        accept: (strArray(sub.current.accept) || []).slice(0, 20)
+          .map(function (x) { return capStr(x, 1000); }),
+        skeletonWords: Array.isArray(sub.current.skeletonWords)
+          ? strArray(sub.current.skeletonWords).slice(0, 100)
+            .map(function (x) { return capStr(x, 200); }) : null };
     return out;
   }
   var STEP_KEYS = ["review", "phoneme", "vocab", "pattern", "listening",
@@ -643,7 +661,9 @@
       ? Math.min(9999, Math.max(0, Math.floor(pho))) : null;
     out.hidePhonetic = state.hidePhonetic === true;
     ["lessonsProgress", "reviewSchedule", "weak", "quizDone"].forEach(function (k) {
-      var m = objMap(state[k]); if (m) out[k] = m;
+      var m = objMap(state[k],
+        (k === "lessonsProgress" || k === "quizDone") ? 1000 : 10000);
+      if (m) out[k] = m;
     });
     if (isPlainObject(out.lessonsProgress)) {
       Object.keys(out.lessonsProgress).forEach(function (d) {
@@ -704,7 +724,7 @@
       });
     }
     if (Array.isArray(state.wrong))
-      out.wrong = state.wrong.filter(isPlainObject);
+      out.wrong = state.wrong.slice(0, 10000).filter(isPlainObject);
     if (isPlainObject(state.stats)) {
       var st = out.stats || {};
       ["quizAttempts", "quizCorrect", "gameAttempts", "gameCorrect"].forEach(function (k) {
@@ -730,18 +750,20 @@
           row.attempts += attempts;
           row.correct += Math.min(correct || 0, attempts);
         });
-        st.byCategory = Object.keys(byCat).map(function (k) { return byCat[k]; })
+        st.byCategory = Object.keys(byCat).slice(0, 1000)
+          .map(function (k) { return byCat[k]; })
           .filter(function (c) { return c.attempts > 0; });
       }
       out.stats = st;
     }
-    var notes = objMap(state.notes);
+    var notes = objMap(state.notes, 1000);
     if (notes) {
       Object.keys(notes).forEach(function (d) {
         notes[d] = {
-          hardWords: strArray(notes[d].hardWords) || [],
-          pattern: typeof notes[d].pattern === "string" ? notes[d].pattern : "",
-          cause: typeof notes[d].cause === "string" ? notes[d].cause : ""
+          hardWords: (strArray(notes[d].hardWords) || []).slice(0, 10)
+            .map(function (x) { return capStr(x, 200); }),
+          pattern: capStr(notes[d].pattern, 1000),
+          cause: capStr(notes[d].cause, 2000)
         };
       });
       out.notes = notes;
@@ -766,8 +788,8 @@
       var seenCarry = Object.create(null), cleanCarry = [], cleanDays = [];
       state.carryVocab.forEach(function (t, i) {
         if (typeof t !== "string") return;
-        t = t.trim();
-        if (!t || seenCarry[t]) return;
+        t = t.trim().slice(0, 200);
+        if (!t || seenCarry[t] || cleanCarry.length >= 10000) return;
         seenCarry[t] = 1; cleanCarry.push(t); cleanDays.push(rawDays[i] || 0);
       });
       out.carryVocab = cleanCarry; out.carryVocabDays = cleanDays;
@@ -818,7 +840,7 @@
            an unanswerable 「 」 prompt — both rescheduled forever.
            Trim, drop blank terms, blank meaning stays "" (never due). */
         var term = (typeof raw.term === "string" && raw.term.trim()
-          ? raw.term : t).trim();
+          ? raw.term : t).trim().slice(0, 200);
         if (!term || term === "__proto__") return;
         var status = ["active", "conquered", "retired"].indexOf(raw.status) >= 0
           ? raw.status : "active";
@@ -830,8 +852,8 @@
         };
         var w = {
           term: term,
-          meaning: typeof raw.meaning === "string" ? raw.meaning.trim() : "",
-          phonetic: typeof raw.phonetic === "string" ? raw.phonetic.trim() : "",
+          meaning: capStr(typeof raw.meaning === "string" ? raw.meaning.trim() : "", 500),
+          phonetic: capStr(typeof raw.phonetic === "string" ? raw.phonetic.trim() : "", 200),
           status: status,
           streak: count(raw.streak),
           stage: clampStage(raw.stage),
@@ -872,7 +894,7 @@
        froze the tab on import (100k duplicates never finished). */
     var seenWrongId = Object.create(null), dupNext = Object.create(null);
     out.wrong = (out.wrong || []).map(function (w, i) {
-      var wid = typeof w.id === "string" && w.id ? w.id : "w-imported-" + i;
+      var wid = typeof w.id === "string" && w.id ? w.id.slice(0, 200) : "w-imported-" + i;
       if (seenWrongId[wid]) {
         var n = dupNext[wid] || 2;
         while (seenWrongId[wid + "-" + n]) n++;
@@ -883,30 +905,30 @@
       /* Same whitespace trap as weak: prompt/answer "  " are truthy, so
          the item came due blank and unanswerable forever. Trimming also
          lets padded options contain the (trimmed) answer again. */
-      var answer = typeof w.answer === "string" ? w.answer.trim() : "";
+      var answer = capStr(typeof w.answer === "string" ? w.answer.trim() : "", 1000);
       /* Options that do not contain the answer (old backup / cloud row
          whose snapshot drifted) make the review item impossible: every
          pick is graded wrong, stage resets, and it stays due forever.
          Drop such options so review falls back to typed input, where
          the answer is reachable. Duplicates go too. */
-      var seenOpt = Object.create(null), options = (Array.isArray(w.options) ? w.options : [])
-        .map(function (x) { return typeof x === "string" ? x.trim() : x; })
+      var seenOpt = Object.create(null), options = (Array.isArray(w.options) ? w.options.slice(0, 20) : [])
+        .map(function (x) { return typeof x === "string" ? capStr(x.trim(), 1000) : x; })
         .filter(function (x) {
           return typeof x === "string" && x && !seenOpt[x] && (seenOpt[x] = 1);
         });
       if (options.length && options.indexOf(answer) < 0) options = [];
       return {
         id: wid,
-        prompt: typeof w.prompt === "string" ? w.prompt.trim() : "",
-        audioText: typeof w.audioText === "string" ? w.audioText : "",
+        prompt: capStr(typeof w.prompt === "string" ? w.prompt.trim() : "", 2000),
+        audioText: capStr(w.audioText, 2000),
         options: options,
         answer: answer,
-        accept: Array.isArray(w.accept) ? w.accept
-          .map(function (x) { return typeof x === "string" ? x.trim() : x; })
+        accept: Array.isArray(w.accept) ? w.accept.slice(0, 20)
+          .map(function (x) { return typeof x === "string" ? capStr(x.trim(), 1000) : x; })
           .filter(function (x) { return typeof x === "string" && x; }) : [],
-        myAnswer: typeof w.myAnswer === "string" ? w.myAnswer : "",
-        category: typeof w.category === "string" ? w.category : "",
-        explanation: typeof w.explanation === "string" ? w.explanation : "",
+        myAnswer: capStr(w.myAnswer, 1000),
+        category: capStr(w.category, 100),
+        explanation: capStr(w.explanation, 2000),
         stage: clampStage(w.stage),
         nextDate: w.status === "conquered"
           ? (validDate(w.nextDate) || null)
