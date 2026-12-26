@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.495";
+const SHELL_VERSION = "1.3.496";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -2727,7 +2727,7 @@ function bedtimeList() {
      learned — a fresh user must not hear unlearned hello/hi tonight. */
   return { items, maskedCount: dueItems().length };
 }
-let bedtimeState = { playing: false, idx: 0, minutes: 20, endsAt: 0, label: "" };
+let bedtimeState = { playing: false, idx: 0, minutes: 20, endsAt: 0, label: "", startedOn: "" };
 function renderBedtime() {
   const { items, maskedCount } = bedtimeList();
   $app.innerHTML = soundBanner() + `
@@ -4840,6 +4840,7 @@ function act(name, b, e) {
       const items = bedtimeList().items;
       if (bedtimeState.playing) stopBedtime();
       else if (items.length) { bedtimeState.playing = true; bedtimeState.idx = 0;
+        bedtimeState.startedOn = L.todayStr();
         bedtimeState.endsAt = Date.now() + bedtimeState.minutes * 60000;
         bedtimeLoop(items); }
       refreshDrawer();
@@ -5416,6 +5417,7 @@ function act(name, b, e) {
       const { items } = bedtimeList();
       if (bedtimeState.playing) stopBedtime();
       else if (items.length) { bedtimeState.playing = true; bedtimeState.idx = 0;
+        bedtimeState.startedOn = L.todayStr();
         bedtimeState.endsAt = Date.now() + bedtimeState.minutes * 60000; bedtimeLoop(items); }
       render(); } break;
     case "resource": navigate({ name: "resource", id: +b.dataset.id }); break;
@@ -5598,6 +5600,14 @@ function render() {
     }
     view = { name: "home" };
   }
+  /* Any render after Shanghai midnight (a tap, speech finishing, a
+     countdown) used to just stamp the new date here, erasing the stale
+     marker before the minute tick / foreground refresh could run — the
+     cross-day review insertion and yesterday-bedtime stop then never
+     happened. Route the first render of a new day through the refresh. */
+  if (renderedOnDate && renderedOnDate !== L.todayStr()) {
+    refreshIfNewDay(); return;
+  }
   renderedOnDate = L.todayStr();
   /* A background re-render (sync finish, no-sound banner, update check)
      must not wipe what the user is typing — but only within the same
@@ -5723,8 +5733,13 @@ function insertCrossDayReview() {
 function refreshIfNewDay() {
   if (!CONTENT || !renderedOnDate || renderedOnDate === L.todayStr())
     return false;
-  if (bedtimeState.playing) stopBedtime();
+  /* Only yesterday's list stops: bedtime started after midnight (its
+     list was computed for today) must not be killed by the refresh
+     its own first render triggers. */
+  if (bedtimeState.playing && bedtimeState.startedOn !== L.todayStr())
+    stopBedtime();
   insertCrossDayReview();
+  renderedOnDate = L.todayStr(); /* render() would delegate back here */
   render();
   return true;
 }
