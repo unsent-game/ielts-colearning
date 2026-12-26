@@ -461,7 +461,7 @@ console.log("claude-polish 1.2.1 regressions ok");
     "bedtime stops when leaving page");
   assert.ok(app.includes('if ("speechSynthesis" in window) speechSynthesis.cancel()'),
     "bedtime stop guards missing speechSynthesis");
-  assert.ok(app.includes("(!ok && !wasNoSound))) render()"), "no-sound banner surfaces immediately");
+  assert.ok(app.includes("(!ok && !wasNoSound))) {"), "no-sound banner surfaces immediately");
   assert.ok(app.includes('e.name !== "AbortError") downloadBackup()'),
     "export share failure falls back to download");
   assert.ok(app.includes("words.length >= 4 ? words : lesson.vocab"),
@@ -1129,7 +1129,7 @@ console.log("readability 1.2.13 regressions ok");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(!app.includes("(!ok && !wasNoSound && !onDone)"),
     "speak failure renders banner even when caller passed onDone");
-  assert.ok(app.includes("((ok && wasNoSound) || (!ok && !wasNoSound))) render()"),
+  assert.ok(app.includes("((ok && wasNoSound) || (!ok && !wasNoSound))) {"),
     "speak failure surfaces no-sound banner");
   assert.ok(app.includes("10000 + String(text || \"\").length"),
     "hung utterance has a finish cap (bedtime loop cannot stall forever)");
@@ -15815,3 +15815,25 @@ console.log("profile-dangling-zwj regressions ok");
     "pattern play buttons use the cleaned speech text");
 }
 console.log("pattern-speak-text regressions ok");
+
+// --- no-sound banner on every page with a play/test-sound button ---
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const bodyOf = name => {
+    const start = app.indexOf("function " + name);
+    assert.ok(start >= 0, name + " exists");
+    const next = app.indexOf("\nfunction ", start + 10);
+    return app.slice(start, next < 0 ? undefined : next);
+  };
+  for (const fn of ["renderMine", "renderResource", "renderSpotcheck",
+      "moreDrawerHtml"]) {
+    const body = bodyOf(fn);
+    assert.ok(body.includes("test-sound") || body.includes('data-act="speak"') ||
+      body.includes("widget-speak"), fn + " has a sound button");
+    assert.ok(body.includes("soundBanner()"),
+      fn + " shows the no-sound banner (试声音 must not fail silently)");
+  }
+  assert.ok(app.includes("render(); if (drawerOpen) refreshDrawer();"),
+    "speak state change refreshes the open drawer banner");
+}
+console.log("no-sound-banner-pages regressions ok");
