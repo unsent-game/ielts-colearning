@@ -195,6 +195,12 @@
      cloud. Postgres char_length counts characters, so 30 whole
      characters (emoji included) still fit the table check. Lone
      surrogates already present (imported/cloud copy) are dropped. */
+  /* Any combining mark (not just the Latin ranges below) is baseless
+     at the start / after a space. Built via RegExp so engines without
+     Unicode property escapes still parse this file; they keep the
+     explicit ranges. */
+  var MARK_RE = null;
+  try { MARK_RE = new RegExp("\\p{M}", "u"); } catch (e) { /* old engine */ }
   function cleanText(v, max) {
     var s = String(v || ""), out = "", count = 0, hasBase = false;
     for (var i = 0; i < s.length && count < max; i++) {
@@ -229,17 +235,29 @@
           c === 0x200E || c === 0x200F || c === 0xFEFF ||
           /* Zero-width space / word joiner / soft hyphen render as
              nothing: as a nickname's first character they made the
-             fallback avatar initial invisible. */
-          c === 0x200B || c === 0x2060 || c === 0x00AD) continue;
+             fallback avatar initial invisible. Same for the other
+             format characters a paste/import can carry: Arabic letter
+             mark, invisible math operators, deprecated format chars
+             and interlinear annotation anchors. */
+          c === 0x200B || c === 0x2060 || c === 0x00AD ||
+          c === 0x061C || c === 0x180E ||
+          (c >= 0x2061 && c <= 0x2064) ||
+          (c >= 0x206A && c <= 0x206F) ||
+          (c >= 0xFFF9 && c <= 0xFFFB)) continue;
       /* Combining marks, variation selectors and ZWJ likewise only
          render attached to a base: a nickname of nothing else (some
          IMEs / an imported backup) showed a blank avatar initial and
          a blank-looking name instead of the empty-profile fallback.
          Attached ones stay (e + U+0301, keycaps, ZWJ emoji). */
-      if (!hasBase && (c === 0x200D ||
+      if (!hasBase && (c === 0x200D || c === 0x200C ||
+          /* Hangul fillers and the braille blank likewise render as
+             nothing on their own. */
+          c === 0x115F || c === 0x1160 || c === 0x3164 || c === 0xFFA0 ||
+          c === 0x2800 ||
           (c >= 0x0300 && c <= 0x036F) || (c >= 0x1AB0 && c <= 0x1AFF) ||
           (c >= 0x1DC0 && c <= 0x1DFF) || (c >= 0x20D0 && c <= 0x20FF) ||
-          (c >= 0xFE00 && c <= 0xFE0F) || (c >= 0xFE20 && c <= 0xFE2F)))
+          (c >= 0xFE00 && c <= 0xFE0F) || (c >= 0xFE20 && c <= 0xFE2F) ||
+          (MARK_RE && MARK_RE.test(s[i]))))
         continue;
       out += s[i]; count++; hasBase = s[i] !== " ";
     }
