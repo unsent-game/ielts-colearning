@@ -1,12 +1,12 @@
 /* Service worker: versioned shell cache + network-first content (cloud updates).
    Bump CACHE_VERSION whenever the app shell changes; content updates only need
    content/version.json + the changed content JSON on the host. */
-const CACHE_VERSION = "shuo-yingyu-v1.3.494";
+const CACHE_VERSION = "shuo-yingyu-v1.3.495";
 const CACHE_PREFIX = "shuo-yingyu-";
 const CORE = [
   ".", "index.html", "manifest.json", "privacy.html", "terms.html",
-  "assets/app.css?v=1.3.494", "assets/logic.js?v=1.3.494", "assets/sync.js?v=1.3.494",
-  "assets/config.js?v=1.3.494", "assets/account.js?v=1.3.494", "assets/app.js?v=1.3.494",
+  "assets/app.css?v=1.3.495", "assets/logic.js?v=1.3.495", "assets/sync.js?v=1.3.495",
+  "assets/config.js?v=1.3.495", "assets/account.js?v=1.3.495", "assets/app.js?v=1.3.495",
   "content/lessons.json", "content/quiz.json", "content/version.json"
 ];
 /* Icons are nice-to-have offline; one missing icon must not kill the whole
@@ -57,6 +57,12 @@ self.addEventListener("message", event => {
    slow networks, not just outright network failure: a transient 5xx from
    the host used to kill the boot ("课本没打开") even though the lessons
    were already cached on the phone. */
+/* A cache lookup can itself reject (corrupt/quota-denied Cache Storage);
+   that must read as "nothing cached", never kill a network response that
+   already arrived or is still on its way. */
+async function safeFallback(fallback) {
+  try { return await fallback(); } catch (e) { return undefined; }
+}
 async function networkFirst(request, fallback, cacheKey, makeError) {
   /* no-cache: revalidate instead of trusting the host's max-age=600
      HTTP cache, which served the previous index.html (old ?v= shell)
@@ -78,9 +84,9 @@ async function networkFirst(request, fallback, cacheKey, makeError) {
   try {
     const res = await Promise.race([network, timeout]);
     if (res.ok) return res;
-    return (await fallback()) || res;
+    return (await safeFallback(fallback)) || res;
   } catch (e) {
-    const cached = await fallback();
+    const cached = await safeFallback(fallback);
     if (cached) {
       network.catch(() => {}); /* may still refresh the cache in background */
       return cached;
@@ -136,15 +142,16 @@ self.addEventListener("fetch", event => {
   }
   /* Versioned shell assets (?v=x.y.z): immutable per version,
      cache-first is safe because a fresh index references new URLs. */
-  event.respondWith(
-    caches.match(event.request).then(hit => hit || fetch(event.request).then(res => {
-      if (res.ok) {
-        const copy = res.clone();
-        caches.open(CACHE_VERSION)
-          .then(cache => cache.put(event.request, copy))
-          .catch(() => {});
-      }
-      return res;
-    }))
-  );
+  event.respondWith((async () => {
+    const hit = await safeFallback(() => caches.match(event.request));
+    if (hit) return hit;
+    const res = await fetch(event.request);
+    if (res.ok) {
+      const copy = res.clone();
+      caches.open(CACHE_VERSION)
+        .then(cache => cache.put(event.request, copy))
+        .catch(() => {});
+    }
+    return res;
+  })());
 });
