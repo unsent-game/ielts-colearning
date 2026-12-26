@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.492";
+const SHELL_VERSION = "1.3.493";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -2049,7 +2049,7 @@ function renderPattern() {
     <div class="vocab-card"><p class="vocab-kicker">句型</p>
       <div class="step-pattern">${esc(p.pattern)}</div>
       <p class="step-pattern-zh">${esc(p.zh)}</p></div>
-    <div class="vocab-actions">${playBtns(p.pattern.replace(/\.\.\./g, ""))}</div>`;
+    <div class="vocab-actions">${playBtns(L.patternSpeakText(p.pattern))}</div>`;
   if (s.stage === 0) {
     inner += `<p class="vocab-q">把这句翻成英文：${esc(p.backTranslation.zh)}</p>
       <input class="vocab-input" type="text" id="pattern-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="用上面的句型写出来">

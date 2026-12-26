@@ -4503,10 +4503,30 @@
     if (cause.length < 6 || /^(.)\1+$/.test(cause)) return "第 3 项：至少写 6 个字，说说为什么错，比如「重音记错了」。";
     return null;
   }
+  /* Pattern display text carries Chinese annotations the English TTS
+     voice garbles or skips mid-sentence: 14 patterns start with a
+     【自查清单】/【自评清单】 label and day 1 ends with （回应加 too）,
+     so the play button read the label instead of just the pattern.
+     Speak only the English: drop bracketed/parenthesised Chinese and
+     any remaining CJK, turn "A / B" alternatives into pauses (TTS
+     otherwise says "slash"). Display text is untouched. */
+  function patternSpeakText(pattern) {
+    return String(pattern == null ? "" : pattern)
+      .replace(/\.\.\./g, " ")
+      .replace(/【[^】]*】/g, " ")
+      .replace(/（[^）]*）/g, function (m) {
+        return /[\u4e00-\u9fff]/.test(m) ? " " : m; })
+      .replace(/\([^)]*[\u4e00-\u9fff][^)]*\)/g, " ")
+      .replace(/[\u4e00-\u9fff]+/g, " ")
+      .replace(/\s*\/\s*/g, ". ")
+      .replace(/\s+/g, " ")
+      .replace(/\s+([.,!?;:])/g, "$1")
+      .trim();
+  }
   var api = { INTERVALS: INTERVALS, REVIEW_CAP: REVIEW_CAP, QUIZ_COUNT: QUIZ_COUNT,
     todayStr: todayStr, addDays: addDays, reschedule: reschedule, normalize: normalize,
     normalizeEmail: normalizeEmail, normalizePassword: normalizePassword,
-    speechChunks: speechChunks,
+    speechChunks: speechChunks, patternSpeakText: patternSpeakText,
     gradeAnswer: gradeAnswer, synonymAccepts: synonymAccepts, meaningOverlap: meaningOverlap, sameAnswer: sameAnswer, skeletonOk: skeletonOk, skeletonSentenceOk: skeletonSentenceOk, capForTier: capForTier,
     quizCountForTier: quizCountForTier,
     vocabCountFor: vocabCountFor, estimateMinutes: estimateMinutes, reviewAnswerFor: reviewAnswerFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,
