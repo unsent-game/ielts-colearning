@@ -15775,3 +15775,20 @@ console.log("import-aggregate-budget regressions ok");
   assert.ok(noTing.length > 0, "listening prompts without 听 exist and need the skip");
 }
 console.log("review-audio-skip-prompt regressions ok");
+
+// --- profile dangling ZWJ after half-flag / non-string junk ---
+{
+  assert.equal(Sync.normalizeProfile({ nickname: "e\u200D\u{1F1E8}" }).nickname, "e",
+    "half-flag drop must not leave trailing ZWJ");
+  assert.equal(Sync.normalizeProfile({ nickname: "a\u200D \u{1F1E8}" }).nickname, "a",
+    "space+half-flag drop must not leave trailing ZWJ");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u{1F1E8}\u{1F1F3}" }).nickname,
+    "\u{1F1E8}\u{1F1F3}", "whole flag kept");
+  assert.equal(Sync.normalizeProfile({ nickname: {}, bio: ["x"] }).nickname, "",
+    "non-string nickname junk dropped, not [object Object]");
+  assert.equal(Sync.normalizeProfile({ nickname: {}, bio: ["x"] }).bio, "",
+    "non-string bio junk dropped");
+  const once = Sync.normalizeProfile({ nickname: "👩e\u200D\u{1F1E8}" });
+  assert.deepEqual(Sync.normalizeProfile(once), once, "normalize idempotent");
+}
+console.log("profile-dangling-zwj regressions ok");
