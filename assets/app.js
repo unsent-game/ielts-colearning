@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.493";
+const SHELL_VERSION = "1.3.494";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -369,7 +369,8 @@ function speak(text, slow, onDone) {
   const recPlay = document.getElementById("rec-play");
   if (recPlay && typeof recPlay.pause === "function") recPlay.pause();
   const seq = ++speakSeq;
-  if (!("speechSynthesis" in window)) { noSound = true; if (onDone) onDone(false); render(); return; }
+  if (!("speechSynthesis" in window)) { noSound = true; if (onDone) onDone(false);
+    render(); if (drawerOpen) refreshDrawer(); return; }
   try {
     const wasSpeaking = speechSynthesis.speaking || speechSynthesis.pending;
     speechSynthesis.cancel();
@@ -388,7 +389,8 @@ function speak(text, slow, onDone) {
          ▶ with broken TTS set noSound silently and showed nothing, so the
          user just kept tapping a dead button. Bedtime renders itself. */
       if (CONTENT && !bedtimeState.playing &&
-          ((ok && wasNoSound) || (!ok && !wasNoSound))) render(); } };
+          ((ok && wasNoSound) || (!ok && !wasNoSound))) {
+        render(); if (drawerOpen) refreshDrawer(); } } };
     const utterances = chunks.map(chunk => {
       const u = new SpeechSynthesisUtterance(chunk);
       u.lang = S.voice; u.rate = slow ? 0.6 : 0.92;
@@ -418,7 +420,8 @@ function speak(text, slow, onDone) {
     if (wasSpeaking) setTimeout(() => { if (seq === speakSeq) queueAll(); }, 60);
     else queueAll();
   } catch (e) { if (seq === speakSeq) { noSound = true; if (onDone) onDone(false);
-    if (CONTENT && !bedtimeState.playing) render(); } }
+    if (CONTENT && !bedtimeState.playing) { render();
+      if (drawerOpen) refreshDrawer(); } } }
 }
 function playBtns(text) {
   return `<div class="row"><button data-act="speak" data-text="${esc(text)}" data-slow="1">${inlineIcon("slow")}慢速听</button>
@@ -3089,7 +3092,7 @@ function renderResource(id) {
      book tile + blue stage kicker + 28 black title + grey note),
      section cards radius 24, speak pills 48px touch. Masking,
      actions and copy unchanged. */
-  $app.innerHTML = `<div class="res-v2">${backHeader("")}
+  $app.innerHTML = soundBanner() + `<div class="res-v2">${backHeader("")}
     <section class="sub-head"><div class="sub-head-row"><span class="sub-tile">${uiIcon("book")}</span>
     <div class="res-head-text"><p class="res-kicker">${esc(L.maskInline(r.stage, dueTerms))}</p>
     <h1 class="page-title">${esc(L.maskInline(r.title, dueTerms))}</h1></div></div>
@@ -3205,7 +3208,9 @@ function avatarHtml(size) {
    privacy. Sound + version folded under 更多. --- */
 function renderMine() {
   const pr = profile();
-  $app.innerHTML = `<div class="four-v3 mine-v3 mine-v4 mine-v5 mine-v6 mine-v7 mine-v8 mine-v9 mine-v10 mine-v11 mine-v12 mine-v13 mine-v14 mine-v15 mine-v16 mine-v17 pass156"><div class="tab-head"><h1 class="page-title">我的</h1></div>
+  /* 试声音 lives here: without the banner a broken TTS made the
+     diagnostic button itself fail silently, nothing on screen changed. */
+  $app.innerHTML = soundBanner() + `<div class="four-v3 mine-v3 mine-v4 mine-v5 mine-v6 mine-v7 mine-v8 mine-v9 mine-v10 mine-v11 mine-v12 mine-v13 mine-v14 mine-v15 mine-v16 mine-v17 pass156"><div class="tab-head"><h1 class="page-title">我的</h1></div>
     <button class="mine-band focus-panel" data-act="nav" data-view="profile" aria-label="打开本机资料">
       ${avatarHtml(56)}
       <span class="mine-band-text"><b>${esc(pr.nickname || "本机学习者")}</b>
@@ -3359,6 +3364,7 @@ function moreDrawerHtml() {
   return `<div class="drawer-head"><div><h2>更多功能</h2>
       <p>负一屏 · 右滑或点右边空白收回</p></div>
       <button class="drawer-close" data-act="close-more" aria-label="收回负一屏">${bareIcon("x",20)}</button></div>
+    ${soundBanner()}
     ${wordCard}
     <div class="widget-grid">
       <section class="widget widget-due"><div class="widget-head"><span>今日复习</span></div>
@@ -3524,7 +3530,8 @@ function renderSpotcheck() {
       ${spot.picked != null ? `<p class="more-lede">${spot.picked === w.meaning ? "对了。" : "不对，是「" + esc(w.meaning) + "」，已经帮你记下来明天再测。"}</p>
       <button class="big-start primary more-cta" data-act="spot-next">${spot.n + 1 >= 10 ? "看结果" : "下一题"}</button>` : ""}`;
   }
-  $app.innerHTML = `<div class="four-v3 mine-v3 pass156 more-page">${backHeader("随机抽词自测")}${inner}</div>`;
+  $app.innerHTML = soundBanner() +
+    `<div class="four-v3 mine-v3 pass156 more-page">${backHeader("随机抽词自测")}${inner}</div>`;
   bind();
 }
 function renderLegal(kind) {
