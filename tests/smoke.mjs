@@ -15792,3 +15792,26 @@ console.log("review-audio-skip-prompt regressions ok");
   assert.deepEqual(Sync.normalizeProfile(once), once, "normalize idempotent");
 }
 console.log("profile-dangling-zwj regressions ok");
+
+// --- pattern TTS must not read Chinese annotations ---
+{
+  assert.equal(L.patternSpeakText("Nice to meet you.（回应加 too）"),
+    "Nice to meet you.", "Chinese parenthetical dropped from pattern speech");
+  assert.equal(L.patternSpeakText(
+    "【自查清单】For True/False/Not Given, I find evidence or confirm silence."),
+    "For True. False. Not Given, I find evidence or confirm silence.",
+    "checklist label dropped, slash alternatives become pauses");
+  assert.equal(L.patternSpeakText("I am ... / You are ... / He-She is ..."),
+    "I am. You are. He-She is", "ellipsis blanks and slashes not spoken");
+  const lessons = JSON.parse(fs.readFileSync(
+    path.join(root, "content/lessons.json"), "utf8"));
+  for (const l of lessons.lessons) for (const p of l.patterns || []) {
+    const t = L.patternSpeakText(p.pattern);
+    assert.ok(t && !/[一-鿿【】（）]/.test(t),
+      "pattern speech is English-only, day " + l.day + ": " + t);
+  }
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("playBtns(L.patternSpeakText(p.pattern))"),
+    "pattern play buttons use the cleaned speech text");
+}
+console.log("pattern-speak-text regressions ok");
