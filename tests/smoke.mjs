@@ -2384,7 +2384,7 @@ console.log("local-deleted-stale 1.2.56 regressions ok");
   assert.ok(app.includes("renderedOnDate = L.todayStr()"),
     "render stamps the Shanghai date it was built for");
   const seg = app.slice(app.indexOf("function refreshIfNewDay"),
-    app.indexOf("function refreshIfNewDay") + 400);
+    app.indexOf("function refreshIfNewDay") + 700);
   assert.ok(seg.includes("renderedOnDate === L.todayStr()") &&
             seg.includes("stopBedtime()") && seg.includes("render()"),
     "new day re-renders once and stops yesterday's bedtime list");
@@ -4084,7 +4084,7 @@ console.log("bedtime-countdown 1.3.33 regressions ok");
 {
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   const seg = app.slice(app.indexOf("function refreshIfNewDay"),
-    app.indexOf("function refreshIfNewDay") + 400);
+    app.indexOf("function refreshIfNewDay") + 700);
   assert.ok(seg.includes("insertCrossDayReview()"),
     "new-day refresh inserts due review before resuming mid-lesson");
   const helper = app.slice(app.indexOf("function insertCrossDayReview"),
@@ -15904,3 +15904,25 @@ console.log("no-sound-banner-pages regressions ok");
   assert.equal(await res.text(), "js");
 }
 console.log("sw-cache-match-failure regressions ok");
+
+/* cross-day-render-marker: any render after Shanghai midnight (tap,
+   speech finishing, countdown) used to stamp renderedOnDate with the
+   new date, erasing the stale marker before the minute tick/foreground
+   refresh ran — cross-day review insertion and the yesterday-bedtime
+   stop then never happened. The first render of a new day must route
+   through refreshIfNewDay, and bedtime started today must survive it. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const renderFn = app.slice(app.indexOf("function render() {"),
+    app.indexOf("function render() {") + 1600);
+  assert.ok(renderFn.includes("renderedOnDate !== L.todayStr()") &&
+            renderFn.includes("refreshIfNewDay(); return;"),
+    "first render of a new day delegates to the cross-day refresh");
+  const refresh = app.slice(app.indexOf("function refreshIfNewDay"),
+    app.indexOf("function refreshIfNewDay") + 700);
+  assert.ok(refresh.includes("bedtimeState.startedOn !== L.todayStr()"),
+    "only yesterday's bedtime list stops on the new day");
+  assert.equal(app.split("bedtimeState.startedOn = L.todayStr();").length - 1, 2,
+    "both bedtime start paths stamp the start date");
+}
+console.log("cross-day-render-marker regressions ok");
