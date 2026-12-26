@@ -245,17 +245,24 @@
     }
     /* Truncation can split a grapheme at the limit: a trailing ZWJ
        (cut ZWJ emoji sequence) or a lone regional indicator (half a
-       flag) renders as a broken glyph, so drop the dangling piece. */
-    while (out.endsWith("\u200D")) out = out.slice(0, -1);
-    var ri = 0;
-    for (var j = out.length - 2; j >= 0; j -= 2) {
-      var hi = out.charCodeAt(j), lo = out.charCodeAt(j + 1);
-      if (hi < 0xD800 || hi > 0xDBFF || lo < 0xDC00 || lo > 0xDFFF) break;
-      var p = 0x10000 + ((hi - 0xD800) << 10) + (lo - 0xDC00);
-      if (p < 0x1F1E6 || p > 0x1F1FF) break;
-      ri++;
+       flag) renders as a broken glyph, so drop the dangling piece.
+       Loop: dropping the half-flag can expose a ZWJ (or a space the
+       caller then trims, exposing one) that was not trailing before,
+       e.g. "e\u200D<half-flag>" kept its ZWJ until a second normalize. */
+    for (;;) {
+      var before = out;
+      out = out.replace(/[ \u200D]+$/, "");
+      var ri = 0;
+      for (var j = out.length - 2; j >= 0; j -= 2) {
+        var hi = out.charCodeAt(j), lo = out.charCodeAt(j + 1);
+        if (hi < 0xD800 || hi > 0xDBFF || lo < 0xDC00 || lo > 0xDFFF) break;
+        var p = 0x10000 + ((hi - 0xD800) << 10) + (lo - 0xDC00);
+        if (p < 0x1F1E6 || p > 0x1F1FF) break;
+        ri++;
+      }
+      if (ri % 2 === 1) out = out.slice(0, -2);
+      if (out === before) break;
     }
-    if (ri % 2 === 1) out = out.slice(0, -2);
     return out;
   }
   /* The small base64 raster the app itself produces, structurally
@@ -280,7 +287,9 @@
      avatar and blank menu label instead of 我的主页. Typed input is
      already trimmed on save; imported/cloud copies were not. */
   function cleanProfileText(v, max) {
-    return cleanText(typeof v === "string" ? v.trim() : v, max).trim();
+    /* Non-string junk from an import/cloud row (nickname:{}) used to
+       String() into "[object Object]" as the visible nickname. */
+    return typeof v === "string" ? cleanText(v.trim(), max).trim() : "";
   }
   function normalizeProfile(p) {
     p = p || {};
