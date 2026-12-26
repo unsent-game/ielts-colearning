@@ -15837,3 +15837,70 @@ console.log("pattern-speak-text regressions ok");
     "speak state change refreshes the open drawer banner");
 }
 console.log("no-sound-banner-pages regressions ok");
+
+// --- SW cache-match failure must not kill network paths ---
+{
+  const vm = require("node:vm");
+  const swSrc = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  function loadSwBrokenCache(fetchImpl, instantTimer) {
+    const listeners = {};
+    const cacheObj = { addAll: async () => {}, add: async () => {},
+      put: async () => {} };
+    const self = {
+      location: { origin: "https://unsent-game.github.io" },
+      addEventListener: (t, fn) => { listeners[t] = fn; },
+      skipWaiting: () => {}, clients: { claim: async () => {} }
+    };
+    const ctx = vm.createContext({
+      self, console, URL, Response, Promise, Error,
+      setTimeout: instantTimer ? (fn) => { fn(); return 0; } : setTimeout,
+      clearTimeout, fetch: fetchImpl,
+      caches: {
+        open: async () => cacheObj,
+        keys: async () => [], delete: async () => true,
+        match: async () => { throw new Error("cache denied"); }
+      }
+    });
+    vm.runInContext(swSrc, ctx);
+    return listeners;
+  }
+  const dispatch = (listeners, request) => {
+    let out;
+    listeners.fetch({ request, respondWith: p => { out = p; } });
+    return out;
+  };
+  const lessonsUrl =
+    "https://unsent-game.github.io/ielts-colearning/content/lessons.json";
+  const req = url => ({ url, method: "GET", mode: "cors" });
+
+  // Offline + cache lookup throws -> still the 503 retry-card response.
+  let listeners = loadSwBrokenCache(async () => { throw new Error("offline"); });
+  let res = await dispatch(listeners, req(lessonsUrl));
+  assert.equal(res.status, 503,
+    "content offline + broken cache still yields 503, not a rejection");
+
+  // Host 5xx + cache lookup throws -> the 5xx itself, not a rejection.
+  listeners = loadSwBrokenCache(
+    async () => new Response("err", { status: 500 }));
+  res = await dispatch(listeners, req(lessonsUrl));
+  assert.equal(res.status, 500,
+    "content 5xx + broken cache returns the response");
+
+  // Slow network + cache lookup throws -> wait for the network.
+  listeners = loadSwBrokenCache(
+    () => new Promise(r => setTimeout(
+      () => r(new Response('{"fresh":1}', { status: 200 })), 20)), true);
+  res = await dispatch(listeners, req(lessonsUrl));
+  assert.equal(await res.text(), '{"fresh":1}',
+    "slow network + broken cache still serves the network response");
+
+  // Versioned asset + cache lookup throws -> fetch from network.
+  listeners = loadSwBrokenCache(
+    async () => new Response("js", { status: 200 }));
+  res = await dispatch(listeners, req(
+    "https://unsent-game.github.io/ielts-colearning/assets/app.js?v=9.9.9"));
+  assert.equal(res.status, 200,
+    "versioned asset + broken cache falls through to network");
+  assert.equal(await res.text(), "js");
+}
+console.log("sw-cache-match-failure regressions ok");
