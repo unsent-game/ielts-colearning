@@ -903,6 +903,27 @@ run("completeStep()");
 assert.equal(run("view.stepIdx"), 2, "after review, back to vocab step");
 assert.equal(run("S.resume.sub.phase"), 4, "vocab phase restored");
 
+// Cross-day render marker: a plain render() after midnight (tap/speech/
+// countdown) used to stamp the new date and erase the stale marker, so
+// the refresh never inserted today's review. render() itself must route
+// through the refresh; bedtime started today must not be stopped by it.
+run("S.lessonsProgress = { 1: { doneSteps: ['review', 'phoneme'] } };" +
+    "S.lastReviewDate = L.addDays(L.todayStr(), -1);" +
+    "S.resume = { day: 1, stepIdx: 2, sub: { idx: 3, phase: 4 } };" +
+    "view = { name: 'flow', day: 1, stepIdx: 2 };" +
+    "renderedOnDate = L.addDays(L.todayStr(), -1); render();");
+assert.equal(run("view.stepIdx"), 0,
+  "plain render after midnight inserts due review, marker not erased");
+assert.equal(run("S.resume.returnResume.sub.idx"), 3,
+  "breakpoint preserved when render triggers the cross-day refresh");
+run("completeStep()");
+assert.equal(run("view.stepIdx"), 2, "after review, back to vocab step");
+run("bedtimeState.playing = true; bedtimeState.startedOn = L.todayStr();" +
+    "renderedOnDate = L.addDays(L.todayStr(), -1); render();");
+assert.equal(run("bedtimeState.playing"), true,
+  "bedtime started today survives the cross-day refresh");
+run("bedtimeState.playing = false; bedtimeState.startedOn = '';");
+
 // Avatar pick on iOS (1.2.61): tapping 换一张头像照片 did nothing on
 // the boss's iPhone because it programmatic-clicked a hidden file
 // input. The rendered profile must use labels bound to a
