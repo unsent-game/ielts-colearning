@@ -3141,7 +3141,7 @@ console.log("stale-access-token-401 1.2.87 regressions ok");
   assert.ok(!Sync.hasProgress(prof({ nickname: "  " })),
     "blank nickname is not progress");
   for (const p of [{ nickname: "小明" }, { bio: "冲雅思" },
-                   { avatar: "data:image/jpeg;base64,AAAA" },
+                   { avatar: "data:image/jpeg;base64,/9j/4AAQSkZJRg==" },
                    { visibility: "public" }])
     assert.ok(Sync.hasProgress(prof(p)),
       "profile-only state counts: " + JSON.stringify(p));
@@ -16057,3 +16057,33 @@ console.log("import-cap-surrogate regressions ok");
         `day${l.day} ${w.term} taught even at backlog 30`);
 }
 console.log("carry-same-spelling-new-sense regressions ok");
+
+/* avatar-magic-bytes: isValidAvatar checked base64 structure only, so
+   an imported/cloud avatar like "data:image/png;base64,AAAA" (valid
+   base64, not an image — or a JPEG payload mislabelled as png) passed
+   and rendered as a broken <img> instead of the fallback initial, and
+   hasProgress counted it as a real avatar. The decoded head must carry
+   the declared format's magic bytes. */
+{
+  for (const bad of ["data:image/png;base64,AAAA",
+                     "data:image/jpeg;base64,AAAA",
+                     "data:image/gif;base64,AAAA",
+                     "data:image/webp;base64,AAAA",
+                     "data:image/png;base64,/9j/4AAQSkZJRg==",
+                     "data:image/jpeg;base64,iVBORw0KGgo=",
+                     "data:image/webp;base64,UklGRiQAAABXQVZF",
+                     "data:image/gif;base64,R0lGODlj"])
+    assert.equal(Sync.normalizeProfile({ avatar: bad }).avatar, "",
+      "non-image / mislabelled avatar rejected: " + bad);
+  for (const ok of ["data:image/jpeg;base64,/9j/4AAQSkZJRg==",
+                    "data:image/png;base64,iVBORw0KGgo=",
+                    "data:image/gif;base64,R0lGODlh",
+                    "data:image/gif;base64,R0lGODdh",
+                    "data:image/webp;base64,UklGRiQAAABXRUJQ"])
+    assert.equal(Sync.normalizeProfile({ avatar: ok }).avatar, ok,
+      "real-format avatar kept: " + ok);
+  assert.equal(Sync.hasProgress(
+    { profile: { avatar: "data:image/png;base64,AAAA" } }), false,
+    "junk avatar alone is not progress");
+}
+console.log("avatar-magic-bytes regressions ok");
