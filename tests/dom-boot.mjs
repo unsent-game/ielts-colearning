@@ -185,7 +185,7 @@ assert.ok(html().includes("只存在这台手机里") &&
   "local privacy: no visibility switch, local delete stays");
 run("goBack()");
 // Local profile editable without login: avatar/nickname/bio shown + saved locally.
-run("S.profile.nickname = '本机昵称'; S.profile.avatar = 'data:image/jpeg;base64,AAAA';" +
+run("S.profile.nickname = '本机昵称'; S.profile.avatar = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';" +
     "navigate({ name: 'profile' })");
 assert.ok(html().includes("本机资料") && html().includes("本机昵称") &&
           html().includes("avatar-input") && html().includes("profile-nickname") &&
@@ -1146,7 +1146,7 @@ assert.equal(run("S.voice"), "en-US",
 // the decode lands must not let the stale photo resurrect/overwrite.
 run("account.currentUser = () => ({ id: 'u1', email: 'a@example.com' });" +
     "S = freshState(); S.started = true;" +
-    "S.profile.avatar = 'data:image/jpeg;base64,T0xE';" +
+    "S.profile.avatar = 'data:image/jpeg;base64,/9j/4E9MRA==';" +
     "__imgs = [];" +
     "globalThis.Image = class { constructor() { this.width = 100;" +
     "  this.height = 50; __imgs.push(this); } };" +
@@ -1158,18 +1158,18 @@ run("account.currentUser = () => ({ id: 'u1', email: 'a@example.com' });" +
     "  toDataURL: () => 'data:image/jpeg;base64,' + c._src }; return c; };" +
     "view = { name: 'profile' }; navStack = [];" +
     "lastTap = { at: 0, x: null, y: null }; render();");
-run("processAvatar({ size: 100, name: 'QQ==' })");
+run("processAvatar({ size: 100, name: '/9j/4FE=' })");
 run("act('avatar-remove', { dataset: {} }, { detail: 1, clientX: 10, clientY: 10 })");
 assert.equal(run("S.profile.avatar"), "", "avatar removed");
 run("__imgs[0].onload()");
 assert.equal(run("S.profile.avatar"), "",
   "stale decode does not resurrect a removed avatar");
-run("processAvatar({ size: 100, name: 'Qg==' });" +
-    "processAvatar({ size: 100, name: 'Qw==' });" +
+run("processAvatar({ size: 100, name: '/9j/4EE=' });" +
+    "processAvatar({ size: 100, name: '/9j/4EM=' });" +
     "__imgs[2].onload(); __imgs[1].onload();");
-assert.equal(run("S.profile.avatar"), "data:image/jpeg;base64,Qw==",
+assert.equal(run("S.profile.avatar"), "data:image/jpeg;base64,/9j/4EM=",
   "newer pick wins over slower older decode");
-run("processAvatar({ size: 100, name: 'RA==' }); S = freshState();" +
+run("processAvatar({ size: 100, name: '/9j/4EQ=' }); S = freshState();" +
     "__imgs[3].onload();");
 assert.equal(run("S.profile.avatar"), "",
   "decode landing after state replacement is dropped");
@@ -1387,14 +1387,14 @@ assert.equal(run("window.scrollY"), 0, "new step still opens at the top");
 // page, avatar-remove makes the photo label stretch under the finger,
 // listen-replay lands on a listen-play row — none were TAP_LOCKED, and
 // the avatar/import <label> picker trigger bypassed act() entirely.
-run("S = freshState(); S.started = true; S.profile.avatar = 'data:image/jpeg;base64,AAAA';" +
+run("S = freshState(); S.started = true; S.profile.avatar = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';" +
     "view = { name: 'profile' }; navStack = [{ name: 'mine' }];" +
     "lastTap = { at: 0, x: null, y: null }; render();");
 run("act('avatar-remove', { dataset: {} }, { detail: 1, clientX: 300, clientY: 500 })");
 assert.equal(run("S.profile.avatar"), "", "first tap removes avatar");
-run("S.profile.avatar = 'data:image/jpeg;base64,BBBB'; render();");
+run("S.profile.avatar = 'data:image/jpeg;base64,/9j/4kJC'; render();");
 run("act('avatar-remove', { dataset: {} }, { detail: 1, clientX: 301, clientY: 501 })");
-assert.equal(run("S.profile.avatar"), "data:image/jpeg;base64,BBBB",
+assert.equal(run("S.profile.avatar"), "data:image/jpeg;base64,/9j/4kJC",
   "same-spot double-tap does not remove again / fall through");
 run("S.resume = { day: 1, stepIdx: 4, sub: { phase: 1, qIdx: 0, played: {0:true}, shadowed: {} } };" +
     "view = { name: 'flow', day: 1, stepIdx: 4 }; navStack = [{ name: 'home' }];" +
