@@ -367,7 +367,16 @@
      sit far above anything the app itself writes (180 lessons,
      ~1.7k vocab terms, short notes), so real progress is untouched. */
   function capStr(v, max) {
-    return typeof v === "string" ? v.slice(0, max) : "";
+    if (typeof v !== "string") return "";
+    var out = v.slice(0, max);
+    /* slice counts UTF-16 units: an emoji straddling the cap was cut
+       in half, leaving a lone surrogate that renders as � in notes
+       and imported backups. Drop the orphaned half instead. */
+    if (out.length === max && out.length) {
+      var c = out.charCodeAt(out.length - 1);
+      if (c >= 0xD800 && c <= 0xDBFF) out = out.slice(0, -1);
+    }
+    return out;
   }
   function objMap(v, cap) {
     if (!isPlainObject(v)) return null;
@@ -520,7 +529,7 @@
     var seen = Object.create(null), list = [], kept = [];
     v.forEach(function (t, i) {
       if (typeof t !== "string") return;
-      t = t.trim().slice(0, 200);
+      t = capStr(t.trim(), 200);
       if (!t || seen[t] || list.length >= 10000) return;
       seen[t] = 1; list.push(t); kept.push(i);
     });
@@ -789,7 +798,7 @@
           var attempts = numField(c.attempts, 1000000),
               correct = numField(c.correct, 1000000);
           if (attempts === null) return;
-          var name = c.category.slice(0, 30);
+          var name = capStr(c.category, 30);
           var row = byCat[name] || (byCat[name] =
             { category: name, attempts: 0, correct: 0 });
           /* Merged duplicates cap like the totals above: 50 rows of
@@ -838,7 +847,7 @@
       var seenCarry = Object.create(null), cleanCarry = [], cleanDays = [];
       state.carryVocab.forEach(function (t, i) {
         if (typeof t !== "string") return;
-        t = t.trim().slice(0, 200);
+        t = capStr(t.trim(), 200);
         if (!t || seenCarry[t] || cleanCarry.length >= 10000) return;
         seenCarry[t] = 1; cleanCarry.push(t); cleanDays.push(rawDays[i] || 0);
       });
@@ -889,8 +898,8 @@
            blank meaning slipped past the dueItems no-meaning guard as
            an unanswerable 「 」 prompt — both rescheduled forever.
            Trim, drop blank terms, blank meaning stays "" (never due). */
-        var term = (typeof raw.term === "string" && raw.term.trim()
-          ? raw.term : t).trim().slice(0, 200);
+        var term = capStr((typeof raw.term === "string" && raw.term.trim()
+          ? raw.term : t).trim(), 200);
         if (!term || term === "__proto__") return;
         var status = ["active", "conquered", "retired"].indexOf(raw.status) >= 0
           ? raw.status : "active";
@@ -944,7 +953,7 @@
        froze the tab on import (100k duplicates never finished). */
     var seenWrongId = Object.create(null), dupNext = Object.create(null);
     out.wrong = (out.wrong || []).map(function (w, i) {
-      var wid = typeof w.id === "string" && w.id ? w.id.slice(0, 200) : "w-imported-" + i;
+      var wid = typeof w.id === "string" && w.id ? capStr(w.id, 200) : "w-imported-" + i;
       if (seenWrongId[wid]) {
         var n = dupNext[wid] || 2;
         while (seenWrongId[wid + "-" + n]) n++;
