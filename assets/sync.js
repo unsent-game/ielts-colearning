@@ -212,10 +212,18 @@
           /* Skin-tone modifiers, tag characters and supplementary
              variation selectors only render attached to a preceding
              base; alone (or after a space) they are an invisible /
-             broken avatar initial. */
+             broken avatar initial. Same for the other default-
+             ignorable supplementary format controls a paste/import
+             can carry: the rest of the tags plane (language tag
+             U+E0001, unassigned tag space), shorthand format
+             controls, musical formatting controls and Egyptian
+             hieroglyph format controls. Attached tag/VS sequences
+             (subdivision flags) still stay. */
           if (!hasBase && ((cp >= 0x1F3FB && cp <= 0x1F3FF) ||
-              (cp >= 0xE0020 && cp <= 0xE007F) ||
-              (cp >= 0xE0100 && cp <= 0xE01EF))) { i++; continue; }
+              (cp >= 0xE0000 && cp <= 0xE0FFF) ||
+              (cp >= 0x1BCA0 && cp <= 0x1BCA3) ||
+              (cp >= 0x1D173 && cp <= 0x1D17A) ||
+              (cp >= 0x13430 && cp <= 0x13438))) { i++; continue; }
           out += s[i] + s[i + 1]; i++; count++; hasBase = true;
         }
         continue;
@@ -243,7 +251,7 @@
           c === 0x061C || c === 0x180E ||
           (c >= 0x2061 && c <= 0x2064) ||
           (c >= 0x206A && c <= 0x206F) ||
-          (c >= 0xFFF9 && c <= 0xFFFB)) continue;
+          (c >= 0xFFF0 && c <= 0xFFFB)) continue;
       /* Combining marks, variation selectors and ZWJ likewise only
          render attached to a base: a nickname of nothing else (some
          IMEs / an imported backup) showed a blank avatar initial and
