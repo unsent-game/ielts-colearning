@@ -296,15 +296,49 @@
      with no data) and mid-payload padding through, which render as a
      broken <img> instead of the fallback initial. Padding, when
      present, must be the correct tail of a multiple-of-4 payload;
-     unpadded payloads are fine except the impossible length % 4 == 1. */
+     unpadded payloads are fine except the impossible length % 4 == 1.
+     Structure alone still let "data:image/png;base64,AAAA" (valid
+     base64, not an image at all — or a JPEG payload mislabelled png)
+     through to the same broken <img>, and hasProgress counted it as
+     a real avatar. The decoded head must carry the declared format's
+     magic bytes; the app only ever stores canvas JPEGs, so a real
+     avatar always does. */
   function isValidAvatar(v) {
     if (typeof v !== "string" || v.length > 200000) return false;
-    var m = /^data:image\/(?:jpeg|png|webp|gif);base64,([A-Za-z0-9+/]+)(={0,2})$/
+    var m = /^data:image\/(jpeg|png|webp|gif);base64,([A-Za-z0-9+/]+)(={0,2})$/
       .exec(v);
     if (!m) return false;
-    var data = m[1], pad = m[2].length;
-    if (pad) return (data.length + pad) % 4 === 0;
-    return data.length % 4 !== 1;
+    var data = m[2], pad = m[3].length;
+    if (pad ? (data.length + pad) % 4 !== 0 : data.length % 4 === 1)
+      return false;
+    /* Decode just the head (12 bytes covers every magic, WebP's
+       RIFF....WEBP included) without atob, so old engines agree. */
+    var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" +
+      "abcdefghijklmnopqrstuvwxyz0123456789+/";
+    var head = [];
+    for (var i = 0; i + 1 < data.length && head.length < 12; i += 4) {
+      var a = B64.indexOf(data[i]), b = B64.indexOf(data[i + 1]);
+      var c = i + 2 < data.length ? B64.indexOf(data[i + 2]) : -1;
+      var d = i + 3 < data.length ? B64.indexOf(data[i + 3]) : -1;
+      head.push((a << 2) | (b >> 4));
+      if (c >= 0) head.push(((b & 15) << 4) | (c >> 2));
+      if (d >= 0) head.push(((c & 3) << 6) | d);
+    }
+    var is = function (bytes, at) {
+      at = at || 0;
+      if (head.length < at + bytes.length) return false;
+      for (var j = 0; j < bytes.length; j++)
+        if (head[at + j] !== bytes[j]) return false;
+      return true;
+    };
+    if (m[1] === "jpeg") return is([0xFF, 0xD8, 0xFF]);
+    if (m[1] === "png")
+      return is([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+    if (m[1] === "gif")
+      return is([0x47, 0x49, 0x46, 0x38]) &&
+        (head[4] === 0x37 || head[4] === 0x39) && head[5] === 0x61;
+    return is([0x52, 0x49, 0x46, 0x46]) &&
+      is([0x57, 0x45, 0x42, 0x50], 8);
   }
   /* Trim before truncating (30 leading spaces used to eat the whole
      nickname limit and truncate the real name away) and again after
