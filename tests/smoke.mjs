@@ -15947,3 +15947,31 @@ console.log("cross-day-render-marker regressions ok");
     "attached combining mark kept");
 }
 console.log("profile-invisible-format regressions ok");
+
+/* import-cap-surrogate: length caps slice by UTF-16 units, so an emoji
+   straddling a cap (long note pattern, carried term, category name)
+   was cut in half and the lone surrogate rendered as � after import
+   or the next boot's sanitize. Caps must drop the orphaned half;
+   an emoji fully inside the cap stays. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {}, reviewSchedule: {},
+    wrong: [], weak: {}, stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0,
+      gameCorrect: 0, byCategory: [] }, quizDone: {}, notes: {}, activityDates: [],
+    carryVocab: [], carryVocabDays: [], resume: null, seeded: false, started: false,
+    profile: Sync.defaultProfile(), _meta: { updatedAt: null } };
+  const lone = s => /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(s);
+  const restored = Sync.parseBackup({ state: { ...defaults,
+    notes: { 1: { hardWords: [], pattern: "x".repeat(999) + "\u{1F600}" + "y".repeat(50),
+      cause: "ok \u{1F600}" } },
+    carryVocab: ["a".repeat(199) + "\u{1F600}"],
+    stats: { quizAttempts: 1, quizCorrect: 1, gameAttempts: 0, gameCorrect: 0,
+      byCategory: [{ category: "c".repeat(29) + "\u{1F600}", attempts: 1, correct: 1 }] },
+  } }, defaults);
+  assert.equal(restored.notes[1].pattern, "x".repeat(999),
+    "emoji straddling the note cap is dropped whole, not halved");
+  assert.equal(restored.notes[1].cause, "ok \u{1F600}", "emoji inside the cap stays");
+  assert.equal(restored.carryVocab[0], "a".repeat(199));
+  assert.equal(restored.stats.byCategory[0].category, "c".repeat(29));
+  assert.ok(!lone(JSON.stringify(restored)), "no lone surrogate survives sanitize");
+}
+console.log("import-cap-surrogate regressions ok");
