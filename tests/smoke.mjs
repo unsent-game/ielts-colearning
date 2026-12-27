@@ -2005,8 +2005,9 @@ console.log("import-confirm 1.2.39 regressions ok");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes("const knownWords = knownIdx.map"),
     "stale vocab words pruned from breakpoint");
-  assert.ok(app.includes("s.idx = knownWords.indexOf(curTerm)"),
-    "idx stays on the same surviving word");
+  assert.ok(app.includes("const curPos = knownIdx.indexOf(s.idx)") &&
+    app.includes("else if (curPos >= 0) s.idx = curPos;"),
+    "idx stays on the same surviving entry (by index, not spelling)");
   assert.ok(app.includes("if (s.retest) { s.retest = null; s.idx = knownWords.length; }"),
     "retest rebuilt over surviving words");
 }
@@ -15128,9 +15129,9 @@ console.log("cross-day-overshoot-cap regressions ok");
     phonemeOffset: null, hidePhonetic: false };
   const cleaned = Sync.sanitizeState({ ...defaults,
     carryVocab: ["  ", "hi", "hi", " hello "],
-    carryVocabDays: [9, 1, 2, 3] }, defaults);
+    carryVocabDays: [9, 1, 1, 3] }, defaults);
   assert.deepEqual(cleaned.carryVocab, ["hi", "hello"],
-    "carry queue drops blanks/padding and dedupes");
+    "carry queue drops blanks/padding and dedupes same term+day");
   assert.deepEqual(cleaned.carryVocabDays, [1, 3],
     "carry source days stay aligned with surviving terms");
   const blankOnly = Sync.sanitizeState({ ...defaults,
@@ -15155,10 +15156,10 @@ console.log("carry-blank-duplicate regressions ok");
     phonemeOffset: null, hidePhonetic: false };
   const vocab = Sync.sanitizeState({ ...defaults, resume: { day: 180,
     stepIdx: 2, sub: { words: ["  ", " hi ", "hi", "hello"],
-      wordDays: [9, 1, 2, 3], idx: 3, missed: [" ", "hi", "hi"] } } },
+      wordDays: [9, 1, 1, 3], idx: 3, missed: [" ", "hi", "hi"] } } },
     defaults);
   assert.deepEqual(vocab.resume.sub.words, ["hi", "hello"],
-    "vocab breakpoint drops blanks/padding and dedupes");
+    "vocab breakpoint drops blanks/padding and dedupes same term+day");
   assert.deepEqual(vocab.resume.sub.wordDays, [1, 3],
     "vocab source days stay aligned with surviving terms");
   assert.equal(vocab.resume.sub.idx, 1,
@@ -15996,3 +15997,63 @@ console.log("profile-invisible-format-supplementary regressions ok");
   assert.ok(!lone(JSON.stringify(restored)), "no lone surrogate survives sanitize");
 }
 console.log("import-cap-surrogate regressions ok");
+
+/* carry-same-spelling-new-sense: under a review backlog (>=10 due) the
+   carry queue lags many lessons, so it can still hold an old sense of
+   a spelling a later lesson reteaches with a new sense (left 左边
+   day16 -> 离开了 day32, book 书 day13 -> 预订 day43). Planning and
+   sanitize deduped by spelling alone, so the new sense was neither
+   taught nor queued — silently lost, while that lesson's quiz could
+   test it. Identity is term + source lesson everywhere. */
+{
+  const plan = L.planVocab(
+    [{ term: "left", day: 32 }, { term: "went", day: 32 }],
+    [{ term: "left", day: 16 }], 2);
+  assert.deepEqual(plan.words,
+    [{ term: "left", day: 16 }, { term: "left", day: 32 }],
+    "both senses of one spelling are taught");
+  assert.deepEqual(plan.carry, [{ term: "went", day: 32 }],
+    "overflow stays queued with its source day");
+  assert.deepEqual(L.planVocab(
+    [{ term: "left", day: 32 }], [{ term: "left", day: 32 }], 5),
+    { words: [{ term: "left", day: 32 }], carry: [] },
+    "same term + same day still dedupes");
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {}, stats: {}, quizDone: {},
+    notes: {}, activityDates: [], carryVocab: [], carryVocabDays: [],
+    resume: null, seeded: false, started: false, profile: {},
+    phonemeOffset: null, hidePhonetic: false };
+  const cleaned = Sync.sanitizeState({ ...defaults,
+    carryVocab: ["left", "left", "left"],
+    carryVocabDays: [16, 32, 32],
+    resume: { day: 32, stepIdx: 2, sub: { words: ["left", "left", "went"],
+      wordDays: [16, 32, 32], idx: 1 } } }, defaults);
+  assert.deepEqual(cleaned.carryVocab, ["left", "left"],
+    "carry keeps one spelling in two senses across sanitize");
+  assert.deepEqual(cleaned.carryVocabDays, [16, 32]);
+  assert.deepEqual(cleaned.resume.sub.words, ["left", "left", "went"],
+    "breakpoint keeps one spelling in two senses across sanitize");
+  assert.deepEqual(cleaned.resume.sub.wordDays, [16, 32, 32]);
+  assert.equal(cleaned.resume.sub.idx, 1,
+    "breakpoint idx still points at the second sense");
+  /* Whole-course chain at heavy backlog: every lesson vocab entry
+     (term + day) is eventually taught, none swallowed by a lagging
+     carry queue holding an older sense of the same spelling. */
+  let carry = [];
+  const taughtKeys = new Set();
+  for (const l of lessons.lessons) {
+    const isLast = l.day === lessons.lessons.length;
+    const count = isLast ? carry.length + l.vocab.length
+      : L.vocabCountFor(l, 30);
+    const p = L.planVocab(
+      l.vocab.map(w => ({ term: w.term, day: l.day })), carry, count);
+    for (const e of p.words) taughtKeys.add(e.term + "\0" + e.day);
+    carry = p.carry;
+  }
+  assert.equal(carry.length, 0, "final lesson drains the carry queue");
+  for (const l of lessons.lessons)
+    for (const w of l.vocab)
+      assert.ok(taughtKeys.has(w.term + "\0" + l.day),
+        `day${l.day} ${w.term} taught even at backlog 30`);
+}
+console.log("carry-same-spelling-new-sense regressions ok");
