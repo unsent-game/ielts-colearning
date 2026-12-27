@@ -15948,6 +15948,27 @@ console.log("cross-day-render-marker regressions ok");
 }
 console.log("profile-invisible-format regressions ok");
 
+/* profile-invisible-format-supplementary: the BMP format characters
+   above were covered, but default-ignorable supplementary format
+   controls (language tag U+E0001, shorthand/musical/Egyptian format
+   controls) and the U+FFF0–FFF8 specials survived normalizeProfile,
+   so a nickname of nothing else still showed a blank fallback avatar
+   and blank-looking name instead of 本机学习者. Attached tag
+   sequences (subdivision flags) stay. */
+{
+  assert.equal(Sync.normalizeProfile({ nickname: "\u{E0001}" }).nickname, "");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u{E0001}小明" }).nickname, "小明");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u{1BCA0}小明" }).nickname, "小明");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u{1D173}小明" }).nickname, "小明");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u{13430}小明" }).nickname, "小明");
+  assert.equal(Sync.normalizeProfile({ nickname: "￰小明" }).nickname, "小明");
+  assert.equal(Sync.normalizeProfile({ nickname: "小 ￰明" }).nickname, "小 明");
+  const flag = "🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}";
+  assert.equal(Sync.normalizeProfile({ nickname: flag + "家" }).nickname,
+    flag + "家", "attached subdivision-flag tags kept");
+}
+console.log("profile-invisible-format-supplementary regressions ok");
+
 /* import-cap-surrogate: length caps slice by UTF-16 units, so an emoji
    straddling a cap (long note pattern, carried term, category name)
    was cut in half and the lone surrogate rendered as � after import
