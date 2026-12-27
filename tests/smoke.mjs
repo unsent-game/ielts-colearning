@@ -15926,3 +15926,24 @@ console.log("sw-cache-match-failure regressions ok");
     "both bedtime start paths stamp the start date");
 }
 console.log("cross-day-render-marker regressions ok");
+
+/* profile-invisible-format: format characters a paste/import can carry
+   (invisible operators, Arabic letter mark, leading ZWNJ, Hangul
+   fillers, braille blank, non-Latin combining marks) survived
+   normalizeProfile, so a nickname of nothing else showed a blank
+   fallback avatar and blank-looking name instead of 本机学习者.
+   Attached marks and interior ZWNJ/ZWJ sequences stay. */
+{
+  assert.equal(Sync.normalizeProfile({ nickname: "\u2064" }).nickname, "");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u061C小明" }).nickname, "小明");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u200C小明" }).nickname, "小明");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u3164小明" }).nickname, "小明");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u2800小明" }).nickname, "小明");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u05B0小明" }).nickname, "小明");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u180E小明" }).nickname, "小明");
+  assert.equal(Sync.normalizeProfile({ nickname: "می\u200Cخواهم" }).nickname,
+    "می\u200Cخواهم", "interior ZWNJ kept");
+  assert.equal(Sync.normalizeProfile({ nickname: "e\u0301" }).nickname, "e\u0301",
+    "attached combining mark kept");
+}
+console.log("profile-invisible-format regressions ok");
