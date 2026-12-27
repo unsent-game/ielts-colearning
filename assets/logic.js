@@ -4162,13 +4162,21 @@
      capped at count; everything past the cap stays queued for next time.
      Deduped with a null-prototype map (a plain {} dropped valid
      words named "constructor"/"toString" as if already seen), and the returned carry is ALWAYS the new queue (possibly
-     empty) so learned carry words never repeat in later lessons. */
+     empty) so learned carry words never repeat in later lessons.
+     Entries may be { term, day } objects: identity is term + source
+     lesson, not the spelling alone. Under a review backlog the carry
+     queue lags many lessons, so it can still hold left=左边 (day16)
+     when day32 teaches left=离开了 — deduping by spelling swallowed
+     the new sense entirely (never taught, never queued, yet that
+     lesson's quiz could test it). Same term + same day still dedupes. */
   function planVocab(lessonTerms, carryTerms, count) {
     var cap = Math.max(0, Math.floor(count) || 0);
     var seen = Object.create(null), queue = [];
-    (carryTerms || []).concat(lessonTerms || []).forEach(function (t) {
-      t = String(t || "");
-      if (t && !seen[t]) { seen[t] = 1; queue.push(t); }
+    (carryTerms || []).concat(lessonTerms || []).forEach(function (e) {
+      var t = String((e && typeof e === "object" ? e.term : e) || "");
+      if (!t) return;
+      var key = t + "\0" + (e && typeof e === "object" ? (e.day || 0) : "");
+      if (!seen[key]) { seen[key] = 1; queue.push(e && typeof e === "object" ? e : t); }
     });
     return { words: queue.slice(0, cap), carry: queue.slice(cap) };
   }

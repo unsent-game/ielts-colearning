@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.499";
+const SHELL_VERSION = "1.3.500";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -1776,19 +1776,20 @@ function lessonVocab(lesson) {
   const catchUpOnly = isLast && vocabDone;
   const count = isLast ? carryIn.length + lesson.vocab.length
     : L.vocabCountFor(lesson, backlog);
+  /* Identity is term + source lesson: a lagging carry queue can hold
+     an old sense of a spelling this lesson reteaches with a new one
+     (left 左边 -> 离开了); planning by spelling alone dropped the
+     new sense from both the taught list and the queue. */
   const plan = L.planVocab(
-    catchUpOnly ? [] : lesson.vocab.map(w => w.term),
-    carryIn.map(x => x.t), count);
-  const sourceDay = t => {
-    const carried = carryIn.find(x => x.t === t);
-    if (carried && carried.day) return carried.day;
-    if (lesson.vocab.some(w => w.term === t)) return lesson.day;
-    return carried ? carried.day : 0;
-  };
-  const words = plan.words.map(t => vocabEntry(t, sourceDay(t)))
-    .filter(Boolean);
-  return { words, wordDays: plan.words.map(sourceDay),
-    carry: plan.carry, carryDays: plan.carry.map(sourceDay),
+    catchUpOnly ? [] : lesson.vocab.map(w => ({ term: w.term, day: lesson.day })),
+    carryIn.map(x => ({ term: x.t, day: x.day })), count);
+  const taught = plan.words
+    .map(e => ({ entry: vocabEntry(e.term, e.day), day: e.day }))
+    .filter(x => x.entry);
+  return { words: taught.map(x => x.entry),
+    wordDays: taught.map(x => x.day),
+    carry: plan.carry.map(e => e.term),
+    carryDays: plan.carry.map(e => e.day),
     count, backlog };
 }
 /* Optional per-word expand: only this word's one key sound, in plain
@@ -1844,7 +1845,10 @@ function renderVocab() {
     .filter(i => allVocab.some(w => w.term === s.words[i]));
   const knownWords = knownIdx.map(i => s.words[i]);
   if (knownWords.length !== s.words.length) {
-    const curTerm = s.words[s.idx];
+    /* Track the current entry by index, not spelling: the list can
+       hold one spelling in two senses, and indexOf(term) would jump
+       back to the first sense. */
+    const curPos = knownIdx.indexOf(s.idx);
     s.wordDays = knownIdx.map(i => (s.wordDays || [])[i] || 0);
     s.words = knownWords;
     if (!knownWords.length) {
@@ -1860,7 +1864,7 @@ function renderVocab() {
       S.carryVocab = rebuilt.carry; S.carryVocabDays = rebuilt.carryDays;
     }
     else if (s.retest) { s.retest = null; s.idx = knownWords.length; }
-    else if (knownWords.includes(curTerm)) s.idx = knownWords.indexOf(curTerm);
+    else if (curPos >= 0) s.idx = curPos;
     else {
       s.idx = Math.min(s.idx || 0, knownWords.length);
       s.phase = 0; s.shadowSlow = 0; s.shadowNormal = 0; s.exShadow = 0;
@@ -1994,8 +1998,10 @@ function renderVocabRetest(words, lesson) {
   if (r.pos >= r.order.length) {
     if (r.wrong.length) {
       const missed = r.wrong.map(i => words[i].term);
-      for (const t of missed) {
-        const w = words.find(x => x.term === t);
+      for (const i of r.wrong) {
+        /* By index, not spelling: one spelling can be missed in two
+           senses, and find(term) recorded the first sense for both. */
+        const w = words[i], t = w.term;
         S.weak[t] = Object.assign(S.weak[t] || {}, { term: t, phonetic: w.phonetic, meaning: w.meaning,
           status: "active", streak: 0, stage: 0, nextDate: L.addDays(L.todayStr(), 1),
           wrongCount: ((S.weak[t] || {}).wrongCount || 0) + 1, correctCount: (S.weak[t] || {}).correctCount || 0 });

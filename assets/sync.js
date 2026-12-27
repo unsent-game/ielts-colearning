@@ -533,20 +533,27 @@
      remaps a saved position past dropped entries onto the same
      surviving term (a duplicate current term is already done, so it
      lands on the next one). */
-  function cleanTermList(v) {
+  /* With a parallel source-day list, identity is term + day: the same
+     spelling taught in two senses (left 左边 / 离开了) is two real
+     entries, and deduping by spelling alone dropped one sense on
+     every reload/import. Without days, spelling alone still dedupes. */
+  function cleanTermList(v, days) {
+    var keyOf = function (t, i) {
+      return days ? t + "\0" + (days[i] || 0) : t;
+    };
     var seen = Object.create(null), list = [], kept = [];
     v.forEach(function (t, i) {
       if (typeof t !== "string") return;
       t = capStr(t.trim(), 200);
-      if (!t || seen[t] || list.length >= 10000) return;
-      seen[t] = 1; list.push(t); kept.push(i);
+      if (!t || seen[keyOf(t, i)] || list.length >= 10000) return;
+      seen[keyOf(t, i)] = 1; list.push(t); kept.push(i);
     });
     return { list: list, keptIndices: kept,
       uniqueBefore: function (pos) {
         var s2 = Object.create(null), n = 0;
         for (var i = 0; i < Math.min(pos, v.length); i++) {
-          var t = typeof v[i] === "string" ? v[i].trim() : "";
-          if (t && !s2[t]) { s2[t] = 1; n++; }
+          var t = typeof v[i] === "string" ? capStr(v[i].trim(), 200) : "";
+          if (t && !s2[keyOf(t, i)]) { s2[keyOf(t, i)] = 1; n++; }
         }
         return n;
       } };
@@ -595,14 +602,15 @@
     });
     var wordsDropped = false, wordsAtRetest = false;
     if (Array.isArray(sub.words)) {
-      var cleanedWords = cleanTermList(sub.words);
+      /* Keep wordDays absent when it was absent: the app rebuilds
+         lesson-day senses from that, zeros would pin the first sense. */
+      var rawWordDays = Array.isArray(sub.wordDays)
+        ? (dayArray(sub.wordDays, sub.words.length) || []) : null;
+      var cleanedWords = cleanTermList(sub.words, rawWordDays);
       out.words = cleanedWords.list;
       wordsDropped = cleanedWords.list.length !==
         sub.words.filter(function (x) { return typeof x === "string"; }).length;
-      /* Keep wordDays absent when it was absent: the app rebuilds
-         lesson-day senses from that, zeros would pin the first sense. */
-      if (Array.isArray(sub.wordDays)) {
-        var rawWordDays = dayArray(sub.wordDays, sub.words.length) || [];
+      if (rawWordDays) {
         out.wordDays = cleanedWords.keptIndices.map(function (i) {
           return rawWordDays[i] || 0;
         });
@@ -849,15 +857,19 @@
     /* Blank/padded/duplicate carry terms are not queued words: a
        blank-only queue counted as progress and, after the last lesson,
        made home claim words remained and start an empty catch-up.
-       Trim, drop blanks, dedupe, and keep source days aligned. */
+       Trim, drop blanks, dedupe, and keep source days aligned.
+       Identity is term + source day: one spelling queued in two
+       senses (left 左边 / 离开了) is two queued words, and deduping
+       by spelling alone lost a sense on every reload/import. */
     if (Array.isArray(state.carryVocab)) {
       var rawDays = dayArray(state.carryVocabDays, state.carryVocab.length) || [];
       var seenCarry = Object.create(null), cleanCarry = [], cleanDays = [];
       state.carryVocab.forEach(function (t, i) {
         if (typeof t !== "string") return;
         t = capStr(t.trim(), 200);
-        if (!t || seenCarry[t] || cleanCarry.length >= 10000) return;
-        seenCarry[t] = 1; cleanCarry.push(t); cleanDays.push(rawDays[i] || 0);
+        var key = t + "\0" + (rawDays[i] || 0);
+        if (!t || seenCarry[key] || cleanCarry.length >= 10000) return;
+        seenCarry[key] = 1; cleanCarry.push(t); cleanDays.push(rawDays[i] || 0);
       });
       out.carryVocab = cleanCarry; out.carryVocabDays = cleanDays;
     }
