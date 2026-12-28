@@ -595,13 +595,19 @@
   function sanitizeSub(sub) {
     if (!isPlainObject(sub)) return {};
     var out = {};
-    [["idx", 999], ["qIdx", 999], ["pos", 999], ["seg", 999],
+    /* Position caps match the 10000 term-list cap, not 999: under a
+       heavy review backlog the carry queue lags so far that the last
+       lesson's vocab list holds 1600+ words, and that breakpoint is
+       meant to split across days — clamping idx/pos (and the *For
+       markers that key cached options to them) at 999 sent a learner
+       who had passed word 999 back to word 999 on every reopen. */
+    [["idx", 10000], ["qIdx", 999], ["pos", 10000], ["seg", 999],
      ["phase", 6], ["stage", 1], ["tries", 99], ["shadow", 99],
      ["shadowSlow", 99], ["shadowNormal", 99], ["exShadow", 99],
      ["done", 999], ["score", 999], ["skipped", 999], ["backlog", 9999],
      ["batchOffset", 9999],
-     ["deferred", 9999], ["qWrong", 99], ["dictWrong", 99], ["optsFor", 999],
-     ["quizFor", 999], ["lettersFor", 999]].forEach(function (pair) {
+     ["deferred", 9999], ["qWrong", 99], ["dictWrong", 99], ["optsFor", 10000],
+     ["quizFor", 10000], ["lettersFor", 10000]].forEach(function (pair) {
       var n = numField(sub[pair[0]], pair[1]);
       if (n !== null && sub[pair[0]] != null) out[pair[0]] = n;
     });
@@ -707,9 +713,9 @@
       if (order) r.order = order;
       if (wrong) r.wrong = wrong;
       if (ropts) r.opts = ropts.slice(0, 20).map(function (x) { return capStr(x, 1000); });
-      var rpos = numField(sub.retest.pos, 999);
+      var rpos = numField(sub.retest.pos, 10000);
       if (rpos !== null && sub.retest.pos != null) r.pos = rpos;
-      var rof = numField(sub.retest.optsFor, 999);
+      var rof = numField(sub.retest.optsFor, 10000);
       if (rof !== null && sub.retest.optsFor != null) r.optsFor = rof;
       out.retest = r;
     } else if (sub.retest === null) out.retest = null;
@@ -783,7 +789,7 @@
         }) };
         if (isPlainObject(entry.resume) &&
             STEP_KEYS.indexOf(entry.resume.step) >= 0) {
-          var vi = numField(entry.resume.vocabIndex, 999);
+          var vi = numField(entry.resume.vocabIndex, 10000);
           clean.resume = { step: entry.resume.step,
             vocabIndex: vi === null ? 0 : vi };
         }
