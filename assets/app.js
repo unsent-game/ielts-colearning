@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.504";
+const SHELL_VERSION = "1.3.505";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -4034,7 +4034,11 @@ function deleteLocalNow() {
   const user = account.currentUser();
   if (user) setSyncMeta({ localDeleted: true, userId: user.id });
   else lsRemove(LS_SYNC);
-  [LS_GUEST, "ielts7-auth-email",
+  /* The stale login session is local data too: with the login UI
+     deleted there is no logout entry, so 删除本机数据 is the only
+     way to purge the old refresh token from this phone. */
+  if (account.clearLocalSession) account.clearLocalSession();
+  [LS_GUEST, "ielts7-auth-email", "ielts7-session-v1",
    "ielts7-update-dismissed"].forEach(lsRemove);
   syncConflict = null; syncStatus = "";
   save(false);

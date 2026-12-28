@@ -284,6 +284,10 @@
       },
       session: session,
       currentUser: function () { var s = session(); return s ? s.user : null; },
+      /* Local-only session purge (no server call): 删除本机数据 must
+         not leave a stale refresh token behind, especially now that
+         the login UI is deleted and there is no logout entry. */
+      clearLocalSession: function () { setSession(null); },
       async register(email, password) {
         var rt = redirectTo();
         var data = await call("/auth/v1/signup" +
