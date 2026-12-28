@@ -16161,3 +16161,52 @@ console.log("bedtime-import-stale-list regressions ok");
     "lesson vocabIndex past 999 survives reopen");
 }
 console.log("backlog-final-vocab-breakpoint regressions ok");
+
+/* import-utf16-backup: a backup re-saved by a Windows editor as
+   "Unicode" is UTF-16LE/BE (BOM or not); file.text() decoded it as
+   UTF-8 full of NULs and import reported a good backup as
+   "不是备份". Import now reads bytes and decodeBackupText sniffs
+   the encoding; parseBackup still validates the content. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {}, stats: {}, quizDone: {},
+    notes: {}, activityDates: [], carryVocab: [], carryVocabDays: [],
+    resume: null, seeded: false, started: false, profile: {},
+    phonemeOffset: null, hidePhonetic: false };
+  const json = JSON.stringify({ exportedAt: "2026-12-28T00:00:00Z",
+    state: { ...defaults, started: true,
+      notes: { 1: { pattern: "笔记😀" } } } });
+  const enc16 = (be, bom) => {
+    const b = bom ? (be ? [0xFE, 0xFF] : [0xFF, 0xFE]) : [];
+    for (let i = 0; i < json.length; i++) {
+      const c = json.charCodeAt(i);
+      if (be) b.push(c >> 8, c & 255); else b.push(c & 255, c >> 8);
+    }
+    return new Uint8Array(b);
+  };
+  const cases = [
+    ["utf8", new TextEncoder().encode(json)],
+    ["utf8-bom", new Uint8Array([0xEF, 0xBB, 0xBF,
+      ...new TextEncoder().encode(json)])],
+    ["utf16le-bom", enc16(false, true)],
+    ["utf16le-nobom", enc16(false, false)],
+    ["utf16be-bom", enc16(true, true)],
+    ["utf16be-nobom", enc16(true, false)],
+    ["arraybuffer", enc16(false, true).buffer]
+  ];
+  for (const [name, bytes] of cases) {
+    assert.equal(Sync.decodeBackupText(bytes), json,
+      name + " backup decodes to the original JSON");
+    const restored = Sync.parseBackup(
+      JSON.parse(Sync.decodeBackupText(bytes)), defaults);
+    assert.ok(restored && restored.notes[1].pattern === "笔记😀",
+      name + " backup restores with notes intact");
+  }
+  assert.equal(Sync.decodeBackupText(new Uint8Array(0)), "");
+  assert.equal(Sync.decodeBackupText(null), "");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(app.includes("Sync.decodeBackupText(await file.arrayBuffer())") &&
+    app.includes("readAsArrayBuffer"),
+    "import reads backup bytes and decodes by sniffed encoding");
+}
+console.log("import-utf16-backup regressions ok");
