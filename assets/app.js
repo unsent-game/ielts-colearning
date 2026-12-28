@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.501";
+const SHELL_VERSION = "1.3.502";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -299,6 +299,12 @@ function adoptExternalState(raw, oldRaw) {
     return isNaN(t) ? 0 : t; };
   if (oldRaw === undefined ? ts(incoming) <= ts(S) : ts(incoming) < ts(S))
     return false;
+  /* State replacement under playing audio: a bedtime loop started in
+     this window holds its pre-adoption item list in a closure, so it
+     kept speaking words the adopted progress has unlearned or due
+     today (answers read aloud before their test). Stop audio first,
+     like navigate/goBack do. */
+  stopBedtime(); stopSpeech(); stopRecording();
   S = incoming;
   lastStateRaw = raw;
   stateGen++;
@@ -317,7 +323,7 @@ function adoptExternalState(raw, oldRaw) {
     else if (!r) view = { name: "home" };
   }
   if (view.name === "welcome" && !shouldWelcome()) view = { name: "home" };
-  if (CONTENT) render();
+  if (CONTENT) { render(); if (drawerOpen) refreshDrawer(); }
   return true;
 }
 function touchActivity() {
@@ -2979,6 +2985,11 @@ function backupDateLabel(data) {
    the import (explicit 上传/恢复/删除 tapped earlier) is superseded by
    the import, the latest choice, and must not run after it. */
 function applyImportedBackup(restored) {
+  /* Same trap as adoptExternalState, single-window reachable: bedtime
+     started from the 负一屏 widget, then a backup restored from the
+     same drawer — the loop kept speaking its pre-import list, which
+     under the restored progress can be unlearned/due words. */
+  stopBedtime(); stopSpeech(); stopRecording();
   S = restored;
   S.started = true;
   migratePhonemeQueue();
