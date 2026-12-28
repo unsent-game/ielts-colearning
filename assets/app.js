@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.503";
+const SHELL_VERSION = "1.3.504";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -3039,13 +3039,25 @@ function bindImportInput() {
       return;
     }
     try {
-      const text = typeof file.text === "function" ? await file.text()
-        : await new Promise((resolve, reject) => {
-            const r = new FileReader();
-            r.onload = () => resolve(r.result);
-            r.onerror = () => reject(r.error);
-            r.readAsText(file);
-          });
+      /* Read bytes, not text: a backup re-saved by a Windows editor
+         as "Unicode" is UTF-16, which file.text() (UTF-8) garbles
+         into NULs and JSON.parse then rejects as "not a backup".
+         decodeBackupText sniffs UTF-16/UTF-8 BOMs; parseBackup
+         still validates the content before anything is restored. */
+      let text;
+      if (typeof file.arrayBuffer === "function") {
+        text = Sync.decodeBackupText(await file.arrayBuffer());
+      } else if (typeof FileReader !== "undefined") {
+        const bytes = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.onerror = () => reject(r.error);
+          r.readAsArrayBuffer(file);
+        });
+        text = Sync.decodeBackupText(bytes);
+      } else {
+        text = await file.text();
+      }
       if (stale()) {
         /* A newer pick superseding this one needs no explanation; a
            state/account change does, or the pick just vanishes. */

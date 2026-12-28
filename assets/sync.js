@@ -1149,6 +1149,76 @@
       default: return typeof v === FIELD_TYPES[k];
     }
   }
+  /* A backup that passed through a Windows editor can come back saved
+     as "Unicode" (UTF-16LE/BE, with or without BOM) instead of UTF-8:
+     file.text() decodes it as UTF-8, every other byte is NUL, and
+     JSON.parse rejects a perfectly good backup as "not a backup".
+     Sniff the BOM (or the NUL beside the opening brace) and decode
+     UTF-16 by hand so old engines agree; UTF-8 goes through
+     TextDecoder when present. Content validation in parseBackup
+     still guards progress either way. */
+  function decodeBackupText(bytes) {
+    if (!bytes) return "";
+    var b = bytes;
+    if (typeof ArrayBuffer !== "undefined" && b instanceof ArrayBuffer)
+      b = new Uint8Array(b);
+    if (!b || typeof b.length !== "number") return "";
+    var start = 0, utf16 = null;
+    if (b.length >= 2 && b[0] === 0xFF && b[1] === 0xFE) { utf16 = "le"; start = 2; }
+    else if (b.length >= 2 && b[0] === 0xFE && b[1] === 0xFF) { utf16 = "be"; start = 2; }
+    else if (b.length >= 2 && b[0] === 0x7B && b[1] === 0) utf16 = "le";
+    else if (b.length >= 2 && b[0] === 0 && b[1] === 0x7B) utf16 = "be";
+    else if (b.length >= 3 && b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF)
+      start = 3;
+    var out = "";
+    if (utf16) {
+      var units = [];
+      for (var i = start; i + 1 < b.length; i += 2) {
+        units.push(utf16 === "le" ? b[i] | (b[i + 1] << 8)
+          : (b[i] << 8) | b[i + 1]);
+        if (units.length >= 8192) {
+          out += String.fromCharCode.apply(null, units); units = [];
+        }
+      }
+      if (units.length) out += String.fromCharCode.apply(null, units);
+    } else if (typeof TextDecoder !== "undefined") {
+      out = new TextDecoder("utf-8").decode(
+        typeof Uint8Array !== "undefined" && b instanceof Uint8Array
+          ? b.subarray(start) : new Uint8Array(
+              Array.prototype.slice.call(b, start)));
+    } else {
+      /* No TextDecoder (very old engine): decode UTF-8 by hand,
+         invalid bytes become U+FFFD like file.text() would. */
+      var j = start;
+      while (j < b.length) {
+        var c = b[j], cp = null, len = 0;
+        if (c < 0x80) { cp = c; len = 1; }
+        else if (c >= 0xC2 && c <= 0xDF && j + 1 < b.length &&
+            (b[j + 1] & 0xC0) === 0x80) {
+          cp = ((c & 0x1F) << 6) | (b[j + 1] & 0x3F); len = 2;
+        } else if (c >= 0xE0 && c <= 0xEF && j + 2 < b.length &&
+            (b[j + 1] & 0xC0) === 0x80 && (b[j + 2] & 0xC0) === 0x80) {
+          cp = ((c & 0x0F) << 12) | ((b[j + 1] & 0x3F) << 6) |
+            (b[j + 2] & 0x3F); len = 3;
+        } else if (c >= 0xF0 && c <= 0xF4 && j + 3 < b.length &&
+            (b[j + 1] & 0xC0) === 0x80 && (b[j + 2] & 0xC0) === 0x80 &&
+            (b[j + 3] & 0xC0) === 0x80) {
+          cp = ((c & 0x07) << 18) | ((b[j + 1] & 0x3F) << 12) |
+            ((b[j + 2] & 0x3F) << 6) | (b[j + 3] & 0x3F); len = 4;
+        }
+        if (cp === null || cp > 0x10FFFF ||
+            (cp >= 0xD800 && cp <= 0xDFFF)) { out += "\uFFFD"; j++; }
+        else if (cp < 0x10000) { out += String.fromCharCode(cp); j += len; }
+        else {
+          cp -= 0x10000;
+          out += String.fromCharCode(0xD800 + (cp >> 10),
+            0xDC00 + (cp & 0x3FF));
+          j += len;
+        }
+      }
+    }
+    return out.replace(/^\uFEFF/, "");
+  }
   function parseBackup(data, defaults) {
     if (!isPlainObject(data)) return null;
     var state = isPlainObject(data.state) ? data.state
@@ -1163,7 +1233,7 @@
   var api = { isConfigured: isConfigured, normalizeConfig: normalizeConfig,
     defaultProfile: defaultProfile, normalizeProfile: normalizeProfile,
     computeStats: computeStats, sanitizeState: sanitizeState,
-    parseBackup: parseBackup,
+    parseBackup: parseBackup, decodeBackupText: decodeBackupText,
     hasProgress: hasProgress, decideSync: decideSync,
     cleanState: cleanState, sameState: sameState };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
