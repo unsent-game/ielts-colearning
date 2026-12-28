@@ -16087,3 +16087,28 @@ console.log("carry-same-spelling-new-sense regressions ok");
     "junk avatar alone is not progress");
 }
 console.log("avatar-magic-bytes regressions ok");
+
+/* bedtime-import-stale-list: bedtime started from the 负一屏 widget,
+   then a backup restored from the same drawer (or newer progress
+   adopted from another window) replaced S while the loop kept
+   speaking its pre-replacement item list — words the new progress
+   has unlearned or due today, read aloud before their test. Both
+   state replacements must stop bedtime/speech/recording first. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const imp = app.slice(app.indexOf("function applyImportedBackup"),
+    app.indexOf("let importSeq"));
+  assert.ok(imp.indexOf("stopBedtime(); stopSpeech(); stopRecording();") >= 0 &&
+    imp.indexOf("stopBedtime(); stopSpeech(); stopRecording();") <
+      imp.indexOf("S = restored;"),
+    "import stops bedtime/speech/recording before replacing state");
+  const adopt = app.slice(app.indexOf("function adoptExternalState"),
+    app.indexOf("function touchActivity"));
+  assert.ok(adopt.indexOf("stopBedtime(); stopSpeech(); stopRecording();") >= 0 &&
+    adopt.indexOf("stopBedtime(); stopSpeech(); stopRecording();") <
+      adopt.indexOf("S = incoming;"),
+    "external-state adoption stops audio before replacing state");
+  assert.ok(adopt.includes("if (drawerOpen) refreshDrawer();"),
+    "adoption refreshes an open drawer (stale 停止播放 widget)");
+}
+console.log("bedtime-import-stale-list regressions ok");
