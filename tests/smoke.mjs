@@ -16242,3 +16242,52 @@ console.log("import-utf16-backup regressions ok");
     "delete-local purges the stale session");
 }
 console.log("delete-local-session-purge regressions ok");
+
+/* sw-navigate-fetch-init: older browsers throw synchronously when
+   fetch() copies a navigate-mode request with a non-empty init
+   ({cache:"no-cache"}). networkFirst created that fetch before its
+   try block, so the throw rejected respondWith and the navigation
+   landed on the browser error page instead of the cached shell.
+   It must fall back to a plain fetch(request). */
+{
+  const vm = require("node:vm");
+  const swSrc = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  const listeners = {};
+  const self = {
+    location: { origin: "https://unsent-game.github.io" },
+    addEventListener: (t, fn) => { listeners[t] = fn; },
+    skipWaiting: () => {}, clients: { claim: async () => {} }
+  };
+  let plainFetches = 0;
+  const ctx = vm.createContext({
+    self, console, URL, Response, Promise, Error, setTimeout, clearTimeout,
+    fetch: (request, init) => {
+      if (init && request.mode === "navigate")
+        throw new TypeError("Cannot construct a Request with a Request " +
+          "whose mode is 'navigate' and a non-empty RequestInit");
+      plainFetches++;
+      return Promise.resolve(new Response("<html>fresh shell", { status: 200 }));
+    },
+    caches: {
+      open: async () => ({ addAll: async () => {}, add: async () => {},
+        put: async () => {} }),
+      keys: async () => [], delete: async () => true,
+      match: async k => k === "index.html"
+        ? new Response("<html>cached shell", { status: 200 }) : undefined
+    }
+  });
+  vm.runInContext(swSrc, ctx);
+  let out;
+  listeners.fetch({
+    request: { url: "https://unsent-game.github.io/ielts-colearning/",
+      method: "GET", mode: "navigate" },
+    respondWith: p => { out = p; }
+  });
+  const res = await out;
+  assert.equal(res.status, 200,
+    "navigate fetch-init throw does not reject respondWith");
+  assert.equal(await res.text(), "<html>fresh shell",
+    "navigate falls back to plain fetch(request)");
+  assert.equal(plainFetches, 1, "exactly one plain fallback fetch");
+}
+console.log("sw-navigate-fetch-init regressions ok");
