@@ -16210,3 +16210,35 @@ console.log("backlog-final-vocab-breakpoint regressions ok");
     "import reads backup bytes and decodes by sniffed encoding");
 }
 console.log("import-utf16-backup regressions ok");
+
+/* delete-local-session-purge: login UI deleted (boss 2026-12-24), so
+   there is no logout entry; 删除本机数据 used to wipe progress and the
+   saved email but leave the stale session (refresh token) in
+   localStorage forever. It must purge the session, stored or
+   memory-only, with no server call. */
+{
+  const store = new Map();
+  const storage = { getItem: k => store.get(k) ?? null,
+    setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) };
+  store.set("ielts7-session-v1", JSON.stringify({
+    access_token: "a", refresh_token: "r",
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
+    user: { id: "u1", email: "a@b.c" } }));
+  let fetches = 0;
+  const acct = Account.createAccount(
+    { SUPABASE_URL: "https://abcd1234.supabase.co", SUPABASE_ANON_KEY: "anon" },
+    { storage, fetch: async () => { fetches++; throw new Error("offline"); } });
+  assert.equal(acct.currentUser().id, "u1", "stale session present before purge");
+  acct.clearLocalSession();
+  assert.equal(acct.currentUser(), null, "purge clears current user");
+  assert.equal(store.has("ielts7-session-v1"), false,
+    "purge removes stored session token");
+  assert.equal(fetches, 0, "purge makes no server call");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("function deleteLocalNow"),
+    app.indexOf("function syncNow"));
+  assert.ok(seg.includes("account.clearLocalSession()") &&
+    seg.includes('"ielts7-session-v1"'),
+    "delete-local purges the stale session");
+}
+console.log("delete-local-session-purge regressions ok");
