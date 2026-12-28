@@ -16112,3 +16112,52 @@ console.log("avatar-magic-bytes regressions ok");
     "adoption refreshes an open drawer (stale 停止播放 widget)");
 }
 console.log("bedtime-import-stale-list regressions ok");
+
+/* backlog-final-vocab-breakpoint: under a heavy review backlog the
+   carry queue lags so far that the last lesson teaches 1600+ queued
+   words in one vocab step, split across days via the breakpoint.
+   sanitizeSub clamped idx/retest.pos/vocabIndex at 999 while the word
+   list itself kept all 1630 entries, so closing the app past word 999
+   sent the learner back to word 999 on every reopen. Position caps
+   now match the 10000 term-list cap. */
+{
+  let carry = [], finalWords = null;
+  for (const l of lessons.lessons) {
+    const isLast = l.day === lessons.lessons.length;
+    const count = isLast ? carry.length + l.vocab.length
+      : L.vocabCountFor(l, 30);
+    const p = L.planVocab(
+      l.vocab.map(w => ({ term: w.term, day: l.day })), carry, count);
+    if (isLast) finalWords = p.words;
+    carry = p.carry;
+  }
+  assert.ok(finalWords.length > 1000,
+    "heavy-backlog final vocab list exceeds the old 999 cap");
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {}, stats: {}, quizDone: {},
+    notes: {}, activityDates: [], carryVocab: [], carryVocabDays: [],
+    resume: null, seeded: false, started: false, profile: {},
+    phonemeOffset: null, hidePhonetic: false };
+  const cleaned = Sync.sanitizeState({ ...defaults,
+    lessonsProgress: { 180: { doneSteps: ["review", "phoneme"],
+      resume: { step: "vocab", vocabIndex: 1500 } } },
+    resume: { day: 180, stepIdx: 2, sub: {
+      words: finalWords.map(e => e.term),
+      wordDays: finalWords.map(e => e.day),
+      idx: 1500, quizFor: 1500,
+      retest: { order: finalWords.map((_, i) => i), wrong: [],
+        pos: 1200, optsFor: 1200 } } } }, defaults);
+  assert.equal(cleaned.resume.sub.words.length, finalWords.length,
+    "final vocab word list survives sanitize whole");
+  assert.equal(cleaned.resume.sub.idx, 1500,
+    "vocab idx past 999 survives reopen");
+  assert.equal(cleaned.resume.sub.quizFor, 1500,
+    "cached-options marker past 999 survives reopen");
+  assert.equal(cleaned.resume.sub.retest.pos, 1200,
+    "retest pos past 999 survives reopen");
+  assert.equal(cleaned.resume.sub.retest.optsFor, 1200,
+    "retest options marker past 999 survives reopen");
+  assert.equal(cleaned.lessonsProgress[180].resume.vocabIndex, 1500,
+    "lesson vocabIndex past 999 survives reopen");
+}
+console.log("backlog-final-vocab-breakpoint regressions ok");
