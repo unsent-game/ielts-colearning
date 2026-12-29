@@ -16294,3 +16294,54 @@ console.log("delete-local-session-purge regressions ok");
   assert.equal(plainFetches, 1, "exactly one plain fallback fetch");
 }
 console.log("sw-navigate-fetch-init regressions ok");
+
+/* feedback-speak-chinese-answer: wrong-book review answers are often
+   Chinese meanings (729/1830 quiz answers have no Latin letters).
+   The feedback speaker fed them to the English voice: silence/garble
+   plus a false 没听到声音 banner, and the note told the learner to
+   shadow-read a Chinese answer. The speaker must speak only the
+   English part and disappear when there is none; speak() itself
+   must not raise the no-sound banner for unspeakable text. */
+{
+  const vm = require("node:vm");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const start = app.indexOf("function feedbackSheet");
+  const end = app.indexOf("\nfunction renderReview", start);
+  assert.ok(start >= 0 && end > start, "feedbackSheet extractable");
+  const ctx = vm.createContext({
+    L, console,
+    esc: s => String(s == null ? "" : s).replace(/[&<>"']/g,
+      c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;",
+        "'": "&#39;" }[c])),
+    feedbackTitle: () => "正确答案是",
+    givenMeaning: () => "",
+    speakerIcon: () => "<svg></svg>"
+  });
+  vm.runInContext(app.slice(start, end), ctx);
+  const sheet = (answer, ok) =>
+    ctx.feedbackSheet({ ok: !!ok, answer, given: "" },
+      "review-next", "下一项 →");
+  const zh = sheet("你好");
+  assert.ok(!zh.includes("fb-speak"),
+    "Chinese-only answer hides the speaker");
+  assert.ok(!zh.includes("点喇叭"),
+    "Chinese-only answer note does not mention the speaker");
+  assert.ok(zh.includes("你好"), "Chinese answer still shown");
+  const mixed = sheet("sheep（羊）");
+  assert.ok(mixed.includes('data-text="sheep"'),
+    "mixed answer speaks only the English part");
+  const salvaged = sheet("拜访了（visit 的过去式）");
+  assert.ok(salvaged.includes('data-text="visit"'),
+    "English word inside Chinese annotation is salvaged");
+  const en = sheet("My name is...");
+  assert.ok(en.includes('data-text="My name is"'),
+    "English pattern answer still speakable, ellipsis dropped");
+  const digit = sheet("7");
+  assert.ok(digit.includes('data-text="7"'),
+    "digit answer stays speakable");
+  const speakSeg = app.slice(app.indexOf("function speak("),
+    app.indexOf("function playBtns"));
+  assert.ok(speakSeg.includes("if (!/[A-Za-z0-9]/.test(String(text || \"\")))"),
+    "speak() guards unspeakable text before touching TTS/banner");
+}
+console.log("feedback-speak-chinese-answer regressions ok");
