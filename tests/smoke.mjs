@@ -10853,6 +10853,9 @@ console.log("friend-code regressions ok");
     "checkUpdate no longer compares server version to itself");
   assert.ok(seg.includes("ielts7-auto-update-"),
     "stale shell auto-updates once per session (loop-guarded)");
+  assert.ok(seg.includes("if (isNativeShell())") &&
+    seg.indexOf("if (isNativeShell())") < seg.indexOf("fetchTimeout(contentUrl"),
+    "native shell skips web update banner/auto-reload it cannot deliver");
   assert.ok(appJs.includes('updateViaCache: "none"'),
     "SW registration bypasses HTTP cache for sw.js");
   assert.ok(!appJs.includes("VERSION ? esc(VERSION.appVersion)"),
