@@ -16345,3 +16345,31 @@ console.log("sw-navigate-fetch-init regressions ok");
     "speak() guards unspeakable text before touching TTS/banner");
 }
 console.log("feedback-speak-chinese-answer regressions ok");
+
+/* backup-date-label: the restore confirm shows the backup's export
+   date so the user can tell which copy is newer. Non-string
+   exportedAt coerced through Date (true -> 1970, epoch number ->
+   2009) and far-future stamps showed as real dates; only a
+   plausible ISO string our own export could have written may show. */
+{
+  const vm = require("node:vm");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("function formatSyncTime"),
+      app.indexOf("function greetingWord")) +
+    app.slice(app.indexOf("function backupDateLabel"),
+      app.indexOf("/* Applying a restored backup"));
+  const ctx = vm.createContext({ console });
+  vm.runInContext(seg, ctx);
+  const label = at => ctx.backupDateLabel({ exportedAt: at });
+  assert.equal(label(true), "", "boolean exportedAt shows no date");
+  assert.equal(label(1234567890000), "", "epoch-number exportedAt shows no date");
+  assert.equal(label("2999-01-01T00:00:00.000Z"), "",
+    "far-future exportedAt shows no date");
+  assert.equal(label("1970-01-01T00:00:00.000Z"), "",
+    "pre-app exportedAt shows no date");
+  assert.equal(label("garbage"), "", "unparseable exportedAt shows no date");
+  assert.equal(label(null), "", "missing exportedAt shows no date");
+  assert.equal(label("2026-12-29T02:00:00.000Z"), "2026-12-29 10:00",
+    "real ISO export stamp still shows in Shanghai time");
+}
+console.log("backup-date-label regressions ok");
