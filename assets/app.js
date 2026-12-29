@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.506";
+const SHELL_VERSION = "1.3.507";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -5782,12 +5782,15 @@ function refreshIfNewDay() {
 // fallback. When CONTENT_BASE_URL is configured, lessons/quiz/version are
 // fetched network-first from the cloud host so new lessons ship without
 // reinstalling the app; a new APK/IPA is needed only for native changes.
+function isNativeShell() {
+  return !!window.Capacitor ||
+    location.protocol === "capacitor:" || location.protocol === "file:";
+}
 function contentUrl(name) {
   const base = (window.IELTS_CONFIG || {}).CONTENT_BASE_URL || "";
-  const native = !!window.Capacitor ||
-    location.protocol === "capacitor:" || location.protocol === "file:";
-  return native && base ? base.replace(/\/?$/, "/") + "content/" + name
-                        : "content/" + name;
+  return isNativeShell() && base
+    ? base.replace(/\/?$/, "/") + "content/" + name
+    : "content/" + name;
 }
 /* A hung fetch never rejects on weak signal. Remote (native-shell)
    content gets a cap so the bundled lessons actually take over instead
@@ -5853,6 +5856,19 @@ async function checkUpdate() {
      re-binding here (foreground resume / SW installed) re-enabled
      the button mid-update and swapped in the fallback handler. */
   if (updateReloading) return;
+  /* Native shell: the bundled code can only change with a new APK/IPA,
+     so the web update path can never deliver the newer appVersion it
+     sees in the cloud version.json. Without this guard an installed
+     APK behind the web shell auto-reloaded once per launch and kept
+     a permanent banner whose button only reloaded the same bundled
+     code. Content still updates network-first at boot; shell updates
+     arrive with the next install package. */
+  if (isNativeShell()) {
+    const banner = document.getElementById("update-banner");
+    if (banner) banner.hidden = true;
+    bindUpdateFallback();
+    return;
+  }
   const seq = ++checkUpdateSeq;
   /* While the banner is visible it already has working handlers;
      swapping in the fallback during a recheck made ✕ hide-only
