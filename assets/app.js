@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.507";
+const SHELL_VERSION = "1.3.508";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -367,6 +367,12 @@ function stopSpeech() {
   if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
 }
 function speak(text, slow, onDone) {
+  /* Nothing the English voice can say (empty / punctuation / Chinese
+     only): an utterance for it errors or stays silent and the failure
+     path raises a false 没听到声音 banner (and would stop the bedtime
+     loop). Report success without touching the banner state. */
+  if (!/[A-Za-z0-9]/.test(String(text || ""))) {
+    if (onDone) onDone(true); return; }
   /* Tapping listen while the mic is still recording fed the TTS voice
      straight into the clip, so the playback comparison compared
      against a mix of both voices. End the recording first (its clip
@@ -1478,15 +1484,34 @@ function feedbackTitle(fb) {
 /* Bottom-sheet style feedback: big answer + speaker, your own input shown,
    no threatening wording. Snapshot fields only (never next item). */
 function feedbackSheet(fb, nextAct, nextLabel) {
-  const speakText = String(fb.answer || "").replace(/\.\.\./g, "").trim();
+  /* Wrong-book answers are often Chinese meanings (729 of 1830 quiz
+     answers have no Latin letters, likewise many reading/listening
+     ones): the English voice cannot read them — silence or garble,
+     then a false 没听到声音 banner. Speak only the English part
+     (patternSpeakText strips Chinese annotations: sheep（羊） ->
+     sheep); when the answer carries no English at all, hide the
+     speaker instead of offering a dead button. */
+  let speakText = L.patternSpeakText(fb.answer || "")
+    .replace(/^[^A-Za-z0-9]+/, "");
+  if (!/[A-Za-z0-9]/.test(speakText)) {
+    /* 拜访了（visit 的过去式）: the English word sits inside the
+       Chinese annotation patternSpeakText drops — salvage the
+       longest Latin run so it can still be heard. */
+    const runs = String(fb.answer || "").match(/[A-Za-z][A-Za-z' -]*/g) || [];
+    speakText = runs.map(r => r.trim()).filter(r => r.length >= 2)
+      .sort((a, b) => b.length - a.length)[0] || "";
+  }
+  const canSpeak = /[A-Za-z0-9]/.test(speakText);
   const contrast = !fb.ok && fb.given ? givenMeaning(fb.given) : "";
   return `<div class="feedback-sheet ${fb.ok ? "good" : "bad"}" role="status">
     <div class="fb-title">${feedbackTitle(fb)}</div>
     <div class="fb-answer-row"><span class="fb-answer">${esc(fb.answer)}</span>
-      <button class="fb-speak" data-act="speak" data-text="${esc(speakText)}"
-        aria-label="听一听正确答案">${speakerIcon()}</button></div>
+      ${canSpeak ? `<button class="fb-speak" data-act="speak" data-text="${esc(speakText)}"
+        aria-label="听一听正确答案">${speakerIcon()}</button>` : ""}</div>
     ${!fb.ok && fb.given != null && fb.given !== "" ? `<p class="fb-given">你写的：${esc(fb.given)}${contrast ? `（${esc(contrast)}）` : ""}</p>` : ""}
-    <p class="fb-note">${fb.ok ? "记得很牢。先点喇叭，听一遍，跟着读两遍。" : "先点喇叭，听一遍，跟着读两遍。这个词稍后再练一次，不用担心。"}</p>
+    <p class="fb-note">${canSpeak
+      ? (fb.ok ? "记得很牢。先点喇叭，听一遍，跟着读两遍。" : "先点喇叭，听一遍，跟着读两遍。这个词稍后再练一次，不用担心。")
+      : (fb.ok ? "记得很牢，继续下一项。" : "没关系，这个稍后再练一次，不用担心。")}</p>
     <button class="big-start btn-teal" data-act="${nextAct}">${nextLabel}</button></div>`;
 }
 function renderReview() {
