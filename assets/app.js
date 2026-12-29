@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.508";
+const SHELL_VERSION = "1.3.509";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -2998,7 +2998,19 @@ function importNeedsConfirm(current, restored) {
 }
 function backupDateLabel(data) {
   const at = data && data.exportedAt;
-  return at && !isNaN(new Date(at)) ? formatSyncTime(at) : "";
+  /* The date in the replace-confirm is how the user judges which copy
+     is newer, so only a plausible export stamp may show: our export
+     always writes an ISO string. A non-string coerced through Date
+     (true -> 1970, an epoch number -> 2009) or a far-future stamp
+     from a wrong-clock/crafted file read as a real backup date and
+     could talk the user into replacing newer progress. Implausible
+     stamps fall back to the dateless wording; a day of clock skew
+     still shows. */
+  if (typeof at !== "string") return "";
+  const t = Date.parse(at);
+  if (isNaN(t) || t > Date.now() + 24 * 3600 * 1000 ||
+      t < Date.parse("2020-01-01T00:00:00Z")) return "";
+  return formatSyncTime(at);
 }
 /* Applying a restored backup is a state replacement, like deletion:
    stateGen tells any sync already in flight that the progress it is
