@@ -11404,3 +11404,16 @@ html[data-night="1"] body .drawer-close{background:#453D34!important;color:#9CC3
 html[data-night="1"] body .more-entry{background:#3A332B!important;color:#9CC3E8!important;
   border-color:rgba(240,231,218,.3)!important}
 html[data-night="1"] .widget-ring .ring-track{stroke:rgba(240,231,218,.34)}
+
+/* night-drawer-flip: the global night button rule
+   (html[data-night] body button{background:#2C2721!important})
+   also painted the drawer word-flip area (a button meant to be
+   transparent inside its card) and the wrong-answers card (a
+   button.widget meant to match the other widget cards), and the
+   day blue .widget-tap/.widget-big text (#007AFF) sat at ~3.4:1
+   on the dark card. The one-time more-hint bubble lost its blue
+   fill the same way. Restore the intended night surfaces. */
+html[data-night="1"] body .widget-flip{background:transparent!important}
+html[data-night="1"] body button.widget{background:rgba(52,45,38,.92)!important}
+html[data-night="1"] .widget-tap,html[data-night="1"] .widget-big{color:#9CC3E8}
+html[data-night="1"] body .more-hint-bubble{background:#2F6FAD!important;color:#fff!important}
