@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.518";
+const SHELL_VERSION = "1.3.519";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -1651,7 +1651,7 @@ function renderReview() {
   } else if (q.options && q.options.length) {
     inner += `<div class="vocab-opts">${presentedOptions(s, s.idx, q.options).map(o => `<button class="opt" data-act="review-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
   } else {
-    inner += `<input class="vocab-input" type="text" id="review-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="写下你的答案">
+    inner += `<input class="vocab-input" type="text" id="review-input" aria-label="写下你的答案" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="写下你的答案">
       <p class="vocab-note">写英文就行，大小写不用管。</p>
       ${s.emptyWarn ? `<div class="feedback bad vocab-feedback">先写点什么再提交；实在想不起来，点「想不起来，看答案」，不算你偷懒。</div>` : ""}
       <button class="big-start btn-teal vocab-next" data-act="review-submit">写好了，看对不对</button>
@@ -2092,14 +2092,14 @@ function renderPattern() {
     <div class="vocab-actions">${playBtns(L.patternSpeakText(p.pattern))}</div>`;
   if (s.stage === 0) {
     inner += `<p class="vocab-q">把这句翻成英文：${esc(p.backTranslation.zh)}</p>
-      <input class="vocab-input" type="text" id="pattern-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="用上面的句型写出来">
+      <input class="vocab-input" type="text" id="pattern-input" aria-label="用上面的句型把这句翻成英文" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="用上面的句型写出来">
       ${s.emptyWarn ? `<div class="feedback bad vocab-feedback">先写一句再提交，写错没关系，空着学不到。</div>` : ""}
       ${s.tries === 1 ? `<div class="feedback bad vocab-feedback">差一点点。提示：句子里按顺序用上 ${esc(p.skeleton.join(" "))}，再试一次。</div>` : ""}
       ${s.tries >= 2 ? `<div class="feedback vocab-feedback">答案是：<b>${esc(p.backTranslation.answers[0])}</b>。照着打一遍，再点提交，就记住了。</div>` : ""}
       <button class="vocab-next" data-act="pattern-back">写好了，看对不对</button>`;
   } else {
     inner += `<p class="vocab-q">自己造一句新的</p><p class="vocab-lede">${esc(p.substitutionHint)}</p>
-      <input class="vocab-input" type="text" id="pattern-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="换个词，造一句和刚才不一样的">
+      <input class="vocab-input" type="text" id="pattern-input" aria-label="换个词，造一句和刚才不一样的" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="换个词，造一句和刚才不一样的">
       ${s.subWrong ? `<div class="feedback bad vocab-feedback">还差一点：句子里要有 ${esc(p.skeleton.join(" "))}，后面还要补上词写成整句，而且不能和刚才那句一模一样。再试试。</div>` : ""}
       <button class="vocab-next" data-act="pattern-sub">写好了</button>`;
   }
@@ -2169,7 +2169,7 @@ function renderListening() {
   } else {
     inner += `<p class="vocab-q">听写一句</p><p class="vocab-lede">点播放，把听到的整句写下来。可以反复听，大小写和标点不用管。</p>
       <div class="vocab-actions">${playBtns(li.dictation)}</div>
-      <input class="vocab-input" type="text" id="dict-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="听到的整句写下来">
+      <input class="vocab-input" type="text" id="dict-input" aria-label="把听到的整句写下来" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="听到的整句写下来">
       ${s.dictEmpty ? `<div class="feedback bad vocab-feedback">先听一遍，把听到的词写下来再提交。</div>` : ""}
       ${s.dictWrong === 1 ? `<div class="feedback bad vocab-feedback">还差一点，再听一遍，一个词一个词写。</div>` : ""}
       ${s.dictWrong >= 2 ? `<div class="feedback vocab-feedback">这句是：<b>${esc(li.dictation)}</b>。已经记下来了，明天复习时会再听写一遍。照着打一遍，就能继续了。</div>` : ""}
@@ -2410,7 +2410,7 @@ function renderQuiz() {
   } else if (q.options && q.options.length) {
     inner += `<div class="vocab-opts">${presentedOptions(s, s.idx, q.options).map(o => `<button class="opt" data-act="quiz-opt" data-val="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
   } else {
-    inner += `<input class="vocab-input" type="text" id="quiz-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="写下答案">
+    inner += `<input class="vocab-input" type="text" id="quiz-input" aria-label="写下答案" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="写下答案">
       ${s.emptyWarn ? `<div class="feedback bad vocab-feedback">先写下答案再提交，空着交不算错，但也学不到东西。</div>` : ""}
       <button class="vocab-next" data-act="quiz-submit">提交</button>`;
   }
