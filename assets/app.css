@@ -10041,6 +10041,11 @@ html[data-night="1"] .tab-lens{background:rgba(111,168,220,.22)!important;
   border-color:rgba(156,195,232,.38)!important}
 html[data-night="1"] .update-banner{background:#2C2721!important;color:#F0E7DA!important;
   border-color:#453D34!important}
+/* body #update-text{color:#000} is an ID rule: it beat the banner's
+   inherited night colour and left black text on the dark banner. */
+html[data-night="1"] #update-text{color:#F0E7DA!important}
+html[data-night="1"] body .update-banner #update-dismiss{color:#DCD2C2!important;
+  background:rgba(240,231,218,.14)!important}
 /* every card / row / sheet surface */
 html[data-night="1"] body .home-hero-v2,html[data-night="1"] body .course-hero-v2,
 html[data-night="1"] body .rec-summary-v3,html[data-night="1"] body .mine-band,
