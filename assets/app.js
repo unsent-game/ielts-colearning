@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.517";
+const SHELL_VERSION = "1.3.518";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -3504,7 +3504,18 @@ function setDrawer(p, animate) {
   const d = document.getElementById("more-drawer");
   const o = document.getElementById("more-overlay");
   if (!d || !o) return;
-  const tr = animate ? "transform .34s cubic-bezier(.32,.72,.24,1)" : "none";
+  /* Closing must keep the drawer visible until the slide-out ends:
+     visibility:hidden in the same frame as the transform killed the
+     close animation, so the panel vanished instead of sliding away
+     (tap-outside / ✕ / swipe-release all snapped shut). Delay the
+     visibility flip by the slide duration; opening flips at once.
+     Reduced-motion CSS forces transition:none, so there the flip is
+     instant again, as it should be. */
+  const closing = animate && drawerP <= 0.001;
+  const tr = animate
+    ? "transform .34s cubic-bezier(.32,.72,.24,1)" +
+      (closing ? ", visibility 0s linear .34s" : ", visibility 0s")
+    : "none";
   d.style.transition = tr;
   o.style.transition = animate ? "opacity .34s ease" : "none";
   d.style.transform = "translateX(" + ((drawerP - 1) * 100).toFixed(2) + "%)";
