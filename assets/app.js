@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.521";
+const SHELL_VERSION = "1.3.522";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -2490,8 +2490,15 @@ function gamePool() {
   for (const x of learnedLedgerItems()) if (x.kind === "vocab" && !unlearned.has(x.term))
     pool.set(x.term, { term: x.term, phonetic: x.phonetic, meaning: x.meaning });
   for (const t in S.weak) { const w = S.weak[t];
-    if (!unlearned.has(t))
-      pool.set(t, { term: t, phonetic: w.phonetic, meaning: w.meaning }); }
+    /* A weak word with no meaning (old gallery label, imported backup)
+       is never due in review, but here it entered the game and even
+       overwrote a learned word's meaning: recall/spell rounds showed
+       only 「」 and graded a blind guess. Skip it; any lesson entry
+       already in the pool keeps its real meaning. */
+    if (!unlearned.has(t) && String(w.meaning || "").trim())
+      pool.set(t, { term: t,
+        phonetic: w.phonetic || (pool.get(t) || {}).phonetic,
+        meaning: w.meaning }); }
   /* Never an empty pool (imported state jumped straight to the game):
      fall back to this lesson's words, learned ones first. */
   if (!pool.size)
