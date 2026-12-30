@@ -16513,3 +16513,24 @@ console.log("review-list-queue regressions ok");
     "only an animated close delays the flip (drag/init stay instant)");
 }
 console.log("drawer-close-slide regressions ok");
+
+/* file-input-focus + input labels: hidden file inputs (import/avatar)
+   took keyboard focus invisibly (1px, opacity 0, label not focusable),
+   and several answer inputs had placeholder-only names. The label row
+   must paint the focus ring, and every answer input needs aria-label. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  assert.ok(css.includes('label[for="import-input"]:has(+ .visually-hidden-input:focus-visible)'),
+    "import label shows keyboard focus ring");
+  assert.ok(css.includes('label[for="import-input-more"]:has(+ .visually-hidden-input:focus-visible)'),
+    "drawer import label shows keyboard focus ring");
+  assert.ok(css.includes('.profile-edit:has(> #avatar-input:focus-visible)'),
+    "avatar label shows keyboard focus ring");
+  for (const id of ["review-input", "pattern-input", "dict-input", "quiz-input"]) {
+    const tags = app.match(new RegExp('<input[^>]*id="' + id + '"[^>]*>', "g")) || [];
+    assert.ok(tags.length >= 1 && tags.every(t => t.includes("aria-label=")),
+      id + " has an aria-label, not placeholder only");
+  }
+}
+console.log("file-input-focus regressions ok");
