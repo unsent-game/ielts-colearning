@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.515";
+const SHELL_VERSION = "1.3.516";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -5722,7 +5722,13 @@ function render() {
   else if (view.name === "home") renderHome();
   else if (view.name === "courses") renderCourses();
   else if (view.name === "bedtime") renderBedtime();
-  else if (view.name === "gallery" || view.name === "photo") renderHome();
+  else if (view.name === "gallery" || view.name === "photo") {
+    /* Deleted gallery (boss 2026-12-21): a stale history snapshot can
+       still restore this view. Normalize to home like welcome/account
+       do — rendering home content under the gallery name left the tab
+       bar hidden (or lit on the wrong tab). */
+    view = { name: "home" }; renderHome();
+  }
   else if (view.name === "records") renderRecords();
   else if (view.name === "mine") renderMine();
   else if (view.name === "more") { view = { name: "home" }; renderHome(); openDrawer(); }
@@ -5742,6 +5748,11 @@ function render() {
     ({ review: renderReview, phoneme: renderPhoneme, vocab: renderVocab, pattern: renderPattern,
        listening: renderListening, reading: renderReading, quiz: renderQuiz, game: renderGame,
        notes: renderNotes })[key]();
+  }
+  else {
+    /* Unknown view name (stale snapshot from another shell version):
+       land home instead of a blank page with no tab bar. */
+    view = { name: "home" }; renderHome();
   }
   if (storageFailed) {
     const banner = `<div class="feedback bad" role="alert">${inlineIcon("alert")}本机存储写不进去了` +
