@@ -16534,3 +16534,19 @@ console.log("drawer-close-slide regressions ok");
   }
 }
 console.log("file-input-focus regressions ok");
+
+/* delete-local-multitab: 删除本机数据 wrote a fresh state with a null
+   updatedAt, which every other window read as older than its own
+   progress — adoptExternalState refused the emptied copy and that
+   window's next save resurrected the deleted records. The deletion
+   must carry its own timestamp so other windows adopt the empty state. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("function deleteLocalNow"),
+    app.indexOf("function syncNow"));
+  assert.ok(seg.includes("S = freshState();") &&
+    seg.includes("S._meta = { updatedAt: new Date().toISOString() };") &&
+    seg.indexOf("S._meta = { updatedAt:") < seg.indexOf("save(false);"),
+    "delete-local stamps the emptied state before saving");
+}
+console.log("delete-local-multitab regressions ok");
