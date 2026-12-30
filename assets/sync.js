@@ -287,6 +287,31 @@
         ri++;
       }
       if (ri % 2 === 1) out = out.slice(0, -2);
+      /* Same split for subdivision flags (England/Scotland/Wales:
+         U+1F3F4 + tag letters + U+E007F cancel tag): truncation
+         before the cancel tag left the black flag plus invisible
+         tag chars — a wrong flag, not the one picked. Drop the
+         whole incomplete sequence; a complete one ends in the
+         cancel tag and stays. Bare trailing tag chars (no flag
+         base) are invisible junk and go too. */
+      var tagEnd = out.length;
+      while (tagEnd >= 2) {
+        var thi = out.charCodeAt(tagEnd - 2), tlo = out.charCodeAt(tagEnd - 1);
+        if (thi < 0xD800 || thi > 0xDBFF || tlo < 0xDC00 || tlo > 0xDFFF) break;
+        var tp = 0x10000 + ((thi - 0xD800) << 10) + (tlo - 0xDC00);
+        if (tp < 0xE0020 || tp > 0xE007E) break;
+        tagEnd -= 2;
+      }
+      if (tagEnd < out.length) {
+        out = out.slice(0, tagEnd);
+        if (out.length >= 2) {
+          var bhi = out.charCodeAt(out.length - 2),
+            blo = out.charCodeAt(out.length - 1);
+          if (bhi >= 0xD800 && bhi <= 0xDBFF && blo >= 0xDC00 && blo <= 0xDFFF &&
+              0x10000 + ((bhi - 0xD800) << 10) + (blo - 0xDC00) === 0x1F3F4)
+            out = out.slice(0, -2);
+        }
+      }
       if (out === before) break;
     }
     return out;
