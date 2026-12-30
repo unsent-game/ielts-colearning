@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.519";
+const SHELL_VERSION = "1.3.520";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -4079,6 +4079,11 @@ function deleteLocalNow() {
   }
   deleteLocalStamp = null; deleteLocalAborted = false;
   S = freshState();
+  /* Stamp the deletion itself: freshState's null updatedAt read as
+     older than every other window's progress, so adoptExternalState
+     refused the emptied copy and that window's next save resurrected
+     everything just deleted. A deletion is the newest local edit. */
+  S._meta = { updatedAt: new Date().toISOString() };
   /* localDeleted stops the next auto-sync (boot/online) from
      downloading the cloud copy straight back onto this phone;
      only explicit 从云端恢复 clears it. Saved email/guide state
