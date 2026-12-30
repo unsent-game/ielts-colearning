@@ -16179,10 +16179,11 @@ console.log("backlog-final-vocab-breakpoint regressions ok");
   const json = JSON.stringify({ exportedAt: "2026-12-28T00:00:00Z",
     state: { ...defaults, started: true,
       notes: { 1: { pattern: "笔记😀" } } } });
-  const enc16 = (be, bom) => {
+  const enc16 = (be, bom, text) => {
+    const s = text || json;
     const b = bom ? (be ? [0xFE, 0xFF] : [0xFF, 0xFE]) : [];
-    for (let i = 0; i < json.length; i++) {
-      const c = json.charCodeAt(i);
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
       if (be) b.push(c >> 8, c & 255); else b.push(c & 255, c >> 8);
     }
     return new Uint8Array(b);
@@ -16195,10 +16196,16 @@ console.log("backlog-final-vocab-breakpoint regressions ok");
     ["utf16le-nobom", enc16(false, false)],
     ["utf16be-bom", enc16(true, true)],
     ["utf16be-nobom", enc16(true, false)],
-    ["arraybuffer", enc16(false, true).buffer]
+    ["arraybuffer", enc16(false, true).buffer],
+    /* Leading blank line/spaces before the brace (JSON allows it)
+       with no BOM used to defeat the brace-at-unit-0 sniff. */
+    ["utf16le-nobom-leading-ws", enc16(false, false, " \r\n\t" + json),
+      " \r\n\t" + json],
+    ["utf16be-nobom-leading-ws", enc16(true, false, "\n\n" + json),
+      "\n\n" + json]
   ];
-  for (const [name, bytes] of cases) {
-    assert.equal(Sync.decodeBackupText(bytes), json,
+  for (const [name, bytes, expected] of cases) {
+    assert.equal(Sync.decodeBackupText(bytes), expected || json,
       name + " backup decodes to the original JSON");
     const restored = Sync.parseBackup(
       JSON.parse(Sync.decodeBackupText(bytes)), defaults);
