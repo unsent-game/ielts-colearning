@@ -16438,3 +16438,22 @@ console.log("backup-date-label regressions ok");
     assert.ok(css.includes(sel), sel + " night drawer surface restored");
 }
 console.log("night-drawer-flip regressions ok");
+
+/* system-dark-off: boss 2026-12-23 set white default + 夜晚护眼
+   toggle as the only dark switch. The accumulated
+   prefers-color-scheme:dark blocks still fired on a dark-mode
+   iPhone with the toggle off: four tabs stayed white (pass156
+   !important) while flow/profile/feedback cards went black and
+   --muted/--ink flipped, a mixed unreadable theme. Every system
+   -dark block must stay gated off; night rules are data-night
+   only and untouched. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const all = css.match(/@media \(prefers-color-scheme:dark/g) || [];
+  const gated = css.match(/prefers-color-scheme:dark\) and \(max-width:0px\)/g) || [];
+  assert.ok(all.length > 100 && gated.length === all.length,
+    "every system-dark block gated off (" + gated.length + "/" + all.length + ")");
+  assert.ok(css.includes('html[data-night="1"] body{background:#211D19!important}'),
+    "night eye-care still the dark switch");
+}
+console.log("system-dark-off regressions ok");
