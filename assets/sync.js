@@ -1182,10 +1182,27 @@
       }
       if (units.length) out += String.fromCharCode.apply(null, units);
     } else if (typeof TextDecoder !== "undefined") {
-      out = new TextDecoder("utf-8").decode(
-        typeof Uint8Array !== "undefined" && b instanceof Uint8Array
-          ? b.subarray(start) : new Uint8Array(
-              Array.prototype.slice.call(b, start)));
+      var slice = typeof Uint8Array !== "undefined" &&
+          b instanceof Uint8Array
+        ? b.subarray(start) : new Uint8Array(
+            Array.prototype.slice.call(b, start));
+      try {
+        out = new TextDecoder("utf-8", { fatal: true }).decode(slice);
+      } catch (e) {
+        /* Not valid UTF-8. A backup re-saved by a Chinese Windows
+           editor as "ANSI" is GBK: lossy UTF-8 kept the ASCII JSON
+           structure, so import "succeeded" with nickname/notes
+           silently garbled into U+FFFD. GB18030 (the GBK superset
+           every browser decoder ships) only gets the file when it
+           decodes strictly clean — a genuine UTF-8 backup, even a
+           corrupted one, does not — and anything else falls back to
+           the old lossy UTF-8, so parseBackup still decides. */
+        try {
+          out = new TextDecoder("gb18030", { fatal: true }).decode(slice);
+        } catch (e2) {
+          out = new TextDecoder("utf-8").decode(slice);
+        }
+      }
     } else {
       /* No TextDecoder (very old engine): decode UTF-8 by hand,
          invalid bytes become U+FFFD like file.text() would. */
