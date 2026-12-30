@@ -589,6 +589,9 @@ console.log("carry-vocab 1.2.4 regressions ok");
     "no login/register/code interface left");
   assert.ok(app.includes('["account", "friends", "friend-profile"].includes(next.name)'),
     "deleted account/friends routes redirect to mine");
+  assert.ok(app.includes('view.name === "gallery" || view.name === "photo") {') &&
+    app.includes("Unknown view name (stale snapshot"),
+    "deleted gallery/unknown stale views normalize to home, tab bar intact");
   for (const t of ["home", "courses", "records", "mine"])
     assert.ok(index.includes(`data-nav="${t}"`), "tab " + t);
   assert.ok(index.includes('id="tabbar"') && css.includes(".tabbar{position:fixed"),
@@ -7018,8 +7021,9 @@ console.log("decline-decrease-fall regressions ok");
   assert.ok(!app.includes('data-view="gallery"'), "no gallery entry anywhere");
   assert.ok(!app.includes("图库 · 拍照学英语") && !app.includes("学习工具"),
     "no gallery copy on home/mine");
-  assert.ok(app.includes('view.name === "gallery" || view.name === "photo") renderHome()'),
-    "old gallery/photo history falls back home, page unreachable");
+  assert.ok(app.includes('view.name === "gallery" || view.name === "photo") {') &&
+    app.includes('view = { name: "home" }; renderHome();'),
+    "old gallery/photo history normalizes home, page unreachable, tab bar intact");
   assert.ok(!app.includes("renderGallery();") && !app.includes("renderPhoto();"),
     "gallery pages are not routed");
   assert.ok(app.includes("qibushuo-gallery") && app.includes("gallery-add-weak"),
