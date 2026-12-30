@@ -16463,5 +16463,14 @@ console.log("night-drawer-flip regressions ok");
     "default native scheme is light");
   assert.ok(css.includes('html[data-night="1"]{color-scheme:dark}'),
     "night toggle also flips native scheme");
+  /* Night update banner: its background goes dark brown, but
+     body #update-text{color:#000} (ID rule) beat the banner's
+     inherited night colour, leaving black text on #2C2721
+     (1.42:1) and a dim dismiss icon. Both need explicit
+     night colours. */
+  assert.ok(css.includes('html[data-night="1"] #update-text{color:#F0E7DA!important}'),
+    "night update banner text is light on dark");
+  assert.ok(css.includes('html[data-night="1"] body .update-banner #update-dismiss{color:#DCD2C2!important'),
+    "night update banner dismiss icon is visible");
 }
 console.log("system-dark-off regressions ok");
