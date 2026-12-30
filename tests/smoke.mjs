@@ -16214,6 +16214,56 @@ console.log("backlog-final-vocab-breakpoint regressions ok");
 }
 console.log("import-utf16-backup regressions ok");
 
+/* import-gbk-backup: a backup re-saved by a Chinese Windows editor
+   as "ANSI" is GBK. Lossy UTF-8 decoding kept the ASCII JSON shape,
+   so import reported success while nickname/notes came back garbled
+   with U+FFFD. decodeBackupText now tries strict UTF-8, then strict
+   GB18030, then the old lossy UTF-8. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {}, stats: {}, quizDone: {},
+    notes: {}, activityDates: [], carryVocab: [], carryVocabDays: [],
+    resume: null, seeded: false, started: false, profile: {},
+    phonemeOffset: null, hidePhonetic: false };
+  const json = '{"state":{"tier":"60","voice":"en-GB",' +
+    '"lessonsProgress":{},"reviewSchedule":{},"wrong":[],"weak":{},' +
+    '"started":true,"profile":{"nickname":"小武"},' +
+    '"notes":{"1":{"pattern":"我今天学了打招呼"}}}}';
+  const gbk = new Uint8Array([123,34,115,116,97,116,101,34,58,123,34,
+    116,105,101,114,34,58,34,54,48,34,44,34,118,111,105,99,101,34,58,
+    34,101,110,45,71,66,34,44,34,108,101,115,115,111,110,115,80,114,
+    111,103,114,101,115,115,34,58,123,125,44,34,114,101,118,105,101,
+    119,83,99,104,101,100,117,108,101,34,58,123,125,44,34,119,114,
+    111,110,103,34,58,91,93,44,34,119,101,97,107,34,58,123,125,44,34,
+    115,116,97,114,116,101,100,34,58,116,114,117,101,44,34,112,114,
+    111,102,105,108,101,34,58,123,34,110,105,99,107,110,97,109,101,
+    34,58,34,208,161,206,228,34,125,44,34,110,111,116,101,115,34,58,
+    123,34,49,34,58,123,34,112,97,116,116,101,114,110,34,58,34,206,
+    210,189,241,204,236,209,167,193,203,180,242,213,208,186,244,34,
+    125,125,125,125]);
+  assert.equal(Sync.decodeBackupText(gbk), json,
+    "GBK (ANSI) backup decodes to the original JSON");
+  const restored = Sync.parseBackup(
+    JSON.parse(Sync.decodeBackupText(gbk)), defaults);
+  assert.ok(restored && restored.profile.nickname === "小武" &&
+    restored.notes[1].pattern === "我今天学了打招呼",
+    "GBK backup restores nickname and notes intact, not garbled");
+  /* A genuine UTF-8 backup that merely contains a literal U+FFFD
+     must stay UTF-8 (strict decode succeeds), and a UTF-8 backup
+     with a corrupted byte must not be reinterpreted as GBK. */
+  const withFffd = json.replace("小武", "小�武");
+  assert.equal(
+    Sync.decodeBackupText(new TextEncoder().encode(withFffd)), withFffd,
+    "UTF-8 backup containing a literal replacement char stays UTF-8");
+  const corrupt = new Uint8Array(
+    [0x7B, 0xFF, ...new TextEncoder().encode(json.slice(1))]);
+  const corruptText = Sync.decodeBackupText(corrupt);
+  assert.ok(corruptText.includes("小武") &&
+    corruptText.includes("我今天学了打招呼"),
+    "corrupted UTF-8 backup keeps its Chinese, not GBK mojibake");
+}
+console.log("import-gbk-backup regressions ok");
+
 /* delete-local-session-purge: login UI deleted (boss 2026-12-24), so
    there is no logout entry; 删除本机数据 used to wipe progress and the
    saved email but leave the stale session (refresh token) in
