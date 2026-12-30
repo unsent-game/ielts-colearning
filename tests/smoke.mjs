@@ -16485,3 +16485,16 @@ console.log("night-drawer-flip regressions ok");
     "night update banner dismiss icon is visible");
 }
 console.log("system-dark-off regressions ok");
+
+/* Review list rows claim 今天先测: they must come from the capped
+   buildReviewQueue (oldest first), not dueItems storage order. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("function renderReviewList()"));
+  const body = seg.slice(0, seg.indexOf("\nfunction ", 10));
+  assert.ok(body.includes("L.buildReviewQueue(due).queue"),
+    "review list shows the actual capped queue");
+  assert.ok(!body.includes("due.slice(0, 15)"),
+    "review list does not slice storage order");
+}
+console.log("review-list-queue regressions ok");
