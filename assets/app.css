@@ -7,7 +7,8 @@
    Warm-white ground, teal for progress/learning, orange ONLY for the one
    main action per screen + celebration. Large tap targets, readable type,
    light + warm dark. No external assets. */
-:root{color-scheme:light dark;
+html[data-night="1"]{color-scheme:dark}
+:root{color-scheme:light;
   --bg:#F5F6FA; --card:#FFFFFF; --line:#E4E7F0;
   --ink:#101828; --body:#344054; --muted:#667085; --faint:#667085;
   --accent:#4F46E5; --accent-deep:#3730A3; --accent-bright:#7C6CF0; --accent-ink:#FFFFFF;
