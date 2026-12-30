@@ -1166,9 +1166,27 @@
     var start = 0, utf16 = null;
     if (b.length >= 2 && b[0] === 0xFF && b[1] === 0xFE) { utf16 = "le"; start = 2; }
     else if (b.length >= 2 && b[0] === 0xFE && b[1] === 0xFF) { utf16 = "be"; start = 2; }
-    else if (b.length >= 2 && b[0] === 0x7B && b[1] === 0) utf16 = "le";
-    else if (b.length >= 2 && b[0] === 0 && b[1] === 0x7B) utf16 = "be";
-    else if (b.length >= 3 && b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF)
+    else {
+      /* No BOM: the opening brace may not be the very first unit — an
+         editor can leave a blank line / spaces before it, and JSON
+         allows that leading whitespace. Sniffing only unit 0 missed
+         those files: the NULs decoded as valid UTF-8 and JSON.parse
+         then rejected a good backup. Walk a few leading units: every
+         one must be ASCII whitespace (or the brace) with a NUL beside
+         it, in one consistent byte order, before calling it UTF-16. */
+      for (var endian = 0; endian < 2 && !utf16; endian++) {
+        for (var u = 0; u < 16 && (u + 1) * 2 <= b.length; u++) {
+          var lo = endian === 0 ? b[u * 2] : b[u * 2 + 1];
+          var hi = endian === 0 ? b[u * 2 + 1] : b[u * 2];
+          if (hi !== 0) break;
+          if (lo === 0x7B) { utf16 = endian === 0 ? "le" : "be"; break; }
+          if (lo !== 0x20 && lo !== 0x09 && lo !== 0x0A && lo !== 0x0D)
+            break;
+        }
+      }
+    }
+    if (!utf16 && b.length >= 3 &&
+        b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF)
       start = 3;
     var out = "";
     if (utf16) {
