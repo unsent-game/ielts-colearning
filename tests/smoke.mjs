@@ -16569,3 +16569,18 @@ console.log("delete-local-multitab regressions ok");
   assert.deepEqual(Sync.normalizeProfile(once), once, "normalize idempotent");
 }
 console.log("profile-tag-flag regressions ok");
+
+/* game-blank-weak: a weak word with no meaning (old gallery label /
+   imported backup) is never due in review, but gamePool added it —
+   recall/spell rounds showed only 「」, and it overwrote a learned
+   word's real meaning in the pool. It must be skipped. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("function gamePool()"),
+    app.indexOf("function renderGame()"));
+  assert.ok(seg.includes('String(w.meaning || "").trim()'),
+    "game pool skips blank-meaning weak words");
+  assert.ok(seg.includes("phonetic: w.phonetic || (pool.get(t) || {}).phonetic"),
+    "weak entry without phonetic keeps the lesson phonetic");
+}
+console.log("game-blank-weak regressions ok");
