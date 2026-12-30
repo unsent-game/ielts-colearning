@@ -16550,3 +16550,22 @@ console.log("file-input-focus regressions ok");
     "delete-local stamps the emptied state before saving");
 }
 console.log("delete-local-multitab regressions ok");
+
+/* profile-tag-flag: truncation splitting a subdivision flag
+   (U+1F3F4 + tag letters + cancel tag) left the black flag plus
+   invisible tag chars — a wrong flag in the nickname/bio. The
+   incomplete sequence must drop whole; a complete flag stays. */
+{
+  const eng = "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}";
+  assert.equal(Sync.normalizeProfile({ nickname: "a".repeat(25) + eng }).nickname,
+    "a".repeat(25), "cut subdivision flag drops whole, no fake black flag");
+  assert.equal(Sync.normalizeProfile({ nickname: eng }).nickname, eng,
+    "complete subdivision flag kept");
+  assert.equal(Sync.normalizeProfile({ nickname: "ab\u{E0067}\u{E0062}" }).nickname,
+    "ab", "bare trailing tag chars dropped");
+  assert.equal(Sync.normalizeProfile({ nickname: "ab\u{1F3F4}" }).nickname,
+    "ab\u{1F3F4}", "plain black flag kept");
+  const once = Sync.normalizeProfile({ nickname: "e\u200D" + "a".repeat(23) + eng });
+  assert.deepEqual(Sync.normalizeProfile(once), once, "normalize idempotent");
+}
+console.log("profile-tag-flag regressions ok");
