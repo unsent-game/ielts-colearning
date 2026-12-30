@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.516";
+const SHELL_VERSION = "1.3.517";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -3531,7 +3531,11 @@ function renderMore() { openDrawer(); }
 function renderReviewList() {
   const due = dueItems();
   const kindName = { wrong: "错题再测", weak: "还没记住的词", ledger: "间隔复习" };
-  const rows = due.slice(0, 15).map(it =>
+  /* Rows say 今天先测, so they must be the actual capped queue
+     (wrong > weak > ledger, oldest first), not storage order: after a
+     missed stretch the first 15 stored can be newer items the queue
+     defers, and the list showed their dates as today's round. */
+  const rows = L.buildReviewQueue(due).queue.map(it =>
     `<div class="rec-row"><span class="rec-main"><b>${inlineIcon("lock")}</b><small>${kindName[it.kind] || "复习"} · 今天先测，测完再看答案</small></span><span class="rec-meta">${esc(it.nextDate || "")}</span></div>`).join("");
   $app.innerHTML = `<div class="four-v3 mine-v3 pass156 more-page">${backHeader("今日复习清单")}
     ${due.length ? `<p class="more-lede">今天到期 ${due.length} 项${due.length > 15 ? "，这一轮先测 15 项，剩下的顺延，不会丢" : ""}。答案先锁着，闭卷测完再看。</p>
