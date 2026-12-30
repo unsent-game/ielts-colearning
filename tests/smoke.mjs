@@ -16373,3 +16373,18 @@ console.log("feedback-speak-chinese-answer regressions ok");
     "real ISO export stamp still shows in Shanghai time");
 }
 console.log("backup-date-label regressions ok");
+
+/* night-drawer-flip: the global night button rule painted the
+   drawer word-flip button and the wrong-answers button.widget
+   card #2C2721, and day-blue widget-tap/widget-big text dropped
+   to ~3.4:1 on the dark card; the more-hint bubble lost its
+   blue fill. Night overrides must stay in place. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  for (const sel of ['html[data-night="1"] body .widget-flip{background:transparent!important}',
+                     'html[data-night="1"] body button.widget{background:rgba(52,45,38,.92)!important}',
+                     'html[data-night="1"] .widget-tap,html[data-night="1"] .widget-big{color:#9CC3E8}',
+                     'html[data-night="1"] body .more-hint-bubble{background:#2F6FAD!important;color:#fff!important}'])
+    assert.ok(css.includes(sel), sel + " night drawer surface restored");
+}
+console.log("night-drawer-flip regressions ok");
