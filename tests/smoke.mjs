@@ -16498,3 +16498,18 @@ console.log("system-dark-off regressions ok");
     "review list does not slice storage order");
 }
 console.log("review-list-queue regressions ok");
+
+/* drawer-close-slide: setDrawer(0, true) set visibility:hidden in the
+   same frame as the slide-out transform, so closing the 负一屏 drawer
+   (tap outside / ✕ / swipe release) vanished instantly instead of
+   sliding away. The visibility flip must be delayed by the slide. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("function setDrawer("));
+  const body = seg.slice(0, seg.indexOf("\nfunction ", 10));
+  assert.ok(body.includes("visibility 0s linear .34s"),
+    "drawer close delays visibility flip until slide-out ends");
+  assert.ok(body.includes("const closing = animate && drawerP <= 0.001"),
+    "only an animated close delays the flip (drag/init stay instant)");
+}
+console.log("drawer-close-slide regressions ok");
