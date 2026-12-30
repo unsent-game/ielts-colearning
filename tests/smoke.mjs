@@ -16455,5 +16455,13 @@ console.log("night-drawer-flip regressions ok");
     "every system-dark block gated off (" + gated.length + "/" + all.length + ")");
   assert.ok(css.includes('html[data-night="1"] body{background:#211D19!important}'),
     "night eye-care still the dark switch");
+  /* Native widgets (scrollbars, inputs) must follow the same switch:
+     color-scheme:light dark let the OS flip them against the page. */
+  assert.ok(!css.includes("color-scheme:light dark"),
+    "native widgets not left to system dark");
+  assert.ok(css.includes(":root{color-scheme:light;"),
+    "default native scheme is light");
+  assert.ok(css.includes('html[data-night="1"]{color-scheme:dark}'),
+    "night toggle also flips native scheme");
 }
 console.log("system-dark-off regressions ok");
