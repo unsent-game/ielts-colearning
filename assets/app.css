@@ -11445,3 +11445,18 @@ html[data-night="1"] label[for="import-input"]:has(+ .visually-hidden-input:focu
 html[data-night="1"] label[for="import-input-more"]:has(+ .visually-hidden-input:focus-visible),
 html[data-night="1"] .profile-edit:has(> #avatar-input:focus-visible) label.btn-like[for="avatar-input"]{
   outline-color:#9CC3E8}
+
+/* catalog-now-play-contrast: the current lesson's day tile is solid
+   blue, but an older four-v3 rule forced its glyph color to the same
+   blue with !important, so the play triangle was blue-on-blue and
+   invisible in light mode (and near-invisible at night on #0A84FF).
+   Night also kept a bright #0A84FF fill on the home primary button
+   and open level badge, overriding the warm-night #2F6FAD used by
+   every other night primary (white text 3.65:1 instead of 5.25:1).
+   Restore white glyphs and the muted night blue. */
+body .pass156 .catalog-lesson.now .catalog-day{color:#fff!important}
+html[data-night="1"] body .pass156 .big-start.primary,
+html[data-night="1"] body .pass156 .library-art,
+html[data-night="1"] body .pass156 .catalog-lesson.now .catalog-day,
+html[data-night="1"] body .pass156 details.catalog-level[open]>summary .level-badge{
+  background:#2F6FAD!important;color:#fff!important}
