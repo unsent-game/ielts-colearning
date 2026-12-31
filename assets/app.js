@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.523";
+const SHELL_VERSION = "1.3.524";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -393,7 +393,7 @@ function speak(text, slow, onDone) {
        in Chrome, so the tail of long listening texts was never heard. */
     const chunks = L.speechChunks(text);
     const v = pickVoice();
-    let done = false, started = false, ended = 0;
+    let done = false, started = false, ended = 0, queuedAt = 0;
     const finish = ok => { if (!done && seq === speakSeq) { done = true;
       const wasNoSound = noSound;
       noSound = !ok; /* a successful play clears the no-sound banner */
@@ -410,7 +410,14 @@ function speak(text, slow, onDone) {
       u.lang = S.voice; u.rate = slow ? 0.6 : 0.92;
       if (v) u.voice = v;
       u.onstart = () => { started = true; };
-      u.onend = () => { if (++ended >= utterances.length) finish(true); };
+      /* Some engines with no voice data fire onend instantly without
+         ever starting: counting that as success cleared the 没声音
+         banner and hid every audio-skip escape while nothing was
+         heard. A real read of 4+ chars cannot finish in <250ms, and
+         engines that skip onstart but do speak take longer. */
+      u.onend = () => { if (++ended >= utterances.length)
+        finish(started || String(text || "").length < 4 ||
+          Date.now() - queuedAt >= 250); };
       u.onerror = e => {
         if (e && e.error === "interrupted") { if (started && seq !== speakSeq) return;
           if (++ended >= utterances.length) finish(started); return; }
@@ -430,7 +437,8 @@ function speak(text, slow, onDone) {
       10000 + String(text || "").length * (slow ? 450 : 320));
     /* iOS drops an utterance spoken in the same tick as cancel(); the seq
        guard stops superseded delayed utterances speaking out of turn. */
-    const queueAll = () => utterances.forEach(u => speechSynthesis.speak(u));
+    const queueAll = () => { queuedAt = Date.now();
+      utterances.forEach(u => speechSynthesis.speak(u)); };
     if (wasSpeaking) setTimeout(() => { if (seq === speakSeq) queueAll(); }, 60);
     else queueAll();
   } catch (e) { if (seq === speakSeq) { noSound = true; if (onDone) onDone(false);
