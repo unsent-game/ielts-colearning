@@ -16688,3 +16688,20 @@ console.log("review-queue-remaining-cap regressions ok");
     "drawer overlay covers viewport on old Safari");
 }
 console.log("ios-inset-overflow-fallbacks regressions ok");
+
+/* catalog-now-play-contrast: current-lesson day tile glyph was
+   forced to the same blue as its solid fill (invisible play icon),
+   and night home primary kept bright #0A84FF instead of the muted
+   night blue. The override block must stay after those rules. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const fix = css.indexOf("catalog-now-play-contrast");
+  assert.ok(fix > css.indexOf(".catalog-lesson.now .catalog-day{color:#007AFF!important"),
+    "contrast fix comes after the blue-on-blue rule");
+  assert.ok(css.includes(
+    "body .pass156 .catalog-lesson.now .catalog-day{color:#fff!important}"),
+    "current lesson play glyph is white on the blue tile");
+  assert.ok(css.slice(fix).includes("background:#2F6FAD!important;color:#fff!important"),
+    "night primary/badge use muted blue with white text");
+}
+console.log("catalog-now-play-contrast regressions ok");
