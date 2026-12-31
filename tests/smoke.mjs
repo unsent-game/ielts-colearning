@@ -16705,3 +16705,68 @@ console.log("ios-inset-overflow-fallbacks regressions ok");
     "night primary/badge use muted blue with white text");
 }
 console.log("catalog-now-play-contrast regressions ok");
+
+/* www-bundle-sync: www/ is the Capacitor webDir for the native
+   package. It lagged one release behind (1.3.526 vs 1.3.527), so the
+   next APK/IPA built from it would ship the old shell missing the
+   latest fix. Every shell/content/icon file in www must byte-match
+   the deployed root copy. */
+{
+  const files = ["index.html", "manifest.json", "sw.js", "privacy.html",
+    "terms.html", "assets/app.css", "assets/logic.js", "assets/sync.js",
+    "assets/config.js", "assets/account.js", "assets/app.js",
+    "content/lessons.json", "content/quiz.json", "content/version.json",
+    "icons/apple-touch-icon.png", "icons/icon-192.png",
+    "icons/icon-512.png", "icons/icon-maskable-512.png"];
+  for (const f of files) {
+    const a = fs.readFileSync(path.join(root, f));
+    const b = fs.readFileSync(path.join(root, "www", f));
+    assert.ok(a.equals(b), "www/" + f + " matches deployed " + f);
+  }
+}
+console.log("www-bundle-sync regressions ok");
+
+/* day1-listening-origins: dialogue speakers alternate Tom/Anna, so
+   Anna says "I am from China" and Tom says "I am from England"
+   ("Goodbye, Anna"). The stored answers were swapped, marking the
+   correct reasoning wrong on the very first listening step. */
+{
+  const day1 = lessons.lessons.find(l => l.day === 1);
+  const lines = day1.listening.lines.map(x => x.en);
+  assert.ok(lines.includes("I am from China. And you?"),
+    "Anna's origin line present");
+  assert.ok(lines.includes("I am from England. Goodbye, Anna."),
+    "Tom's origin line present");
+  const byPrompt = Object.fromEntries(
+    day1.listening.questions.map(q => [q.prompt, q]));
+  assert.equal(byPrompt["Tom 来自哪里？"].answer, "England",
+    "Tom is from England per dialogue");
+  assert.equal(byPrompt["Anna 来自哪里？"].answer, "China",
+    "Anna is from China per dialogue");
+  assert.ok(byPrompt["Tom 来自哪里？"].hint.includes("England"),
+    "Tom hint points at his own line");
+  assert.ok(byPrompt["Anna 来自哪里？"].hint.includes("China"),
+    "Anna hint points at her own line");
+}
+console.log("day1-listening-origins regressions ok");
+
+/* import-confirm-race: confirm() blocks this window while another
+   window can learn or delete local data; its storage event is still
+   queued and S identity is unchanged, so applying the backup right
+   after confirm overwrote that newer progress / resurrected the
+   deleted copy. The stored copy is re-read before applying. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("function bindImportInput"),
+    app.indexOf("function renderResource"));
+  const confirmAt = seg.indexOf("确定要恢复吗");
+  const recheckAt = seg.indexOf("storedRaw !== lastStateRaw");
+  const applyAt = seg.indexOf("applyImportedBackup(restored)");
+  assert.ok(confirmAt >= 0 && recheckAt > confirmAt && applyAt > recheckAt,
+    "stored copy re-checked after confirm, before applying backup");
+  assert.ok(seg.includes("localStorage.getItem(LS_KEY)"),
+    "re-check reads the stored state copy");
+  assert.ok(seg.includes("stale() || (storedReadable"),
+    "account/state drift after confirm also aborts the import");
+}
+console.log("import-confirm-race regressions ok");
