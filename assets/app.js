@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.522";
+const SHELL_VERSION = "1.3.523";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -376,8 +376,10 @@ function speak(text, slow, onDone) {
   /* Tapping listen while the mic is still recording fed the TTS voice
      straight into the clip, so the playback comparison compared
      against a mix of both voices. End the recording first (its clip
-     is kept), and pause any clip playback for the same reason. */
-  if (isRecording()) stopRecording();
+     is kept), and pause any clip playback for the same reason. A
+     recording still waiting on the mic permission prompt counts too:
+     granting it after tapping listen started the mic mid-sentence. */
+  if (isRecording() || recStarting) stopRecording();
   const recPlay = document.getElementById("rec-play");
   if (recPlay && typeof recPlay.pause === "function") recPlay.pause();
   const seq = ++speakSeq;
@@ -472,7 +474,11 @@ async function toggleRecord(btn) {
   /* Mirror of speak(): starting to record while TTS (or the previous
      clip) is still playing records that voice into the new clip.
      Cancel/pause before the mic opens; speakSeq++ so the cancelled
-     utterance cannot report 没声音 afterwards. */
+     utterance cannot report 没声音 afterwards. Bedtime started from
+     the 负一屏 widget can still be looping over this card: cancelling
+     the current utterance alone left its between-items timer to speak
+     the next item straight into the clip, so stop the loop itself. */
+  if (bedtimeState.playing) stopBedtime();
   speakSeq++;
   if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
   const recPlay = document.getElementById("rec-play");
