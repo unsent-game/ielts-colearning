@@ -4476,7 +4476,14 @@
            AT the cut, not after it — slice(cut + 1) dropped the
            character there and TTS spoke a mangled word. */
         var hard = cut < 1;
-        if (hard) cut = MAX;
+        if (hard) { cut = MAX;
+          /* Hard cut counts UTF-16 units: landing between an emoji's
+             surrogate halves handed TTS two lone surrogates, which
+             errored / read as replacement chars and raised a false
+             no-sound banner. Back off one unit so the pair stays
+             together in the next chunk. */
+          var hc = sent.charCodeAt(cut - 1);
+          if (hc >= 0xD800 && hc <= 0xDBFF) cut--; }
         pieces.push(sent.slice(0, cut + (sent[cut] === "," ? 1 : 0)).trim());
         sent = sent.slice(hard ? cut : cut + 1).trim();
       }
