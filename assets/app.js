@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.524";
+const SHELL_VERSION = "1.3.525";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -1586,6 +1586,28 @@ function renderReview() {
     }
     save();
   }
+  /* The cap binds what is LEFT to test, not the stored queue length:
+     cross-day merges legitimately grow the total past the cap while
+     idx advances (29 stored, 14 done, 15 left). But a queue restored
+     from an old backup/import can arrive with far more than the cap
+     still ahead (sanitize keeps up to 10000 well-shaped items), and
+     nothing downstream re-capped it — one sitting would test them
+     all, breaking the missed-day rule. Trim the tail back to the
+     cap; trimmed items stay due in their source records and are
+     counted as deferred, never deleted. The again (practice) list
+     is capped the same way; its excess was already tested once and
+     stays scheduled, so it is not deferred. */
+  let capTrimmed = false;
+  if (s.again.length > L.capForTier()) {
+    s.again = s.again.slice(0, L.capForTier()); capTrimmed = true;
+  }
+  if (s.queue.length - s.idx > L.capForTier()) {
+    const excess = s.queue.length - s.idx - L.capForTier();
+    s.queue = s.queue.slice(0, s.idx + L.capForTier());
+    if (!s.secondRound) s.deferred = (s.deferred || 0) + excess;
+    capTrimmed = true;
+  }
+  if (capTrimmed) save();
   /* An empty queue is not "nothing due" when items are due today: an
      imported/cloud breakpoint (or pruning every queued item) left
      queue:[] with today's queueDate, so the step completed untested
