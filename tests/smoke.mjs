@@ -16656,3 +16656,35 @@ console.log("instant-end-no-sound regressions ok");
     "practice again list capped too");
 }
 console.log("review-queue-remaining-cap regressions ok");
+
+/* ios-inset-overflow-fallbacks: inset shorthand needs iOS 14.5+ and
+   overflow-x:clip needs iOS 16+. Without fallbacks older Safari drops
+   the declaration: the 负一屏 overlay collapses to zero size (no dim,
+   tap-outside-to-close dead, underlying page tappable), ring/glass
+   layers collapse, and the page can stretch wider than the viewport.
+   Every inset must be preceded by top/right/bottom/left in its rule,
+   and overflow-x:hidden must precede clip (clip wins where supported,
+   keeping position:sticky intact on modern Safari). */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const rules = css.match(/[^{}]+\{[^{}]*\}/g) || [];
+  let insetRules = 0;
+  for (const rule of rules) {
+    const body = rule.slice(rule.indexOf("{") + 1, -1);
+    const m = body.match(/(?<![-\w])inset\s*:\s*([^;}]+)/);
+    if (!m) continue;
+    insetRules++;
+    const before = body.slice(0, m.index);
+    for (const side of ["top:", "right:", "bottom:", "left:"])
+      assert.ok(before.includes(side),
+        "inset rule has " + side + " fallback: " + rule.slice(0, 80));
+  }
+  assert.ok(insetRules >= 14, "all inset rules covered, saw " + insetRules);
+  assert.ok(css.includes(
+    "overflow-x:hidden!important;overflow-x:clip!important"),
+    "overflow-x hidden fallback before clip");
+  assert.ok(css.includes(
+    ".more-overlay{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;"),
+    "drawer overlay covers viewport on old Safari");
+}
+console.log("ios-inset-overflow-fallbacks regressions ok");
