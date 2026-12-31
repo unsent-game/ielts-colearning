@@ -11460,3 +11460,54 @@ html[data-night="1"] body .pass156 .library-art,
 html[data-night="1"] body .pass156 .catalog-lesson.now .catalog-day,
 html[data-night="1"] body .pass156 details.catalog-level[open]>summary .level-badge{
   background:#2F6FAD!important;color:#fff!important}
+
+/* contrast-more-restore: the early prefers-contrast rules (solid
+   tab bar, stronger borders) were defeated by later glass layers
+   (.tabbar background rgba(255,255,255,.52)!important) and the
+   pass156 secondary grey rgba(60,60,67,.6)!important (3.44:1 on
+   white), so iOS Increase Contrast changed nothing. Restore it
+   here, after every layer it must beat: solid surfaces, secondary
+   text deepened to .85 alpha (~6.9:1), chevrons .3 -> .7. Only
+   applies when the system asks for more contrast; the default
+   iOS-reference palette is untouched. Night secondary already
+   sits at 8.44:1 and is re-asserted so the light rules cannot
+   leak into it. */
+@media (prefers-contrast:more){
+  .tabbar{background:#fff!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    border-color:rgba(60,60,67,.45)!important}
+  .tab-lens{background:rgba(0,122,255,.16)!important;
+    border-color:rgba(0,85,204,.55)!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .tabbar button{color:rgba(60,60,67,.85)!important}
+  .tabbar button.on{color:#0055CC!important}
+  .more-drawer{background:#F2F2F7!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    border-right-color:rgba(60,60,67,.45)}
+  .more-entry{background:#fff!important;border-color:rgba(60,60,67,.45);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .widget{background:#fff!important;border-color:rgba(60,60,67,.35)}
+  body .pass156 .menu-text small,body .pass156 .fold-text small,
+  body .pass156 .menu-value:not(.step-continue),
+  body .pass156 .catalog-main small,body .pass156 .rec-main small,
+  body .pass156 .rec-meta,body .pass156 .resource-text small,
+  body .pass156 .hero-meta,body .pass156 .hero-next,
+  body .pass156 .mine-account-pill,
+  body .privacy-row>small,body .privacy-row-tall small,
+  .drawer-head p,.widget-head,.widget-sub,.widget-empty,
+  .widget-flip small,.widget-example,.launch span{
+    color:rgba(60,60,67,.85)!important}
+  body .pass156 .menu-arrow,body .pass156 .fold-arrow,
+  body .pass156 .catalog-chev{color:rgba(60,60,67,.7)!important}
+  html[data-night="1"] .tabbar{background:#2C2721!important;
+    border-color:rgba(240,231,218,.5)!important}
+  html[data-night="1"] .tabbar button{color:#DCD2C2!important}
+  html[data-night="1"] .tabbar button.on{color:#9CC3E8!important}
+  html[data-night="1"] .more-drawer{background:#211D19!important}
+  html[data-night="1"] body .more-entry{background:#3A332B!important}
+  html[data-night="1"] .widget{background:#2C2721!important;
+    border-color:rgba(240,231,218,.4)}
+  html[data-night="1"] .drawer-head p,html[data-night="1"] .widget-head,
+  html[data-night="1"] .widget-sub,html[data-night="1"] .widget-empty,
+  html[data-night="1"] .widget-flip small,
+  html[data-night="1"] .widget-example{color:#CFC2AE!important}}
