@@ -16792,3 +16792,18 @@ console.log("import-confirm-race regressions ok");
     "night tab bar stays dark solid under more contrast");
 }
 console.log("contrast-more-restore regressions ok");
+
+/* speech-chunk-surrogate: the hard cut in speechChunks counts UTF-16
+   units, so a long no-space term (e.g. an imported carry word) with
+   an emoji at the 140-unit boundary was split between its surrogate
+   halves; TTS got two lone surrogates and could error into a false
+   no-sound banner. The pair must stay together, text intact. */
+{
+  const t = "a".repeat(139) + "\u{1F600}" + "b".repeat(50);
+  const chunks = L.speechChunks(t);
+  assert.equal(chunks.join(""), t, "hard cut loses no characters");
+  assert.ok(chunks.every(c => c.length <= 140), "chunks stay within cap");
+  assert.ok(!chunks.some(c => /[\uD800-\uDBFF]$/.test(c) ||
+    /^[\uDC00-\uDFFF]/.test(c)), "no chunk ends/starts with a lone surrogate");
+}
+console.log("speech-chunk-surrogate regressions ok");
