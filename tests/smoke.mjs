@@ -16622,3 +16622,37 @@ console.log("recording-pending-bedtime-crosstalk regressions ok");
     "onend no longer unconditionally reports success");
 }
 console.log("instant-end-no-sound regressions ok");
+
+/* review-queue-remaining-cap: a review queue restored from an old
+   backup/import can hold far more than the 15-item cap still ahead
+   (sanitize keeps up to 10000 well-shaped items); renderReview must
+   trim what is LEFT to the cap (deferred, never deleted) while a
+   legit cross-day merged queue (total past cap, idx advanced) keeps
+   its remaining cap intact. */
+{
+  const weak = {}, queue = [];
+  for (let i = 0; i < 100; i++) {
+    const t = "w" + i;
+    weak[t] = { term: t, meaning: "m" + i, nextDate: "2026-12-01", stage: 0 };
+    queue.push({ kind: "weak", id: "weak:" + t, data: { term: t, meaning: "m" + i } });
+  }
+  const cleaned = Sync.sanitizeState({ weak,
+    resume: { day: 1, stepIdx: 0, sub: { queue, idx: 0, again: queue } } },
+    { lessonsProgress: {}, reviewSchedule: {}, wrong: [], weak: {}, stats: {},
+      quizDone: {}, notes: {}, activityDates: [], carryVocab: [],
+      carryVocabDays: [], resume: null, profile: {}, _meta: {} });
+  assert.equal(cleaned.resume.sub.queue.length, 100,
+    "sanitize keeps a well-shaped oversized queue (render must cap it)");
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("function renderReview()"),
+    app.indexOf("function renderPhoneme()"));
+  assert.ok(seg.includes("s.queue.length - s.idx > L.capForTier()"),
+    "remaining-to-test is capped, not stored queue length");
+  assert.ok(seg.includes("s.queue = s.queue.slice(0, s.idx + L.capForTier())"),
+    "merged queue keeps idx + cap (done items not dropped)");
+  assert.ok(seg.includes("s.deferred = (s.deferred || 0) + excess"),
+    "trimmed tail counted as deferred, not deleted");
+  assert.ok(seg.includes("s.again = s.again.slice(0, L.capForTier())"),
+    "practice again list capped too");
+}
+console.log("review-queue-remaining-cap regressions ok");
