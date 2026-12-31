@@ -1196,11 +1196,12 @@
          editor can leave a blank line / spaces before it, and JSON
          allows that leading whitespace. Sniffing only unit 0 missed
          those files: the NULs decoded as valid UTF-8 and JSON.parse
-         then rejected a good backup. Walk a few leading units: every
+         then rejected a good backup. Walk the leading units (a cap
+         of 16 still missed a file with more blank lines than that): every
          one must be ASCII whitespace (or the brace) with a NUL beside
          it, in one consistent byte order, before calling it UTF-16. */
       for (var endian = 0; endian < 2 && !utf16; endian++) {
-        for (var u = 0; u < 16 && (u + 1) * 2 <= b.length; u++) {
+        for (var u = 0; u < 4096 && (u + 1) * 2 <= b.length; u++) {
           var lo = endian === 0 ? b[u * 2] : b[u * 2 + 1];
           var hi = endian === 0 ? b[u * 2 + 1] : b[u * 2];
           if (hi !== 0) break;
