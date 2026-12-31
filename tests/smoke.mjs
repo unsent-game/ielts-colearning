@@ -4683,7 +4683,7 @@ console.log("bedtime-newest-first 1.3.60 regressions ok");
 {
   const speakFn = app.slice(app.indexOf("function speak(text, slow, onDone)"),
     app.indexOf("function playBtns"));
-  assert.ok(speakFn.includes("if (isRecording()) stopRecording();"),
+  assert.ok(speakFn.includes("if (isRecording() || recStarting) stopRecording();"),
     "speak stops an in-progress recording");
   const recFn = app.slice(app.indexOf("async function toggleRecord"),
     app.indexOf("/* ---------- lesson / queue"));
@@ -16584,3 +16584,25 @@ console.log("profile-tag-flag regressions ok");
     "weak entry without phonetic keeps the lesson phonetic");
 }
 console.log("game-blank-weak regressions ok");
+
+/* recording-pending-bedtime-crosstalk: two gaps in the 1.3.61 fix.
+   (1) speak() only stopped a live recording — a recording still
+   waiting on the mic permission prompt started mid-sentence once
+   granted, capturing the TTS into the clip. (2) toggleRecord only
+   cancelled the current utterance — bedtime looping from the 负一屏
+   widget over the card kept its between-items timer and spoke the
+   next item into the clip. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const speakFn = app.slice(app.indexOf("function speak(text, slow, onDone)"),
+    app.indexOf("function playBtns"));
+  assert.ok(speakFn.includes("if (isRecording() || recStarting) stopRecording();"),
+    "speak cancels a permission-pending recording too");
+  const recFn = app.slice(app.indexOf("async function toggleRecord"),
+    app.indexOf("/* ---------- lesson / queue"));
+  assert.ok(recFn.includes("if (bedtimeState.playing) stopBedtime();"),
+    "starting a recording stops the bedtime loop, timer included");
+  assert.ok(recFn.indexOf("stopBedtime()") < recFn.indexOf("getUserMedia"),
+    "bedtime stops before the mic opens");
+}
+console.log("recording-pending-bedtime-crosstalk regressions ok");
