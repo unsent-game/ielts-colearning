@@ -16770,3 +16770,25 @@ console.log("day1-listening-origins regressions ok");
     "account/state drift after confirm also aborts the import");
 }
 console.log("import-confirm-race regressions ok");
+
+/* contrast-more-restore: later glass/secondary-grey !important
+   layers defeated the early prefers-contrast rules, so iOS
+   Increase Contrast changed nothing (secondary text stayed
+   3.44:1, tab bar stayed translucent). The restore block must
+   stay after the glass tab bar rule it beats. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const fix = css.indexOf("contrast-more-restore");
+  assert.ok(fix > css.indexOf(".tabbar{background:rgba(255,255,255,.52)!important"),
+    "contrast restore comes after the glass tab bar rule");
+  const seg = css.slice(fix);
+  assert.ok(seg.includes("@media (prefers-contrast:more)"),
+    "restore is scoped to prefers-contrast");
+  assert.ok(seg.includes(".tabbar{background:#fff!important"),
+    "tab bar goes solid under more contrast");
+  assert.ok(seg.includes("color:rgba(60,60,67,.85)!important"),
+    "secondary text deepens under more contrast");
+  assert.ok(seg.includes('html[data-night="1"] .tabbar{background:#2C2721!important'),
+    "night tab bar stays dark solid under more contrast");
+}
+console.log("contrast-more-restore regressions ok");
