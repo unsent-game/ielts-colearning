@@ -16606,3 +16606,19 @@ console.log("game-blank-weak regressions ok");
     "bedtime stops before the mic opens");
 }
 console.log("recording-pending-bedtime-crosstalk regressions ok");
+
+/* instant-end-no-sound: engines with no voice data can fire onend
+   instantly without onstart; that used to count as success, clearing
+   the 没声音 banner and hiding the audio-skip escapes. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const speakFn = app.slice(app.indexOf("function speak(text, slow, onDone)"),
+    app.indexOf("function playBtns"));
+  assert.ok(speakFn.includes("queuedAt = Date.now()"),
+    "speak stamps when utterances are queued");
+  assert.ok(speakFn.includes("Date.now() - queuedAt >= 250"),
+    "instant onend without onstart is not success");
+  assert.ok(!speakFn.includes("finish(true); };"),
+    "onend no longer unconditionally reports success");
+}
+console.log("instant-end-no-sound regressions ok");
