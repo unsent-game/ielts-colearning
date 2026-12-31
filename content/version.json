@@ -1,6 +1,6 @@
 {
- "appVersion": "1.3.528",
- "contentVersion": "2026.12.31-629",
- "notes": "小修：第1课听力两道来自哪里的答案与对话对齐（Anna 来自 China、Tom 来自 England）。",
- "updatedAt": "2026-12-31"
+ "appVersion": "1.3.529",
+ "contentVersion": "2027.01.01-630",
+ "notes": "小修：恢复备份确认期间另一窗口的新进度不再被覆盖。",
+ "updatedAt": "2027-01-01"
 }
