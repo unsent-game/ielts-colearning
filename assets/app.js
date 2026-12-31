@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.528";
+const SHELL_VERSION = "1.3.529";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -3163,6 +3163,20 @@ function bindImportInput() {
           alert("已取消恢复，你现在的进度没有动。");
           return;
         }
+      }
+      /* confirm() blocks this window, so another window can learn (or
+         delete local data) while the dialog sits open: its storage
+         event is still queued, S identity is unchanged, and applying
+         now would silently overwrite that newer progress / resurrect
+         the deleted copy. Re-read the stored copy this window last
+         saw; any drift means re-pick against the current progress.
+         An unreadable store (private mode) keeps the old behaviour. */
+      let storedRaw = lastStateRaw, storedReadable = true;
+      try { storedRaw = localStorage.getItem(LS_KEY); }
+      catch (e) { storedReadable = false; }
+      if (stale() || (storedReadable && storedRaw !== lastStateRaw)) {
+        alert("刚才这台手机上的进度变了，这份备份没有恢复，你现在的进度没有动。想恢复的话，再选一次这个文件。");
+        return;
       }
       applyImportedBackup(restored);
     } catch (e) {
