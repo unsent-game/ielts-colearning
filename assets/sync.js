@@ -1222,7 +1222,12 @@
          UTF-16 file cannot pass: its second unit puts a non-NUL where
          UTF-32 needs a NUL. */
       for (var e32 = 0; e32 < 2 && !utf32; e32++) {
-        for (var u32 = 0; u32 < 4096 && (u32 + 1) * 4 <= b.length; u32++) {
+        /* No unit cap: import already refuses files over 20MB, and a
+           fixed cap (4096) made a backup with more leading blank
+           lines than that decode as NULs and read as "not a backup"
+           while one line fewer restored fine. The scan breaks on
+           the first non-whitespace unit either way. */
+        for (var u32 = 0; (u32 + 1) * 4 <= b.length; u32++) {
           var o = u32 * 4;
           var c32 = e32 === 0 ? b[o] : b[o + 3];
           var z1 = e32 === 0 ? b[o + 1] : b[o + 2];
@@ -1240,12 +1245,13 @@
          editor can leave a blank line / spaces before it, and JSON
          allows that leading whitespace. Sniffing only unit 0 missed
          those files: the NULs decoded as valid UTF-8 and JSON.parse
-         then rejected a good backup. Walk the leading units (a cap
-         of 16 still missed a file with more blank lines than that): every
+         then rejected a good backup. Walk the leading units (caps
+         of 16, then 4096, still missed files with more blank lines
+         than that; import's 20MB limit bounds the scan): every
          one must be ASCII whitespace (or the brace) with a NUL beside
          it, in one consistent byte order, before calling it UTF-16. */
       for (var endian = 0; endian < 2 && !utf16; endian++) {
-        for (var u = 0; u < 4096 && (u + 1) * 2 <= b.length; u++) {
+        for (var u = 0; (u + 1) * 2 <= b.length; u++) {
           var lo = endian === 0 ? b[u * 2] : b[u * 2 + 1];
           var hi = endian === 0 ? b[u * 2 + 1] : b[u * 2];
           if (hi !== 0) break;
