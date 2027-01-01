@@ -16989,3 +16989,140 @@ console.log("reduced-transparency-night regressions ok");
   }
 }
 console.log("import-utf32-backup regressions ok");
+
+/* import-many-blank-lines: the no-BOM UTF-16/UTF-32 sniff capped its
+   leading-whitespace walk at 4096 units, so a backup re-saved with
+   more blank lines than that before the brace decoded as NULs and
+   import rejected it as "not a backup" (4095 blank lines restored,
+   4096 did not). Import's 20MB size limit bounds the scan, so the
+   walk now runs to the first non-whitespace unit. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {}, stats: {}, quizDone: {},
+    notes: {}, activityDates: [], carryVocab: [], carryVocabDays: [],
+    resume: null, seeded: false, started: false, profile: {},
+    phonemeOffset: null, hidePhonetic: false };
+  const json = JSON.stringify({ exportedAt: "2027-01-01T00:00:00Z",
+    state: { ...defaults, started: true,
+      notes: { 1: { pattern: "笔记😀" } } } });
+  const blanks = "\n".repeat(5000);
+  const enc16 = be => {
+    const s = blanks + json, b = [];
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      if (be) b.push(c >> 8, c & 255); else b.push(c & 255, c >> 8);
+    }
+    return new Uint8Array(b);
+  };
+  const enc32 = be => {
+    const s = blanks + json, b = [];
+    for (const ch of s) {
+      const c = ch.codePointAt(0);
+      if (be) b.push((c >> 24) & 255, (c >> 16) & 255, (c >> 8) & 255, c & 255);
+      else b.push(c & 255, (c >> 8) & 255, (c >> 16) & 255, (c >> 24) & 255);
+    }
+    return new Uint8Array(b);
+  };
+  for (const [name, bytes] of [["utf16le", enc16(false)],
+      ["utf16be", enc16(true)], ["utf32le", enc32(false)],
+      ["utf32be", enc32(true)]]) {
+    assert.equal(Sync.decodeBackupText(bytes), blanks + json,
+      name + " backup with 5000 leading blank lines decodes intact");
+    const restored = Sync.parseBackup(
+      JSON.parse(Sync.decodeBackupText(bytes)), defaults);
+    assert.ok(restored && restored.notes[1].pattern === "笔记😀",
+      name + " many-blank-lines backup restores with notes intact");
+  }
+}
+console.log("import-many-blank-lines regressions ok");
+
+/* sw-unversioned-query-fallback: manifest/icons are precached without
+   a query string, but the unversioned branch matched the cache
+   exactly, so manifest.json?x=1 (cache-bust / shared link) failed
+   offline and on a host error despite the precached copy. The cache
+   key now drops the query and the fallback ignores it, like the
+   content branch; with nothing cached the error still surfaces. */
+{
+  const vm = require("node:vm");
+  const swSrc = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  const base = "https://unsent-game.github.io/ielts-colearning/";
+  function loadSw(fetchImpl, store) {
+    const listeners = {};
+    const self = {
+      location: { origin: "https://unsent-game.github.io" },
+      addEventListener: (t, fn) => { listeners[t] = fn; },
+      skipWaiting: () => {}, clients: { claim: async () => {} }
+    };
+    const ctx = vm.createContext({
+      self, console, URL, Response, Promise, Error,
+      setTimeout, clearTimeout, fetch: fetchImpl,
+      caches: {
+        open: async () => ({ addAll: async () => {}, add: async () => {},
+          put: async () => {} }),
+        keys: async () => [], delete: async () => true,
+        match: async (req, opts) => {
+          const u = typeof req === "string" ? req : req.url;
+          if (store.has(u)) return store.get(u).clone();
+          if (opts && opts.ignoreSearch) {
+            for (const [k, v] of store)
+              if (k.split("?")[0] === u.split("?")[0]) return v.clone();
+          }
+          return undefined;
+        }
+      }
+    });
+    vm.runInContext(swSrc, ctx);
+    return listeners;
+  }
+  const dispatch = (listeners, url) => {
+    let out;
+    listeners.fetch({ request: { url, method: "GET", mode: "cors" },
+      respondWith: p => { out = p; } });
+    return out;
+  };
+  const store = new Map([
+    [base + "manifest.json", new Response("manifest", { status: 200 })],
+    [base + "icons/icon-192.png", new Response("icon", { status: 200 })]
+  ]);
+
+  let listeners = loadSw(async () => { throw new Error("offline"); }, store);
+  let res = await dispatch(listeners, base + "manifest.json?x=1");
+  assert.equal(res.status, 200,
+    "manifest with query offline falls back to precached copy");
+  assert.equal(await res.text(), "manifest");
+  res = await dispatch(listeners, base + "icons/icon-192.png?x=1");
+  assert.equal(await res.text(), "icon",
+    "icon with query offline falls back to precached copy");
+
+  listeners = loadSw(
+    async () => new Response("err", { status: 404 }), store);
+  res = await dispatch(listeners, base + "manifest.json?x=1");
+  assert.equal(await res.text(), "manifest",
+    "manifest with query on host error falls back to precached copy");
+
+  listeners = loadSw(async () => { throw new Error("offline"); }, new Map());
+  await assert.rejects(
+    dispatch(listeners, base + "manifest.json?x=1"), /offline/,
+    "manifest with query offline and no cache still rejects");
+}
+console.log("sw-unversioned-query-fallback regressions ok");
+
+/* night-hero-secondary: hero meta/next-step label and ring
+   "/total" + unit label kept light secondary grey on the night
+   card (~1.2:1, invisible). Night override must exist and come
+   after the light pass160 rules it beats. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const fix = css.indexOf("night-hero-secondary");
+  assert.ok(fix > css.indexOf("body .pass156 .hero-meta{"),
+    "night hero secondary fix after light hero-meta rule");
+  const seg = css.slice(fix);
+  for (const sel of [".hero-meta", ".hero-next",
+                     ".ring-center b small", ".ring-center>small"]) {
+    assert.ok(seg.includes('html[data-night="1"] body .pass156 ' + sel),
+      "night colour for " + sel);
+  }
+  assert.ok(seg.includes("color:#CFC2AE!important"),
+    "night secondary colour restored");
+}
+console.log("night-hero-secondary regressions ok");
