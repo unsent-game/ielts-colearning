@@ -1204,10 +1204,38 @@
     if (typeof ArrayBuffer !== "undefined" && b instanceof ArrayBuffer)
       b = new Uint8Array(b);
     if (!b || typeof b.length !== "number") return "";
-    var start = 0, utf16 = null;
-    if (b.length >= 2 && b[0] === 0xFF && b[1] === 0xFE) { utf16 = "le"; start = 2; }
+    var start = 0, utf16 = null, utf32 = null;
+    /* UTF-32 first: its LE BOM (FF FE 00 00) starts with the UTF-16LE
+       BOM, and a no-BOM UTF-32LE opening brace (7B 00 00 00) reads as
+       a UTF-16LE brace — either way the old sniff decoded a good
+       backup (re-saved as UTF-32 by an editor) into NULs and import
+       rejected it as "not a backup". */
+    if (b.length >= 4 && b[0] === 0xFF && b[1] === 0xFE &&
+        b[2] === 0 && b[3] === 0) { utf32 = "le"; start = 4; }
+    else if (b.length >= 4 && b[0] === 0 && b[1] === 0 &&
+        b[2] === 0xFE && b[3] === 0xFF) { utf32 = "be"; start = 4; }
+    else if (b.length >= 2 && b[0] === 0xFF && b[1] === 0xFE) { utf16 = "le"; start = 2; }
     else if (b.length >= 2 && b[0] === 0xFE && b[1] === 0xFF) { utf16 = "be"; start = 2; }
     else {
+      /* No BOM UTF-32: leading units must be ASCII whitespace (or the
+         brace) with three NULs beside each, in one byte order. A
+         UTF-16 file cannot pass: its second unit puts a non-NUL where
+         UTF-32 needs a NUL. */
+      for (var e32 = 0; e32 < 2 && !utf32; e32++) {
+        for (var u32 = 0; u32 < 4096 && (u32 + 1) * 4 <= b.length; u32++) {
+          var o = u32 * 4;
+          var c32 = e32 === 0 ? b[o] : b[o + 3];
+          var z1 = e32 === 0 ? b[o + 1] : b[o + 2];
+          var z2 = e32 === 0 ? b[o + 2] : b[o + 1];
+          var z3 = e32 === 0 ? b[o + 3] : b[o];
+          if (z1 !== 0 || z2 !== 0 || z3 !== 0) break;
+          if (c32 === 0x7B) { utf32 = e32 === 0 ? "le" : "be"; break; }
+          if (c32 !== 0x20 && c32 !== 0x09 && c32 !== 0x0A && c32 !== 0x0D)
+            break;
+        }
+      }
+    }
+    if (!utf32 && !utf16 && start === 0) {
       /* No BOM: the opening brace may not be the very first unit — an
          editor can leave a blank line / spaces before it, and JSON
          allows that leading whitespace. Sniffing only unit 0 missed
@@ -1231,7 +1259,26 @@
         b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF)
       start = 3;
     var out = "";
-    if (utf16) {
+    if (utf32) {
+      var parts = [];
+      for (var i32 = start; i32 + 3 < b.length; i32 += 4) {
+        var cp32 = utf32 === "le"
+          ? (b[i32] | (b[i32 + 1] << 8) | (b[i32 + 2] << 16) |
+             (b[i32 + 3] << 24)) >>> 0
+          : ((b[i32] << 24) | (b[i32 + 1] << 16) | (b[i32 + 2] << 8) |
+             b[i32 + 3]) >>> 0;
+        if (cp32 > 0x10FFFF || (cp32 >= 0xD800 && cp32 <= 0xDFFF))
+          parts.push("\uFFFD");
+        else if (cp32 < 0x10000) parts.push(String.fromCharCode(cp32));
+        else {
+          var v32 = cp32 - 0x10000;
+          parts.push(String.fromCharCode(0xD800 + (v32 >> 10),
+            0xDC00 + (v32 & 0x3FF)));
+        }
+        if (parts.length >= 8192) { out += parts.join(""); parts = []; }
+      }
+      if (parts.length) out += parts.join("");
+    } else if (utf16) {
       var units = [];
       for (var i = start; i + 1 < b.length; i += 2) {
         units.push(utf16 === "le" ? b[i] | (b[i + 1] << 8)
