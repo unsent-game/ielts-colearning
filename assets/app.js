@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.545";
+const SHELL_VERSION = "1.3.546";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -397,6 +397,11 @@ function speak(text, slow, onDone) {
     const finish = ok => { if (!done && seq === speakSeq) { done = true;
       const wasNoSound = noSound;
       noSound = !ok; /* a successful play clears the no-sound banner */
+      /* The cap/never-started timeouts declare this read over while a
+         hung engine may still hold it queued/speaking: cancel before
+         onDone so the voice cannot keep reading behind the next item
+         (and a synchronous onDone speak is not cancelled by us). */
+      try { speechSynthesis.cancel(); } catch (err) {}
       if (onDone) onDone(ok);
       /* Failure must surface the banner even when the caller passed onDone
          (every play button does): gating render on !onDone meant tapping
@@ -437,11 +442,20 @@ function speak(text, slow, onDone) {
       10000 + String(text || "").length * (slow ? 450 : 320));
     /* iOS drops an utterance spoken in the same tick as cancel(); the seq
        guard stops superseded delayed utterances speaking out of turn. */
+    /* speechSynthesis.speak() itself can throw mid-queue (engine gone
+       after a call/interruption): unguarded, the delayed queueAll threw
+       uncaught and onDone waited for the 10s+ cap, stalling bedtime;
+       the immediate path landed in catch below, which reported failure
+       but left already-queued chunks to finish later and call onDone
+       a second time. Route both through finish/cancel exactly once. */
     const queueAll = () => { queuedAt = Date.now();
-      utterances.forEach(u => speechSynthesis.speak(u)); };
+      try { utterances.forEach(u => speechSynthesis.speak(u)); }
+      catch (err) { finish(false); } };
     if (wasSpeaking) setTimeout(() => { if (seq === speakSeq) queueAll(); }, 60);
     else queueAll();
-  } catch (e) { if (seq === speakSeq) { noSound = true; if (onDone) onDone(false);
+  } catch (e) { if (seq === speakSeq) { speakSeq++;
+    try { speechSynthesis.cancel(); } catch (err) {}
+    noSound = true; if (onDone) onDone(false);
     if (CONTENT && !bedtimeState.playing) { render();
       if (drawerOpen) refreshDrawer(); } } }
 }
