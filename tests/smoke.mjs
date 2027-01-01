@@ -17243,3 +17243,31 @@ console.log("night-privacy-foot regressions ok");
     "hi", "supplementary mark at bio start dropped");
 }
 console.log("profile-supplementary-mark regressions ok");
+
+/* speak-queue-throw: speechSynthesis.speak() throwing mid-queue left
+   the delayed queueAll uncaught (onDone waited for the 10s+ cap,
+   bedtime stalled) and the immediate path reported failure in catch
+   while already-queued chunks later called onDone a second time.
+   queueAll must route throws through finish(false) exactly once,
+   catch must invalidate the seq + cancel before reporting, and
+   finish must cancel a hung queue before onDone. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("const finish = ok"),
+                        app.indexOf("function playBtns"));
+  assert.ok(seg.includes("try { utterances.forEach(u => speechSynthesis.speak(u)); }"),
+    "queueAll guards speak() throws");
+  assert.ok(seg.includes("catch (err) { finish(false); }"),
+    "queue throw finishes exactly once as failure");
+  assert.ok(seg.indexOf("speechSynthesis.cancel()") <
+            seg.indexOf("if (onDone) onDone(ok)"),
+    "finish cancels hung queue before onDone");
+  const catchSeg = seg.slice(seg.indexOf("} catch (e)"));
+  assert.ok(catchSeg.includes("speakSeq++;") &&
+            catchSeg.indexOf("speakSeq++;") <
+              catchSeg.indexOf("if (onDone) onDone(false)"),
+    "catch invalidates seq before reporting failure once");
+  assert.ok(catchSeg.includes("speechSynthesis.cancel()"),
+    "catch cancels already-queued chunks");
+}
+console.log("speak-queue-throw regressions ok");
