@@ -1,12 +1,12 @@
 /* Service worker: versioned shell cache + network-first content (cloud updates).
    Bump CACHE_VERSION whenever the app shell changes; content updates only need
    content/version.json + the changed content JSON on the host. */
-const CACHE_VERSION = "shuo-yingyu-v1.3.532";
+const CACHE_VERSION = "shuo-yingyu-v1.3.533";
 const CACHE_PREFIX = "shuo-yingyu-";
 const CORE = [
   ".", "index.html", "manifest.json", "privacy.html", "terms.html",
-  "assets/app.css?v=1.3.532", "assets/logic.js?v=1.3.532", "assets/sync.js?v=1.3.532",
-  "assets/config.js?v=1.3.532", "assets/account.js?v=1.3.532", "assets/app.js?v=1.3.532",
+  "assets/app.css?v=1.3.533", "assets/logic.js?v=1.3.533", "assets/sync.js?v=1.3.533",
+  "assets/config.js?v=1.3.533", "assets/account.js?v=1.3.533", "assets/app.js?v=1.3.533",
   "content/lessons.json", "content/quiz.json", "content/version.json"
 ];
 /* Icons are nice-to-have offline; one missing icon must not kill the whole
@@ -153,17 +153,34 @@ self.addEventListener("fetch", event => {
     return;
   }
   /* Versioned shell assets (?v=x.y.z): immutable per version,
-     cache-first is safe because a fresh index references new URLs. */
+     cache-first is safe because a fresh index references new URLs.
+     But navigation is network-first, so a phone can hold the NEW
+     index and then lose the network before its ?v=new assets load:
+     the exact match misses and a bare fetch rejection left the app
+     on the launch screen even though the previous version of the
+     same file was cached. Fall back to any cached copy of the same
+     pathname (the old shell still boots and updates next time
+     online); with nothing cached the error still surfaces. */
   event.respondWith((async () => {
     const hit = await safeFallback(() => caches.match(event.request));
     if (hit) return hit;
-    const res = await fetch(event.request);
+    const stale = () => safeFallback(() =>
+      caches.match(event.request, { ignoreSearch: true }));
+    let res;
+    try {
+      res = await fetch(event.request);
+    } catch (e) {
+      const cached = await stale();
+      if (cached) return cached;
+      throw e;
+    }
     if (res.ok) {
       const copy = res.clone();
       caches.open(CACHE_VERSION)
         .then(cache => cache.put(event.request, copy))
         .catch(() => {});
+      return res;
     }
-    return res;
+    return (await stale()) || res;
   })());
 });
