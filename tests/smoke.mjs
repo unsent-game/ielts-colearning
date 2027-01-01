@@ -16945,3 +16945,47 @@ console.log("far-future-next-date regressions ok");
     "night drawer goes solid under reduced transparency");
 }
 console.log("reduced-transparency-night regressions ok");
+
+/* import-utf32-backup: a backup re-saved as UTF-32 (LE/BE, BOM or
+   not) was mis-sniffed — the UTF-32LE BOM starts with the UTF-16LE
+   BOM and a no-BOM UTF-32LE brace reads as a UTF-16LE brace — so
+   decode produced NULs and import rejected a good backup. */
+{
+  const defaults = { tier: "60", voice: "en-GB", lessonsProgress: {},
+    reviewSchedule: {}, wrong: [], weak: {}, stats: {}, quizDone: {},
+    notes: {}, activityDates: [], carryVocab: [], carryVocabDays: [],
+    resume: null, seeded: false, started: false, profile: {},
+    phonemeOffset: null, hidePhonetic: false };
+  const json = JSON.stringify({ exportedAt: "2027-01-01T00:00:00Z",
+    state: { ...defaults, started: true,
+      notes: { 1: { pattern: "笔记😀" } } } });
+  const enc32 = (be, bom, text) => {
+    const s = text || json;
+    const b = bom ? (be ? [0, 0, 0xFE, 0xFF] : [0xFF, 0xFE, 0, 0]) : [];
+    for (const ch of s) {
+      const c = ch.codePointAt(0);
+      if (be) b.push((c >> 24) & 255, (c >> 16) & 255, (c >> 8) & 255, c & 255);
+      else b.push(c & 255, (c >> 8) & 255, (c >> 16) & 255, (c >> 24) & 255);
+    }
+    return new Uint8Array(b);
+  };
+  const cases = [
+    ["utf32le-bom", enc32(false, true)],
+    ["utf32le-nobom", enc32(false, false)],
+    ["utf32be-bom", enc32(true, true)],
+    ["utf32be-nobom", enc32(true, false)],
+    ["utf32le-nobom-leading-ws", enc32(false, false, " \r\n\t" + json),
+      " \r\n\t" + json],
+    ["utf32be-nobom-leading-ws", enc32(true, false, "\n\n" + json),
+      "\n\n" + json]
+  ];
+  for (const [name, bytes, expected] of cases) {
+    assert.equal(Sync.decodeBackupText(bytes), expected || json,
+      name + " backup decodes to the original JSON");
+    const restored = Sync.parseBackup(
+      JSON.parse(Sync.decodeBackupText(bytes)), defaults);
+    assert.ok(restored && restored.notes[1].pattern === "笔记😀",
+      name + " backup restores with notes intact");
+  }
+}
+console.log("import-utf32-backup regressions ok");
