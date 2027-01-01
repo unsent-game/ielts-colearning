@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.542";
+const SHELL_VERSION = "1.3.543";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -6167,6 +6167,11 @@ async function boot() {
       /* Login/logout in another window: reflect it here instead of
          showing (and syncing as) the stale account until next tap. */
       else if (e && e.key === "ielts7-session-v1") render();
+      /* night-multitab: 夜晚护眼 lives outside S, so adopting state
+         never carried it — toggling night in another window left this
+         one in the old theme while its switch (read fresh from
+         storage on render) showed the new state. Follow the key. */
+      else if (e && e.key === LS_NIGHT) { applyNight(); render(); }
     });
     /* Phone/browser back gesture walks the same stack as ← 返回. */
     window.addEventListener("popstate", e => {
@@ -6214,6 +6219,12 @@ async function boot() {
       adoptExternalState(lsGet(LS_KEY));
       checkUpdate();
       refreshIfNewDay();
+      /* Same missed-event gap for 夜晚护眼: a toggle in another
+         window while this one was frozen must land on resume. */
+      if (document.documentElement &&
+          (document.documentElement.dataset.night === "1") !== nightOn()) {
+        applyNight(); render();
+      }
       /* Coming back from a call / app switch mid-recall-round: the 15s
          clock was not really running for the player, so restart it
          instead of letting the suspended timer grade a timeout. */
