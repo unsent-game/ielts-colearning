@@ -17215,3 +17215,31 @@ console.log("night-multitab regressions ok");
     "night secondary colour restored");
 }
 console.log("night-privacy-foot regressions ok");
+
+/* profile-supplementary-mark: MARK_RE was only tested against single
+   BMP chars, so supplementary combining marks (U+101FD etc.) survived
+   at the start of a nickname/bio and the fallback avatar initial was
+   blank; same for Arabic prepended format marks (U+0600-U+0605,
+   U+0890/U+0891/U+08E2), U+2065 and the extended Egyptian format
+   controls U+13439-U+1343F. Attached marks still stay. */
+{
+  assert.equal(Sync.normalizeProfile({ nickname: "\u{101FD}小明" }).nickname,
+    "小明", "supplementary mark at start dropped");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u{101FD}" }).nickname,
+    "", "supplementary-mark-only nickname falls back");
+  assert.equal(Sync.normalizeProfile({ nickname: "a \u{102E0}b" }).nickname,
+    "a b", "supplementary mark after space dropped");
+  assert.equal(Sync.normalizeProfile({ nickname: "a\u{101FD}" }).nickname,
+    "a\u{101FD}", "attached supplementary mark kept");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u0600小明" }).nickname,
+    "小明", "arabic prepended format mark at start dropped");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u0890\u08E2" }).nickname,
+    "", "format-mark-only nickname falls back");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u2065小明" }).nickname,
+    "小明", "U+2065 dropped");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u{13439}小明" }).nickname,
+    "小明", "extended egyptian format control at start dropped");
+  assert.equal(Sync.normalizeProfile({ bio: "\u{1D165}hi" }).bio,
+    "hi", "supplementary mark at bio start dropped");
+}
+console.log("profile-supplementary-mark regressions ok");
