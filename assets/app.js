@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.536";
+const SHELL_VERSION = "1.3.537";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -71,7 +71,7 @@ function activeTab() {
   for (let i = navStack.length - 1; i >= 0; i--) {
     if (isTab(navStack[i].name)) return navStack[i].name;
   }
-  if (view.name === "bedtime") return "home";
+  if (view.name === "bedtime" || view.name === "more") return "home";
   if (["resource", "lesson"].includes(view.name)) return "courses";
   if (["account", "profile", "privacy", "privacy-policy", "terms", "about", "friends", "friend-profile",
        "spotcheck", "reviewlist"].includes(view.name)) return "mine";
@@ -5732,6 +5732,12 @@ function inputContextKey() {
 function render() {
   clearTimeout(gameTimer); stopRecallTick(); stopReadingTick(); clearBedtimeTick();
   if (!CONTENT) return;
+  /* Deleted views restored from stale history: normalize BEFORE the
+     tab bar is computed below, or home lands with no bottom bar. */
+  if (["welcome", "gallery", "photo"].includes(view.name))
+    view = { name: "home" };
+  else if (["account", "friends", "friend-profile"].includes(view.name))
+    view = { name: "mine" };
   /* A breakpoint/view for a lesson that does not exist (imported/cloud/
      other-window resume.day 9999 — sanitize has no content to bound it
      against, or a junk history stepIdx) crashed every step renderer on
