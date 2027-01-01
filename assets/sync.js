@@ -473,6 +473,13 @@
     return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 &&
       d.getUTCDate() === +m[3] ? v : null;
   }
+  function datePlusDays(dateStr, days) {
+    var p = String(dateStr).split("-").map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + days));
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" +
+      pad(d.getUTCDate());
+  }
   function todayStr() {
     var d = new Date();
     try {
@@ -781,6 +788,15 @@
        wrong/weak/quiz row made a large corrupt backup take seconds.
        One sanitize pass happens on one day: compute it once. */
     var todayOnce = todayStr();
+    /* Review intervals top out at 30 days, so a nextDate further out
+       (fast-clock device studied, then the clock was corrected, or a
+       crafted import) is not a real schedule: kept verbatim the item
+       silently dropped out of review for years. Clamp to today+30. */
+    var maxNextDate = datePlusDays(todayOnce, 30);
+    var capNextDate = function (v) {
+      var d = validDate(v);
+      return d && d > maxNextDate ? maxNextDate : d;
+    };
     /* Pace choice removed (1.2.23): any old tier migrates to the fixed
        normal amount; every other field (progress/resume) is untouched. */
     out.tier = "60";
@@ -828,7 +844,7 @@
           out.reviewSchedule[id] = { stage: 5, nextDate: null, retired: true };
         } else if (validDate(sch.nextDate)) {
           out.reviewSchedule[id] = { stage: clampStage(sch.stage),
-            nextDate: sch.nextDate, retired: false };
+            nextDate: capNextDate(sch.nextDate), retired: false };
         } else {
           /* No usable date: drop the entry so the ledger dueDate applies
              again and the item comes due instead of vanishing. */
@@ -1004,7 +1020,7 @@
           /* Retired stays retired (no date, never due again); anything
              else with a broken date is due today rather than never. */
           nextDate: status === "retired" ? null
-            : (validDate(raw.nextDate) || todayOnce),
+            : (capNextDate(raw.nextDate) || todayOnce),
           wrongCount: count(raw.wrongCount),
           correctCount: count(raw.correctCount)
         };
@@ -1075,8 +1091,8 @@
         explanation: capStr(w.explanation, 2000),
         stage: clampStage(w.stage),
         nextDate: w.status === "conquered"
-          ? (validDate(w.nextDate) || null)
-          : (validDate(w.nextDate) || todayOnce),
+          ? (capNextDate(w.nextDate) || null)
+          : (capNextDate(w.nextDate) || todayOnce),
         wrongCount: isFinite(numValue(w.wrongCount)) ? Math.min(1000000, Math.max(0, Math.floor(numValue(w.wrongCount)))) : 1,
         status: w.status === "conquered" ? "conquered" : "active"
       };
