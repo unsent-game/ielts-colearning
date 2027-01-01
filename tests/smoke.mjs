@@ -17150,3 +17150,23 @@ console.log("night-hero-secondary regressions ok");
     "night secondary colour restored");
 }
 console.log("night-secondary-important regressions ok");
+
+/* auth-query-strip: old email-link credentials can land in the
+   query (?code= / ?token_hash=), not only the hash. Boot must drop
+   auth params (keeping ?v=) or they persist in the address bar and
+   every history entry. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("auth-query-strip"),
+                        app.indexOf("auth-query-strip") + 900);
+  for (const k of ["code", "token_hash", "access_token", "refresh_token",
+                   "error", "error_code", "error_description"]) {
+    assert.ok(seg.includes('"' + k + '"'), "boot strips ?" + k + "=");
+  }
+  assert.ok(seg.includes("params.delete(k)"), "boot deletes auth params");
+  assert.ok(!seg.includes('params.delete("v")'), "boot keeps ?v=");
+  const p = new URLSearchParams("?v=1.3.542&code=secret&error=x");
+  for (const k of ["code", "error"]) p.delete(k);
+  assert.equal(p.toString(), "v=1.3.542", "only auth params stripped");
+}
+console.log("auth-query-strip regressions ok");
