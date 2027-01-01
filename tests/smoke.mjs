@@ -16921,3 +16921,27 @@ console.log("sw-versioned-asset-stale-fallback regressions ok");
     "far-future wrong nextDate clamped");
 }
 console.log("far-future-next-date regressions ok");
+
+/* reduced-transparency-night: the reduced-transparency rule for
+   the tab bar (.tabbar, white !important) loses on specificity to
+   the night rule (html[data-night="1"] .tabbar, rgba .55
+   !important), so night + Reduce Transparency kept a translucent
+   bar over scrolling text; the lens glass gradient and the night
+   drawer gradient likewise had no solid fallback. The restore
+   block must come last and win in both modes. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const fix = css.indexOf("reduced-transparency-night");
+  assert.ok(fix > css.indexOf("contrast-more-restore"),
+    "reduced-transparency restore is the last accessibility layer");
+  const seg = css.slice(fix);
+  assert.ok(seg.includes("@media (prefers-reduced-transparency:reduce)"),
+    "restore is scoped to prefers-reduced-transparency");
+  assert.ok(seg.includes('html[data-night="1"] .tabbar{background:#2C2721!important'),
+    "night tab bar goes solid under reduced transparency");
+  assert.ok(seg.includes(".tab-lens{background:rgba(0,122,255,.16)!important"),
+    "tab lens loses its glass gradient under reduced transparency");
+  assert.ok(seg.includes('html[data-night="1"] .more-drawer{background:#211D19!important'),
+    "night drawer goes solid under reduced transparency");
+}
+console.log("reduced-transparency-night regressions ok");
