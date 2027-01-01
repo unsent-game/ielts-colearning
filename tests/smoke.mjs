@@ -17170,3 +17170,21 @@ console.log("night-secondary-important regressions ok");
   assert.equal(p.toString(), "v=1.3.542", "only auth params stripped");
 }
 console.log("auth-query-strip regressions ok");
+
+/* night-multitab: 夜晚护眼 is stored outside S, so state adoption
+   never carried it. Toggling it in another window left this window
+   in the old theme while the switch showed the new state; the
+   storage event and visibility resume must both re-apply it. */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const seg = app.slice(app.indexOf("night-multitab"),
+                        app.indexOf("night-multitab") + 500);
+  assert.ok(seg.includes("e.key === LS_NIGHT") &&
+            seg.includes("applyNight(); render();"),
+    "storage event follows night toggle from another window");
+  const vis = app.slice(app.indexOf("!== nightOn()") - 200,
+                        app.indexOf("!== nightOn()") + 200);
+  assert.ok(vis.includes("!== nightOn()") && vis.includes("applyNight(); render();"),
+    "visibility resume re-applies night after missed storage event");
+}
+console.log("night-multitab regressions ok");
