@@ -1,6 +1,6 @@
 {
- "appVersion": "1.3.537",
- "contentVersion": "2027.01.01-638",
- "notes": "小修：从旧页面返回时底部栏不再消失。",
+ "appVersion": "1.3.538",
+ "contentVersion": "2027.01.01-639",
+ "notes": "小修：备份文件前面空行很多时也能正常恢复。",
  "updatedAt": "2027-01-01"
 }
