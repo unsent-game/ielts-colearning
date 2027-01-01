@@ -11541,3 +11541,19 @@ html[data-night="1"] body .pass156 details.catalog-level[open]>summary .level-ba
     -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   html[data-night="1"] .widget,
   html[data-night="1"] .drawer-groups .menu-list{background:#2C2721!important}}
+
+/* night-hero-secondary: pass160 hero meta/next-step label and the
+   progress-ring "/total" + unit label kept the light secondary grey
+   rgba(60,60,67,.6/.75) with no night override, so on the night
+   card #2C2721 they sat at ~1.2:1 and were effectively invisible
+   (only hero-next's <b> and ring-center's <b> had night colours).
+   Restore the night secondary #CFC2AE (8.44:1 on the card); the
+   higher-specificity night selector also beats the
+   prefers-contrast light-grey rule when both apply. */
+html[data-night="1"] body .pass156 .hero-meta,
+html[data-night="1"] body .pass156 .hero-next,
+html[data-night="1"] body .pass156 .ring-center b small,
+html[data-night="1"] body .pass156 .ring-center>small{
+  color:#CFC2AE!important}
+html[data-night="1"] body .pass156 .hero-next{
+  border-top-color:rgba(240,231,218,.22)}
