@@ -11557,3 +11557,29 @@ html[data-night="1"] body .pass156 .ring-center>small{
   color:#CFC2AE!important}
 html[data-night="1"] body .pass156 .hero-next{
   border-top-color:rgba(240,231,218,.22)}
+
+/* night-secondary-important: pass156 light secondary greys with
+   !important (home-row small, level-count, catalog-unit, queued
+   lesson name/subtitle, health metric unit, week-day labels) beat
+   the generic night small/span rule on specificity, leaving
+   rgba(60,60,67,.6/.75) on the night card at ~1.2:1 — invisible.
+   Same for privacy/legal group titles and the health-empty icon
+   glyph; chevrons sat at .3 alpha (~1.1:1). Restore the night
+   secondary #CFC2AE (8.44:1); week-day.today keeps its blue via
+   its higher-specificity night rule. */
+html[data-night="1"] body .pass156 .home-row-text small,
+html[data-night="1"] body .pass156 .level-count,
+html[data-night="1"] body .pass156 .catalog-unit,
+html[data-night="1"] body .pass156 .catalog-lesson.queued .catalog-name,
+html[data-night="1"] body .pass156 .catalog-lesson.queued .catalog-main small,
+html[data-night="1"] body .pass156 .health-summary .rec-metric b small,
+html[data-night="1"] body .pass156 .week-day small,
+html[data-night="1"] body .privacy-v2 .group-title,
+html[data-night="1"] body .legal-v2 .group-title{
+  color:#CFC2AE!important}
+html[data-night="1"] body .pass156 .catalog-chev,
+html[data-night="1"] body .pass156 .fold-arrow,
+html[data-night="1"] body .pass156 .menu-arrow{
+  color:rgba(240,231,218,.5)!important}
+html[data-night="1"] body .pass156 .health-empty-icon .ui-icon{
+  color:#9CC3E8!important}
