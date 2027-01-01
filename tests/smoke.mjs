@@ -17188,3 +17188,30 @@ console.log("auth-query-strip regressions ok");
     "visibility resume re-applies night after missed storage event");
 }
 console.log("night-multitab regressions ok");
+
+/* night-privacy-foot: the delete-data warning kept its light
+   !important grey with no night override (~1.2:1, invisible in
+   night eye-care), and several secondary labels were missing from
+   the prefers-contrast restore list. The fix block must stay last
+   so it beats the light !important layers. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const fix = css.indexOf("night-privacy-foot");
+  assert.ok(fix > css.indexOf("night-secondary-important"),
+    "privacy-foot fix after earlier night secondary layer");
+  const seg = css.slice(fix);
+  assert.ok(seg.includes('html[data-night="1"] body .privacy-foot'),
+    "night colour for delete-data warning");
+  assert.ok(seg.includes("@media (prefers-contrast:more)"),
+    "contrast leftovers scoped to prefers-contrast");
+  for (const sel of [".home-row-text small", ".level-count",
+                     ".catalog-state", ".rec-note", ".week-day small"]) {
+    assert.ok(seg.includes("body .pass156 " + sel),
+      "more-contrast colour for " + sel);
+  }
+  assert.ok(seg.includes("color:rgba(60,60,67,.85)!important"),
+    "secondary text deepens under more contrast");
+  assert.ok(seg.includes("color:#CFC2AE!important"),
+    "night secondary colour restored");
+}
+console.log("night-privacy-foot regressions ok");
