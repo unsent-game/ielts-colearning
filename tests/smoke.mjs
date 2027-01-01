@@ -17126,3 +17126,27 @@ console.log("sw-unversioned-query-fallback regressions ok");
     "night secondary colour restored");
 }
 console.log("night-hero-secondary regressions ok");
+
+/* night-secondary-important: pass156 light !important secondary
+   greys beat the generic night rule, leaving home-row small,
+   level-count, catalog-unit, queued lessons, health metric unit
+   and week-day labels at ~1.2:1 on the night card. The night
+   override must exist after the light rules it beats. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const fix = css.indexOf("night-secondary-important");
+  assert.ok(fix > css.indexOf("body .pass156 .week-day small{"),
+    "night secondary fix after light week-day rule");
+  const seg = css.slice(fix);
+  for (const sel of [".home-row-text small", ".level-count",
+                     ".catalog-unit", ".catalog-lesson.queued .catalog-name",
+                     ".health-summary .rec-metric b small",
+                     ".week-day small", ".catalog-chev",
+                     ".health-empty-icon .ui-icon"]) {
+    assert.ok(seg.includes('html[data-night="1"] body .pass156 ' + sel),
+      "night colour for " + sel);
+  }
+  assert.ok(seg.includes("color:#CFC2AE!important"),
+    "night secondary colour restored");
+}
+console.log("night-secondary-important regressions ok");
