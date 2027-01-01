@@ -223,7 +223,15 @@
               (cp >= 0xE0000 && cp <= 0xE0FFF) ||
               (cp >= 0x1BCA0 && cp <= 0x1BCA3) ||
               (cp >= 0x1D173 && cp <= 0x1D17A) ||
-              (cp >= 0x13430 && cp <= 0x13438))) { i++; continue; }
+              (cp >= 0x13430 && cp <= 0x1343F) ||
+              /* Supplementary combining marks (U+101FD & friends)
+                 only render attached to a base, same as the BMP
+                 marks below: MARK_RE was only ever tested against
+                 single BMP chars, so a nickname starting with one
+                 kept it and the fallback avatar initial was blank. */
+              (MARK_RE && MARK_RE.test(s[i] + s[i + 1])))) {
+            i++; continue;
+          }
           out += s[i] + s[i + 1]; i++; count++; hasBase = true;
         }
         continue;
@@ -248,7 +256,7 @@
              mark, invisible math operators, deprecated format chars
              and interlinear annotation anchors. */
           c === 0x200B || c === 0x2060 || c === 0x00AD ||
-          c === 0x061C || c === 0x180E ||
+          c === 0x061C || c === 0x180E || c === 0x2065 ||
           (c >= 0x2061 && c <= 0x2064) ||
           (c >= 0x206A && c <= 0x206F) ||
           (c >= 0xFFF0 && c <= 0xFFFB)) continue;
@@ -258,6 +266,11 @@
          a blank-looking name instead of the empty-profile fallback.
          Attached ones stay (e + U+0301, keycaps, ZWJ emoji). */
       if (!hasBase && (c === 0x200D || c === 0x200C ||
+          /* Arabic prepended concatenation / currency format marks
+             render as nothing on their own: at the start they made
+             the fallback avatar initial invisible. */
+          (c >= 0x0600 && c <= 0x0605) || c === 0x0890 || c === 0x0891 ||
+          c === 0x08E2 ||
           /* Hangul fillers and the braille blank likewise render as
              nothing on their own. */
           c === 0x115F || c === 0x1160 || c === 0x3164 || c === 0xFFA0 ||
