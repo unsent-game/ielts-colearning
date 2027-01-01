@@ -16815,3 +16815,75 @@ console.log("contrast-more-restore regressions ok");
     /^[\uDC00-\uDFFF]/.test(c)), "no chunk ends/starts with a lone surrogate");
 }
 console.log("speech-chunk-surrogate regressions ok");
+
+/* sw-versioned-asset-stale-fallback: navigation is network-first, so a
+   phone can receive the NEW index.html (assets ?v=new) and then lose
+   the network before those assets load. The versioned-asset branch
+   was cache-first with no fallback: exact ?v=new missed, fetch
+   rejected, and the app sat on the launch screen even though the
+   previous version of the same file was already cached. On network
+   failure / non-ok it must fall back to any cached copy of the same
+   pathname (ignoreSearch); with nothing cached the error still
+   surfaces instead of inventing a response. */
+{
+  const vm = require("node:vm");
+  const swSrc = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  const base = "https://unsent-game.github.io/ielts-colearning/";
+  function loadSw(fetchImpl, store) {
+    const listeners = {};
+    const self = {
+      location: { origin: "https://unsent-game.github.io" },
+      addEventListener: (t, fn) => { listeners[t] = fn; },
+      skipWaiting: () => {}, clients: { claim: async () => {} }
+    };
+    const ctx = vm.createContext({
+      self, console, URL, Response, Promise, Error,
+      setTimeout, clearTimeout, fetch: fetchImpl,
+      caches: {
+        open: async () => ({ addAll: async () => {}, add: async () => {},
+          put: async () => {} }),
+        keys: async () => [], delete: async () => true,
+        match: async (req, opts) => {
+          const u = typeof req === "string" ? req : req.url;
+          if (store.has(u)) return store.get(u).clone();
+          if (opts && opts.ignoreSearch) {
+            for (const [k, v] of store)
+              if (k.split("?")[0] === u.split("?")[0]) return v.clone();
+          }
+          return undefined;
+        }
+      }
+    });
+    vm.runInContext(swSrc, ctx);
+    return listeners;
+  }
+  const dispatch = (listeners, url) => {
+    let out;
+    listeners.fetch({ request: { url, method: "GET", mode: "cors" },
+      respondWith: p => { out = p; } });
+    return out;
+  };
+  const oldApp = new Response("old-app", { status: 200 });
+  const store = new Map([[base + "assets/app.js?v=1.3.532", oldApp]]);
+
+  // Offline after new index: serve the cached previous app.js.
+  let listeners = loadSw(async () => { throw new Error("offline"); }, store);
+  let res = await dispatch(listeners, base + "assets/app.js?v=9.9.9");
+  assert.equal(res.status, 200,
+    "versioned asset offline falls back to cached previous version");
+  assert.equal(await res.text(), "old-app");
+
+  // Host 5xx for the new asset: same fallback, not the error page body.
+  listeners = loadSw(
+    async () => new Response("err", { status: 500 }), store);
+  res = await dispatch(listeners, base + "assets/app.js?v=9.9.9");
+  assert.equal(await res.text(), "old-app",
+    "versioned asset 5xx falls back to cached previous version");
+
+  // Nothing cached at all: the network error still surfaces.
+  listeners = loadSw(async () => { throw new Error("offline"); }, new Map());
+  await assert.rejects(
+    dispatch(listeners, base + "assets/app.js?v=9.9.9"), /offline/,
+    "versioned asset offline with no cache still rejects");
+}
+console.log("sw-versioned-asset-stale-fallback regressions ok");
