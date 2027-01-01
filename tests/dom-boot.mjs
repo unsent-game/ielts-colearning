@@ -98,6 +98,18 @@ for (const route of ["welcome", "account", "friends", "friend-profile"]) {
     route + " shows no login form");
 }
 run("navigate({ name: 'home' }, { tab: true })");
+// Stale history snapshots of deleted gallery/photo pages (pre-1.3.166
+// entries still in the phone's back stack) land on home WITH the tab
+// bar: normalizing only in the render dispatch ran after the tab bar
+// was hidden for the gallery name, stranding home with no bottom bar.
+for (const stale of ["gallery", "photo"]) {
+  listeners.popstate({ state: { ielts: true, view: { name: stale },
+    stack: [], depth: 1 } });
+  assert.equal(viewName(), "home", stale + " snapshot -> home");
+  assert.equal(els["tabbar"].hidden, false,
+    stale + " snapshot keeps tab bar visible");
+}
+run("navigate({ name: 'home' }, { tab: true })");
 
 // 2. Back chain: 学习 -> 课程 -> 资料详情 -> 返回 -> 返回(学习).
 run("window.scrollY = 500");
