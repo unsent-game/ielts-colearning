@@ -1,12 +1,12 @@
 /* Service worker: versioned shell cache + network-first content (cloud updates).
    Bump CACHE_VERSION whenever the app shell changes; content updates only need
    content/version.json + the changed content JSON on the host. */
-const CACHE_VERSION = "shuo-yingyu-v1.3.538";
+const CACHE_VERSION = "shuo-yingyu-v1.3.539";
 const CACHE_PREFIX = "shuo-yingyu-";
 const CORE = [
   ".", "index.html", "manifest.json", "privacy.html", "terms.html",
-  "assets/app.css?v=1.3.538", "assets/logic.js?v=1.3.538", "assets/sync.js?v=1.3.538",
-  "assets/config.js?v=1.3.538", "assets/account.js?v=1.3.538", "assets/app.js?v=1.3.538",
+  "assets/app.css?v=1.3.539", "assets/logic.js?v=1.3.539", "assets/sync.js?v=1.3.539",
+  "assets/config.js?v=1.3.539", "assets/account.js?v=1.3.539", "assets/app.js?v=1.3.539",
   "content/lessons.json", "content/quiz.json", "content/version.json"
 ];
 /* Icons are nice-to-have offline; one missing icon must not kill the whole
@@ -146,10 +146,16 @@ self.addEventListener("fetch", event => {
     return;
   }
   /* Unversioned shell files (manifest, icons): network-first so a
-     changed file is not pinned by cache-first forever. */
+     changed file is not pinned by cache-first forever. Like the
+     content branch, the cache key drops the query string and the
+     fallback ignores it: a manifest/icon request carrying a stray
+     query (cache-bust, shared link) used to miss the precached copy
+     exactly and fail offline / on a host error even though the file
+     was already on the phone. */
   if (!url.searchParams.has("v")) {
+    const key = url.origin + url.pathname;
     event.respondWith(networkFirst(event.request,
-      () => caches.match(event.request), event.request, null));
+      () => caches.match(event.request, { ignoreSearch: true }), key, null));
     return;
   }
   /* Versioned shell assets (?v=x.y.z): immutable per version,
