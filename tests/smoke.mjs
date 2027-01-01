@@ -16206,7 +16206,15 @@ console.log("backlog-final-vocab-breakpoint regressions ok");
     ["utf16le-nobom-leading-ws", enc16(false, false, " \r\n\t" + json),
       " \r\n\t" + json],
     ["utf16be-nobom-leading-ws", enc16(true, false, "\n\n" + json),
-      "\n\n" + json]
+      "\n\n" + json],
+    /* More leading blank lines than the old 16-unit sniff cap
+       (20 CRLF = 40 units) must still sniff as UTF-16. */
+    ["utf16le-nobom-many-blank-lines",
+      enc16(false, false, "\r\n".repeat(20) + json),
+      "\r\n".repeat(20) + json],
+    ["utf16be-nobom-many-spaces",
+      enc16(true, false, " ".repeat(64) + json),
+      " ".repeat(64) + json]
   ];
   for (const [name, bytes, expected] of cases) {
     assert.equal(Sync.decodeBackupText(bytes), expected || json,
