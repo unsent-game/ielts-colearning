@@ -11511,3 +11511,33 @@ html[data-night="1"] body .pass156 details.catalog-level[open]>summary .level-ba
   html[data-night="1"] .widget-sub,html[data-night="1"] .widget-empty,
   html[data-night="1"] .widget-flip small,
   html[data-night="1"] .widget-example{color:#CFC2AE!important}}
+
+/* reduced-transparency-night: the earlier reduced-transparency
+   tab-bar rule (.tabbar white !important) loses on specificity to
+   the night rule (html[data-night="1"] .tabbar rgba(52,45,38,.55)
+   !important), so night eye-care + Reduce Transparency kept a
+   translucent bar with scrolling text showing through; the tab
+   lens glass gradient (later !important layer) and the night
+   drawer gradient had no solid fallback either. Restore solid
+   surfaces here, after every layer they must beat. Only applies
+   when the system asks for reduced transparency. */
+@media (prefers-reduced-transparency:reduce){
+  .tabbar{background:#fff!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .tab-lens{background:rgba(0,122,255,.16)!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .more-entry{background:#fff!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .more-drawer{background:#F2F2F7!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .widget,.drawer-groups .menu-list{background:#fff!important}
+  html[data-night="1"] .tabbar{background:#2C2721!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html[data-night="1"] .tab-lens{background:rgba(143,193,242,.22)!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html[data-night="1"] .more-entry{background:#3A332B!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html[data-night="1"] .more-drawer{background:#211D19!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html[data-night="1"] .widget,
+  html[data-night="1"] .drawer-groups .menu-list{background:#2C2721!important}}
