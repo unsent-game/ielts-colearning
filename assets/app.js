@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.541";
+const SHELL_VERSION = "1.3.542";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -6123,10 +6123,28 @@ async function checkUpdate() {
 
 /* ---------- boot ---------- */
 async function boot() {
-  /* No-login local mode: ignore any old email-link hash, never sync. */
-  if (location.hash) {
-    try { history.replaceState(null, "", location.pathname + location.search); }
-    catch (e) { location.hash = ""; }
+  /* No-login local mode: ignore any old email-link hash, never sync.
+     auth-query-strip: confirmation/recovery links can also land with
+     the credential in the query (?code= / ?token_hash= / error_*);
+     stripping only the hash left it in the address bar and in every
+     history entry writeHistory writes. Drop auth params, keep ?v=. */
+  try {
+    const params = new URLSearchParams(location.search || "");
+    let dirty = !!location.hash;
+    for (const k of ["code", "token_hash", "access_token", "refresh_token",
+                     "error", "error_code", "error_description"]) {
+      if (params.has(k)) { params.delete(k); dirty = true; }
+    }
+    if (dirty) {
+      const qs = params.toString();
+      history.replaceState(null, "",
+        location.pathname + (qs ? "?" + qs : ""));
+    }
+  } catch (e) {
+    if (location.hash) {
+      try { history.replaceState(null, "", location.pathname + location.search); }
+      catch (e2) { location.hash = ""; }
+    }
   }
   try {
     const [lessons, quiz, version] = await Promise.all([
