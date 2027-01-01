@@ -16887,3 +16887,37 @@ console.log("speech-chunk-surrogate regressions ok");
     "versioned asset offline with no cache still rejects");
 }
 console.log("sw-versioned-asset-stale-fallback regressions ok");
+
+/* far-future-next-date: review intervals top out at 30 days, so a
+   nextDate years ahead (fast-clock device studied, then the clock was
+   corrected; or a crafted import) can never be a real schedule — kept
+   verbatim it silently dropped the item out of review for years.
+   Sanitize clamps every nextDate to today+30; a legit +30 stays. */
+{
+  const defaults = { lessonsProgress: {}, reviewSchedule: {}, wrong: [],
+    weak: {}, stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0,
+      gameCorrect: 0, byCategory: [] }, quizDone: {}, notes: {},
+    activityDates: [], carryVocab: [], carryVocabDays: [], resume: null,
+    seeded: false, started: false, profile: Sync.defaultProfile(),
+    _meta: { updatedAt: null } };
+  const today = L.todayStr(), cap = L.addDays(today, 30);
+  const cleaned = Sync.sanitizeState({
+    reviewSchedule: { a: { stage: 4, nextDate: "9999-12-31", retired: false },
+                      b: { stage: 4, nextDate: cap, retired: false },
+                      c: { stage: 4, nextDate: L.addDays(today, 31), retired: false } },
+    weak: { hello: { term: "hello", meaning: "你好", status: "active",
+                     stage: 0, nextDate: "9999-12-31" } },
+    wrong: [{ id: "w1", prompt: "p", answer: "a", status: "active",
+              stage: 0, nextDate: "9999-12-31" }] }, defaults);
+  assert.equal(cleaned.reviewSchedule.a.nextDate, cap,
+    "far-future ledger nextDate clamped to today+30");
+  assert.equal(cleaned.reviewSchedule.b.nextDate, cap,
+    "legit today+30 nextDate kept");
+  assert.equal(cleaned.reviewSchedule.c.nextDate, cap,
+    "today+31 nextDate clamped to today+30");
+  assert.equal(cleaned.weak.hello.nextDate, cap,
+    "far-future weak nextDate clamped");
+  assert.equal(cleaned.wrong[0].nextDate, cap,
+    "far-future wrong nextDate clamped");
+}
+console.log("far-future-next-date regressions ok");
