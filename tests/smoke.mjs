@@ -17422,3 +17422,33 @@ console.log("profile-unicode-space-base regressions ok");
     "night secondary colour restored");
 }
 console.log("contrast-more-leftovers-2 regressions ok");
+
+/* contrast-more-leftovers-3: tab icons, mine chevron and a few
+   secondary labels missed the prefers-contrast restore lists.
+   The fix block must stay last and re-assert night colours. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const fix = css.indexOf("contrast-more-leftovers-3");
+  assert.ok(fix > css.indexOf("contrast-more-leftovers-2"),
+    "contrast leftovers-3 fix after leftovers-2 layer");
+  const seg = css.slice(fix);
+  assert.ok(seg.includes("@media (prefers-contrast:more)"),
+    "leftovers-3 scoped to prefers-contrast");
+  for (const sel of [".tabbar button .tab-icon",
+                     ".tabbar button.on .tab-icon",
+                     "body .pass156 .mine-band-chev",
+                     "body .pass156 .home-footnote",
+                     "body .privacy-v2 .sub-lede",
+                     "body .legal-v2 .group-title"]) {
+    assert.ok(seg.includes(sel), "more-contrast colour for " + sel);
+  }
+  assert.ok(seg.includes('html[data-night="1"] .tabbar button .tab-icon'),
+    "night tab icon re-asserted");
+  assert.ok(seg.includes('html[data-night="1"] body .pass156 .home-footnote'),
+    "night home-footnote re-asserted");
+  assert.ok(seg.includes("color:rgba(60,60,67,.85)!important"),
+    "secondary text deepens under more contrast");
+  assert.ok(seg.includes("color:#CFC2AE!important"),
+    "night secondary colour restored");
+}
+console.log("contrast-more-leftovers-3 regressions ok");
