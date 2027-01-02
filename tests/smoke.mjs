@@ -17290,3 +17290,26 @@ console.log("speak-queue-throw regressions ok");
     "", "separator-only nickname falls back");
 }
 console.log("profile-line-separator regressions ok");
+
+/* recording-clip-playback-crosstalk: re-recording the same card left
+   the previous clip's native player visible/playable, so pressing
+   play fed the old clip into the new recording. recordUi must hide
+   it while recording, and toggleRecord must pause+hide the live
+   player at start (no render happens then; it could also have been
+   started during the permission prompt). */
+{
+  const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+  const ui = app.slice(app.indexOf("function recordUi"),
+                       app.indexOf("function stopRecording"));
+  assert.ok(ui.includes("recUrlKey === key && !isRecording()"),
+    "recordUi hides previous clip while recording");
+  const tog = app.slice(app.indexOf("async function toggleRecord"),
+                        app.indexOf("/* ---------- lesson / queue"));
+  const startAt = tog.indexOf("rec.start()");
+  const hideAt = tog.indexOf("livePlay.hidden = true");
+  assert.ok(startAt >= 0 && hideAt > startAt,
+    "toggleRecord hides live player after rec.start()");
+  assert.ok(tog.includes("livePlay.pause()"),
+    "toggleRecord pauses live player at record start");
+}
+console.log("recording-clip-playback-crosstalk regressions ok");
