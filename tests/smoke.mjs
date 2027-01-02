@@ -17392,3 +17392,33 @@ console.log("review-queue-id-cap regressions ok");
   assert.equal(norm("🇨🇳小明"), "🇨🇳小明", "real flag untouched");
 }
 console.log("profile-unicode-space-base regressions ok");
+
+/* contrast-more-leftovers-2: queued lesson names and other
+   secondary labels were missing from the prefers-contrast restore
+   lists, staying at rgba(60,60,67,.6) (3.44:1) under iOS Increase
+   Contrast. The fix block must stay last and re-assert the night
+   secondary so the light rule cannot leak into night eye-care. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const fix = css.indexOf("contrast-more-leftovers-2");
+  assert.ok(fix > css.indexOf("night-privacy-foot"),
+    "contrast leftovers-2 fix after earlier contrast layer");
+  const seg = css.slice(fix);
+  assert.ok(seg.includes("@media (prefers-contrast:more)"),
+    "leftovers-2 scoped to prefers-contrast");
+  for (const sel of [".catalog-lesson.queued .catalog-name",
+                     ".hero-metrics span", ".health-week-top span",
+                     ".voice-chev", ".library-main small",
+                     ".courses-footnote", ".rec-subhead",
+                     ".mine-status", ".home-quiet-head"]) {
+    assert.ok(seg.includes("body .pass156 " + sel),
+      "more-contrast colour for " + sel);
+    assert.ok(seg.includes('html[data-night="1"] body .pass156 ' + sel),
+      "night colour re-asserted for " + sel);
+  }
+  assert.ok(seg.includes("color:rgba(60,60,67,.85)!important"),
+    "secondary text deepens under more contrast");
+  assert.ok(seg.includes("color:#CFC2AE!important"),
+    "night secondary colour restored");
+}
+console.log("contrast-more-leftovers-2 regressions ok");
