@@ -564,6 +564,10 @@
     });
     return out;
   }
+  function reviewId(kind, id) {
+    var cap = kind === "weak" ? 205 : kind === "ledger" ? 64 : 200;
+    return capStr(String(id), cap);
+  }
   function reviewQueueItems(v) {
     if (!Array.isArray(v)) return null;
     /* Same kind+id twice (stored queue built from duplicate-id wrong
@@ -584,12 +588,23 @@
           if (arr) data[k] = arr.slice(0, 20).map(function (x) {
             return capStr(x, 1000); });
         });
-        if (isFinite(numValue(it.data.id))) data.id = numValue(it.data.id);
+        var dataId = numField(it.data.id, 999999);
+        if (dataId !== null && it.data.id != null) data.id = dataId;
       }
-      var qkey = it.kind + ":" + String(it.id);
+      /* The queue id must be capped exactly like the record it points
+         at, or the two stop matching after a restore: wrong ids cap
+         at 200 in the wrong book, weak ids are "weak:" + a term capped
+         at 200 (205 total), ledger ids are "ledger:" + a small number.
+         Uncapped, a long imported id was pruned as a deleted item and
+         its feedback/current pointer lost; numeric ids also never
+         strictly matched the string ids in the wrong book. Dedupe
+         after capping, so two ids differing only past the cap (one
+         record after capping) do not both queue. */
+      var rid = reviewId(it.kind, it.id);
+      var qkey = it.kind + ":" + rid;
       if (seenQ[qkey]) return null;
       seenQ[qkey] = 1;
-      return { kind: it.kind, id: it.id, data: data };
+      return { kind: it.kind, id: rid, data: data };
     }).filter(Boolean);
   }
   /* Source-lesson days aligned with a term list (carryVocabDays /
@@ -783,7 +798,8 @@
     if (isPlainObject(sub.current) &&
         ["wrong", "weak", "ledger"].indexOf(sub.current.kind) >= 0 &&
         typeof sub.current.id === "string")
-      out.current = { kind: sub.current.kind, id: capStr(sub.current.id, 200),
+      out.current = { kind: sub.current.kind,
+        id: reviewId(sub.current.kind, sub.current.id),
         answer: capStr(sub.current.answer, 1000),
         prompt: capStr(sub.current.prompt, 2000),
         accept: (strArray(sub.current.accept) || []).slice(0, 20)
