@@ -11630,3 +11630,59 @@ html[data-night="1"] body .pass156 .rec-metric span{
   html[data-night="1"] .widget-ring .ring-center b small,
   html[data-night="1"] .widget-ring .ring-center>small{
     color:#CFC2AE!important}}
+
+/* contrast-more-leftovers-2: another set of secondary labels was
+   missing from the prefers-contrast restore lists, so iOS Increase
+   Contrast left them at rgba(60,60,67,.6) (3.44:1 on white) or .75:
+   queued lesson names (17px, .6 !important), hero/health metric
+   units, the voice chevron, library/course footnotes, records
+   subheads, mine status, date/eyebrow/quiet heads, drawer group
+   titles, more-page lede/hint, step pill and ring units. Deepen
+   them only when the system asks for more contrast; night
+   re-asserts #CFC2AE so the light rule cannot leak into it.
+   Default palette untouched. */
+@media (prefers-contrast:more){
+  body .pass156 .catalog-lesson.queued .catalog-name,
+  body .pass156 .catalog-lesson.queued .catalog-day,
+  body .pass156 .hero-metrics span,
+  body .pass156 .hero-metrics b small,
+  body .pass156 .health-week-top span,
+  body .pass156 .health-week-top b small,
+  body .pass156 .voice-chev,
+  body .pass156 .library-main small,
+  body .pass156 .courses-footnote,
+  body .pass156 .rec-subhead,
+  body .pass156 .mine-status,
+  body .pass156 .home-date,body .pass156 .courses-eyebrow,
+  body .pass156 .home-quiet-head,body .pass156 .courses-quiet-head,
+  body .pass156 .rec-quiet-head,body .pass156 .mine-quiet-head,
+  body .pass156 .home-step-pill,
+  body .pass156 .ring-center b small,
+  body .pass156 .ring-center>small,
+  .drawer-groups .mine-quiet-head,
+  body .more-page .more-lede,body .more-page .more-hint{
+    color:rgba(60,60,67,.85)!important}
+  html[data-night="1"] body .pass156 .catalog-lesson.queued .catalog-name,
+  html[data-night="1"] body .pass156 .catalog-lesson.queued .catalog-day,
+  html[data-night="1"] body .pass156 .hero-metrics span,
+  html[data-night="1"] body .pass156 .hero-metrics b small,
+  html[data-night="1"] body .pass156 .health-week-top span,
+  html[data-night="1"] body .pass156 .health-week-top b small,
+  html[data-night="1"] body .pass156 .voice-chev,
+  html[data-night="1"] body .pass156 .library-main small,
+  html[data-night="1"] body .pass156 .courses-footnote,
+  html[data-night="1"] body .pass156 .rec-subhead,
+  html[data-night="1"] body .pass156 .mine-status,
+  html[data-night="1"] body .pass156 .home-date,
+  html[data-night="1"] body .pass156 .courses-eyebrow,
+  html[data-night="1"] body .pass156 .home-quiet-head,
+  html[data-night="1"] body .pass156 .courses-quiet-head,
+  html[data-night="1"] body .pass156 .rec-quiet-head,
+  html[data-night="1"] body .pass156 .mine-quiet-head,
+  html[data-night="1"] body .pass156 .home-step-pill,
+  html[data-night="1"] body .pass156 .ring-center b small,
+  html[data-night="1"] body .pass156 .ring-center>small,
+  html[data-night="1"] .drawer-groups .mine-quiet-head,
+  html[data-night="1"] body .more-page .more-lede,
+  html[data-night="1"] body .more-page .more-hint{
+    color:#CFC2AE!important}}
