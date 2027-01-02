@@ -17271,3 +17271,22 @@ console.log("profile-supplementary-mark regressions ok");
     "catch cancels already-queued chunks");
 }
 console.log("speak-queue-throw regressions ok");
+
+/* profile-line-separator: U+2028/U+2029 interior in an imported
+   nickname/bio survived cleanText (trim only strips edges) and forced
+   a line break in the single-line profile, unlike raw newlines which
+   already become a space. They must become a space too, and a mark
+   after one is baseless again. */
+{
+  assert.equal(Sync.normalizeProfile({ nickname: "小\u2028明" }).nickname,
+    "小 明", "interior line separator becomes space");
+  assert.equal(Sync.normalizeProfile({ nickname: "小\u2029明" }).nickname,
+    "小 明", "interior paragraph separator becomes space");
+  assert.equal(Sync.normalizeProfile({ bio: "hi\u2028there" }).bio,
+    "hi there", "bio line separator becomes space");
+  assert.equal(Sync.normalizeProfile({ nickname: "小\u2028\u0301明" }).nickname,
+    "小 明", "combining mark after line separator dropped");
+  assert.equal(Sync.normalizeProfile({ nickname: "\u2028\u2029" }).nickname,
+    "", "separator-only nickname falls back");
+}
+console.log("profile-line-separator regressions ok");
