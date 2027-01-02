@@ -12,7 +12,7 @@ const LS_VER = "ielts7-version-v1";
    so comparing remote to it compared the server to itself and the
    update banner could never appear -- stale cached shell, new version
    number displayed ("假新版", caught 2026-12-22 friends page). */
-const SHELL_VERSION = "1.3.547";
+const SHELL_VERSION = "1.3.548";
 /* iOS Safari private mode / full storage: localStorage.setItem throws
    QuotaExceededError. Bookkeeping writes (version marker, sync meta,
    update-dismissed) must never break boot, the update button, or an
@@ -480,7 +480,12 @@ function isRecording() { return !!(recorder && recorder.state === "recording"); 
    so comparing playback against the card on screen actually compared
    against the previous card. Same card re-renders keep the clip. */
 function recordUi(key) {
-  const show = recUrl && recUrlKey === key;
+  /* While re-recording the same card the previous clip's player stayed
+     visible and playable: pressing play fed the old clip straight into
+     the new recording (the start-of-recording pause cannot stop a
+     later tap on the native controls). Hide it until onstop swaps in
+     the new clip. */
+  const show = recUrl && recUrlKey === key && !isRecording();
   return `<button data-act="record" data-rec-key="${esc(key || "")}">${isRecording() ? inlineIcon("stop") + "停止录音" : inlineIcon("mic") + "录我的发音"}</button>
     <audio id="rec-play" controls ${show ? `src="${recUrl}"` : "hidden"} style="width:100%"></audio>`;
 }
@@ -543,6 +548,13 @@ async function toggleRecord(btn) {
       stream.getTracks().forEach(t => t.stop());
       if (recorder === rec) recorder = null; } };
     rec.start(); started = true; btn.innerHTML = inlineIcon("stop") + "停止录音";
+    /* No render happens at record start, so hide/pause the previous
+       clip's player in the live DOM too (recordUi covers re-renders):
+       it may have been started during the permission prompt, and its
+       native controls must not be playable into the open mic. */
+    const livePlay = document.getElementById("rec-play");
+    if (livePlay) { if (typeof livePlay.pause === "function") livePlay.pause();
+      livePlay.hidden = true; }
     /* A re-render while permission was pending replaced the button:
        update the visible one too, or it still says 录我的发音 while
        the mic is live and the next tap stops instead of starts. */
