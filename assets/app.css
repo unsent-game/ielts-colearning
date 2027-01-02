@@ -11686,3 +11686,31 @@ html[data-night="1"] body .pass156 .rec-metric span{
   html[data-night="1"] body .more-page .more-lede,
   html[data-night="1"] body .more-page .more-hint{
     color:#CFC2AE!important}}
+
+/* contrast-more-leftovers-3: the tab-bar icons, the mine-band
+   chevron and a few secondary labels were still missing from the
+   prefers-contrast restore lists, so iOS Increase Contrast deepened
+   the tab labels but left .tab-icon at rgba(60,60,67,.6) (3.44:1),
+   the selected icon at #007AFF, the mine chevron at .3 alpha
+   (1.74:1) and home-footnote / privacy+legal ledes and group
+   titles at .75. Deepen them only when the system asks for more
+   contrast; night re-asserts its own colours so the light rules
+   cannot leak into night eye-care. Default palette untouched. */
+@media (prefers-contrast:more){
+  .tabbar button .tab-icon{color:rgba(60,60,67,.85)!important}
+  .tabbar button.on .tab-icon{color:#0055CC!important}
+  body .pass156 .mine-band-chev{color:rgba(60,60,67,.7)!important}
+  body .pass156 .home-footnote,
+  body .privacy-v2 .sub-lede,body .legal-v2 .legal-lede,
+  body .privacy-v2 .group-title,body .legal-v2 .group-title{
+    color:rgba(60,60,67,.85)!important}
+  html[data-night="1"] .tabbar button .tab-icon{color:#DCD2C2!important}
+  html[data-night="1"] .tabbar button.on .tab-icon{color:#9CC3E8!important}
+  html[data-night="1"] body .pass156 .mine-band-chev{
+    color:rgba(240,231,218,.5)!important}
+  html[data-night="1"] body .pass156 .home-footnote,
+  html[data-night="1"] body .privacy-v2 .sub-lede,
+  html[data-night="1"] body .legal-v2 .legal-lede,
+  html[data-night="1"] body .privacy-v2 .group-title,
+  html[data-night="1"] body .legal-v2 .group-title{
+    color:#CFC2AE!important}}
