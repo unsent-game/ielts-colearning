@@ -11715,3 +11715,21 @@ html[data-night="1"] body .pass156 .rec-metric span{
   html[data-night="1"] body .privacy-v2 .group-title,
   html[data-night="1"] body .legal-v2 .group-title{
     color:#CFC2AE!important}}
+
+/* placeholder-contrast: night eye-care set an explicit placeholder
+   colour, but light mode relied on the browser default. iOS Safari
+   renders placeholders in a tertiary-label grey (~#C7C7CC, ~1.7:1 on
+   white) and Firefox additionally dims them to 54% opacity, so the
+   in-box instruction (写下答案 / 听到的整句写下来 …) was barely
+   readable on the very steps that need it. Pin the iOS secondary
+   label #6E6E73 (5.07:1 on white, ~4.6:1 on the #F2F2F7 ground) at
+   full opacity; Increase Contrast deepens it further and night
+   re-asserts its own colour. */
+body input::placeholder,body textarea::placeholder{
+  color:#6E6E73;opacity:1}
+@media (prefers-contrast:more){
+  body input::placeholder,body textarea::placeholder{
+    color:rgba(60,60,67,.85)!important;opacity:1!important}
+  html[data-night="1"] body input::placeholder,
+  html[data-night="1"] body textarea::placeholder{
+    color:#A2947E!important;opacity:1!important}}
