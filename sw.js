@@ -1,12 +1,12 @@
 /* Service worker: versioned shell cache + network-first content (cloud updates).
    Bump CACHE_VERSION whenever the app shell changes; content updates only need
    content/version.json + the changed content JSON on the host. */
-const CACHE_VERSION = "shuo-yingyu-v1.3.552";
+const CACHE_VERSION = "shuo-yingyu-v1.3.553";
 const CACHE_PREFIX = "shuo-yingyu-";
 const CORE = [
   ".", "index.html", "manifest.json", "privacy.html", "terms.html",
-  "assets/app.css?v=1.3.552", "assets/logic.js?v=1.3.552", "assets/sync.js?v=1.3.552",
-  "assets/config.js?v=1.3.552", "assets/account.js?v=1.3.552", "assets/app.js?v=1.3.552",
+  "assets/app.css?v=1.3.553", "assets/logic.js?v=1.3.553", "assets/sync.js?v=1.3.553",
+  "assets/config.js?v=1.3.553", "assets/account.js?v=1.3.553", "assets/app.js?v=1.3.553",
   "content/lessons.json", "content/quiz.json", "content/version.json"
 ];
 /* Icons are nice-to-have offline; one missing icon must not kill the whole
@@ -172,21 +172,49 @@ self.addEventListener("fetch", event => {
     if (hit) return hit;
     const stale = () => safeFallback(() =>
       caches.match(event.request, { ignoreSearch: true }));
+    /* A hung (not failed) network used to strand this branch forever:
+       the stale fallback only ran on rejection, so a phone that got
+       the new index and then hit a stalled connection sat on the
+       launch screen even though the previous shell was cached. Race
+       the fetch against the same timeout as networkFirst; the fetch
+       keeps running in the background and caches the new asset for
+       the next load. With nothing stale cached, a slow network is
+       still awaited in full (first load has no other copy). */
+    let networkPromise;
+    try {
+      networkPromise = fetch(event.request);
+    } catch (e) {
+      networkPromise = Promise.reject(e);
+    }
+    const network = networkPromise.then(res => {
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE_VERSION)
+          .then(cache => cache.put(event.request, copy))
+          .catch(() => {});
+      }
+      return res;
+    });
+    let timer = null;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error("network timeout")),
+        NETWORK_TIMEOUT_MS);
+      if (timer && timer.unref) timer.unref();
+    });
     let res;
     try {
-      res = await fetch(event.request);
+      res = await Promise.race([network, timeout]);
     } catch (e) {
       const cached = await stale();
-      if (cached) return cached;
-      throw e;
+      if (cached) {
+        network.catch(() => {}); /* may still refresh the cache */
+        return cached;
+      }
+      res = await network; /* nothing cached: surface the real result */
+    } finally {
+      if (timer) clearTimeout(timer);
     }
-    if (res.ok) {
-      const copy = res.clone();
-      caches.open(CACHE_VERSION)
-        .then(cache => cache.put(event.request, copy))
-        .catch(() => {});
-      return res;
-    }
+    if (res.ok) return res;
     return (await stale()) || res;
   })());
 });
