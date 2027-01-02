@@ -251,6 +251,19 @@
           c === 0x2028 || c === 0x2029) {
         out += " "; count++; hasBase = false; continue;
       }
+      /* The other Unicode spaces (NBSP, en/em spaces, ideographic
+         space & friends) stay as typed, but they are still spaces:
+         only the ASCII space reset hasBase, so a combining mark /
+         skin-tone / filler after one counted as attached to a base
+         and survived — then the caller's trim() removed the edge
+         space and exposed the invisible char at the nickname's
+         start (blank avatar initial, and a nickname of nothing
+         else stayed non-empty instead of the empty fallback). */
+      if (c === 0x00A0 || c === 0x1680 ||
+          (c >= 0x2000 && c <= 0x200A) ||
+          c === 0x202F || c === 0x205F || c === 0x3000) {
+        out += s[i]; count++; hasBase = false; continue;
+      }
       if (c < 0x20 || (c >= 0x7F && c <= 0x9F) ||
           (c >= 0x202A && c <= 0x202E) || (c >= 0x2066 && c <= 0x2069) ||
           c === 0x200E || c === 0x200F || c === 0xFEFF ||
@@ -295,7 +308,11 @@
        e.g. "e\u200D<half-flag>" kept its ZWJ until a second normalize. */
     for (;;) {
       var before = out;
-      out = out.replace(/[ \u200D]+$/, "");
+      /* Unicode spaces too: a trailing ideographic space shielded a
+         dangling ZWJ / half-flag / tag sequence from this cleanup,
+         and the caller's trim() then exposed it at the end. */
+      out = out.replace(
+        /[ \u00A0\u1680\u2000-\u200A\u202F\u205F\u3000\u200D]+$/, "");
       var ri = 0;
       for (var j = out.length - 2; j >= 0; j -= 2) {
         var hi = out.charCodeAt(j), lo = out.charCodeAt(j + 1);
