@@ -4315,7 +4315,7 @@ console.log("listening-replay-before-answer 1.3.45 regressions ok");
   const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
   assert.ok(app.includes("L.skeletonSentenceOk(given, cur.skeletonWords)"),
     "grammar review grades whole sentences");
-  assert.ok(app.includes("L.skeletonSentenceOk(v, p.skeleton) && !L.sameAnswer"),
+  assert.ok(app.includes("L.patternSubOk(v, p) && !L.sameAnswer"),
     "pattern substitution grades whole sentences");
   assert.ok(app.includes("后面还要补上词写成整句"),
     "substitution hint says to complete the sentence");
@@ -17531,3 +17531,100 @@ console.log("contrast-more-leftovers-3 regressions ok");
     "slow first load with no cache still gets the network response");
 }
 console.log("sw-versioned-asset-slow-network regressions ok");
+
+/* ios-drawer-safe-area-left: the 负一屏 drawer is a fixed left layer, so
+   body padding-left env(safe-area-inset-left) never reaches it. In iPhone
+   landscape (manifest orientation is ignored by iOS) the notch/Dynamic
+   Island side inset is ~47-59px and the drawer's flat 16px left padding
+   put its heading/widgets under the island. Portrait inset is 0, so
+   adding it changes nothing there. Manifest splash colours must match
+   the app ground #F2F2F7 or launch flashes a different grey. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const m = css.match(/\.more-drawer-inner\{[^}]*\}/);
+  assert.ok(m, "more-drawer-inner rule exists");
+  assert.ok(m[0].includes("calc(16px + env(safe-area-inset-left))"),
+    "drawer inner left padding includes safe-area-inset-left");
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
+  assert.equal(manifest.background_color, "#F2F2F7", "manifest background matches app ground");
+  assert.equal(manifest.theme_color, "#F2F2F7", "manifest theme matches app ground");
+}
+console.log("ios-drawer-safe-area-left regressions ok");
+
+/* placeholder-contrast: light mode had no explicit ::placeholder
+   colour (only night did), so iOS Safari's tertiary-grey default
+   (~1.7:1) and Firefox's 54% placeholder opacity made in-box
+   instructions barely readable. */
+{
+  const css = fs.readFileSync(path.join(root, "assets/app.css"), "utf8");
+  const m = css.match(/body input::placeholder,body textarea::placeholder\{[^}]*\}/);
+  assert.ok(m, "light placeholder rule exists");
+  assert.ok(m[0].includes("color:#6E6E73"), "placeholder uses secondary label grey");
+  assert.ok(m[0].includes("opacity:1"), "placeholder not dimmed by Firefox default");
+  assert.ok(css.includes('html[data-night="1"] body input::placeholder'),
+    "night placeholder colour still re-asserted");
+}
+console.log("placeholder-contrast regressions ok");
+
+/* pattern-sub-hint-example: substitution hints often tell the learner
+   to change a skeleton word ("换主语和衣服：He is wearing a black
+   jacket.") or answer the question ("回答：Yes, I am fine."), so
+   copying the hint's own model sentence was marked wrong (120 hint
+   examples across 156/527 patterns). Hint examples must pass;
+   fragments and unrelated sentences must not. */
+{
+  const pat = (skeleton, substitutionHint) => ({ skeleton, substitutionHint });
+  assert.ok(L.patternSubOk("He is wearing a black jacket.",
+    pat(["she", "is", "wearing", "a"], "换主语和衣服：He is wearing a black jacket.")),
+    "hint example changing the subject passes");
+  assert.ok(L.patternSubOk("My head hurts",
+    pat(["my", "tooth", "hurts"], "换部位：My head hurts. / My foot hurts.")),
+    "hint alternative example passes");
+  assert.ok(L.patternSubOk("My foot hurts.",
+    pat(["my", "tooth", "hurts"], "换部位：My head hurts. / My foot hurts.")),
+    "second hint alternative passes");
+  assert.ok(L.patternSubOk("Yes, I am fine.",
+    pat(["are", "you", "ok"], "回答可以说 Yes, I am fine. 或 No, I am sick.")),
+    "hint answer example passes");
+  assert.ok(L.patternSubOk("By bike.",
+    pat(["how", "do", "you", "get", "to"], "回答：By bike. / On foot.")),
+    "short punctuated hint answer passes");
+  assert.ok(L.patternSubOk("She is wearing a blue shirt.",
+    pat(["she", "is", "wearing", "a"], "换主语和衣服：He is wearing a black jacket.")),
+    "ordinary skeleton completion still passes");
+  assert.ok(!L.patternSubOk("I am",
+    pat(["i", "am"], "用 I am 造一句新的，如 I am happy。")),
+    "bare skeleton mention in hint is not an example");
+  assert.ok(!L.patternSubOk("This is my",
+    pat(["this", "is", "my"], "用 This is my ... 换一个家人词，如 This is my father。")),
+    "ellipsis fragment in hint is not an example");
+  assert.ok(!L.patternSubOk("I/you/we/they",
+    pat(["she", "has", "already", "finished"], "she/he/it 用 has，I/you/we/they 用 have。")),
+    "pronoun list in hint is not an example");
+  assert.ok(!L.patternSubOk("He is wearing a black hat.",
+    pat(["she", "is", "wearing", "a"], "换主语和衣服：He is wearing a black jacket.")),
+    "non-example sentence without skeleton still fails");
+  // Whole-library scan: every capitalised hint example the extractor
+  // would accept must actually pass patternSubOk for its own pattern.
+  const lessons = JSON.parse(fs.readFileSync(
+    path.join(root, "content/lessons.json"), "utf8")).lessons;
+  let hintPass = 0;
+  for (const les of lessons) for (const p of les.patterns || []) {
+    for (const raw of String(p.substitutionHint || "")
+        .split(/[\u4e00-\u9fff，。；：、（）【】《》“”]+/)) {
+      for (const part of raw.split(/\s+\/\s+/)) {
+        const s = part.trim().replace(/^[^A-Za-z]+/, "").trim();
+        if (!s || s.includes("...") || s.includes("…") ||
+            s.includes("/") || !/^[A-Z]/.test(s)) continue;
+        const words = s.match(/[A-Za-z][A-Za-z'’-]*/g) || [];
+        if (words.length < 2) continue;
+        if (words.length === 2 && !/[.?!]$/.test(s)) continue;
+        assert.ok(L.patternSubOk(s, p),
+          `day${les.day} hint example passes: ${s}`);
+        hintPass++;
+      }
+    }
+  }
+  assert.ok(hintPass >= 150, `hint examples scanned (${hintPass})`);
+}
+console.log("pattern-sub-hint-example regressions ok");
