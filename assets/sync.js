@@ -243,7 +243,12 @@
          direction on the public profile. Whitespace controls become a
          space; other C0/C1/bidi controls are dropped. ZWJ/ZWNJ stay
          (emoji sequences and some scripts need them). */
-      if (c === 0x09 || c === 0x0A || c === 0x0D) {
+      /* U+2028/U+2029 are line/paragraph separators: trim() only
+         removes them at the edges, so an interior one survived and
+         forced a line break in the single-line nickname/bio, same
+         as a raw newline. Treat them as whitespace too. */
+      if (c === 0x09 || c === 0x0A || c === 0x0D ||
+          c === 0x2028 || c === 0x2029) {
         out += " "; count++; hasBase = false; continue;
       }
       if (c < 0x20 || (c >= 0x7F && c <= 0x9F) ||
