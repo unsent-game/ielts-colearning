@@ -17362,3 +17362,33 @@ console.log("recording-clip-playback-crosstalk regressions ok");
     "current weak id not truncated at 200");
 }
 console.log("review-queue-id-cap regressions ok");
+
+/* profile-unicode-space-base: only the ASCII space reset hasBase in
+   cleanText, so a combining mark / skin-tone / filler after a Unicode
+   space (NBSP, en space, ideographic space) counted as attached and
+   survived; trim() then removed the edge space and exposed the
+   invisible char at the nickname's start (blank avatar initial, and
+   an all-invisible nickname stayed non-empty). A trailing Unicode
+   space likewise shielded a dangling ZWJ / half-flag from cleanup.
+   Unicode spaces themselves stay as typed. */
+{
+  const norm = s => Sync.normalizeProfile({ nickname: s }).nickname;
+  assert.equal(norm("\u202E\u00A0\u0301小明"), "小明",
+    "mark after NBSP is baseless");
+  assert.equal(norm("\u202E\u00A0\u0301"), "",
+    "all-invisible nickname normalizes to empty");
+  assert.equal(norm("\u200B\u2000\u{1F3FB}小明"), "小明",
+    "skin-tone after en space is baseless");
+  assert.equal(norm("\u{E0001}\u3000\u{1D173}小明"), "小明",
+    "musical format after ideographic space is baseless");
+  assert.equal(norm("小\u3000\u0301明"), "小\u3000明",
+    "interior mark after ideographic space dropped, space kept");
+  assert.equal(norm("小　明"), "小　明",
+    "typed ideographic space kept");
+  assert.equal(norm("小明\u200D\u3000\u200B"), "小明",
+    "trailing ideographic space does not shield dangling ZWJ");
+  assert.equal(norm("小\u{1F1E6}\u3000\u200B"), "小",
+    "trailing ideographic space does not shield half-flag");
+  assert.equal(norm("🇨🇳小明"), "🇨🇳小明", "real flag untouched");
+}
+console.log("profile-unicode-space-base regressions ok");
