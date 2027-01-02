@@ -17452,3 +17452,82 @@ console.log("contrast-more-leftovers-2 regressions ok");
     "night secondary colour restored");
 }
 console.log("contrast-more-leftovers-3 regressions ok");
+
+/* sw-versioned-asset-slow-network: the stale fallback above only ran
+   when fetch REJECTED. A hung connection (new index received, then
+   the network stalls without failing) left the versioned-asset
+   branch pending forever on the launch screen even though the
+   previous shell was cached. It must race the same network timeout
+   as networkFirst and serve the stale copy; with nothing cached a
+   slow-but-alive network is still awaited in full. */
+{
+  const vm = require("node:vm");
+  const swSrc = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  const base = "https://unsent-game.github.io/ielts-colearning/";
+  function loadSwSlow(fetchImpl, store, timers) {
+    const listeners = {};
+    const self = {
+      location: { origin: "https://unsent-game.github.io" },
+      addEventListener: (t, fn) => { listeners[t] = fn; },
+      skipWaiting: () => {}, clients: { claim: async () => {} }
+    };
+    const ctx = vm.createContext({
+      self, console, URL, Response, Promise, Error,
+      setTimeout: (fn, ms) => { timers.push({ fn, ms }); return { unref() {} }; },
+      clearTimeout: () => {}, fetch: fetchImpl,
+      caches: {
+        open: async () => ({ addAll: async () => {}, add: async () => {},
+          put: async () => {} }),
+        keys: async () => [], delete: async () => true,
+        match: async (req, opts) => {
+          const u = typeof req === "string" ? req : req.url;
+          if (store.has(u)) return store.get(u).clone();
+          if (opts && opts.ignoreSearch) {
+            for (const [k, v] of store)
+              if (k.split("?")[0] === u.split("?")[0]) return v.clone();
+          }
+          return undefined;
+        }
+      }
+    });
+    vm.runInContext(swSrc, ctx);
+    return listeners;
+  }
+  const dispatchSlow = (listeners, url) => {
+    let out;
+    listeners.fetch({ request: { url, method: "GET", mode: "cors" },
+      respondWith: p => { out = p; } });
+    return out;
+  };
+  const tick = () => new Promise(r => setTimeout(r, 0));
+
+  // Hung network + stale copy cached: timeout serves the stale shell.
+  let timers = [];
+  const store = new Map([[base + "assets/app.js?v=1.3.552",
+    new Response("old-app", { status: 200 })]]);
+  let listeners = loadSwSlow(() => new Promise(() => {}), store, timers);
+  let pending = dispatchSlow(listeners, base + "assets/app.js?v=9.9.9");
+  await tick(); await tick();
+  assert.equal(timers.length, 1,
+    "versioned asset fetch races a network timeout");
+  assert.equal(timers[0].ms, 4000, "same 4s slow-network guard");
+  timers[0].fn();
+  let res = await pending;
+  assert.equal(await res.text(), "old-app",
+    "hung network falls back to cached previous version after timeout");
+
+  // Hung-then-alive network, nothing cached: still awaited, not failed.
+  timers = [];
+  let resolveFetch;
+  listeners = loadSwSlow(
+    () => new Promise(r => { resolveFetch = r; }), new Map(), timers);
+  pending = dispatchSlow(listeners, base + "assets/app.js?v=9.9.9");
+  await tick(); await tick();
+  timers[0].fn(); /* timeout fires with no stale copy to serve */
+  await tick();
+  resolveFetch(new Response("new-app", { status: 200 }));
+  res = await pending;
+  assert.equal(await res.text(), "new-app",
+    "slow first load with no cache still gets the network response");
+}
+console.log("sw-versioned-asset-slow-network regressions ok");
