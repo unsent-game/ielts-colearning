@@ -17313,3 +17313,52 @@ console.log("profile-line-separator regressions ok");
     "toggleRecord pauses live player at record start");
 }
 console.log("recording-clip-playback-crosstalk regressions ok");
+
+/* review-queue-id-cap: queue/again/current ids were capped (or not)
+   differently from the records they point at — wrong ids cap at 200
+   in the wrong book but queued uncapped, weak ids are "weak:" + a
+   200-cap term (205) but current capped at 200, truncating the term
+   so grading looked up a weak record that does not exist. Numeric
+   queue ids also never strictly matched string wrong ids. Caps are
+   now kind-aware and dedupe runs after capping. */
+{
+  const defaults = { lessonsProgress: {}, reviewSchedule: {}, wrong: [],
+    weak: {}, stats: { quizAttempts: 0, quizCorrect: 0, gameAttempts: 0,
+      gameCorrect: 0, byCategory: [] }, quizDone: {}, notes: {},
+    activityDates: [], carryVocab: [], carryVocabDays: [], resume: null,
+    seeded: false, started: false, profile: Sync.defaultProfile(),
+    _meta: { updatedAt: null } };
+  const longWrong = "w-" + "x".repeat(300);
+  const longTerm = "a".repeat(198);
+  const cleaned = Sync.sanitizeState({
+    wrong: [{ id: longWrong, prompt: "p", answer: "a" },
+            { id: "123", prompt: "p2", answer: "b" }],
+    weak: { [longTerm]: { term: longTerm, meaning: "x" } },
+    resume: { day: 2, stepIdx: 0, sub: {
+      queue: [
+        { kind: "wrong", id: longWrong, data: { prompt: "p", answer: "a" } },
+        { kind: "wrong", id: longWrong + "y", data: { prompt: "p", answer: "a" } },
+        { kind: "wrong", id: 123, data: { prompt: "p2", answer: "b" } },
+        { kind: "weak", id: "weak:" + longTerm,
+          data: { term: longTerm, meaning: "x" } },
+        { kind: "ledger", id: "ledger:" + "9".repeat(100),
+          data: { id: 1e308 } } ],
+      again: [{ kind: "wrong", id: longWrong, data: {} }],
+      current: { kind: "weak", id: "weak:" + longTerm,
+        answer: longTerm, prompt: "p" } } } }, defaults);
+  const q = cleaned.resume.sub.queue;
+  assert.equal(q[0].id, cleaned.wrong[0].id,
+    "queued wrong id caps like the wrong-book id it points at");
+  assert.equal(q.length, 4,
+    "ids differing only past the cap dedupe to one queued item");
+  assert.equal(q[1].id, "123", "numeric queue id stringified to match");
+  assert.equal(q[2].id, "weak:" + longTerm,
+    "weak queue id keeps the full 205-char id");
+  assert.ok(q[3].id.length <= 64, "ledger queue id capped");
+  assert.equal(q[3].data.id, 999999, "ledger data id capped");
+  assert.equal(cleaned.resume.sub.again[0].id, cleaned.wrong[0].id,
+    "again id caps like the wrong-book id");
+  assert.equal(cleaned.resume.sub.current.id, "weak:" + longTerm,
+    "current weak id not truncated at 200");
+}
+console.log("review-queue-id-cap regressions ok");
