@@ -4038,6 +4038,41 @@
     }
     return words.length > effective && skeletonOk(sentence, skeleton);
   }
+  /* Pattern substitution hints often tell the learner to change a
+     skeleton word itself ("换主语和衣服：He is wearing a black
+     jacket." for skeleton she/is/wearing/a, "换部位：My head hurts.",
+     or to answer the question: "回答：Yes, I am fine."), so copying
+     the model sentence printed in the hint was marked wrong in
+     120 hint examples across 156 of 527 patterns. The hint's own
+     example sentences count as correct substitution; everything else
+     still needs the whole skeleton completed. Examples are the
+     capitalised English runs in the hint (split on Chinese text and
+     " / " alternatives); fragments with "...", pronoun lists with
+     "/" (I/you/we/they) and bare two-word mentions without sentence
+     punctuation ("用 I am 造一句") are not examples. */
+  function hintExamples(hint) {
+    var out = [];
+    String(hint || "").split(/[\u4e00-\u9fff，。；：、（）【】《》“”]+/)
+      .forEach(function (raw) {
+        raw.split(/\s+\/\s+/).forEach(function (part) {
+          var s = part.trim().replace(/^[^A-Za-z]+/, "").trim();
+          if (!s || s.indexOf("...") >= 0 || s.indexOf("…") >= 0 ||
+              s.indexOf("/") >= 0 || !/^[A-Z]/.test(s)) return;
+          var words = s.match(/[A-Za-z][A-Za-z'’-]*/g) || [];
+          if (words.length < 2) return;
+          if (words.length === 2 && !/[.?!]$/.test(s)) return;
+          out.push(s.replace(/[.?!]+$/, ""));
+        });
+      });
+    return out;
+  }
+  function patternSubOk(sentence, pattern) {
+    pattern = pattern || {};
+    if (skeletonSentenceOk(sentence, pattern.skeleton)) return true;
+    return hintExamples(pattern.substitutionHint).some(function (ex) {
+      return sameAnswer(ex, sentence);
+    });
+  }
 
   /* What counts as a correct closed-book answer for a ledger entry.
      Pronunciation terms look like "/iː/ see · sheep" (example is empty):
@@ -4542,7 +4577,7 @@
     todayStr: todayStr, addDays: addDays, reschedule: reschedule, normalize: normalize,
     normalizeEmail: normalizeEmail, normalizePassword: normalizePassword,
     speechChunks: speechChunks, patternSpeakText: patternSpeakText,
-    gradeAnswer: gradeAnswer, synonymAccepts: synonymAccepts, meaningOverlap: meaningOverlap, sameAnswer: sameAnswer, skeletonOk: skeletonOk, skeletonSentenceOk: skeletonSentenceOk, capForTier: capForTier,
+    gradeAnswer: gradeAnswer, synonymAccepts: synonymAccepts, meaningOverlap: meaningOverlap, sameAnswer: sameAnswer, skeletonOk: skeletonOk, skeletonSentenceOk: skeletonSentenceOk, patternSubOk: patternSubOk, capForTier: capForTier,
     quizCountForTier: quizCountForTier,
     vocabCountFor: vocabCountFor, estimateMinutes: estimateMinutes, reviewAnswerFor: reviewAnswerFor, planVocab: planVocab, buildReviewQueue: buildReviewQueue,
     compareVersion: compareVersion, isNewer: isNewer, shuffle: shuffle,
